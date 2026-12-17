@@ -1,0 +1,24 @@
+# Gradle / build
+.gradle/
+**/build/
+out/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+.env
+.env.*
+!.env.example
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+# Local game saves
+saves/
+# Keep the official wrapper JAR when generated
+!gradle/wrapper/gradle-wrapper.jar

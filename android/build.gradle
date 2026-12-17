@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.niqzaz.lazykingdoms'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.niqzaz.lazykingdoms'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main {
+        assets.srcDirs += [rootProject.file('assets')]
+        jniLibs.srcDirs += [layout.buildDirectory.dir('generated/gdx-natives')]
+    }
+}
+configurations { natives }
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:${rootProject.ext.gdxVersion}"
+    ['arm64-v8a', 'armeabi-v7a', 'x86_64'].each { abi ->
+        natives "com.badlogicgames.gdx:gdx-platform:${rootProject.ext.gdxVersion}:natives-${abi}"
+    }
+}
+def copyNatives = tasks.register('copyGdxNatives') {
+    inputs.files(configurations.natives)
+    outputs.dir(layout.buildDirectory.dir('generated/gdx-natives'))
+    doLast {
+        def dest = layout.buildDirectory.dir('generated/gdx-natives').get().asFile
+        delete(dest)
+        configurations.natives.files.each { jar ->
+            def abi = ['arm64-v8a', 'armeabi-v7a', 'x86_64'].find { jar.name.endsWith("natives-${it}.jar") }
+            if (abi == null) throw new GradleException("Unknown native archive: ${jar.name}")
+            copy {
+                from zipTree(jar)
+                include '**/*.so'
+                eachFile { f -> f.path = f.name }
+                includeEmptyDirs = false
+                into new File(dest, abi)
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn(copyNatives) }
