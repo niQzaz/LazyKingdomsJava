@@ -5,6 +5,10 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.niqzaz.lazykingdoms.profile.ProfileService;
+import com.niqzaz.lazykingdoms.profile.Profile;
+import com.niqzaz.lazykingdoms.content.*;
+import java.util.*;
+import java.util.function.BiConsumer;
 import com.niqzaz.lazykingdoms.profile.SaveRepository;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -31,14 +35,20 @@ public final class FoundationScreen extends ScreenAdapter {
     private final Runnable retryLoad,resetProfile;
     private boolean resetConfirm;
     private String error="";
-    private final Runnable openPreparation,openSynergyTest;
+    private final BiConsumer<CampaignLevel,Boolean> openPreparation;
+    private final Runnable openSynergyTest;
+    private CampaignLevel chosenLevel;
+    private boolean useElixir,flowers;
+    private DefenderType chosenType=DefenderType.FIRE_SLIME;
+    private String developmentMessage="";
+    private boolean confirmHatch;
     private final InputMultiplexer input;
     private Navigation.Destination displayed;
     private SafeBounds bounds;
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,Runnable openPreparation,Runnable openSynergyTest,Runnable retryLoad,Runnable resetProfile) {
+    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BiConsumer<CampaignLevel,Boolean> openPreparation,Runnable openSynergyTest,Runnable retryLoad,Runnable resetProfile) {
         this.style = style;
         this.openPreparation = openPreparation;this.openSynergyTest=openSynergyTest;
         this.profiles=profiles;this.loaded=loaded;this.retryLoad=retryLoad;this.resetProfile=resetProfile;
@@ -48,7 +58,7 @@ public final class FoundationScreen extends ScreenAdapter {
                 if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
                     if(!loaded.ready()){
                         if(resetConfirm){resetConfirm=false;dirty=true;}else Gdx.app.exit();
-                    }else{error="";navigation.back();}
+                    }else{error="";developmentMessage="";confirmHatch=false;navigation.back();}
                     return true;
                 }
                 return false;
@@ -117,20 +127,35 @@ public final class FoundationScreen extends ScreenAdapter {
                 var p=profiles.snapshot();var wallet=p.wallet();
                 Label title=style.label("LazyKingdoms",1.25f,false);
                 content.add(title).left().padBottom(8).row();
-                Label funds=style.label("Золото: "+wallet.gold()+"   Биомасса: "+wallet.biomass()+"   Семена: "+wallet.wisdomSeeds(),.70f,false);
-                funds.setName("wallet");funds.setWrap(true);content.add(funds).width(1060).left().padBottom(6).row();
-                Label progress=body("Пройдено уровней: "+p.progress().clearedLevelIds().size()+"   Открыто видов: "+p.progress().unlocked().size());
-                progress.setName("progress");content.add(progress).width(1060).left().padBottom(14).row();
+                // Contextual wallet: mana in battle; biomass in workshop; seeds explained in development.
+                Label funds=style.label("Золото: "+wallet.gold(),.82f,false);
+                funds.setName("wallet");content.add(funds).width(1060).left().padBottom(6).row();
+                Label progress=body("Пройдено уровней: "+p.progress().clearedLevelIds().size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size());
+                progress.setName("progress");content.add(progress).width(1060).left().padBottom(12).row();
                 String message=!error.isEmpty()?error:profiles.notice();
                 if(!message.isEmpty()){
                     Label note=style.label(message,.58f,false);note.setName("notice");note.setWrap(true);
                     content.add(note).width(1060).left().padBottom(10).row();
                 }
-                content.add(action("Начать",true,openPreparation)).width(456).height(104).left().padBottom(12).row();
-                content.add(action("Тест синергий",false,openSynergyTest)).width(456).height(104).left().padBottom(12).row();
-                content.add(action("Настройки",false,()->{error="";navigation.settings();})).width(456).height(104).left();
+                var next=CampaignLevel.next(p.progress().clearedLevelIds());
+                boolean started=!p.progress().clearedLevelIds().isEmpty();
+                Table buttons=new Table();buttons.left();
+                buttons.add(action(started?"Продолжить":"Начать",true,()->{
+                    if(started){chosenLevel=next;useElixir=false;navigation.map();}
+                    else begin(next,false);
+                })).width(456).height(108).padRight(14);
+                if(started)buttons.add(action("Карта",false,()->{chosenLevel=next;useElixir=false;navigation.map();})).width(290).height(108);
+                content.add(buttons).left().padBottom(10).row();
+                if(started)content.add(action("Развитие",false,()->{developmentMessage="";navigation.collection();})).width(456).height(104).left().padBottom(10).row();
+                Table other=new Table();other.left();
+                other.add(action("Настройки",false,()->{error="";navigation.settings();})).width(300).height(98).padRight(12);
+                other.add(action("Тест синергий",false,()->{dirty=true;openSynergyTest.run();})).width(380).height(98);
+                content.add(other).left();
                 root.add(content).expand().center();
             }
+            case MAP -> renderMap(root);
+            case COLLECTION -> renderCollection(root);
+            case WORKSHOP -> renderWorkshop(root);
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
                 heading(root, "Настройки");
@@ -149,6 +174,122 @@ public final class FoundationScreen extends ScreenAdapter {
                 root.add(action("Выйти", false, () -> { if (navigation.canExit()) Gdx.app.exit(); })).width(456).height(132);
             }
         }
+    }
+    private void begin(CampaignLevel level,boolean elixir){dirty=true;openPreparation.accept(level,elixir);}
+    private void navigateHome(){developmentMessage="";error="";confirmHatch=false;navigation.back();}
+    private void navTitle(Table root,String title,String funds){
+        Table bar=new Table();
+        bar.add(action("Назад",false,this::navigateHome)).width(184).height(88).padRight(20);
+        bar.add(style.label(title,1.02f,false)).expandX().left();
+        bar.add(style.label(funds,.70f,false)).right();
+        root.add(bar).width(1160).padBottom(14).row();
+    }
+    private Label named(String name,String value,float scale,boolean muted){
+        Label l=style.label(value,scale,muted);l.setName(name);l.setWrap(true);return l;
+    }
+    private TextButton compact(String name,String title,boolean primary,Runnable task){
+        var b=action(title,primary,task);b.setName(name);b.getLabel().setFontScale(.65f);b.getLabel().setWrap(true);return b;
+    }
+    private void renderMap(Table root){
+        var p=profiles.snapshot();navTitle(root,"Карта","Золото: "+p.wallet().gold());
+        if(chosenLevel==null||!chosenLevel.available(p.progress().clearedLevelIds()))chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());
+        Table panel=new Table();Table list=new Table();
+        for(var level:CampaignLevel.values()){
+            boolean open=level.available(p.progress().clearedLevelIds()),clear=p.progress().clearedLevelIds().contains(level.id);
+            String title=level.number()+". "+level.title+"   "+(clear?"Пройден":open?"Открыт":"Закрыт");
+            if(open)list.add(compact("level-"+level.id,title,chosenLevel==level,()->{chosenLevel=level;useElixir=false;error="";dirty=true;})).width(568).height(82).padBottom(8).row();
+            else list.add(named("locked-"+level.id,title,.62f,true)).width(568).height(82).padBottom(8).row();
+        }
+        panel.add(list).top().padRight(24);
+        Table detail=new Table();detail.top();
+        boolean cleared=p.progress().clearedLevelIds().contains(chosenLevel.id);
+        detail.add(style.label(chosenLevel.title,.92f,false)).width(520).left().padBottom(10).row();
+        detail.add(named("levelReward",(cleared?"Повторная победа: ":"Первая победа: ")+chosenLevel.gold(!cleared)+" золота"+(chosenLevel.biomass(!cleared)>0?" + "+chosenLevel.biomass(true)+" биомассы":""),.68f,false)).width(520).left().padBottom(10).row();
+        if(!cleared)detail.add(named("levelUnlock","Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title(),.65f,true)).width(520).left().padBottom(10).row();
+        if(p.meta().elixirCount()>0&&DevelopmentRules.elixir(p)){
+            detail.add(compact("elixir-toggle",useElixir?"Эликсир: включён (+20 маны)":"Эликсир: выкл. (запас "+p.meta().elixirCount()+")",useElixir,()->{useElixir=!useElixir;dirty=true;})).width(520).height(90).padBottom(8).row();
+            if(useElixir)detail.add(named("elixir-warning","Расходуется при входе, даже при уходе.",.60f,true)).width(520).padBottom(8).row();
+        }
+        if(!error.isEmpty())detail.add(named("mapError",error,.59f,true)).width(520).padBottom(8).row();
+        detail.add(compact("play-level","В бой",true,()->begin(chosenLevel,useElixir))).width(360).height(102).left().row();
+        panel.add(detail).expand().top().left();root.add(panel).width(1160).expand().top();
+    }
+    private void developmentTabs(Table root,boolean workshop){
+        Table tabs=new Table();
+        tabs.add(compact("collection-tab","Коллекция",!workshop,()->{developmentMessage="";confirmHatch=false;navigation.collection();dirty=true;})).width(260).height(78).padRight(12);
+        if(DevelopmentRules.incubator(profiles.snapshot()))tabs.add(compact("workshop-tab","Мастерская",workshop,()->{developmentMessage="";confirmHatch=false;navigation.workshop();dirty=true;})).width(270).height(78);
+        else tabs.add(named("workshop-lock","Мастерская: с уровня 3",.58f,true)).width(480);
+        root.add(tabs).width(1160).left().padBottom(10).row();
+    }
+    private String damage(double value){return String.format(Locale.ROOT,"%.2f",value).replace('.',',');}
+    private void perform(Runnable action,String success){
+        try{action.run();developmentMessage=success;}catch(ProfileService.SaveFailure e){developmentMessage=e.getMessage();}
+        dirty=true;
+    }
+    private void renderCollection(Table root){
+        var p=profiles.snapshot();navTitle(root,"Развитие","Золото: "+p.wallet().gold());developmentTabs(root,false);
+        Table panel=new Table(),list=new Table(),details=new Table();list.top();details.top();
+        Table category=new Table();
+        category.add(compact("slimes","Слизни",!flowers,()->{flowers=false;chosenType=DefenderType.FIRE_SLIME;developmentMessage="";dirty=true;})).width(238).height(72).padRight(8);
+        category.add(compact("flowers","Цветы",flowers,()->{flowers=true;chosenType=DefenderType.NATURE_FLOWER;developmentMessage="";dirty=true;})).width(238).height(72);
+        list.add(category).colspan(2).padBottom(8).row();
+        int i=0;for(var type:DefenderType.values())if(type.flower()==flowers){
+            boolean owned=p.progress().unlocked().contains(type);
+            String shortName=type.flower()?type.title().substring("Цветок ".length()):type.title();
+            shortName=Character.toUpperCase(shortName.charAt(0))+shortName.substring(1);
+            String caption=shortName+"\n"+(owned?(type.flower()?"Открыт":"Ур. "+p.progress().slimeLevels().get(type)):"Закрыт");
+            list.add(compact("type-"+type.id(),caption,type==chosenType,()->{chosenType=type;developmentMessage="";dirty=true;})).width(238).height(94).padRight(8).padBottom(8);
+            if(++i%2==0)list.row();
+        }
+        panel.add(list).top().padRight(26);
+        var t=chosenType;boolean owned=p.progress().unlocked().contains(t);
+        details.add(style.label(t.title(),.96f,false)).width(580).left().padBottom(8).row();
+        int rank=p.progress().slimeLevels().getOrDefault(t,1);
+        if(!t.flower()){
+            details.add(named("damage","Урон: "+damage(DevelopmentRules.damage(t,rank))+"   Мана: "+t.cost(),.76f,false)).width(580).left().padBottom(8).row();
+            if(owned&&rank<10&&DevelopmentRules.upgrades(p)){
+                int price=DevelopmentRules.upgradeCost(rank);
+                details.add(named("upgradePreview","Ур. "+rank+" до "+(rank+1)+": "+damage(DevelopmentRules.damage(t,rank+1))+" урона (+8% базового)",.67f,true)).width(580).left().padBottom(10).row();
+                if(p.wallet().gold()>=price)details.add(compact("upgrade","Улучшить за "+price+" золота",true,()->perform(()->profiles.upgrade(p.revision(),t),"Уровень повышен."))).width(460).height(94).left().padBottom(8).row();
+                else details.add(named("upgradeLocked","Нужно ещё "+(price-p.wallet().gold())+" золота.",.67f,true)).width(580).padBottom(10).row();
+            }else if(owned)details.add(named("rank",rank==10?"Максимальный уровень":"Улучшения откроются после уровня 1.",.65f,true)).width(580).padBottom(8).row();
+        }else details.add(named("flowerStats","Мана: "+t.cost()+"   Аура: 8 соседних клеток",.67f,false)).width(580).left().padBottom(12).row();
+        if(!owned){
+            if(DevelopmentRules.purchasable(p,t)){
+                if(p.wallet().gold()>=DevelopmentRules.UNLOCK_COST)details.add(compact("buy-type","Открыть за 100 золота",true,()->perform(()->profiles.unlock(p.revision(),t),"Вид открыт."))).width(460).height(94).left().padBottom(8).row();
+                else details.add(named("unlockPrice","Открытие: 100 золота",.67f,true)).width(580).padBottom(10).row();
+            }
+            var unlockLevel=Arrays.stream(CampaignLevel.values()).filter(l->l.unlocks.contains(t)).findFirst();
+            if(unlockLevel.isPresent())details.add(named("unlockCondition","Бесплатно после уровня "+unlockLevel.get().number(),.67f,true)).width(580).left().padBottom(8).row();
+        }
+        if(!developmentMessage.isEmpty())details.add(named("developmentMessage",developmentMessage,.65f,false)).width(580).padBottom(8).row();
+        details.add(named("legacy-lock","Семена мудрости: "+p.wallet().wisdomSeeds()+" — Наследие после финала.",.60f,true)).width(580).left();
+        panel.add(details).expand().top().left();root.add(panel).width(1160).expand().top();
+    }
+    private void renderWorkshop(Table root){
+        var p=profiles.snapshot();navTitle(root,"Мастерская","Золото: "+p.wallet().gold()+"   Биомасса: "+p.wallet().biomass());developmentTabs(root,true);
+        Table panel=new Table(),inc=new Table(),elixir=new Table();inc.top();elixir.top();
+        var pool=DevelopmentRules.pool(p);long owned=pool.stream().filter(p.progress().unlocked()::contains).count();
+        inc.add(style.label("Инкубатор",.94f,false)).width(550).left().padBottom(7).row();
+        inc.add(named("odds","Новый вид: "+String.format(Locale.ROOT,"%.1f",100.0*(pool.size()-owned)/pool.size())+"%\nДубликат: "+String.format(Locale.ROOT,"%.1f",100.0*owned/pool.size())+"% (+10 биомассы).",.66f,false)).width(550).padBottom(8).row();
+        StringBuilder items=new StringBuilder();
+        for(var t:pool){if(items.length()>0)items.append(", ");items.append(t.title());}
+        inc.add(named("pool","Равные шансы: "+items,.60f,true)).width(550).padBottom(8).row();
+        if(confirmHatch){
+            inc.add(compact("confirm-hatch","Подтвердить: 80 золота",true,()->{
+                try{var hatch=profiles.incubate(p.revision());developmentMessage=hatch.duplicate()?hatch.type().title()+": дубликат, +"+hatch.creditedBiomass()+" биомассы":hatch.type().title()+": новый вид открыт!";}catch(ProfileService.SaveFailure e){developmentMessage=e.getMessage();}
+                confirmHatch=false;dirty=true;
+            })).width(490).height(88).padBottom(8).row();
+            inc.add(compact("cancel-hatch","Отмена",false,()->{confirmHatch=false;dirty=true;})).width(300).height(84).left().row();
+        }else if(p.wallet().gold()>=DevelopmentRules.INCUBATOR_COST)inc.add(compact("hatch","Вывести за 80 золота",true,()->{confirmHatch=true;dirty=true;})).width(490).height(94).left().row();
+        else inc.add(named("hatchPrice","Нужно 80 золота.",.67f,true)).width(550).row();
+        elixir.add(style.label("Эликсир маны",.94f,false)).width(550).left().padBottom(7).row();
+        elixir.add(named("elixir-stock","Запас: "+p.meta().elixirCount()+" / 3\n+20 стартовой маны в одном бою.",.69f,false)).width(550).padBottom(8).row();
+        if(!DevelopmentRules.elixir(p))elixir.add(named("elixir-lock","Откроется с уровня 4.",.67f,true)).width(550).row();
+        else if(p.wallet().biomass()>=10&&p.meta().elixirCount()<3)elixir.add(compact("craft","Создать за 10 биомассы",true,()->perform(()->profiles.craftElixir(p.revision()),"Эликсир готов. Выберите его на карте перед боем."))).width(500).height(94).left().row();
+        else elixir.add(named("craftPrice",p.meta().elixirCount()>=3?"Запас заполнен.":"Нужно 10 биомассы.",.67f,true)).width(550).row();
+        panel.add(inc).top().padRight(25);panel.add(elixir).top();root.add(panel).width(1160).expand().top().row();
+        if(!developmentMessage.isEmpty())root.add(named("developmentMessage",developmentMessage,.68f,false)).width(1160).left().padTop(10);
     }
     private void heading(Table root, String title) {
         root.add(style.label(title, 1.18f, false)).padBottom(30).row();

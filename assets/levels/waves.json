@@ -102,6 +102,294 @@
         }
       ],
       "manaReward": 0
+    },
+    {
+      "id": "two_turns_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 45
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "two_turns_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 42
+        },
+        {
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 25
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "two_turns_3",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 36
+        },
+        {
+          "enemyId": "fast",
+          "count": 4,
+          "startTick": 253,
+          "intervalTicks": 22
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "hill_roots_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 40
+        },
+        {
+          "enemyId": "fast",
+          "count": 2,
+          "startTick": 201,
+          "intervalTicks": 30
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "hill_roots_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 40
+        },
+        {
+          "enemyId": "heavy",
+          "count": 2,
+          "startTick": 201,
+          "intervalTicks": 55
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "hill_roots_3",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 25
+        },
+        {
+          "enemyId": "heavy",
+          "count": 2,
+          "startTick": 176,
+          "intervalTicks": 50
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "hill_roots_4",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 211,
+          "intervalTicks": 48
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "stone_stream_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 35
+        },
+        {
+          "enemyId": "fast",
+          "count": 2,
+          "startTick": 246,
+          "intervalTicks": 30
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "stone_stream_2",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22
+        },
+        {
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 155,
+          "intervalTicks": 50
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "stone_stream_3",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30
+        },
+        {
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 48
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "stone_stream_4",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 20
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 141,
+          "intervalTicks": 45
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "twilight_garden_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 32
+        },
+        {
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 225,
+          "intervalTicks": 25
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30
+        },
+        {
+          "enemyId": "specialist",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 42
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_3",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 42
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_4",
+      "groups": [
+        {
+          "enemyId": "heavy",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 42
+        },
+        {
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 169,
+          "intervalTicks": 35
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_5",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 35
+        },
+        {
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 261,
+          "intervalTicks": 35
+        }
+      ],
+      "manaReward": 0
     }
   ]
 }

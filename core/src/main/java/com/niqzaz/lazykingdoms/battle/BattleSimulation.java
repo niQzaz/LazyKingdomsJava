@@ -26,6 +26,7 @@ public final class BattleSimulation {
     private final List<Integer> manaRewards;
     private final Synergies synergies;
     private final Random rng;
+    private final Map<DefenderType,Integer> ranks;
     private final List<Enemy> enemies=new ArrayList<>();
     private final List<Shot> shots=new ArrayList<>();
     private final List<Pulse> pulses=new ArrayList<>();
@@ -36,11 +37,17 @@ public final class BattleSimulation {
     private long nextId=1;
     private double accumulator,healMeter;
     public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed) {
+        this(board,heart,waves,synergies,seed,Map.of());
+    }
+    public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks) {
+        this.ranks=Map.copyOf(ranks);
+        for(var e:ranks.entrySet())if(e.getKey().flower()||e.getValue()<1||e.getValue()>10)throw new IllegalArgumentException("Invalid battle ranks");
         if(heart<1||waves.isEmpty()) throw new IllegalArgumentException("Invalid battle");
         this.board=Objects.requireNonNull(board);this.heart=heart;maxHeart=heart;this.synergies=Objects.requireNonNull(synergies);rng=new Random(seed);
         this.waves=waves.stream().map(WaveCatalog.Wave::schedule).toList();
         manaRewards=waves.stream().map(WaveCatalog.Wave::manaReward).toList();
     }
+    public double damage(DefenderType type){return DevelopmentRules.damage(type,ranks.getOrDefault(type,1));}
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
         if(wave>=waves.size()||!board.beginWave()) return false;
@@ -95,7 +102,8 @@ public final class BattleSimulation {
             var pos=board.grid().positionAt(target.distance);
             shots.add(new Shot(x,y,pos.col(),pos.row(),u.type(),6));
             var link=links.get(u.id());var rule=link==null?null:link.rule();
-            double damage=u.type().damage();
+            double baseDamage=damage(u.type());
+            double damage=baseDamage;
             if(rule!=null&&rule.effect()==Effect.CRITICAL&&rng.nextDouble()<rule.params().chance()){
                 damage*=rule.params().multiplier();pulse(Effect.CRITICAL,pos.col(),pos.row());
             }
@@ -103,7 +111,7 @@ public final class BattleSimulation {
             if(rule!=null)switch(rule.effect()){
                 case IGNITE -> {
                     if(target.hp>0){
-                        double strength=u.type().damage()*rule.params().ratio()/TICKS_PER_SECOND;
+                        double strength=baseDamage*rule.params().ratio()/TICKS_PER_SECOND;
                         int duration=target.type==EnemyType.SPECIALIST?Math.max(1,rule.params().durationTicks()/2):rule.params().durationTicks();
                         target.burnDamage=target.burnTicks>0?Math.max(strength,target.burnDamage):strength;
                         target.burnTicks=duration;pulse(Effect.IGNITE,pos.col(),pos.row());
@@ -115,7 +123,7 @@ public final class BattleSimulation {
                         .limit(rule.effect()==Effect.CHAIN?rule.params().maxTargets():MAX_ACTIVE).toList();
                     if(!secondary.isEmpty())pulse(rule.effect(),pos.col(),pos.row());
                     for(var e:secondary){
-                        hit(e,(rule.effect()==Effect.CHAIN?u.type().damage():damage)*rule.params().ratio());
+                        hit(e,(rule.effect()==Effect.CHAIN?baseDamage:damage)*rule.params().ratio());
                         var p=board.grid().positionAt(e.distance);shots.add(new Shot(pos.col(),pos.row(),p.col(),p.row(),u.type(),6));
                     }
                 }

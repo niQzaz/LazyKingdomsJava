@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "stone_stream",
+  "regionId": "first_garden",
+  "width": 8,
+  "height": 4,
+  "route": [
+    {
+      "col": 0,
+      "row": 2
+    },
+    {
+      "col": 1,
+      "row": 2
+    },
+    {
+      "col": 2,
+      "row": 2
+    },
+    {
+      "col": 3,
+      "row": 2
+    },
+    {
+      "col": 3,
+      "row": 1
+    },
+    {
+      "col": 4,
+      "row": 1
+    },
+    {
+      "col": 4,
+      "row": 2
+    },
+    {
+      "col": 5,
+      "row": 2
+    },
+    {
+      "col": 6,
+      "row": 2
+    },
+    {
+      "col": 7,
+      "row": 2
+    }
+  ],
+  "blocked": [
+    {
+      "col": 0,
+      "row": 0
+    },
+    {
+      "col": 7,
+      "row": 0
+    }
+  ],
+  "startingMana": 140,
+  "heartHP": 20,
+  "waveIds": [
+    "stone_stream_1",
+    "stone_stream_2",
+    "stone_stream_3",
+    "stone_stream_4"
+  ],
+  "unlockIds": [
+    "dark_slime",
+    "fire_flower",
+    "twilight_garden"
+  ]
+}

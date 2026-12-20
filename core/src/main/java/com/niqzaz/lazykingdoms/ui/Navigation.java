@@ -2,12 +2,15 @@ package com.niqzaz.lazykingdoms.ui;
 
 /** Pure Java routes. No platform input, rendering, or persistence. */
 public final class Navigation {
-    public enum Destination { HOME, LEVEL_PREVIEW, SETTINGS, EXIT_CONFIRM }
+    public enum Destination { HOME, LEVEL_PREVIEW, MAP, COLLECTION, WORKSHOP, SETTINGS, EXIT_CONFIRM }
     private Destination destination = Destination.HOME;
     public Destination destination() { return destination; }
     public void start() {
         if (destination == Destination.HOME) destination = Destination.LEVEL_PREVIEW;
     }
+    public void map(){destination=Destination.MAP;}
+    public void collection(){destination=Destination.COLLECTION;}
+    public void workshop(){destination=Destination.WORKSHOP;}
     public void settings() {
         if (destination == Destination.HOME) destination = Destination.SETTINGS;
     }

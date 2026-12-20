@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.niqzaz.lazykingdoms.screens.FoundationScreen;
 import com.niqzaz.lazykingdoms.screens.PreparationScreen;
 import com.niqzaz.lazykingdoms.content.LevelLayout;
+import com.niqzaz.lazykingdoms.content.CampaignLevel;
 import com.niqzaz.lazykingdoms.profile.*;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
 import java.nio.file.Path;
@@ -23,6 +24,8 @@ public final class LazyKingdomsGame extends Game {
     private boolean legacyLargeText;
     private enum Target { HOME, PREPARATION, SYNERGY_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
+    private CampaignLevel selectedLevel;
+    private boolean selectedElixir;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
     public LazyKingdomsGame(Path testDirectory){this.testDirectory=testDirectory;}
@@ -37,7 +40,7 @@ public final class LazyKingdomsGame extends Game {
         setScreen(homeScreen());
     }
     private FoundationScreen homeScreen(){
-        return new FoundationScreen(menuStyle,profiles,loaded,()->pending=Target.PREPARATION,()->pending=Target.SYNERGY_TEST,
+        return new FoundationScreen(menuStyle,profiles,loaded,(level,elixir)->{selectedLevel=level;selectedElixir=elixir;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,
                 ()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
     }
     @Override public void render(){
@@ -50,8 +53,8 @@ public final class LazyKingdomsGame extends Game {
                     loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());next=homeScreen();
                 }else{
                     boolean lab=target==Target.SYNERGY_TEST;
-                    var level=LevelLayout.parse(Gdx.files.internal(lab?"levels/synergy_garden.json":"levels/quiet_path.json").readString("UTF-8"));
-                    Profile.Run run=lab?null:profiles.beginCampaign(level.id());
+                    var level=LevelLayout.parse(Gdx.files.internal(lab?"levels/synergy_garden.json":"levels/"+selectedLevel.id+".json").readString("UTF-8"));
+                    Profile.Run run=lab?null:profiles.beginCampaign(level.id(),selectedElixir);
                     profiles.clearNotice();
                     next=new PreparationScreen(menuStyle,()->pending=Target.HOME,level,profiles,run);
                 }
