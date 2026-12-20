@@ -28,3 +28,5 @@ LK-01: wrapper, compile/test, desktop GL/touch/resize smoke, debug APK — PASS 
 
 ### LK-02 — подготовка (20.12.2026)
 LK-01 accepted by owner after APK. LK-02 model/route/UI coded; 28 local JVM tests PASS; CI and owner device QA pending. No merge; no actual waves until LK-03.
+
+- Final LK-02 code 807f3a2…: CI 50615739501 green; compile/tests 28/28, desktop GL/input/resize, debug APK. Android device and owner acceptance pending; LK-03 not started.
