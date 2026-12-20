@@ -90,3 +90,6 @@ adb logcat
 Desktop: startup, resize, переходы, 3 волны, победа/поражение, повтор, меню, отсутствие ошибок. Android: реальный телефон, разные пропорции, вырезы, touch, кириллица, airplane mode, pause/resume, audio toggle, kill/relaunch, сохранение, memory/FPS (цель 60, минимум 30 на целевом устройстве после проверки). Сценарий полной кампании, Endless, испытание seed, Legacy, офлайн-награда. Измерения FPS/памяти записать, не обещать до замеров.
 ## Exit criteria
 Нет критических дефектов/потери данных/крашей, все P0 доступны, прохождение с чистым сейвом. APK/AAB, 16KB и ABI — RELEASE. Независимый ручной контроль владельцем.
+
+### LK-05 local QA
+ProfilePersistenceTest: 19 JVM tests PASS; fresh profile, canonical roundtrip including signed long seed, v0 fixture migration, legacy settings, first/repeat/duplicate/stale settlement, loss/abandon/cold start, bounds/overflow, corrupt/missing primary, invalid checksum, unsupported schema, both corrupt/reset, stale temp, revision conflict, injected failures before/after replace. Actual desktop end-to-end and APK pending CI; Android runtime pending owner. Backup may roll back latest transaction; no anti-cheat guarantee.

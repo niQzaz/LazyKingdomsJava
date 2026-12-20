@@ -7,8 +7,9 @@
 | LK-01 | ACCEPTED | CI 50613364456 green; 20.12.2026 владелец проверил APK и подтвердил «Всё работает». Детальная матрица устройств не заявлена. |
 | LK-02 | ACCEPTED | Поле, путь, размещение/пересадка/возврат; 28/28 JVM и desktop GL smoke PASS, Android APK собран. QA владельцем подтверждена. |
 | LK-03 | VERIFIED | Боевой цикл, новая политика пересадки; 34/34 CI JVM, desktop GL и APK PASS; владелец разрешил перейти дальше; детальная Android QA не заявлена. |
-| LK-04 | IN_PROGRESS | Шесть пар, ауры и тестовый сад; 43/43 CI JVM, desktop GL, APK PASS; устройство владельца ожидается. |
-| LK-05–LK-13 | PLANNED | Нет подтверждённой реализации |
+| LK-04 | VERIFIED | Шесть пар, ауры и тестовый сад; 43/43 CI JVM, desktop GL, APK PASS; владелец разрешил продолжить. Детальная Android QA не заявлена. |
+| LK-05 | IN_PROGRESS | Профиль v1, кошелёк, транзакции наград, recovery UI; 19 новых local JVM tests PASS, CI/устройство ожидаются. |
+| LK-06–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
 В этой инициализации не выполнялись Gradle, JUnit, Desktop/Android запуск, APK/AAB, тесты производительности. Наличие исходников не равно успешной сборке. Простейший экран — демонстрация жизненного цикла, не игровая механика.
@@ -70,3 +71,6 @@
 - APK [artifact 17373863078](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50645676903/artifacts/17373863078), 4,186,544 bytes, SHA256 `7cc66eea8063075254642c8b9bd44f08bd6a32c1a05658475c4b38ca681bf775`. Package com.niqzaz.lazykingdoms, 0.5.0-dev/code4, minSDK26/target36, v2 signature/zipalign PASS; ephemeral debug key, no release signing.
 - Fixture pairs tested: (slime coordinates, flower coordinates; zero-based col,row) fire (0,0)/(1,0); water (4,1)/(5,1); electric (5,3)/(6,3); dark (0,3)/(1,3); nature (6,0)/(5,0); light (3,0)/(2,0). Authored lab 500 mana, spent415, seed42, no permanent grant. This is a temporary visible diagnostic menu in dev, not a shipping mode; remove/gate in final release.
 - Manual device QA pending: inspect preview while holding cell, incompatibility message, diagonals, all pairs, pause/background, exit and retry, safe landscape. No production balance, save or reward persistence yet. LK-04 IN_PROGRESS until owner acceptance. Next LK-05 profile/storage, wallet, receipts and gold-vein bonus settlement. No merge.
+
+## LK-05 — 0.6.0-dev
+Владелец разрешил переход после LK-04. Ветка feature/lk-05-profile от LK-04 bc05b678…; main и Unity не меняются. Immutable Profile/Wallet, отдельная SaveRepository с валидацией, checksum, temp/backup, ревизией, восстановлением и подтверждением сброса только при повреждении. Стабильный токен seeded campaign run сохраняется до входа, settlement атомарно обновляет кошелёк/прогресс/receipt, последний receipt повторно не оплачивается, stale token отклонён. Первое прохождение +80, повтор +20, loss/abandon 0, lab изолирован. Первый unlock Вода/Цветок молнии. Actual old UI Preferences migrated; v0 JSON migration synthetic fixture only. Биомасса и семена сохраняются; расход и дальнейшие источники LK-06/08. В бою мана не сохраняется; при холодном старте бой отменяется. 19/19 новых локальных JVM тестов; CI и устройство ожидаются.

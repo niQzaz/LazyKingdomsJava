@@ -9,42 +9,61 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.niqzaz.lazykingdoms.screens.FoundationScreen;
 import com.niqzaz.lazykingdoms.screens.PreparationScreen;
 import com.niqzaz.lazykingdoms.content.LevelLayout;
+import com.niqzaz.lazykingdoms.profile.*;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
+import java.nio.file.Path;
 
-/** Owns shared resources. The battle domain starts at LK-02. */
+/** Owns assets and the single profile command service; transitions are deferred to the render thread. */
 public final class LazyKingdomsGame extends Game {
     private AssetManager assets;
     private MenuStyle menuStyle;
-    private enum Target { HOME, PREPARATION, SYNERGY_TEST }
+    private ProfileService profiles;
+    private SaveRepository.Loaded loaded;
+    private final Path testDirectory;
+    private boolean legacyLargeText;
+    private enum Target { HOME, PREPARATION, SYNERGY_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
+    public LazyKingdomsGame(){this(null);}
+    /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
+    public LazyKingdomsGame(Path testDirectory){this.testDirectory=testDirectory;}
     @Override public void create() {
-        assets = new AssetManager();
-        assets.load("ui/nunito.fnt", BitmapFont.class);
-        assets.finishLoading();
-        BitmapFont font = assets.get("ui/nunito.fnt", BitmapFont.class);
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        menuStyle = new MenuStyle(font);
-        setScreen(new FoundationScreen(menuStyle, () -> pending=Target.PREPARATION, () -> pending=Target.SYNERGY_TEST));
+        assets=new AssetManager();assets.load("ui/nunito.fnt",BitmapFont.class);assets.finishLoading();
+        BitmapFont font=assets.get("ui/nunito.fnt",BitmapFont.class);
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);
+        menuStyle=new MenuStyle(font);
+        legacyLargeText=Gdx.app.getPreferences("lazykingdoms-ui").getBoolean("largeText",false);
+        Path path=testDirectory==null?Gdx.files.local("lazykingdoms-profile").file().toPath():testDirectory;
+        profiles=new ProfileService(new SaveRepository(path));loaded=profiles.open(legacyLargeText,false);
+        setScreen(homeScreen());
     }
-    @Override public void render() {
-        if (pending != null) {
-            Target target=pending; pending=null;
-            Screen old=getScreen();
-            Screen next=target==Target.HOME
-                    ?new FoundationScreen(menuStyle, () -> pending=Target.PREPARATION, () -> pending=Target.SYNERGY_TEST)
-                    :new PreparationScreen(menuStyle, () -> pending=Target.HOME,
-                            LevelLayout.parse(Gdx.files.internal(target==Target.SYNERGY_TEST?"levels/synergy_garden.json":"levels/quiet_path.json").readString("UTF-8")));
-            setScreen(next);
-            if (old!=null) old.dispose();
+    private FoundationScreen homeScreen(){
+        return new FoundationScreen(menuStyle,profiles,loaded,()->pending=Target.PREPARATION,()->pending=Target.SYNERGY_TEST,
+                ()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
+    }
+    @Override public void render(){
+        if(pending!=null){
+            Target target=pending;pending=null;Screen old=getScreen();Screen next=null;
+            try{
+                if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
+                    loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);next=homeScreen();
+                }else if(target==Target.HOME){
+                    loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());next=homeScreen();
+                }else{
+                    boolean lab=target==Target.SYNERGY_TEST;
+                    var level=LevelLayout.parse(Gdx.files.internal(lab?"levels/synergy_garden.json":"levels/quiet_path.json").readString("UTF-8"));
+                    Profile.Run run=lab?null:profiles.beginCampaign(level.id());
+                    profiles.clearNotice();
+                    next=new PreparationScreen(menuStyle,()->pending=Target.HOME,level,profiles,run);
+                }
+            }catch(ProfileService.SaveFailure e){
+                if(old instanceof FoundationScreen menu)menu.showError(e.getMessage());else throw e;
+            }
+            if(next!=null){setScreen(next);if(old!=null)old.dispose();}
         }
         super.render();
     }
-    @Override public void dispose() {
-        if (getScreen() != null) {
-            getScreen().hide();
-            getScreen().dispose();
-        }
-        if (menuStyle != null) menuStyle.dispose();
-        if (assets != null) assets.dispose();
+    @Override public void dispose(){
+        if(getScreen()!=null){getScreen().hide();getScreen().dispose();}
+        if(menuStyle!=null)menuStyle.dispose();if(assets!=null)assets.dispose();
     }
 }

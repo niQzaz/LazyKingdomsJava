@@ -4,7 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.Preferences;
+import com.niqzaz.lazykingdoms.profile.ProfileService;
+import com.niqzaz.lazykingdoms.profile.SaveRepository;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -25,7 +26,11 @@ public final class FoundationScreen extends ScreenAdapter {
     private final Stage stage = new Stage(viewport);
     private final Navigation navigation = new Navigation();
     private final MenuStyle style;
-    private final Preferences preferences;
+    private final ProfileService profiles;
+    private final SaveRepository.Loaded loaded;
+    private final Runnable retryLoad,resetProfile;
+    private boolean resetConfirm;
+    private String error="";
     private final Runnable openPreparation,openSynergyTest;
     private final InputMultiplexer input;
     private Navigation.Destination displayed;
@@ -33,15 +38,17 @@ public final class FoundationScreen extends ScreenAdapter {
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style, Runnable openPreparation,Runnable openSynergyTest) {
+    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,Runnable openPreparation,Runnable openSynergyTest,Runnable retryLoad,Runnable resetProfile) {
         this.style = style;
         this.openPreparation = openPreparation;this.openSynergyTest=openSynergyTest;
-        preferences = Gdx.app.getPreferences("lazykingdoms-ui");
-        largeText = preferences.getBoolean("largeText", false);
+        this.profiles=profiles;this.loaded=loaded;this.retryLoad=retryLoad;this.resetProfile=resetProfile;
+        largeText=loaded.ready()&&profiles.snapshot().largeText();
         input = new InputMultiplexer(new InputAdapter() {
             @Override public boolean keyDown(int keycode) {
                 if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
-                    navigation.back();
+                    if(!loaded.ready()){
+                        if(resetConfirm){resetConfirm=false;dirty=true;}else Gdx.app.exit();
+                    }else{error="";navigation.back();}
                     return true;
                 }
                 return false;
@@ -80,6 +87,7 @@ public final class FoundationScreen extends ScreenAdapter {
         viewport.apply(true);
     }
 
+    public void showError(String message){error=message;dirty=true;}
     private void rebuild() {
         displayed = navigation.destination();
         dirty = false;
@@ -88,26 +96,50 @@ public final class FoundationScreen extends ScreenAdapter {
         root.setFillParent(true);
         root.pad(36);
         stage.addActor(root);
+        if(!loaded.ready()){
+            heading(root,resetConfirm?"Создать новый профиль?":"Сохранение недоступно");
+            Label reason=body(resetConfirm?"Старый прогресс не будет загружен. Исходные файлы останутся в папке восстановления.":loaded.notice());
+            reason.setName("recoveryReason");root.add(reason).width(900).padBottom(24).row();
+            if(resetConfirm){
+                root.add(action("Создать новый",true,resetProfile)).width(580).height(112).padBottom(16).row();
+                root.add(action("Отмена",false,()->{resetConfirm=false;dirty=true;})).width(580).height(112);
+            }else{
+                root.add(action("Повторить",true,retryLoad)).width(580).height(112).padBottom(16).row();
+                if(loaded.status()==SaveRepository.LoadStatus.CORRUPT)
+                    root.add(action("Новый профиль",false,()->{resetConfirm=true;dirty=true;})).width(580).height(112).padBottom(16).row();
+                root.add(action("Выйти",false,()->Gdx.app.exit())).width(580).height(112);
+            }
+            return;
+        }
         switch (displayed) {
             case HOME -> {
                 Table content = new Table();
-                Label title = style.label("LazyKingdoms", 1.48f, false);
-                content.add(title).left().padBottom(14).row();
-                Label intro = body("Вырастите свой сад защитников.");
-                content.add(intro).width(850).left().padBottom(42).row();
-                content.add(action("Начать", true, () -> { navigation.start(); openPreparation.run(); })).width(456).height(132).left().padBottom(18).row();
-                content.add(action("Тест синергий", false, openSynergyTest)).width(456).height(112).left().padBottom(18).row();
-                content.add(action("Настройки", false, navigation::settings)).width(456).height(112).left();
+                var p=profiles.snapshot();var wallet=p.wallet();
+                Label title=style.label("LazyKingdoms",1.25f,false);
+                content.add(title).left().padBottom(8).row();
+                Label funds=style.label("Золото: "+wallet.gold()+"   Биомасса: "+wallet.biomass()+"   Семена: "+wallet.wisdomSeeds(),.70f,false);
+                funds.setName("wallet");funds.setWrap(true);content.add(funds).width(1060).left().padBottom(6).row();
+                Label progress=body("Пройдено уровней: "+p.progress().clearedLevelIds().size()+"   Открыто видов: "+p.progress().unlocked().size());
+                progress.setName("progress");content.add(progress).width(1060).left().padBottom(14).row();
+                String message=!error.isEmpty()?error:profiles.notice();
+                if(!message.isEmpty()){
+                    Label note=style.label(message,.58f,false);note.setName("notice");note.setWrap(true);
+                    content.add(note).width(1060).left().padBottom(10).row();
+                }
+                content.add(action("Начать",true,openPreparation)).width(456).height(104).left().padBottom(12).row();
+                content.add(action("Тест синергий",false,openSynergyTest)).width(456).height(104).left().padBottom(12).row();
+                content.add(action("Настройки",false,()->{error="";navigation.settings();})).width(456).height(104).left();
                 root.add(content).expand().center();
             }
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
                 heading(root, "Настройки");
                 root.add(body("Увеличивает пояснения в меню.")).width(880).padBottom(26).row();
+                if(!error.isEmpty())root.add(body(error)).width(880).padBottom(12).row();
                 root.add(action(largeText ? "Крупный текст: вкл." : "Крупный текст: выкл.", true, () -> {
-                    largeText = !largeText;
-                    preferences.putBoolean("largeText", largeText).flush();
-                    dirty = true;
+                    try{profiles.setLargeText(!largeText);largeText=profiles.snapshot().largeText();error="";}
+                    catch(ProfileService.SaveFailure e){error=e.getMessage();}
+                    dirty=true;
                 })).width(650).height(132).padBottom(20).row();
                 root.add(action("Назад", false, navigation::back)).width(456).height(132);
             }

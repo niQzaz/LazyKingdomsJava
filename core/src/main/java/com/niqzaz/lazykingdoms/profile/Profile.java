@@ -1,0 +1,94 @@
+package com.niqzaz.lazykingdoms.profile;
+
+import com.niqzaz.lazykingdoms.content.DefenderType;
+import java.util.*;
+import static com.niqzaz.lazykingdoms.content.DefenderType.*;
+
+/** Immutable, versioned save state. Only ProfileService creates game revisions. */
+public record Profile(String profileId,long revision,long epoch,long nextRunSeq,Run activeRun,
+                      Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,Meta meta) {
+    public static final int SCHEMA_VERSION=1;
+    public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE }
+    public enum Status { VICTORY, DEFEAT, ABANDONED }
+    public record Run(long runSeq,Mode mode,String levelId,long seed,long epoch,boolean consumableUsed) {
+        public Run {
+            if(runSeq<1||epoch<0||mode==null||!validId(levelId))throw new IllegalArgumentException("Invalid run");
+        }
+    }
+    public record Receipt(Run run,Status status,Wallet credited,Wallet overflow,boolean firstClear,
+                          Set<DefenderType> newlyUnlocked,int goldVein) {
+        public Receipt {
+            Objects.requireNonNull(run);Objects.requireNonNull(status);Objects.requireNonNull(credited);Objects.requireNonNull(overflow);
+            newlyUnlocked=Set.copyOf(newlyUnlocked);
+            if(goldVein<0||goldVein>50||status!=Status.VICTORY&&
+                    (!credited.equals(Wallet.ZERO)||!overflow.equals(Wallet.ZERO)||firstClear||!newlyUnlocked.isEmpty()||goldVein!=0))
+                throw new IllegalArgumentException("Invalid receipt");
+        }
+    }
+    public record Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds) {
+        public Progress {
+            unlocked=Set.copyOf(unlocked);slimeLevels=Map.copyOf(slimeLevels);clearedLevelIds=ids(clearedLevelIds,256);
+            if(!unlocked.containsAll(Set.of(FIRE_SLIME,NATURE_FLOWER))||
+                    !slimeLevels.keySet().equals(unlocked.stream().filter(t->!t.flower()).collect(java.util.stream.Collectors.toSet()))||
+                    slimeLevels.values().stream().anyMatch(v->v<1||v>10))throw new IllegalArgumentException("Invalid unlocked/rank set");
+            if(clearedLevelIds.contains("quiet_path")&&!unlocked.containsAll(Set.of(WATER_SLIME,ELECTRIC_FLOWER)))
+                throw new IllegalArgumentException("First-clear unlocks missing");
+        }
+        public static Progress initial(){return new Progress(Set.of(FIRE_SLIME,NATURE_FLOWER),Map.of(FIRE_SLIME,1),Set.of());}
+        Progress clear(String level,Set<DefenderType> award){
+            var next=EnumSet.copyOf(unlocked);next.addAll(award);
+            var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
+            for(var t:next)if(!t.flower())levels.putIfAbsent(t,1);
+            var cleared=new HashSet<>(clearedLevelIds);cleared.add(level);
+            return new Progress(next,levels,cleared);
+        }
+    }
+    /** Reserved versioned data for subsequent milestones; no unlock/idle/legacy actions in LK-05. */
+    public record Meta(Map<String,Integer> bestEndless,Map<String,Integer> challengeBest,Map<String,Integer> legacyRanks,
+                       Set<String> artifactUnlocks,Set<String> tutorialFlags,int elixirCount,long incubatorCounter,
+                       long lastIdleHighWater,Long backgroundIntervalStart,int backgroundRateSnapshot,long pendingIdleGold,long idleRemainder) {
+        public Meta {
+            bestEndless=boundedMap(bestEndless,256,1000);challengeBest=boundedMap(challengeBest,256,1_000_000);
+            legacyRanks=boundedMap(legacyRanks,3,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
+            if(elixirCount<0||elixirCount>3||incubatorCounter<0||lastIdleHighWater<0||
+                    (backgroundIntervalStart!=null&&(backgroundIntervalStart<0||backgroundRateSnapshot<=0))||
+                    (backgroundIntervalStart==null&&backgroundRateSnapshot!=0)||backgroundRateSnapshot<0||backgroundRateSnapshot>100_000||
+                    pendingIdleGold<0||pendingIdleGold>1000||idleRemainder<0||idleRemainder>=3_600_000)
+                throw new IllegalArgumentException("Invalid meta state");
+        }
+        public static Meta initial(){return new Meta(Map.of(),Map.of(),Map.of(),Set.of(),Set.of(),0,0,0,null,0,0,0);}
+    }
+    public Profile {
+        try{if(!UUID.fromString(profileId).toString().equals(profileId))throw new IllegalArgumentException("Invalid profile ID");}
+        catch(RuntimeException e){throw new IllegalArgumentException("Invalid profile ID",e);}
+        Objects.requireNonNull(wallet);Objects.requireNonNull(progress);Objects.requireNonNull(meta);
+        long settled=lastSettlement==null?0:lastSettlement.run.runSeq;
+        if(revision<0||epoch<0||nextRunSeq<1||settled>=nextRunSeq||
+                (lastSettlement!=null&&lastSettlement.run.epoch>epoch)||
+                (activeRun!=null&&(activeRun.epoch!=epoch||activeRun.runSeq!=nextRunSeq-1||activeRun.runSeq<=settled))||
+                (activeRun==null&&settled!=nextRunSeq-1))
+            throw new IllegalArgumentException("Inconsistent run/revision state");
+    }
+    public static Profile fresh(boolean largeText){
+        return new Profile(UUID.randomUUID().toString(),0,0,1,null,null,new Wallet(150,0,0),Progress.initial(),largeText,Meta.initial());
+    }
+    public long lastSettledRunSeq(){return lastSettlement==null?0:lastSettlement.run.runSeq;}
+    Profile start(Run run){return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,meta);}
+    Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress){
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,meta);
+    }
+    Profile settings(boolean value){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,value,meta);}
+    Profile migrated(){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,meta);}
+    private static boolean validId(String s){return s!=null&&s.matches("[a-z][a-z0-9_]{0,63}");}
+    private static Set<String> ids(Set<String> values,int cap){
+        var result=Set.copyOf(values);
+        if(result.size()>cap||result.stream().anyMatch(v->!validId(v)))throw new IllegalArgumentException("Invalid ID set");
+        return result;
+    }
+    private static Map<String,Integer> boundedMap(Map<String,Integer> values,int cap,int max){
+        var result=Map.copyOf(values);
+        if(result.size()>cap||result.entrySet().stream().anyMatch(e->!validId(e.getKey())||e.getValue()<0||e.getValue()>max))
+            throw new IllegalArgumentException("Invalid record map");
+        return result;
+    }
+}

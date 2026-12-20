@@ -12,13 +12,26 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.niqzaz.lazykingdoms.LazyKingdomsGame;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
 
 /** Opt-in GL + input smoke, separate from normal play; fails on any wrong visible state. */
 final class FoundationSmoke extends ApplicationAdapter {
-    private final LazyKingdomsGame game=new LazyKingdomsGame();
+    private LazyKingdomsGame game;
+    private Path saveDir;
     private int step;
     private long waitStart;
-    @Override public void create(){game.create();}
+    @Override public void create(){
+        try{saveDir=Files.createTempDirectory("lk05-smoke-");}
+        catch(IOException e){throw new IllegalStateException(e);}
+        game=new LazyKingdomsGame(saveDir);game.create();
+    }
+    private void restart(){game.dispose();game=new LazyKingdomsGame(saveDir);game.create();game.resize(Gdx.graphics.getWidth(),Gdx.graphics.getHeight());}
+    private void corrupt(String file){
+        try{Files.writeString(saveDir.resolve(file),"{broken");}
+        catch(IOException e){throw new IllegalStateException(e);}
+    }
     @Override public void resize(int w,int h){game.resize(w,h);}
     @Override public void pause(){game.pause();}
     @Override public void resume(){game.resume();}
@@ -26,7 +39,7 @@ final class FoundationSmoke extends ApplicationAdapter {
     @Override public void render(){
         game.render();
         switch(step++){
-            case 0 -> {shot("home");click("Начать");}
+            case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");click("Начать");}
             case 1 -> {mana(140);shot("board-empty");click("fire");}
             case 2 -> {shot("selection");cell(0,1);}
             case 3 -> {mana(140);text("feedback","На дороге");cell(2,0);}
@@ -65,9 +78,9 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 36 -> {if(!awaitActor("start"))step--;else {mana(90);click("fire");}}
             case 37 -> cell(5,3);
             case 38 -> click("start");
-            case 39 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");shot("result");click("retry");}}
-            case 40 -> {mana(140);shot("retry");click("back");}
-            case 41 -> {require("Начать");click("Настройки");}
+            case 39 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +80");text("feedback","Всего: 230");shot("result");click("retry");}}
+            case 40 -> {mana(140);require("nextRecipe");shot("retry");click("back");}
+            case 41 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-unlocked");require("Начать");click("Настройки");}
             case 42 -> {shot("settings-resized");click(toggleName());}
             case 43 -> click(toggleName());
             case 44 -> back();
@@ -114,9 +127,35 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 82 -> {if(!awaitActor("start"))step--;else {shot("lab-wave-two");click("start");}}
             case 83 -> {if(!awaitActor("start"))step--;else {shot("lab-wave-three");click("start");}}
             case 84 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Лечение 1");text("mana","Сердце: 13");shot("lab-result");click("exit");}}
-            case 85 -> {
-                require("Начать");
-                Gdx.app.log("LK-04","Smoke PASS: LK-03 regression; six recipes placed and previewed; all three test-garden waves won; six effects observed in result; pause and exit");
+            case 85 -> {text("wallet","Золото: 230");click("Начать");}
+            case 86 -> {mana(140);click("fire");}
+            case 87 -> cell(2,0);
+            case 88 -> click("fire");
+            case 89 -> cell(3,3);
+            case 90 -> click("fire");
+            case 91 -> cell(6,1);
+            case 92 -> click("start");
+            case 93 -> {click("speed");waitStart=System.nanoTime();}
+            case 94 -> {if(!awaitActor("start"))step--;else click("start");}
+            case 95 -> {if(!awaitActor("start"))step--;else click("fire");}
+            case 96 -> cell(5,3);
+            case 97 -> click("start");
+            case 98 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");click("exit");}}
+            case 99 -> {text("wallet","Золото: 250");restart();}
+            case 100 -> {text("wallet","Золото: 250");text("progress","Открыто видов: 4");shot("cold-restart");click("Начать");}
+            case 101 -> click("fire");
+            case 102 -> cell(2,0);
+            case 103 -> click("start");
+            case 104 -> {require("remaining");restart();}
+            case 105 -> {text("wallet","Золото: 250");text("notice","Незавершённый бой");shot("abandoned-restart");corrupt("profile.json");restart();}
+            case 106 -> {text("wallet","Золото: 250");text("notice","резервная");shot("backup-restored");corrupt("profile.json");corrupt("profile.bak");restart();}
+            case 107 -> {require("Новый профиль");text("recoveryReason","повреждено");shot("corrupt-blocked");click("Новый профиль");}
+            case 108 -> {require("Создать новый");shot("reset-confirm");click("Отмена");}
+            case 109 -> click("Новый профиль");
+            case 110 -> click("Создать новый");
+            case 111 -> {
+                text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("reset-complete");
+                Gdx.app.log("LK-05","Smoke PASS: campaign first/repeat 80/20, unlocks, six-pair lab isolation, cold restart, abandoned run, verified backup and confirmed reset; LK-04 regression");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
@@ -166,7 +205,7 @@ final class FoundationSmoke extends ApplicationAdapter {
         input.touchUp(Math.round(to.x),Math.round(to.y),0,Input.Buttons.LEFT);
     }
     private void shot(String name){
-        var path=Gdx.files.local("../lwjgl3/build/lk04-smoke/"+name+".png");
+        var path=Gdx.files.local("../lwjgl3/build/lk05-smoke/"+name+".png");
         path.parent().mkdirs();
         Pixmap pixels=ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getBackBufferWidth(),Gdx.graphics.getBackBufferHeight());
         try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}
