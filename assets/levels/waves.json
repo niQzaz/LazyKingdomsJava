@@ -390,6 +390,102 @@
         }
       ],
       "manaReward": 0
+    },
+    {
+      "id": "grove_depths_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 35
+        },
+        {
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 246,
+          "intervalTicks": 26
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30
+        },
+        {
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 42
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_3",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22
+        },
+        {
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 42
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_4",
+      "groups": [
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 40
+        },
+        {
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 121,
+          "intervalTicks": 35
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_5",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 35
+        },
+        {
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 261,
+          "intervalTicks": 38
+        }
+      ],
+      "manaReward": 0
     }
   ]
 }

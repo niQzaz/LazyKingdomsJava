@@ -9,21 +9,25 @@ import static com.niqzaz.lazykingdoms.battle.Synergies.Effect;
 /** Deterministic 30 Hz simulation; primary and bounded secondary hits never recurse. */
 public final class BattleSimulation {
     public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80;
-    public record EnemyView(long id,EnemyType type,double distance,double hp,boolean burning) {}
+    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning) {}
     public record Shot(double fromX,double fromY,double toX,double toY,DefenderType type,int ticks) {}
     public record Pulse(Effect effect,double col,double row,int ticks) {}
     public record Snapshot(int wave,int waveCount,int heart,int kills,int leaks,int remaining,int tick,
                            List<EnemyView> enemies,List<Shot> shots,List<Pulse> pulses,
                            Map<Effect,Integer> effects,int pendingGold,int rewardGold,int healedThisWave) {}
     private static final class Enemy {
-        final long id; final EnemyType type;
+        final long id; final EnemyType type; final double maxHp;
         double distance,hp,burnDamage;int burnTicks;
-        Enemy(long id,EnemyType type) {this.id=id;this.type=type;hp=type.hp;}
+        Enemy(long id,EnemyType type,double multiplier) {this.id=id;this.type=type;hp=maxHp=type.hp*multiplier;}
     }
     private final PreparationBoard board;
     private final int maxHeart;
-    private final List<List<WaveCatalog.Spawn>> waves;
-    private final List<Integer> manaRewards;
+    private final WaveSource waves;
+    private WaveCatalog.Wave cachedNext;
+    private int cachedIndex=-1;
+    private List<WaveCatalog.Spawn> schedule=List.of();
+    private int manaReward,clearedWaves;
+    private double multiplier=1;
     private final Synergies synergies;
     private final Random rng;
     private final Map<DefenderType,Integer> ranks;
@@ -40,17 +44,24 @@ public final class BattleSimulation {
         this(board,heart,waves,synergies,seed,Map.of());
     }
     public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks) {
+        this(board,heart,WaveSource.fixed(waves),synergies,seed,ranks);
+    }
+    public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks) {
         this.ranks=Map.copyOf(ranks);
         for(var e:ranks.entrySet())if(e.getKey().flower()||e.getValue()<1||e.getValue()>10)throw new IllegalArgumentException("Invalid battle ranks");
-        if(heart<1||waves.isEmpty()) throw new IllegalArgumentException("Invalid battle");
+        if(heart<1||waves.count()<1||waves.count()>EndlessWaves.MAX_WAVES) throw new IllegalArgumentException("Invalid battle");
         this.board=Objects.requireNonNull(board);this.heart=heart;maxHeart=heart;this.synergies=Objects.requireNonNull(synergies);rng=new Random(seed);
-        this.waves=waves.stream().map(WaveCatalog.Wave::schedule).toList();
-        manaRewards=waves.stream().map(WaveCatalog.Wave::manaReward).toList();
+        this.waves=Objects.requireNonNull(waves);
     }
     public double damage(DefenderType type){return DevelopmentRules.damage(type,ranks.getOrDefault(type,1));}
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
-        if(wave>=waves.size()||!board.beginWave()) return false;
+        if(wave>=waves.count()||phase()!=Phase.PREP)return false;
+        var next=nextWave();
+        double scale=waves.hpMultiplier(wave);
+        if(!Double.isFinite(scale)||scale<1||scale>8)throw new IllegalArgumentException("Invalid enemy scale");
+        if(!board.beginWave())return false;
+        schedule=next.schedule();manaReward=next.manaReward();multiplier=scale;
         wave++;tick=spawnIndex=0;cooldowns.clear();shots.clear();pulses.clear();accumulator=0;
         links=synergies.resolve(board.snapshot().units());
         healed=healReadyTick=0;healMeter=0;healInterval=90;healCap=0;
@@ -65,21 +76,29 @@ public final class BattleSimulation {
     }
     /** Only a successful terminal run may offer a settlement bonus to the future wallet. */
     public int rewardGold(){return phase()==Phase.VICTORY?pendingGold:0;}
+    public boolean endless(){return waves.endless();}
+    public int clearedWaves(){return clearedWaves;}
+    public boolean canFinishEndless(){return endless()&&phase()==Phase.PREP&&clearedWaves>=EndlessWaves.MIN_FINISH;}
+    public boolean finishEndless(){return canFinishEndless()&&board.finishFromPrep();}
+    private WaveCatalog.Wave nextWave(){
+        if(wave>=waves.count())return null;
+        if(cachedIndex!=wave){cachedNext=waves.wave(wave);cachedIndex=wave;}
+        return cachedNext;
+    }
     public Snapshot snapshot() {
-        int remaining=wave==0?waves.get(0).size():waves.get(wave-1).size()-spawnIndex+enemies.size();
-        return new Snapshot(wave,waves.size(),heart,kills,leaks,remaining,tick,
-                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.burnTicks>0)).toList(),
+        int remaining=wave==0?nextWaveSize():schedule.size()-spawnIndex+enemies.size();
+        return new Snapshot(wave,waves.count(),heart,kills,leaks,remaining,tick,
+                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0)).toList(),
                 List.copyOf(shots),List.copyOf(pulses),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed);
     }
-    public int nextWaveSize(){return wave<waves.size()?waves.get(wave).size():0;}
-    public List<EnemyType> nextWaveTypes(){return wave<waves.size()?waves.get(wave).stream().map(WaveCatalog.Spawn::type).distinct().toList():List.of();}
+    public int nextWaveSize(){var next=nextWave();return next==null?0:next.groups().stream().mapToInt(WaveCatalog.Group::count).sum();}
+    public List<EnemyType> nextWaveTypes(){var next=nextWave();return next==null?List.of():next.groups().stream().map(WaveCatalog.Group::type).distinct().toList();}
     public void step() {
         if(phase()!=Phase.RUNNING) return;
         shots.replaceAll(s->new Shot(s.fromX,s.fromY,s.toX,s.toY,s.type,s.ticks-1));shots.removeIf(s->s.ticks<=0);
         pulses.replaceAll(p->new Pulse(p.effect,p.col,p.row,p.ticks-1));pulses.removeIf(p->p.ticks<=0);
-        var schedule=waves.get(wave-1);
         while(spawnIndex<schedule.size()&&schedule.get(spawnIndex).tick()<=tick&&enemies.size()<MAX_ACTIVE)
-            enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++).type()));
+            enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++).type(),multiplier));
         for(var it=enemies.iterator();it.hasNext();) {
             var e=it.next();e.distance+=e.type.speed/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength()) {
@@ -153,7 +172,8 @@ public final class BattleSimulation {
         tick++;
         if(spawnIndex==schedule.size()&&enemies.isEmpty()){
             shots.clear();pulses.clear();
-            if(wave==waves.size())board.endBattle(true);else board.finishNonFinalWave(manaRewards.get(wave-1));
+            clearedWaves=wave;
+            if(wave==waves.count())board.endBattle(true);else board.finishNonFinalWave(manaReward);
         }
     }
     private void pulse(Effect effect,double col,double row){

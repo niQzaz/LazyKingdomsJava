@@ -10,7 +10,8 @@
 | LK-04 | VERIFIED | Шесть пар, ауры и тестовый сад; 43/43 CI JVM, desktop GL, APK PASS; владелец разрешил продолжить. Детальная Android QA не заявлена. |
 | LK-05 | ACCEPTED | 62/62 CI JVM, desktop GL campaign/restart/recovery, APK verified; владелец 20.12 подтвердил «Всё работает». |
 | LK-06 | VERIFIED | 72/72 CI JVM, desktop map/upgrade/workshop/recovery, five level simulations; signed debug APK, owner Android QA pending. |
-| LK-07–LK-13 | PLANNED | Нет подтверждённой реализации |
+| LK-07 | VERIFIED | CI 78/78 JVM, desktop modes/reward/replay/restart, stable dev APK. Android owner QA pending. |
+| LK-08–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
 В этой инициализации не выполнялись Gradle, JUnit, Desktop/Android запуск, APK/AAB, тесты производительности. Наличие исходников не равно успешной сборке. Простейший экран — демонстрация жизненного цикла, не игровая механика.
@@ -89,3 +90,9 @@
 - [CI artifact 17377445667](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50653163669/artifacts/17377445667), archive SHA256 cfe45c1bfe302aeec461b49223678f3ae3e6845cdaa4619509755616eb6647e8, CI APK SHA256 901478fe282608ad9dbcfb60adc6579fb06cc3c412d3ec6d6a30320c1ec829d8. Final delivered APK locally re-signed with owner-approved permanent private debug key, code6 version 0.7.0-dev, 4,252,330 bytes, SHA256 991f490bbf2856af4b4fed36d3c52a548f178512069e8c513fa5f36ae2bf0799. All 100 non-signature ZIP entries byte-identical to CI APK; apksigner verify v2/v3 and zipalign -c -P 16 4 PASS. Certificate SHA256 4f31560abad81ef35415b9a78ec2ef64d109afdcf4cc0377a220e7b1f1dc1691 (public fingerprint only). Key+password private backup outside Git; no release key. CI artifact still ephemeral signing; deliver re-signed APK.
 - Profile migration helper uses ADB run-as on existing debuggable app, checksum-verified backup, explicit restore and byte-for-byte readback. Mock transport tested against real ProfileCodec bytes and tampered checksum rejection; physical Android migration still NOT_RUN. User must not uninstall LK-05 until backup verified.
 - Owner device gate: verify update, gold+rank+damage, unlocks, map, incubator and consumed elixir, restart/offline. Balance provisional; all five levels won with rank 1 Fire coverage heuristic, not evidence of final difficulty. Next LK-07 Endless and seeded challenges. Draft PR #6, no merge.
+
+### LK-07
+- 0.8.0-dev/code 7: sixth authored level, modes hub shown after L5; Endless on cleared authored maps, challenge after L6; lazy capped wave source, confirmed finish only from PREP after three cleared waves, deterministic versioned seed generation with bounded fallback. Same model and profile service.
+- Settlement atomic with map/seed records; abandon/cold restart zero reward; replay same seed new run ID; max 256 challenge records. Existing save v1 persists records without schema migration.
+- Local 77 JVM tests PASS (font test CI-only): six authored levels won by rank-1 Fire heuristic; 1000 seeds: 484 unique routes, no natural fallback, forced fallback valid; actual 3-wave Endless finish / defeat, challenge victory and replay, cap, fault/retry. Seed structural validity is not proof of win for every seed.
+- Owner continued after LK-06; no claim of physical-device results for LK-07. CI 50678671679 SUCCESS on b48c2d4a…: 78/78 JVM, 51 screenshots, actual GL/input Endless 3 waves, confirmed finish +15, challenge victory +45, same code replay and cold abort, previous regression. Stable dev APK v0.8.0-dev/code7 signed locally with same certificate as LK-06; 102 payload entries identical, v2/v3 and zipalign PASS. Additional local 300-seed combat probe: all 300 won with 20 HP using rank-1 Fire coverage; difficulty provisional and too forgiving for skilled players. Native Android input/update/performance not verified. Next LK-08 after owner gate. Draft PR #7, no merge.

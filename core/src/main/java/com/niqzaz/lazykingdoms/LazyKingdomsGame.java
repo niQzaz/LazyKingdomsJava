@@ -8,8 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.niqzaz.lazykingdoms.screens.FoundationScreen;
 import com.niqzaz.lazykingdoms.screens.PreparationScreen;
-import com.niqzaz.lazykingdoms.content.LevelLayout;
-import com.niqzaz.lazykingdoms.content.CampaignLevel;
+import com.niqzaz.lazykingdoms.content.*;
 import com.niqzaz.lazykingdoms.profile.*;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
 import java.nio.file.Path;
@@ -22,9 +21,11 @@ public final class LazyKingdomsGame extends Game {
     private SaveRepository.Loaded loaded;
     private final Path testDirectory;
     private boolean legacyLargeText;
-    private enum Target { HOME, PREPARATION, SYNERGY_TEST, RELOAD, RESET_CORRUPT }
+    private enum Target { HOME, MODES_HOME, PREPARATION, SYNERGY_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
-    private CampaignLevel selectedLevel;
+    private Profile.Mode selectedMode=Profile.Mode.CAMPAIGN;
+    private String selectedMap;
+    private long selectedSeed;
     private boolean selectedElixir;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
@@ -40,7 +41,8 @@ public final class LazyKingdomsGame extends Game {
         setScreen(homeScreen());
     }
     private FoundationScreen homeScreen(){
-        return new FoundationScreen(menuStyle,profiles,loaded,(level,elixir)->{selectedLevel=level;selectedElixir=elixir;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,
+        return new FoundationScreen(menuStyle,profiles,loaded,(level,elixir)->{selectedMode=Profile.Mode.CAMPAIGN;selectedMap=level.id;selectedElixir=elixir;pending=Target.PREPARATION;},
+                (mode,map,seed,elixir)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,
                 ()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
     }
     @Override public void render(){
@@ -49,14 +51,25 @@ public final class LazyKingdomsGame extends Game {
             try{
                 if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
                     loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);next=homeScreen();
-                }else if(target==Target.HOME){
-                    loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());next=homeScreen();
+                }else if(target==Target.HOME||target==Target.MODES_HOME){
+                    loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);next=menu;
                 }else{
                     boolean lab=target==Target.SYNERGY_TEST;
-                    var level=LevelLayout.parse(Gdx.files.internal(lab?"levels/synergy_garden.json":"levels/"+selectedLevel.id+".json").readString("UTF-8"));
-                    Profile.Run run=lab?null:profiles.beginCampaign(level.id(),selectedElixir);
+                    LevelLayout level;WaveSource waves;boolean fallback=false;
+                    if(!lab&&selectedMode==Profile.Mode.CHALLENGE){
+                        var plan=ChallengeGenerator.generate(selectedSeed);level=plan.layout();waves=WaveSource.fixed(plan.waves());fallback=plan.fallback();
+                    }else{
+                        level=LevelLayout.parse(Gdx.files.internal(lab?"levels/synergy_garden.json":"levels/"+selectedMap+".json").readString("UTF-8"));
+                        waves=!lab&&selectedMode==Profile.Mode.ENDLESS?new EndlessWaves():
+                            WaveSource.fixed(WaveCatalog.parse(Gdx.files.internal("levels/waves.json").readString("UTF-8"),level.waveIds()));
+                    }
+                    Profile.Run run=lab?null:switch(selectedMode){
+                        case CAMPAIGN->profiles.beginCampaign(level.id(),selectedElixir);
+                        case ENDLESS->profiles.beginEndless(level.id(),selectedElixir);
+                        case CHALLENGE->profiles.beginChallenge(selectedSeed,selectedElixir);
+                    };
                     profiles.clearNotice();
-                    next=new PreparationScreen(menuStyle,()->pending=Target.HOME,level,profiles,run);
+                    next=new PreparationScreen(menuStyle,()->pending=lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,level,profiles,run,waves,fallback);
                 }
             }catch(ProfileService.SaveFailure e){
                 if(old instanceof FoundationScreen menu)menu.showError(e.getMessage());else throw e;

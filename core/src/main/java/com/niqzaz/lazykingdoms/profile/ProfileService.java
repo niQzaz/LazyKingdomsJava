@@ -39,17 +39,68 @@ public final class ProfileService {
         var p=snapshot();
         var level=CampaignLevel.byId(levelId);
         if(!level.available(p.progress().clearedLevelIds()))throw new SaveFailure("Сначала пройдите предыдущий уровень.");
+        return begin(Profile.Mode.CAMPAIGN,levelId,UUID.randomUUID().getLeastSignificantBits(),useElixir);
+    }
+    public static boolean endlessUnlocked(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.TWILIGHT_GARDEN.id);}
+    public static boolean challengeUnlocked(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id);}
+    public Profile.Run beginEndless(String mapId,boolean useElixir){
+        if(!endlessUnlocked(snapshot())||!snapshot().progress().clearedLevelIds().contains(CampaignLevel.byId(mapId).id))
+            throw new SaveFailure("Бесконечный режим или карта ещё закрыты.");
+        return begin(Profile.Mode.ENDLESS,mapId,UUID.randomUUID().getLeastSignificantBits(),useElixir);
+    }
+    public Profile.Run beginChallenge(long seed,boolean useElixir){
+        ChallengeGenerator.check(seed);
+        if(!challengeUnlocked(snapshot()))throw new SaveFailure("Сначала пройдите уровень 6.");
+        return begin(Profile.Mode.CHALLENGE,ChallengeGenerator.LEVEL_ID,seed,useElixir);
+    }
+    private Profile.Run begin(Profile.Mode mode,String levelId,long seed,boolean useElixir){
+        var p=snapshot();
         if(useElixir&&(!DevelopmentRules.elixir(p)||p.meta().elixirCount()==0))throw new SaveFailure("Нет готового эликсира.");
         if(p.activeRun()!=null)throw new SaveFailure("Предыдущий бой ещё не закрыт.");
-        long seed=UUID.randomUUID().getLeastSignificantBits();
-        var run=new Profile.Run(p.nextRunSeq(),Profile.Mode.CAMPAIGN,levelId,seed,p.epoch(),useElixir);
+        var run=new Profile.Run(p.nextRunSeq(),mode,levelId,seed,p.epoch(),useElixir);
         commit(p.start(run));return run;
     }
     public Profile.Receipt finishCampaign(Profile.Run run,BattleSimulation battle){
         if(battle.phase()!=Phase.VICTORY&&battle.phase()!=Phase.DEFEAT)throw new IllegalArgumentException("Battle not terminal");
         return settle(run,battle.phase()==Phase.VICTORY?Profile.Status.VICTORY:Profile.Status.DEFEAT,battle.rewardGold());
     }
-    public Profile.Receipt abandon(Profile.Run run){return settle(run,Profile.Status.ABANDONED,0);}
+    public Profile.Receipt finishRun(Profile.Run run,BattleSimulation battle){
+        if(run.mode()==Profile.Mode.CAMPAIGN)return finishCampaign(run,battle);
+        if(battle.phase()!=Phase.VICTORY&&battle.phase()!=Phase.DEFEAT)throw new IllegalArgumentException("Battle not terminal");
+        if(battle.endless()!=(run.mode()==Profile.Mode.ENDLESS))throw new IllegalArgumentException("Mode mismatch");
+        return settleSpecial(run,battle.phase()==Phase.VICTORY?Profile.Status.VICTORY:Profile.Status.DEFEAT,
+                battle.clearedWaves(),battle.snapshot().heart(),battle.rewardGold());
+    }
+    public Profile.Receipt abandon(Profile.Run run){
+        return run.mode()==Profile.Mode.CAMPAIGN?settle(run,Profile.Status.ABANDONED,0):settleSpecial(run,Profile.Status.ABANDONED,0,0,0);
+    }
+    Profile.Receipt settleSpecial(Profile.Run run,Profile.Status status,int cleared,int heart,int bonus){
+        var p=snapshot();
+        if(p.lastSettlement()!=null&&p.lastSettlement().run().equals(run))return p.lastSettlement();
+        if(!run.equals(p.activeRun())||run.epoch()!=p.epoch()||run.mode()==Profile.Mode.CAMPAIGN)
+            throw new SaveFailure("Устаревший или неизвестный бой.");
+        if(cleared<0||cleared>EndlessWaves.MAX_WAVES||heart<0||heart>20||bonus<0||bonus>50||
+                status!=Profile.Status.VICTORY&&bonus!=0||status==Profile.Status.ABANDONED&&(cleared!=0||heart!=0))
+            throw new IllegalArgumentException("Invalid result");
+        long gold=0;var meta=p.meta();
+        if(status!=Profile.Status.ABANDONED){
+            if(run.mode()==Profile.Mode.ENDLESS){
+                if(status==Profile.Status.VICTORY&&(cleared<EndlessWaves.MIN_FINISH||heart==0)||status==Profile.Status.DEFEAT&&heart!=0)
+                    throw new IllegalArgumentException("Invalid endless result");
+                if(cleared>=EndlessWaves.MIN_FINISH){
+                    gold=EndlessWaves.award(cleared)+bonus;meta=meta.recordEndless(run.levelId(),cleared);
+                }
+            }else{
+                if(cleared>ChallengeGenerator.WAVE_COUNT||status==Profile.Status.VICTORY&&(cleared!=ChallengeGenerator.WAVE_COUNT||heart==0)||
+                        status==Profile.Status.DEFEAT&&(heart!=0||cleared==ChallengeGenerator.WAVE_COUNT))
+                    throw new IllegalArgumentException("Invalid challenge result");
+                if(status==Profile.Status.VICTORY){gold=45+bonus;meta=meta.recordChallenge(ChallengeGenerator.key(run.seed()),heart);}
+            }
+        }
+        var grant=p.wallet().grant(new Wallet(gold,0,0));
+        var receipt=new Profile.Receipt(run,status,grant.credited(),grant.overflow(),false,Set.of(),bonus);
+        commit(p.settle(receipt,grant.balance(),p.progress(),meta));return receipt;
+    }
     // Package-private deterministic command boundary for tests; UI must pass actual terminal battle.
     Profile.Receipt settle(Profile.Run run,Profile.Status status,int bonus){
         var p=snapshot();Objects.requireNonNull(run);Objects.requireNonNull(status);
@@ -63,7 +114,7 @@ public final class ProfileService {
             award=new Wallet(level.gold(first)+bonus,level.biomass(first),0);
             if(first){
                 var unlock=Set.copyOf(level.unlocks);
-                var delta=EnumSet.copyOf(unlock);delta.removeAll(progression.unlocked());newly=Set.copyOf(delta);
+                var delta=EnumSet.noneOf(DefenderType.class);delta.addAll(unlock);delta.removeAll(progression.unlocked());newly=Set.copyOf(delta);
                 progression=progression.clear(run.levelId(),unlock);
             }
         }
