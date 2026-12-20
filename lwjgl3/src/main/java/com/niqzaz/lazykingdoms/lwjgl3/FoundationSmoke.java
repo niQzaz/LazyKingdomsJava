@@ -17,6 +17,7 @@ import com.niqzaz.lazykingdoms.LazyKingdomsGame;
 final class FoundationSmoke extends ApplicationAdapter {
     private final LazyKingdomsGame game=new LazyKingdomsGame();
     private int step;
+    private long waitStart;
     @Override public void create(){game.create();}
     @Override public void resize(int w,int h){game.resize(w,h);}
     @Override public void pause(){game.pause();}
@@ -45,24 +46,44 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 17 -> {mana(115);back();}
             case 18 -> {mana(115);click("back");}
             case 19 -> {require("stay");click("stay");}
-            case 20 -> click("route");
-            case 21 -> {shot("route-demo");Gdx.graphics.setWindowedMode(1000,650);}
-            case 22 -> {mana(115);shot("board-resized");cell(1,0);}
-            case 23 -> {shot("flower-inspect-resized");click("remove");}
-            case 24 -> {mana(140);click("back");}
-            case 25 -> {require("Начать");click("Настройки");}
-            case 26 -> {shot("settings-resized");click(toggleName());}
-            case 27 -> click(toggleName());
-            case 28 -> back();
-            case 29 -> {require("Начать");back();}
-            case 30 -> {require("Выйти");click("Остаться");}
-            case 31 -> {
+            case 20 -> Gdx.graphics.setWindowedMode(1000,650);
+            case 21 -> {mana(115);shot("board-resized");cell(1,0);}
+            case 22 -> {shot("flower-inspect-resized");click("remove");}
+            case 23 -> {mana(140);click("fire");}
+            case 24 -> cell(2,0);
+            case 25 -> click("fire");
+            case 26 -> cell(3,3);
+            case 27 -> click("fire");
+            case 28 -> cell(6,1);
+            case 29 -> {mana(20);click("start");}
+            case 30 -> {require("remaining");click("speed");}
+            case 31 -> {shot("combat");click("pause");}
+            case 32 -> {text("feedback","паузе");shot("pause");click("resume");waitStart=System.nanoTime();}
+            case 33 -> {if(!awaitActor("start"))step--;else {mana(55);shot("between-waves");cell(2,0);}}
+            case 34 -> {require("locked");if(stage().getRoot().findActor("move")!=null)throw new IllegalStateException("Move exploit");shot("locked-move");click("cancel");}
+            case 35 -> click("start");
+            case 36 -> {if(!awaitActor("start"))step--;else {mana(90);click("fire");}}
+            case 37 -> cell(5,3);
+            case 38 -> click("start");
+            case 39 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");shot("result");click("retry");}}
+            case 40 -> {mana(140);shot("retry");click("back");}
+            case 41 -> {require("Начать");click("Настройки");}
+            case 42 -> {shot("settings-resized");click(toggleName());}
+            case 43 -> click(toggleName());
+            case 44 -> back();
+            case 45 -> {require("Начать");back();}
+            case 46 -> {require("Выйти");click("Остаться");}
+            case 47 -> {
                 require("Начать");
-                Gdx.app.log("LK-02","Smoke PASS: real GL, route, placement, rejected road/occupied, free move, refund, drag/multitouch cancel, resize, menu regression");
+                Gdx.app.log("LK-03","Smoke PASS: real GL, placement, pre-wave move/refund, drag/multitouch, resize, wave start, x2, pause, locked move, three-wave victory, retry, navigation");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
         }
+    }
+    private boolean awaitActor(String name) {
+        if(System.nanoTime()-waitStart>120_000_000_000L)throw new IllegalStateException("Timed out waiting for "+name);
+        return stage().getRoot().findActor(name)!=null;
     }
     private String toggleName(){return stage().getRoot().findActor("Крупный текст: выкл.")!=null?"Крупный текст: выкл.":"Крупный текст: вкл.";}
     private Stage stage(){return (Stage)((InputMultiplexer)Gdx.input.getInputProcessor()).getProcessors().get(1);}
@@ -104,7 +125,7 @@ final class FoundationSmoke extends ApplicationAdapter {
         input.touchUp(Math.round(to.x),Math.round(to.y),0,Input.Buttons.LEFT);
     }
     private void shot(String name){
-        var path=Gdx.files.local("../lwjgl3/build/lk02-smoke/"+name+".png");
+        var path=Gdx.files.local("../lwjgl3/build/lk03-smoke/"+name+".png");
         path.parent().mkdirs();
         Pixmap pixels=ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getBackBufferWidth(),Gdx.graphics.getBackBufferHeight());
         try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}

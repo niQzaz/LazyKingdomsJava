@@ -12,8 +12,8 @@ import java.util.Set;
  * No libGDX or rendering dependencies. Future battle engine owns wave transitions.
  */
 public final class PreparationBoard {
-    public enum Phase { PREP, RUNNING, PAUSED }
-    public enum Outcome { OK, OUTSIDE, ROAD, BLOCKED, OCCUPIED, LOCKED, NOT_ENOUGH_MANA, NOT_PREP, NOT_FOUND }
+    public enum Phase { PREP, RUNNING, PAUSED, VICTORY, DEFEAT }
+    public enum Outcome { OK, OUTSIDE, ROAD, BLOCKED, OCCUPIED, LOCKED, NOT_ENOUGH_MANA, NOT_PREP, MOVE_LOCKED, NOT_FOUND }
     public record Unit(long id, DefenderType type, Cell cell, int paidMana) {}
     public record Snapshot(int mana, Phase phase, boolean firstWaveStarted, List<Unit> units) {
         public Snapshot { units=List.copyOf(units); }
@@ -62,6 +62,7 @@ public final class PreparationBoard {
     }
     public Outcome canMove(long id, Cell cell) {
         if (phase!=Phase.PREP) return Outcome.NOT_PREP;
+        if (firstWaveStarted) return Outcome.MOVE_LOCKED;
         if (!units.containsKey(id)) return Outcome.NOT_FOUND;
         return cellGuard(cell,id);
     }
@@ -88,12 +89,17 @@ public final class PreparationBoard {
         if (phase!=Phase.PREP || units.isEmpty()) return false;
         firstWaveStarted=true; phase=Phase.RUNNING; return true;
     }
-    public boolean finishNonFinalWave() {
+    public boolean finishNonFinalWave() {return finishNonFinalWave(35);}
+    public boolean finishNonFinalWave(int reward) {
+        if (phase!=Phase.RUNNING || reward<0 || reward>999) return false;
+        mana=Math.min(999,mana+reward); phase=Phase.PREP; return true;
+    }
+    public boolean endBattle(boolean won) {
         if (phase!=Phase.RUNNING) return false;
-        mana=Math.min(999,mana+35); phase=Phase.PREP; return true;
+        phase=won?Phase.VICTORY:Phase.DEFEAT; return true;
     }
     public boolean pause() {
-        if (phase==Phase.PAUSED) return false;
+        if (phase!=Phase.RUNNING && phase!=Phase.PREP) return false;
         previousPhase=phase; phase=Phase.PAUSED; return true;
     }
     public boolean resume() {

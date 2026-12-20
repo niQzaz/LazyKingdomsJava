@@ -51,7 +51,9 @@ public class PreparationBoardTest {
         assertEquals(NOT_PREP,b.remove(id));assertEquals(state,b.snapshot());
         assertTrue(b.pause());assertEquals(NOT_PREP,b.remove(id));assertFalse(b.finishNonFinalWave());
         assertTrue(b.resume());assertTrue(b.finishNonFinalWave());assertFalse(b.finishNonFinalWave());
-        assertEquals(150,b.mana());assertEquals(12,b.refund(id));assertEquals(OK,b.remove(id));assertEquals(162,b.mana());
+        assertEquals(150,b.mana());var after=b.snapshot();assertEquals(MOVE_LOCKED,b.move(id,C));assertEquals(after,b.snapshot());
+        var selection=new PlacementSelection(b);selection.tap(A);assertFalse(selection.moveSelected());
+        assertEquals(12,b.refund(id));assertEquals(OK,b.remove(id));assertEquals(162,b.mana());
     }
     @Test public void capsManaAndRefundAt999() {
         var b=board(999);b.place(FIRE_SLIME,A);b.beginWave();b.finishNonFinalWave();assertEquals(994,b.mana());

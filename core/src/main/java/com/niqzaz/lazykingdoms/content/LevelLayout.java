@@ -12,9 +12,10 @@ import java.util.Set;
 /** Loader for the geometry and initial resources of CONTENT_SCHEMA v1.
  * Wave/unlock references are validated when their catalogs arrive in later milestones.
  */
-public record LevelLayout(String id, Grid grid, int startingMana, int heartHP) {
+public record LevelLayout(String id, Grid grid, int startingMana, int heartHP, List<String> waveIds) {
     public LevelLayout {
-        if (id == null || !id.matches("[a-z][a-z0-9_]*") || grid == null
+        waveIds=List.copyOf(waveIds);
+        if (waveIds.isEmpty() || id == null || !id.matches("[a-z][a-z0-9_]*") || grid == null
                 || startingMana < 0 || startingMana > 999 || heartHP <= 0)
             throw new IllegalArgumentException("Invalid level setup");
     }
@@ -27,7 +28,7 @@ public record LevelLayout(String id, Grid grid, int startingMana, int heartHP) {
         if (blocked.size() != obstacles.size()) throw new IllegalArgumentException("Duplicate obstacles");
         return new LevelLayout(root.getString("id"),
                 new Grid(root.getInt("width"), root.getInt("height"), route, blocked),
-                root.getInt("startingMana"), root.getInt("heartHP"));
+                root.getInt("startingMana"), root.getInt("heartHP"), List.of(root.get("waveIds").asStringArray()));
     }
     private static List<Cell> cells(JsonValue values) {
         if (values == null || !values.isArray()) throw new IllegalArgumentException("Expected cells array");
