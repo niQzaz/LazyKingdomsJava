@@ -15,7 +15,7 @@ import com.niqzaz.lazykingdoms.ui.MenuStyle;
 public final class LazyKingdomsGame extends Game {
     private AssetManager assets;
     private MenuStyle menuStyle;
-    private enum Target { HOME, PREPARATION }
+    private enum Target { HOME, PREPARATION, SYNERGY_TEST }
     private Target pending;
     @Override public void create() {
         assets = new AssetManager();
@@ -24,16 +24,16 @@ public final class LazyKingdomsGame extends Game {
         BitmapFont font = assets.get("ui/nunito.fnt", BitmapFont.class);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         menuStyle = new MenuStyle(font);
-        setScreen(new FoundationScreen(menuStyle, () -> pending=Target.PREPARATION));
+        setScreen(new FoundationScreen(menuStyle, () -> pending=Target.PREPARATION, () -> pending=Target.SYNERGY_TEST));
     }
     @Override public void render() {
         if (pending != null) {
             Target target=pending; pending=null;
             Screen old=getScreen();
             Screen next=target==Target.HOME
-                    ?new FoundationScreen(menuStyle, () -> pending=Target.PREPARATION)
+                    ?new FoundationScreen(menuStyle, () -> pending=Target.PREPARATION, () -> pending=Target.SYNERGY_TEST)
                     :new PreparationScreen(menuStyle, () -> pending=Target.HOME,
-                            LevelLayout.parse(Gdx.files.internal("levels/quiet_path.json").readString("UTF-8")));
+                            LevelLayout.parse(Gdx.files.internal(target==Target.SYNERGY_TEST?"levels/synergy_garden.json":"levels/quiet_path.json").readString("UTF-8")));
             setScreen(next);
             if (old!=null) old.dispose();
         }

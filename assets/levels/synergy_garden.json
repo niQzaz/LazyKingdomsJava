@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "synergy_garden",
+  "regionId": "first_garden",
+  "width": 8,
+  "height": 4,
+  "route": [
+    {
+      "col": 0,
+      "row": 1
+    },
+    {
+      "col": 1,
+      "row": 1
+    },
+    {
+      "col": 2,
+      "row": 1
+    },
+    {
+      "col": 3,
+      "row": 1
+    },
+    {
+      "col": 3,
+      "row": 2
+    },
+    {
+      "col": 4,
+      "row": 2
+    },
+    {
+      "col": 5,
+      "row": 2
+    },
+    {
+      "col": 6,
+      "row": 2
+    },
+    {
+      "col": 7,
+      "row": 2
+    }
+  ],
+  "blocked": [],
+  "startingMana": 500,
+  "heartHP": 20,
+  "waveIds": [
+    "synergy_1",
+    "synergy_2",
+    "synergy_3"
+  ],
+  "unlockIds": []
+}

@@ -4,37 +4,50 @@ import com.niqzaz.lazykingdoms.content.*;
 import com.niqzaz.lazykingdoms.world.Grid;
 import java.util.*;
 import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Phase;
+import static com.niqzaz.lazykingdoms.battle.Synergies.Effect;
 
-/** Single authoritative 30 Hz simulation. Visual events never cause damage. */
+/** Deterministic 30 Hz simulation; primary and bounded secondary hits never recurse. */
 public final class BattleSimulation {
     public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80;
     public record EnemyView(long id,EnemyType type,double distance,double hp,boolean burning) {}
     public record Shot(double fromX,double fromY,double toX,double toY,DefenderType type,int ticks) {}
+    public record Pulse(Effect effect,double col,double row,int ticks) {}
     public record Snapshot(int wave,int waveCount,int heart,int kills,int leaks,int remaining,int tick,
-                           List<EnemyView> enemies,List<Shot> shots) {}
+                           List<EnemyView> enemies,List<Shot> shots,List<Pulse> pulses,
+                           Map<Effect,Integer> effects,int pendingGold,int rewardGold,int healedThisWave) {}
     private static final class Enemy {
         final long id; final EnemyType type;
         double distance,hp,burnDamage;int burnTicks;
         Enemy(long id,EnemyType type) {this.id=id;this.type=type;hp=type.hp;}
     }
     private final PreparationBoard board;
+    private final int maxHeart;
     private final List<List<WaveCatalog.Spawn>> waves;
     private final List<Integer> manaRewards;
+    private final Synergies synergies;
+    private final Random rng;
     private final List<Enemy> enemies=new ArrayList<>();
     private final List<Shot> shots=new ArrayList<>();
+    private final List<Pulse> pulses=new ArrayList<>();
     private final Map<Long,Integer> cooldowns=new HashMap<>();
-    private int heart,wave,tick,spawnIndex,kills,leaks;
+    private final EnumMap<Effect,Integer> effects=new EnumMap<>(Effect.class);
+    private Map<Long,Synergies.Link> links=Map.of();
+    private int heart,wave,tick,spawnIndex,kills,leaks,pendingGold,healed,healReadyTick,healInterval,healCap;
     private long nextId=1;
-    private double accumulator;
-    public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves) {
+    private double accumulator,healMeter;
+    public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed) {
         if(heart<1||waves.isEmpty()) throw new IllegalArgumentException("Invalid battle");
-        this.board=board;this.heart=heart;this.waves=waves.stream().map(WaveCatalog.Wave::schedule).toList();
+        this.board=Objects.requireNonNull(board);this.heart=heart;maxHeart=heart;this.synergies=Objects.requireNonNull(synergies);rng=new Random(seed);
+        this.waves=waves.stream().map(WaveCatalog.Wave::schedule).toList();
         manaRewards=waves.stream().map(WaveCatalog.Wave::manaReward).toList();
     }
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
         if(wave>=waves.size()||!board.beginWave()) return false;
-        wave++;tick=spawnIndex=0;cooldowns.clear();shots.clear();accumulator=0;return true;
+        wave++;tick=spawnIndex=0;cooldowns.clear();shots.clear();pulses.clear();accumulator=0;
+        links=synergies.resolve(board.snapshot().units());
+        healed=healReadyTick=0;healMeter=0;healInterval=90;healCap=0;
+        return true;
     }
     public void pause() {if(phase()==Phase.RUNNING){board.pause();accumulator=0;}}
     public void resume() {if(phase()==Phase.PAUSED){board.resume();accumulator=0;}}
@@ -43,62 +56,104 @@ public final class BattleSimulation {
         accumulator+=Math.min(.25,seconds)*speed*TICKS_PER_SECOND;
         while(accumulator>=1-1e-9&&phase()==Phase.RUNNING) {accumulator=Math.max(0,accumulator-1);step();}
     }
+    /** Only a successful terminal run may offer a settlement bonus to the future wallet. */
+    public int rewardGold(){return phase()==Phase.VICTORY?pendingGold:0;}
     public Snapshot snapshot() {
         int remaining=wave==0?waves.get(0).size():waves.get(wave-1).size()-spawnIndex+enemies.size();
         return new Snapshot(wave,waves.size(),heart,kills,leaks,remaining,tick,
-                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.burnTicks>0)).toList(),List.copyOf(shots));
+                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.burnTicks>0)).toList(),
+                List.copyOf(shots),List.copyOf(pulses),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed);
     }
-    public int nextWaveSize() {return wave<waves.size()?waves.get(wave).size():0;}
-    public List<EnemyType> nextWaveTypes() {return wave<waves.size()?waves.get(wave).stream().map(WaveCatalog.Spawn::type).distinct().toList():List.of();}
+    public int nextWaveSize(){return wave<waves.size()?waves.get(wave).size():0;}
+    public List<EnemyType> nextWaveTypes(){return wave<waves.size()?waves.get(wave).stream().map(WaveCatalog.Spawn::type).distinct().toList():List.of();}
     public void step() {
         if(phase()!=Phase.RUNNING) return;
-        shots.replaceAll(s->new Shot(s.fromX,s.fromY,s.toX,s.toY,s.type,s.ticks-1));
-        shots.removeIf(s->s.ticks<=0);
+        shots.replaceAll(s->new Shot(s.fromX,s.fromY,s.toX,s.toY,s.type,s.ticks-1));shots.removeIf(s->s.ticks<=0);
+        pulses.replaceAll(p->new Pulse(p.effect,p.col,p.row,p.ticks-1));pulses.removeIf(p->p.ticks<=0);
         var schedule=waves.get(wave-1);
         while(spawnIndex<schedule.size()&&schedule.get(spawnIndex).tick()<=tick&&enemies.size()<MAX_ACTIVE)
             enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++).type()));
-        for (var it=enemies.iterator();it.hasNext();) {
+        for(var it=enemies.iterator();it.hasNext();) {
             var e=it.next();e.distance+=e.type.speed/TICKS_PER_SECOND;
-            if(e.distance>=board.grid().routeLength()) {heart=Math.max(0,heart-e.type.heartDamage);leaks++;it.remove();if(heart==0) break;}
+            if(e.distance>=board.grid().routeLength()) {
+                heart=Math.max(0,heart-e.type.heartDamage);leaks++;it.remove();
+                if(heart==0)break;
+            }
         }
         if(heart==0){board.endBattle(false);return;}
-        for(var e:enemies) if(e.burnTicks>0){e.hp-=e.burnDamage;e.burnTicks--;}
+        for(var e:enemies)if(e.burnTicks>0){hit(e,e.burnDamage);e.burnTicks--;}
         reap();
-        var units=board.snapshot().units();
-        for(var u:units) {
-            if(u.type().flower()) continue;
+        for(var u:board.snapshot().units()) {
+            if(u.type().flower())continue;
             int cooldown=cooldowns.getOrDefault(u.id(),0);
-            if(cooldown>0) {cooldown--;cooldowns.put(u.id(),cooldown);if(cooldown>0)continue;}
+            if(cooldown>0){cooldowns.put(u.id(),--cooldown);if(cooldown>0)continue;}
             double x=u.cell().col()+.5,y=u.cell().row()+.5;
             Enemy target=enemies.stream().filter(e->e.hp>0&&distance(e,x,y)<=u.type().radius())
                     .min(Comparator.<Enemy>comparingDouble(e->-e.distance).thenComparingLong(e->e.id)).orElse(null);
-            if(target==null) continue;
-            boolean fire=u.type()==DefenderType.FIRE_SLIME;
-            double damage=fire?24:15;
-            cooldowns.put(u.id(),fire?30:25);
-            var position=board.grid().positionAt(target.distance);
-            shots.add(new Shot(x,y,position.col(),position.row(),u.type(),6));
-            target.hp-=damage;
-            boolean paired=units.stream().anyMatch(f->f.type()==(fire?DefenderType.NATURE_FLOWER:DefenderType.ELECTRIC_FLOWER)
-                    &&Math.abs(f.cell().col()-u.cell().col())<=1&&Math.abs(f.cell().row()-u.cell().row())<=1);
-            if(paired&&fire&&target.hp>0) {
-                target.burnTicks=target.type==EnemyType.SPECIALIST?45:90;target.burnDamage=damage*.35/TICKS_PER_SECOND;
-            } else if(paired&&!fire) {
-                enemies.stream().filter(e->e!=target&&e.hp>0&&distance(e,position.col(),position.row())<=2)
-                    .sorted(Comparator.<Enemy>comparingDouble(e->distance(e,position.col(),position.row())).thenComparingLong(e->e.id))
-                    .limit(2).forEach(e->{e.hp-=damage*.5;var p=board.grid().positionAt(e.distance);shots.add(new Shot(position.col(),position.row(),p.col(),p.row(),u.type(),6));});
+            if(target==null)continue;
+            cooldowns.put(u.id(),u.type().periodTicks());
+            var pos=board.grid().positionAt(target.distance);
+            shots.add(new Shot(x,y,pos.col(),pos.row(),u.type(),6));
+            var link=links.get(u.id());var rule=link==null?null:link.rule();
+            double damage=u.type().damage();
+            if(rule!=null&&rule.effect()==Effect.CRITICAL&&rng.nextDouble()<rule.params().chance()){
+                damage*=rule.params().multiplier();pulse(Effect.CRITICAL,pos.col(),pos.row());
+            }
+            double actual=hit(target,damage);
+            if(rule!=null)switch(rule.effect()){
+                case IGNITE -> {
+                    if(target.hp>0){
+                        double strength=u.type().damage()*rule.params().ratio()/TICKS_PER_SECOND;
+                        int duration=target.type==EnemyType.SPECIALIST?Math.max(1,rule.params().durationTicks()/2):rule.params().durationTicks();
+                        target.burnDamage=target.burnTicks>0?Math.max(strength,target.burnDamage):strength;
+                        target.burnTicks=duration;pulse(Effect.IGNITE,pos.col(),pos.row());
+                    }
+                }
+                case CHAIN,EXPLOSION -> {
+                    var secondary=enemies.stream().filter(e->e!=target&&e.hp>0&&distance(e,pos.col(),pos.row())<=rule.params().radius())
+                        .sorted(Comparator.<Enemy>comparingDouble(e->distance(e,pos.col(),pos.row())).thenComparingLong(e->e.id))
+                        .limit(rule.effect()==Effect.CHAIN?rule.params().maxTargets():MAX_ACTIVE).toList();
+                    if(!secondary.isEmpty())pulse(rule.effect(),pos.col(),pos.row());
+                    for(var e:secondary){
+                        hit(e,(rule.effect()==Effect.CHAIN?u.type().damage():damage)*rule.params().ratio());
+                        var p=board.grid().positionAt(e.distance);shots.add(new Shot(pos.col(),pos.row(),p.col(),p.row(),u.type(),6));
+                    }
+                }
+                case VAMPIRISM -> {
+                    // Shared heart meter, no charging at full HP; at most one banked HP.
+                    if(heart<maxHeart){
+                        healMeter=Math.min(1,healMeter+actual*rule.params().ratio());
+                        healInterval=rule.params().intervalTicks();healCap=rule.params().cap();
+                    }
+                }
+                case GOLD_VEIN -> {
+                    if(target.hp<=0){
+                        int bonus=(int)Math.floor(target.type.rewardGold*rule.params().ratio());
+                        int next=Math.min(rule.params().cap(),pendingGold+bonus);
+                        if(next>pendingGold){pendingGold=next;pulse(Effect.GOLD_VEIN,pos.col(),pos.row());}
+                    }
+                }
+                case CRITICAL -> {}
             }
             reap();
         }
+        if(heart==maxHeart)healMeter=0;
+        if(heart<maxHeart&&healMeter>=1&&healed<healCap&&tick>=healReadyTick){
+            heart++;healed++;healMeter=0;healReadyTick=tick+healInterval;
+            var finish=board.grid().positionAt(board.grid().routeLength());pulse(Effect.VAMPIRISM,finish.col(),finish.row());
+        }
         tick++;
-        if(spawnIndex==schedule.size()&&enemies.isEmpty()) {
-            shots.clear();
+        if(spawnIndex==schedule.size()&&enemies.isEmpty()){
+            shots.clear();pulses.clear();
             if(wave==waves.size())board.endBattle(true);else board.finishNonFinalWave(manaRewards.get(wave-1));
         }
     }
-    private double distance(Enemy e,double x,double y) {
-        Grid.RoutePoint p=board.grid().positionAt(e.distance);
-        return Math.hypot(x-p.col(),y-p.row());
+    private void pulse(Effect effect,double col,double row){
+        effects.merge(effect,1,Integer::sum);pulses.add(new Pulse(effect,col,row,12));
     }
-    private void reap() {for(var it=enemies.iterator();it.hasNext();)if(it.next().hp<=0){kills++;it.remove();}}
+    private double hit(Enemy e,double damage){double actual=Math.min(e.hp,damage);e.hp-=actual;return actual;}
+    private double distance(Enemy e,double x,double y){
+        Grid.RoutePoint p=board.grid().positionAt(e.distance);return Math.hypot(x-p.col(),y-p.row());
+    }
+    private void reap(){for(var it=enemies.iterator();it.hasNext();)if(it.next().hp<=0){kills++;it.remove();}}
 }

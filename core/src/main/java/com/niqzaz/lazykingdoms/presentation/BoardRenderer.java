@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.niqzaz.lazykingdoms.battle.PreparationBoard;
 import com.niqzaz.lazykingdoms.battle.BattleSimulation;
+import com.niqzaz.lazykingdoms.battle.Synergies;
 import com.niqzaz.lazykingdoms.battle.PlacementSelection;
 import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
@@ -21,10 +22,17 @@ public final class BoardRenderer implements Disposable {
             AVAILABLE=Color.valueOf("D5E5AE"), SELECT=Color.valueOf("548BBD"),
             FIRE=Color.valueOf("D96A3A"), FIRE_LIGHT=Color.valueOf("F7B55D"),
             FLOWER=Color.valueOf("F8E7AB"), STEM=Color.valueOf("597A4B"), CORE=Color.valueOf("D47773"),
-            INK=Color.valueOf("263B2D"), CREAM=Color.valueOf("F5E8CA");
+            INK=Color.valueOf("263B2D"), CREAM=Color.valueOf("F5E8CA"), NATURE=Color.valueOf("72B77A"), ELECTRIC=Color.valueOf("EACA54"), DARK=Color.valueOf("987AC6"), GOLD=Color.valueOf("E7B74B");
     public void draw(Viewport viewport, PreparationBoard board, PlacementSelection selection,
-                     Cell candidate, BattleSimulation.Snapshot battle) {
+                     Cell candidate, BattleSimulation.Snapshot battle,Synergies synergies) {
         Grid grid=board.grid();
+        var units=board.snapshot().units();
+        var links=synergies.resolve(units);
+        boolean selecting=selection.mode()==PlacementSelection.Mode.SELECTED||selection.mode()==PlacementSelection.Mode.MOVING;
+        boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
+        long movingId=moving?selection.unitId():-1;
+        boolean validPreview=selecting&&candidate!=null&&(moving?board.canMove(movingId,candidate):board.canPlace(selection.type(),candidate))==OK;
+        var previews=validPreview?synergies.preview(units,selection.type(),candidate,movingId):java.util.List.<Synergies.Link>of();
         viewport.apply();
         shapes.setProjectionMatrix(viewport.getCamera().combined);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
@@ -59,11 +67,31 @@ public final class BoardRenderer implements Disposable {
         shapes.circle(fx-.1f,fy+.08f,.16f,20);
         shapes.circle(fx+.1f,fy+.08f,.16f,20);
         shapes.triangle(fx-.25f,fy+.08f,fx+.25f,fy+.08f,fx,fy-.24f);
-        for (var unit:board.snapshot().units()) {
+        // Aura links beneath defenders; outline for the actual eight-neighbour footprint.
+        if(board.snapshot().phase()==PreparationBoard.Phase.PREP){
+            for(var unit:units)if(unit.type().flower()){
+                shapes.setColor(element(unit.type()));
+                for(int row=unit.cell().row()-1;row<=unit.cell().row()+1;row++)for(int col=unit.cell().col()-1;col<=unit.cell().col()+1;col++){
+                    Cell c=new Cell(col,row);if(!grid.buildable(c)||c.equals(unit.cell()))continue;
+                    float y=grid.height()-1-row;
+                    shapes.rect(col+.10f,y+.10f,.10f,.035f);shapes.rect(col+.10f,y+.10f,.035f,.10f);
+                }
+            }
+        }
+        for(var link:links.values()) drawLink(grid,link,false);
+        for(var link:previews) drawLink(grid,link,true);
+        for (var unit:units) {
             float x=BoardCoordinates.centerX(unit.cell()),y=BoardCoordinates.centerY(unit.cell(),grid);
             boolean focused=selection.unitId()==unit.id();
-            shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.40f,30);
+            var link=links.get(unit.id());
+            if(link!=null){shapes.setColor(effectColor(link.rule().effect()));shapes.circle(x,y,.445f,30);}
+            shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.37f,30);
             drawUnit(x,y,unit.type());
+        }
+        if(validPreview) {
+            float x=BoardCoordinates.centerX(candidate),y=BoardCoordinates.centerY(candidate,grid);
+            shapes.setColor(previews.isEmpty()?INK:effectColor(previews.get(0).rule().effect()));shapes.circle(x,y,.40f,30);
+            drawUnit(x,y,selection.type());
         }
         for(var e:battle.enemies()) {
             Grid.RoutePoint point=grid.positionAt(e.distance());
@@ -83,10 +111,20 @@ public final class BoardRenderer implements Disposable {
             float t=1-shot.ticks()/6f;
             float x=(float)(shot.fromX()+(shot.toX()-shot.fromX())*t);
             float y=grid.height()-(float)(shot.fromY()+(shot.toY()-shot.fromY())*t);
-            shapes.setColor(shot.type()==DefenderType.FIRE_SLIME?FIRE_LIGHT:SELECT);
+            shapes.setColor(element(shot.type()));
             shapes.circle(x,y,.075f,14);
         }
         shapes.end();
+        if(!battle.pulses().isEmpty()){
+            shapes.begin(ShapeRenderer.ShapeType.Line);
+            for(var p:battle.pulses()){
+                float x=(float)p.col(),y=grid.height()-(float)p.row();
+                float radius=.23f+(12-p.ticks())*.035f;
+                shapes.setColor(effectColor(p.effect()));
+                shapes.circle(x,y,radius,24);shapes.circle(x,y,radius+.03f,24);
+            }
+            shapes.end();
+        }
         if (candidate!=null && grid.contains(candidate) && selection.mode()!=PlacementSelection.Mode.IDLE
                 && selection.type()!=null) {
             shapes.begin(ShapeRenderer.ShapeType.Line);
@@ -97,6 +135,26 @@ public final class BoardRenderer implements Disposable {
                 range(x,y,selection.type());
             shapes.end();
         }
+    }
+    private void drawLink(Grid grid,Synergies.Link link,boolean ghost){
+        float x=BoardCoordinates.centerX(link.slime().cell()),y=BoardCoordinates.centerY(link.slime().cell(),grid);
+        float fx=BoardCoordinates.centerX(link.flower().cell()),fy=BoardCoordinates.centerY(link.flower().cell(),grid);
+        shapes.setColor(INK);shapes.rectLine(x,y,fx,fy,ghost?.105f:.074f);
+        shapes.setColor(effectColor(link.rule().effect()));shapes.rectLine(x,y,fx,fy,ghost?.075f:.041f);
+        shapes.circle((x+fx)/2,(y+fy)/2,ghost?.1f:.065f,18);
+    }
+    private static Color element(DefenderType type){
+        return switch(type){
+            case FIRE_SLIME,FIRE_FLOWER->FIRE_LIGHT;
+            case WATER_SLIME,WATER_FLOWER->SELECT;
+            case NATURE_SLIME,NATURE_FLOWER->NATURE;
+            case ELECTRIC_SLIME,ELECTRIC_FLOWER->ELECTRIC;
+            case LIGHT_SLIME,LIGHT_FLOWER->CREAM;
+            case DARK_SLIME,DARK_FLOWER->DARK;
+        };
+    }
+    private static Color effectColor(Synergies.Effect e){
+        return switch(e){case IGNITE->FIRE_LIGHT;case CHAIN->Color.SKY;case CRITICAL->Color.GOLD;case EXPLOSION->FIRE;case VAMPIRISM->Color.LIME;case GOLD_VEIN->GOLD;};
     }
     private void road(Grid grid,Color color,float width) {
         shapes.setColor(color);
@@ -113,14 +171,14 @@ public final class BoardRenderer implements Disposable {
     private void drawUnit(float x,float y,DefenderType type) {
         if (type.flower()) {
             shapes.setColor(STEM); shapes.rect(x-.055f,y-.30f,.11f,.45f);
-            shapes.setColor(FLOWER);
+            shapes.setColor(type==DefenderType.NATURE_FLOWER?FLOWER:element(type));
             for (int i=0;i<6;i++) {
                 double a=i*Math.PI/3;
                 shapes.circle(x+(float)Math.cos(a)*.18f,y+.03f+(float)Math.sin(a)*.18f,.13f,16);
             }
             shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.03f,.13f,20);
         } else {
-            shapes.setColor(type==DefenderType.WATER_SLIME?SELECT:FIRE); shapes.circle(x,y-.06f,.31f,28);
+            shapes.setColor(type==DefenderType.FIRE_SLIME?FIRE:element(type)); shapes.circle(x,y-.06f,.31f,28);
             shapes.triangle(x-.25f,y+.08f,x+.25f,y+.08f,x,y+.35f);
             shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.10f,.13f,20);
             shapes.setColor(INK); shapes.circle(x-.10f,y-.10f,.035f,12); shapes.circle(x+.10f,y-.10f,.035f,12);

@@ -48,6 +48,60 @@
         }
       ],
       "manaReward": 0
+    },
+    {
+      "id": "synergy_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 10,
+          "intervalTicks": 15,
+          "startTick": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "intervalTicks": 30,
+          "startTick": 136
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "synergy_2",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 10,
+          "intervalTicks": 12,
+          "startTick": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 5,
+          "intervalTicks": 24,
+          "startTick": 109
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "synergy_3",
+      "groups": [
+        {
+          "enemyId": "heavy",
+          "count": 8,
+          "intervalTicks": 24,
+          "startTick": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 8,
+          "intervalTicks": 18,
+          "startTick": 169
+        }
+      ],
+      "manaReward": 0
     }
   ]
 }

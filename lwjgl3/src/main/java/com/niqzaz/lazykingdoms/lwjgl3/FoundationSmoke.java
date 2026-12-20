@@ -73,9 +73,48 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 44 -> back();
             case 45 -> {require("Начать");back();}
             case 46 -> {require("Выйти");click("Остаться");}
-            case 47 -> {
+            case 47 -> {require("Начать");click("Тест синергий");}
+            case 48 -> {mana(500);text("next","Поджог");shot("test-garden");click("fire");}
+            case 49 -> cell(2,0);
+            case 50 -> click("flower");
+            case 51 -> {var p=point(1,0);Gdx.input.getInputProcessor().mouseMoved(Math.round(p.x),Math.round(p.y));}
+            case 52 -> {text("feedback","Поджог");shot("aura-preview");cell(1,0);}
+            case 53 -> {mana(435);text("feedback","Поджог");click("nextRecipe");}
+            case 54 -> {text("next","Цепь");click("fire");}
+            case 55 -> cell(5,0);
+            case 56 -> click("flower");
+            case 57 -> cell(4,0);
+            case 58 -> {text("feedback","Цепь");click("nextRecipe");}
+            case 59 -> {text("next","Критический");click("fire");}
+            case 60 -> cell(7,0);
+            case 61 -> click("flower");
+            case 62 -> cell(6,0);
+            case 63 -> {text("feedback","Критический");click("nextRecipe");}
+            case 64 -> {text("next","Взрыв");click("fire");}
+            case 65 -> cell(6,3);
+            case 66 -> click("flower");
+            case 67 -> cell(7,3);
+            case 68 -> {text("feedback","Взрыв");click("nextRecipe");}
+            case 69 -> {text("next","Исцеление");click("fire");}
+            case 70 -> cell(3,3);
+            case 71 -> click("flower");
+            case 72 -> cell(2,3);
+            case 73 -> {text("feedback","Исцеление");click("nextRecipe");}
+            case 74 -> {text("next","Золотая жила");click("fire");}
+            case 75 -> cell(0,3);
+            case 76 -> click("flower");
+            case 77 -> cell(1,3);
+            case 78 -> {mana(85);text("feedback","Золотая жила");shot("six-pairs");click("start");}
+            case 79 -> {require("remaining");click("speed");waitStart=System.nanoTime();}
+            case 80 -> {
+                if(System.nanoTime()-waitStart<2_000_000_000L)step--;
+                else {shot("synergy-combat");click("pause");}
+            }
+            case 81 -> {shot("synergy-pause");click("leave");}
+            case 82 -> click("exit");
+            case 83 -> {
                 require("Начать");
-                Gdx.app.log("LK-03","Smoke PASS: real GL, placement, pre-wave move/refund, drag/multitouch, resize, wave start, x2, pause, locked move, three-wave victory, retry, navigation");
+                Gdx.app.log("LK-04","Smoke PASS: LK-03 full regression, all six recipes placed, visible preview/link, lab battle, pause, exit without rewards");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
@@ -125,7 +164,7 @@ final class FoundationSmoke extends ApplicationAdapter {
         input.touchUp(Math.round(to.x),Math.round(to.y),0,Input.Buttons.LEFT);
     }
     private void shot(String name){
-        var path=Gdx.files.local("../lwjgl3/build/lk03-smoke/"+name+".png");
+        var path=Gdx.files.local("../lwjgl3/build/lk04-smoke/"+name+".png");
         path.parent().mkdirs();
         Pixmap pixels=ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getBackBufferWidth(),Gdx.graphics.getBackBufferHeight());
         try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}

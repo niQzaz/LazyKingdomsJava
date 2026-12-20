@@ -6,8 +6,9 @@
 | LK-00 | ACCEPTED | 20.12.2026 владелец принял дизайн 0.2 (D17–D28); документация интегрирована в отдельную ветку. Аудит статический. |
 | LK-01 | ACCEPTED | CI 50613364456 green; 20.12.2026 владелец проверил APK и подтвердил «Всё работает». Детальная матрица устройств не заявлена. |
 | LK-02 | ACCEPTED | Поле, путь, размещение/пересадка/возврат; 28/28 JVM и desktop GL smoke PASS, Android APK собран. QA владельцем подтверждена. |
-| LK-03 | IN_PROGRESS | Боевой цикл, новая политика пересадки; 34/34 CI JVM, desktop GL и APK PASS; ожидается устройство владельца. |
-| LK-04–LK-13 | PLANNED | Нет подтверждённой реализации |
+| LK-03 | VERIFIED | Боевой цикл, новая политика пересадки; 34/34 CI JVM, desktop GL и APK PASS; владелец разрешил перейти дальше; детальная Android QA не заявлена. |
+| LK-04 | IN_PROGRESS | Шесть пар, ауры и тестовый сад; CI ожидается. |
+| LK-05–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
 В этой инициализации не выполнялись Gradle, JUnit, Desktop/Android запуск, APK/AAB, тесты производительности. Наличие исходников не равно успешной сборке. Простейший экран — демонстрация жизненного цикла, не игровая механика.
@@ -60,3 +61,6 @@
 - APK [artifact 17364103783](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50622923812/artifacts/17364103783), 4,169,174 bytes, SHA256 `4cb02d8e008f775ea4deef58aa5474b31309d90fdb1a420d834c18f46ce8158f`. Package com.niqzaz.lazykingdoms, 0.4.0-dev (3), minSdk26/target36; v2 signature and ZIP alignment PASS. Debug sign only, no release signing or physical Android run.
 - Gameplay: actual first level ordinary/fast; heavy/specialist plus water/electric in technical fixtures; full six effects and detailed aura selection UX remain LK-04. No persistent rewards or unlocks until LK-05/06. First level balance provisional (winning arrangement kept all HP); additional playtests LK-10.
 - Manual gate: install APK, check pre-wave 100% refund and move, no edits while running/paused, 50% refund between waves, victory/loss/retry, Back and background pause. No merge; LK-03 IN_PROGRESS until owner acceptance.
+
+## LK-04 — 0.5.0-dev
+Владелец разрешил продолжить после LK-03. LK-04: 6 слизней/6 цветов, JSON рецепты с валидацией, единая детерминированная модель аур; preview не меняет поле. Эффекты по утверждённым BALANCE/GDD, gold_vein только считает бонус результата, без профиля/постоянного кошелька до LK-05. Изолированный тестовый сад доступен только в dev-цикле; кампания по-прежнему начинает с Огня/Природы, открытия LK-06. Фиксированный seed 42 для воспроизводимого теста; seed режима/профиля позднее. Локально 41 JVM тест (без бинарного шрифта, который проверяет CI). CI и Android ожидаются.
