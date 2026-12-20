@@ -48,9 +48,38 @@ public class BattleSimulationTest {
         a.sim.resume();a.sim.step();assertNotEquals(old,a.sim.snapshot());
     }
     @Test public void allArchetypesAndSequentialSchedule() {
-        var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(EnemyType.HEAVY,2,7),new WaveCatalog.Group(EnemyType.SPECIALIST,1,3)));
+        var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(EnemyType.HEAVY,2,0,7),new WaveCatalog.Group(EnemyType.SPECIALIST,1,8,3)),0);
         assertEquals(List.of(0,7,8),wave.schedule().stream().map(WaveCatalog.Spawn::tick).toList());
         assertEquals(3,EnemyType.HEAVY.heartDamage);assertEquals(2,EnemyType.SPECIALIST.heartDamage);
-        assertThrows(IllegalArgumentException.class,()->new WaveCatalog.Group(EnemyType.FAST,0,2));
+        assertThrows(IllegalArgumentException.class,()->new WaveCatalog.Group(EnemyType.FAST,0,0,2));
+    }
+
+    private Run fixture(DefenderType slime,DefenderType flower,EnemyType type,int count) throws Exception {
+        var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
+        var board=new PreparationBoard(level.grid(),140,Set.of(FIRE_SLIME,NATURE_FLOWER,WATER_SLIME,ELECTRIC_FLOWER));
+        board.place(slime,new Cell(1,0));
+        if(flower!=null)board.place(flower,new Cell(2,0));
+        var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(type,count,0,1)),0);
+        return new Run(board,new BattleSimulation(board,20,List.of(wave)));
+    }
+    @Test public void burnRefreshAndSpecialistResistance() throws Exception {
+        var normal=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.HEAVY,1);
+        var resist=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.SPECIALIST,1);
+        assertTrue(normal.sim.start());assertTrue(resist.sim.start());
+        normal.sim.step();resist.sim.step();
+        assertTrue(normal.sim.snapshot().enemies().get(0).burning());
+        assertEquals(156,normal.sim.snapshot().enemies().get(0).hp(),1e-8);
+        assertEquals(76,resist.sim.snapshot().enemies().get(0).hp(),1e-8);
+        normal.sim.step();assertEquals(156-24*.35/30,normal.sim.snapshot().enemies().get(0).hp(),1e-8);
+    }
+    @Test public void waterChainHitsTwoDistinctTargetsWithoutRecursion() throws Exception {
+        var linked=fixture(WATER_SLIME,ELECTRIC_FLOWER,EnemyType.HEAVY,4);
+        var plain=fixture(WATER_SLIME,null,EnemyType.HEAVY,4);
+        linked.sim.start();plain.sim.start();
+        for(int i=0;i<26;i++){linked.sim.step();plain.sim.step();}
+        double linkedHP=linked.sim.snapshot().enemies().stream().mapToDouble(BattleSimulation.EnemyView::hp).sum();
+        double plainHP=plain.sim.snapshot().enemies().stream().mapToDouble(BattleSimulation.EnemyView::hp).sum();
+        assertEquals(15,plainHP-linkedHP,1e-8);
+        assertEquals(3,linked.sim.snapshot().shots().size());
     }
 }

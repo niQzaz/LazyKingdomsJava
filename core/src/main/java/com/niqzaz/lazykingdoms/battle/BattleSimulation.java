@@ -19,6 +19,7 @@ public final class BattleSimulation {
     }
     private final PreparationBoard board;
     private final List<List<WaveCatalog.Spawn>> waves;
+    private final List<Integer> manaRewards;
     private final List<Enemy> enemies=new ArrayList<>();
     private final List<Shot> shots=new ArrayList<>();
     private final Map<Long,Integer> cooldowns=new HashMap<>();
@@ -28,6 +29,7 @@ public final class BattleSimulation {
     public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves) {
         if(heart<1||waves.isEmpty()) throw new IllegalArgumentException("Invalid battle");
         this.board=board;this.heart=heart;this.waves=waves.stream().map(WaveCatalog.Wave::schedule).toList();
+        manaRewards=waves.stream().map(WaveCatalog.Wave::manaReward).toList();
     }
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
@@ -47,6 +49,7 @@ public final class BattleSimulation {
                 enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.burnTicks>0)).toList(),List.copyOf(shots));
     }
     public int nextWaveSize() {return wave<waves.size()?waves.get(wave).size():0;}
+    public List<EnemyType> nextWaveTypes() {return wave<waves.size()?waves.get(wave).stream().map(WaveCatalog.Spawn::type).distinct().toList():List.of();}
     public void step() {
         if(phase()!=Phase.RUNNING) return;
         shots.replaceAll(s->new Shot(s.fromX,s.fromY,s.toX,s.toY,s.type,s.ticks-1));
@@ -90,7 +93,7 @@ public final class BattleSimulation {
         tick++;
         if(spawnIndex==schedule.size()&&enemies.isEmpty()) {
             shots.clear();
-            if(wave==waves.size())board.endBattle(true);else board.finishNonFinalWave();
+            if(wave==waves.size())board.endBattle(true);else board.finishNonFinalWave(manaRewards.get(wave-1));
         }
     }
     private double distance(Enemy e,double x,double y) {

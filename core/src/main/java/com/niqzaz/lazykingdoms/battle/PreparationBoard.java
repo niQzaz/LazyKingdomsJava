@@ -89,9 +89,10 @@ public final class PreparationBoard {
         if (phase!=Phase.PREP || units.isEmpty()) return false;
         firstWaveStarted=true; phase=Phase.RUNNING; return true;
     }
-    public boolean finishNonFinalWave() {
-        if (phase!=Phase.RUNNING) return false;
-        mana=Math.min(999,mana+35); phase=Phase.PREP; return true;
+    public boolean finishNonFinalWave() {return finishNonFinalWave(35);}
+    public boolean finishNonFinalWave(int reward) {
+        if (phase!=Phase.RUNNING || reward<0 || reward>999) return false;
+        mana=Math.min(999,mana+reward); phase=Phase.PREP; return true;
     }
     public boolean endBattle(boolean won) {
         if (phase!=Phase.RUNNING) return false;

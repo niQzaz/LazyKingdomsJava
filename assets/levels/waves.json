@@ -1,5 +1,53 @@
-{"schemaVersion":1,"waves":[
-{"id":"quiet_1","groups":[{"type":"ORDINARY","count":5,"intervalTicks":60}]},
-{"id":"quiet_2","groups":[{"type":"ORDINARY","count":6,"intervalTicks":54},{"type":"FAST","count":3,"intervalTicks":54}]},
-{"id":"quiet_3","groups":[{"type":"ORDINARY","count":8,"intervalTicks":45},{"type":"FAST","count":4,"intervalTicks":45}]}
-]}
+{
+  "schemaVersion": 1,
+  "waves": [
+    {
+      "id": "quiet_1",
+      "groups": [
+        {
+          "count": 5,
+          "intervalTicks": 60,
+          "enemyId": "ordinary",
+          "startTick": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "quiet_2",
+      "groups": [
+        {
+          "count": 6,
+          "intervalTicks": 54,
+          "enemyId": "ordinary",
+          "startTick": 0
+        },
+        {
+          "count": 3,
+          "intervalTicks": 54,
+          "enemyId": "fast",
+          "startTick": 271
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "quiet_3",
+      "groups": [
+        {
+          "count": 8,
+          "intervalTicks": 45,
+          "enemyId": "ordinary",
+          "startTick": 0
+        },
+        {
+          "count": 4,
+          "intervalTicks": 45,
+          "enemyId": "fast",
+          "startTick": 316
+        }
+      ],
+      "manaReward": 0
+    }
+  ]
+}

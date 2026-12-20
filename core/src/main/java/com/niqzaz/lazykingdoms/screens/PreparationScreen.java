@@ -195,7 +195,7 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void select(DefenderType type) {
         cancelPointer();selection.select(type);
-        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":"Выбрано: "+type.title()+". Тапни клетку.";
+        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type==DefenderType.NATURE_FLOWER?"Рядом с Огнём добавляет поджог. Выбери клетку.":"Выбрано: "+type.title()+". Тапни клетку.";
         dirty=true;
     }
     private void cancelSelection() {
@@ -284,7 +284,7 @@ public final class PreparationScreen extends ScreenAdapter {
                         button("move","Пересадить",true,left+222,8,222,100,()->{
                             if(selection.moveSelected()){feedback="Выбери новую клетку.";dirty=true;}
                         });
-                    } else label("locked","Пересадка закрыта",.51f,left+222,8,222,100);
+                    } else label("locked","Пересадка\nзакрыта",.51f,left+222,8,222,100);
                     button("remove","Продать +"+board.refund(unit.id()),false,left+452,8,222,100,()->{
                         int refund=board.refund(unit.id());var result=selection.removeSelected();
                         feedback=result==PreparationBoard.Outcome.OK?"Возвращено маны: "+refund:message(result);dirty=true;
@@ -301,7 +301,11 @@ public final class PreparationScreen extends ScreenAdapter {
                     button("flower","Цветок природы 25",selection.type()==DefenderType.NATURE_FLOWER,left+200,8,306,100,()->select(DefenderType.NATURE_FLOWER));
                     if (selection.mode()==PlacementSelection.Mode.SELECTED)
                         button("cancel","Отмена",false,left+514,8,150,100,this::cancelSelection);
-                    else label("next","Врагов: "+battle.nextWaveSize(),.49f,left+514,8,150,100);
+                    else {
+                        var types=battle.nextWaveTypes();
+                        Label next=label("next","Врагов: "+battle.nextWaveSize()+"\n"+(types.contains(com.niqzaz.lazykingdoms.content.EnemyType.FAST)?"Быстрые и обычные":"Обычные"),.42f,left+514,8,150,100);
+                        next.setWrap(true);
+                    }
                     button("start","Начать волну",true,left+672,8,224,100,this::startWave);
                 }
             }
