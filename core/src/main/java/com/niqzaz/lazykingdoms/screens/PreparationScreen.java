@@ -45,7 +45,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private final Synergies synergies;
     private final boolean lab;
     private int recipe;
-    private Label feedbackLabel;
+    private Label feedbackLabel,effectsLabel;
     private int speed=1;
     private Label stats, remaining;
     private final FitViewport ui=new FitViewport(1280,720);
@@ -270,17 +270,28 @@ public final class PreparationScreen extends ScreenAdapter {
             selection.cancel();cancelGesture();feedback="Волна началась.";dirty=true;
         } else {feedback="Сначала размести защитника.";dirty=true;}
     }
+    private String effectSummary(BattleSimulation.Snapshot snap) {
+        String[] labels={"Поджог","Цепь","Крит","Взрыв","Лечение","Жила"};
+        var order=new Synergies.Effect[]{Synergies.Effect.IGNITE,Synergies.Effect.CHAIN,Synergies.Effect.CRITICAL,Synergies.Effect.EXPLOSION,Synergies.Effect.VAMPIRISM,Synergies.Effect.GOLD_VEIN};
+        var text=new StringBuilder();
+        for(int i=0;i<labels.length;i++){
+            if(i>0)text.append("   ");
+            text.append(labels[i]).append(" ").append(snap.effects().getOrDefault(order[i],0));
+        }
+        return text.toString();
+    }
     private void updateLabels() {
         var snap=battle.snapshot();
         String value="Мана: "+board.mana()+"   Сердце: "+snap.heart();
         if(stats!=null&&!stats.getText().toString().equals(value))stats.setText(value);
+        if(effectsLabel!=null){value=effectSummary(snap);if(!effectsLabel.getText().toString().equals(value))effectsLabel.setText(value);}
         if(remaining!=null) {
             value="Осталось врагов: "+snap.remaining()+"   Побеждено: "+snap.kills()+(lab?"   Жила: "+snap.pendingGold():"");
             if(!remaining.getText().toString().equals(value))remaining.setText(value);
         }
     }
     private void rebuild() {
-        stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;
+        stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
         Phase phase=battle.phase(); var snap=battle.snapshot();
         button("back","Назад",false,16,612,150,96,this::back);
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
@@ -300,7 +311,7 @@ public final class PreparationScreen extends ScreenAdapter {
             button("stay","Остаться",true,w/2-254,8,248,100,()->{leaveConfirm=false;feedback="Продолжай игру.";dirty=true;});
             button("exit","Выйти",false,w/2+6,8,248,100,this::exit);
         } else if(phase==Phase.VICTORY||phase==Phase.DEFEAT) {
-            label("feedback",(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Волны: "+snap.wave()+"/"+snap.waveCount()+"   Побеждено: "+snap.kills()+(lab?"   Жила: "+snap.rewardGold()+" (тест)":""),.56f,20,111,w-40,48);
+            label("feedback",(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Волны: "+snap.wave()+"/"+snap.waveCount()+"   Побеждено: "+snap.kills()+(lab?"   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap):""),lab?.46f:.56f,20,111,w-40,48);
             button("retry","Повторить",true,w/2-254,8,248,100,()->{reset();});
             button("exit","В меню",false,w/2+6,8,248,100,this::exit);
         } else if(phase==Phase.PAUSED) {
@@ -308,7 +319,8 @@ public final class PreparationScreen extends ScreenAdapter {
             button("resume","Продолжить",true,w/2-254,8,248,100,()->{battle.resume();dirty=true;});
             button("leave","Выйти",false,w/2+6,8,248,100,this::back);
         } else if(phase==Phase.RUNNING) {
-            label("feedback","Во время волны расстановка закрыта",.53f,20,111,w-40,48);
+            if(lab)effectsLabel=label("feedback","",.48f,20,111,w-40,48);
+            else label("feedback","Во время волны расстановка закрыта",.53f,20,111,w-40,48);
             remaining=label("remaining","",.68f,20,8,w-40,100);
         } else {
             feedbackLabel=label("feedback",feedback,.55f,20,111,w-40,48);

@@ -102,4 +102,19 @@ public class SynergiesTest {
         for(int i=0;i<150;i++)fail.sim.step();assertEquals(2,fail.sim.snapshot().pendingGold());assertEquals(0,fail.sim.rewardGold());
         finish(fail.sim);assertEquals(DEFEAT,fail.sim.phase());assertEquals(0,fail.sim.rewardGold());assertEquals(0,fail.sim.snapshot().pendingGold());
     }
+
+    @Test public void authoredTestGardenWinningLayoutTriggersAllSix() throws Exception {
+        var l=LevelLayout.parse(Files.readString(Path.of("../assets/levels/synergy_garden.json")));
+        var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),l.waveIds());
+        var c=catalog();var b=new PreparationBoard(l.grid(),l.startingMana(),Set.of(DefenderType.values()));
+        int[][] positions={{0,0},{1,0},{4,1},{5,1},{5,3},{6,3},{0,3},{1,3},{6,0},{5,0},{3,0},{2,0}};
+        int i=0;for(var r:c.rules())for(var type:List.of(r.slime(),r.flower())){
+            var p=positions[i++];assertEquals(PreparationBoard.Outcome.OK,b.place(type,new Cell(p[0],p[1])));
+        }
+        var sim=new BattleSimulation(b,20,waves,c,42);
+        for(int n=0;n<3;n++){assertTrue(sim.start());finish(sim);}
+        assertEquals(VICTORY,sim.phase());assertEquals(13,sim.snapshot().heart());
+        assertEquals(Set.of(IGNITE,CHAIN,CRITICAL,EXPLOSION,VAMPIRISM,GOLD_VEIN),sim.snapshot().effects().keySet());
+        assertTrue(sim.rewardGold()>0);assertTrue(sim.rewardGold()<=50);
+    }
 }

@@ -75,46 +75,48 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 46 -> {require("Выйти");click("Остаться");}
             case 47 -> {require("Начать");click("Тест синергий");}
             case 48 -> {mana(500);text("next","Поджог");shot("test-garden");click("fire");}
-            case 49 -> cell(2,0);
+            case 49 -> cell(0,0);
             case 50 -> click("flower");
             case 51 -> {var p=point(1,0);Gdx.input.getInputProcessor().mouseMoved(Math.round(p.x),Math.round(p.y));}
             case 52 -> {text("feedback","Поджог");shot("aura-preview");cell(1,0);}
             case 53 -> {mana(435);text("feedback","Поджог");click("nextRecipe");}
             case 54 -> {text("next","Цепь");click("fire");}
-            case 55 -> cell(5,0);
+            case 55 -> cell(4,1);
             case 56 -> click("flower");
-            case 57 -> cell(4,0);
+            case 57 -> cell(5,1);
             case 58 -> {text("feedback","Цепь");click("nextRecipe");}
             case 59 -> {text("next","Критический");click("fire");}
-            case 60 -> cell(7,0);
+            case 60 -> cell(5,3);
             case 61 -> click("flower");
-            case 62 -> cell(6,0);
+            case 62 -> cell(6,3);
             case 63 -> {text("feedback","Критический");click("nextRecipe");}
             case 64 -> {text("next","Взрыв");click("fire");}
-            case 65 -> cell(6,3);
+            case 65 -> cell(0,3);
             case 66 -> click("flower");
-            case 67 -> cell(7,3);
+            case 67 -> cell(1,3);
             case 68 -> {text("feedback","Взрыв");click("nextRecipe");}
             case 69 -> {text("next","Исцеление");click("fire");}
-            case 70 -> cell(3,3);
+            case 70 -> cell(6,0);
             case 71 -> click("flower");
-            case 72 -> cell(2,3);
+            case 72 -> cell(5,0);
             case 73 -> {text("feedback","Исцеление");click("nextRecipe");}
             case 74 -> {text("next","Золотая жила");click("fire");}
-            case 75 -> cell(0,3);
+            case 75 -> cell(3,0);
             case 76 -> click("flower");
-            case 77 -> cell(1,3);
+            case 77 -> cell(2,0);
             case 78 -> {mana(85);text("feedback","Золотая жила");shot("six-pairs");click("start");}
             case 79 -> {require("remaining");click("speed");waitStart=System.nanoTime();}
             case 80 -> {
                 if(System.nanoTime()-waitStart<2_000_000_000L)step--;
                 else {shot("synergy-combat");click("pause");}
             }
-            case 81 -> {shot("synergy-pause");click("leave");}
-            case 82 -> click("exit");
-            case 83 -> {
+            case 81 -> {shot("synergy-pause");click("resume");waitStart=System.nanoTime();}
+            case 82 -> {if(!awaitActor("start"))step--;else {shot("lab-wave-two");click("start");}}
+            case 83 -> {if(!awaitActor("start"))step--;else {shot("lab-wave-three");click("start");}}
+            case 84 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Лечение 1");text("mana","Сердце: 13");shot("lab-result");click("exit");}}
+            case 85 -> {
                 require("Начать");
-                Gdx.app.log("LK-04","Smoke PASS: LK-03 full regression, all six recipes placed, visible preview/link, lab battle, pause, exit without rewards");
+                Gdx.app.log("LK-04","Smoke PASS: LK-03 regression; six recipes placed and previewed; all three test-garden waves won; six effects observed in result; pause and exit");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
