@@ -98,3 +98,5 @@ ProfilePersistenceTest: 19 JVM tests PASS; fresh profile, canonical roundtrip in
 
 ### LK-06 local QA
 DevelopmentTest 10 tests: prerequisites, reward by level/receipt, costs/caps, double/stale command, purchase and guaranteed unlock, pool odds and duplicate, deterministic RNG counter/IO, craft cap, use on run/abandon, actual rank damage/DoT, every authored level won through simulation without upgrades or consumables. 71 total local tests PASS (font coverage CI). Desktop smoke adds real map, rank upgrade, upgraded battle damage, isolated advanced workshop fixture and elixir start/cold abort; pending CI.
+
+- LK-06 final CI 50653163669 SUCCESS; 72/72 tests, 42 actual GL screenshots; rank 1→2 and damage 24→25.92, separate workshop fixture incubate/craft/use/cold-abandon, map, previous settlement/recovery; visual card overlap from first CI fixed. APK payload unchanged after stable development signing, v2/v3 signature and zipalignment pass. No physical Android test.
