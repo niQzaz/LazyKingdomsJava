@@ -1,0 +1,277 @@
+package com.niqzaz.lazykingdoms.screens;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.niqzaz.lazykingdoms.battle.PlacementSelection;
+import com.niqzaz.lazykingdoms.battle.PreparationBoard;
+import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.content.LevelLayout;
+import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
+import com.niqzaz.lazykingdoms.ui.MenuStyle;
+import com.niqzaz.lazykingdoms.ui.SafeBounds;
+import com.niqzaz.lazykingdoms.world.BoardCoordinates;
+import com.niqzaz.lazykingdoms.world.Cell;
+import java.util.Set;
+import java.util.HashSet;
+
+/** LK-02: independent board viewport, Stage overlay, pointer-up commands. */
+public final class PreparationScreen extends ScreenAdapter {
+    private final MenuStyle style;
+    private final Runnable home;
+    private final LevelLayout level;
+    private final PreparationBoard board;
+    private final PlacementSelection selection;
+    private final FitViewport ui=new FitViewport(1280,720);
+    private final FitViewport world;
+    private final Stage stage=new Stage(ui);
+    private final BoardRenderer renderer=new BoardRenderer();
+    private final InputMultiplexer input;
+    private final Vector2 cursor=new Vector2();
+    private SafeBounds safe;
+    private Cell candidate,downCell;
+    private int pointer=-1,downX,downY;
+    private boolean cancelled,dirty=true,leaveConfirm,leaving;
+    private final Set<Integer> pressed=new HashSet<>();
+    private boolean multiGesture;
+    private String feedback="Выбери защитника, затем свободную клетку.";
+    private double demo=-1;
+    private float w=1280;
+
+    public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level) {
+        this.style=style; this.home=home; this.level=level;
+        board=new PreparationBoard(level.grid(),level.startingMana(),
+                Set.of(DefenderType.FIRE_SLIME,DefenderType.NATURE_FLOWER));
+        selection=new PlacementSelection(board);
+        world=new FitViewport(level.grid().width(),level.grid().height());
+        input=new InputMultiplexer(new InputAdapter() {
+            @Override public boolean touchDown(int x,int y,int p,int button) {
+                pressed.add(p);
+                if (pressed.size()>1) {
+                    multiGesture=true;cancelPointer();stage.cancelTouchFocus();
+                }
+                return multiGesture;
+            }
+            @Override public boolean touchUp(int x,int y,int p,int button) {
+                boolean blocked=multiGesture||!pressed.remove(p);
+                if (multiGesture) pressed.remove(p);
+                if (pressed.isEmpty()) multiGesture=false;
+                return blocked;
+            }
+            @Override public boolean touchCancelled(int x,int y,int p,int button) {
+                boolean blocked=multiGesture||!pressed.remove(p);
+                if (multiGesture) pressed.remove(p);
+                if (pressed.isEmpty()) multiGesture=false;
+                return blocked;
+            }
+            @Override public boolean keyDown(int key) {
+                if (key==Input.Keys.BACK || key==Input.Keys.ESCAPE) { back(); return true; }
+                return false;
+            }
+        },stage,new BoardInput());
+    }
+    @Override public void show() {
+        Gdx.input.setCatchKey(Input.Keys.BACK,true); Gdx.input.setInputProcessor(input);
+        resizeIfNeeded(); rebuild();
+    }
+    @Override public void hide() {
+        cancelGesture();
+        if (Gdx.input.getInputProcessor()==input) {
+            Gdx.input.setInputProcessor(null); Gdx.input.setCatchKey(Input.Keys.BACK,false);
+        }
+    }
+    @Override public void pause() { cancelGesture(); }
+    @Override public void resume() { safe=null; resizeIfNeeded(); }
+    @Override public void resize(int width,int height) { resizeIfNeeded(); }
+    private void resizeIfNeeded() {
+        int width=Gdx.graphics.getWidth(),height=Gdx.graphics.getHeight();
+        if (width<=0||height<=0) return;
+        SafeBounds next=SafeBounds.of(width,height,Gdx.graphics.getSafeInsetLeft(),Gdx.graphics.getSafeInsetTop(),
+                Gdx.graphics.getSafeInsetRight(),Gdx.graphics.getSafeInsetBottom());
+        if (next.equals(safe)) return;
+        safe=next; cancelGesture();
+        // Fixed logical height; adapt to narrow or wide landscape without stretching cells.
+        w=Math.max(960,Math.min(1760,720f*safe.width()/safe.height()));
+        ui.setWorldSize(w,720); ui.update(safe.width(),safe.height(),true);
+        ui.setScreenPosition(ui.getScreenX()+safe.x(),ui.getScreenY()+safe.y()); ui.apply(true);
+        float sx=ui.getScreenWidth()/w,sy=ui.getScreenHeight()/720f;
+        int left=ui.getScreenX()+Math.round(24*sx),bottom=ui.getScreenY()+Math.round(162*sy);
+        int areaW=Math.max(1,Math.round((w-48)*sx)),areaH=Math.max(1,Math.round(444*sy));
+        world.update(areaW,areaH,true);
+        world.setScreenPosition(world.getScreenX()+left,world.getScreenY()+bottom); world.apply(true);
+        dirty=true;
+    }
+    private Cell screenCell(int x,int y) {
+        // One unproject; check exact viewport bounds before float rounding at the edge.
+        int bottom=Gdx.graphics.getHeight()-1-y;
+        if (x<world.getScreenX() || x>=world.getScreenX()+world.getScreenWidth()
+                || bottom<world.getScreenY() || bottom>=world.getScreenY()+world.getScreenHeight()) return null;
+        world.unproject(cursor.set(x,y));
+        return BoardCoordinates.cellAt(cursor.x,cursor.y,board.grid());
+    }
+    private void cancelPointer() { pointer=-1; downCell=null; candidate=null; cancelled=false; }
+    private void cancelGesture() {
+        pressed.clear();multiGesture=false;cancelPointer();stage.cancelTouchFocus();
+    }
+    private final class BoardInput extends InputAdapter {
+        @Override public boolean touchDown(int x,int y,int p,int button) {
+            if (leaveConfirm||leaving) return false;
+            if (pointer!=-1) { cancelled=true; candidate=null; return true; }
+            Cell cell=screenCell(x,y);
+            if (cell==null && selection.mode()==PlacementSelection.Mode.IDLE) return false;
+            pointer=p;downCell=cell;candidate=cell;downX=x;downY=y;cancelled=false;return true;
+        }
+        @Override public boolean touchDragged(int x,int y,int p) {
+            if (p!=pointer) return false;
+            double limit=Math.max(6,world.getScreenWidth()/(double)board.grid().width()*.25);
+            if (Math.hypot(x-downX,y-downY)>limit) { cancelled=true;candidate=null; }
+            return true;
+        }
+        @Override public boolean touchUp(int x,int y,int p,int button) {
+            if (p!=pointer) return false;
+            Cell cell=screenCell(x,y);
+            boolean commit=!cancelled && java.util.Objects.equals(downCell,cell)
+                    && Math.hypot(x-downX,y-downY)<=Math.max(6,world.getScreenWidth()/(double)board.grid().width()*.25);
+            cancelPointer();
+            if (commit && !leaveConfirm && !leaving) handleCell(cell);
+            return true;
+        }
+        @Override public boolean touchCancelled(int x,int y,int p,int button) {
+            if (p!=pointer) return false; cancelPointer(); return true;
+        }
+        @Override public boolean mouseMoved(int x,int y) {
+            if (pointer==-1 && !leaveConfirm) candidate=screenCell(x,y);
+            return false;
+        }
+    }
+    private void handleCell(Cell cell) {
+        PlacementSelection.Mode previous=selection.mode();
+        var result=selection.tap(cell);
+        feedback=result==PreparationBoard.Outcome.OK?switch(previous) {
+            case SELECTED -> "Защитник размещён.";
+            case MOVING -> "Пересажено бесплатно.";
+            default -> selection.mode()==PlacementSelection.Mode.INSPECT?"Выбран защитник.":"Выбери карточку или защитника.";
+        }:message(result);
+        dirty=true;
+    }
+    private String message(PreparationBoard.Outcome result) {
+        return switch(result) {
+            case ROAD -> "На дороге нельзя строить.";
+            case OCCUPIED -> "Клетка уже занята.";
+            case NOT_ENOUGH_MANA -> "Не хватает маны.";
+            case OUTSIDE -> "Клетка вне поля.";
+            case BLOCKED -> "Здесь препятствие.";
+            case LOCKED -> "Этот вид пока закрыт.";
+            case NOT_PREP -> "Редактирование недоступно.";
+            case NOT_FOUND -> "Защитник не найден.";
+            case OK -> "";
+        };
+    }
+    private void select(DefenderType type) {
+        cancelPointer();selection.select(type);
+        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":"Выбрано: "+type.title()+". Тапни клетку.";
+        dirty=true;
+    }
+    private void cancelSelection() {
+        cancelPointer();selection.cancel();feedback="Выбери карточку или защитника.";dirty=true;
+    }
+    private void back() {
+        if (leaving) return;
+        cancelPointer();
+        if (leaveConfirm) {leaveConfirm=false;feedback="Продолжай размещение.";dirty=true;return;}
+        if (selection.mode()!=PlacementSelection.Mode.IDLE) {cancelSelection();return;}
+        if (board.snapshot().units().isEmpty()) {exit();return;}
+        leaveConfirm=true;feedback="Выйти? Расстановка будет сброшена.";dirty=true;
+    }
+    private void exit() { leaving=true;home.run(); }
+
+    private Label label(String name,String text,float scale,float x,float y,float width,float height) {
+        Label label=style.label(text,scale,false);
+        label.setName(name);label.setAlignment(Align.center);
+        if (name.equals("inspect") || name.equals("feedback")) label.setWrap(true);
+        label.setBounds(x,y,width,height);
+        stage.addActor(label);return label;
+    }
+    private void button(String name,String text,boolean primary,float x,float y,float width,float height,Runnable action) {
+        TextButton button=style.button(text,primary); button.setName(name);button.getLabel().setFontScale(name.equals("route")?.52f:.60f);
+        button.setBounds(x,y,width,height);
+        button.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event,float x,float y) {
+                if (!dirty&&!leaving) {cancelPointer();action.run();}
+            }
+        });
+        stage.addActor(button);
+    }
+    private void rebuild() {
+        stage.clear();dirty=false;
+        button("back","Назад",false,16,612,172,96,this::back);
+        if (leaveConfirm) {
+            label("title","Тихая тропа",.82f,208,660,w-416,48);
+            label("mana","Мана: "+board.mana(),.72f,208,616,w-416,44);
+            label("feedback",feedback,.60f,20,111,w-40,48);
+            button("stay","Остаться",true,w/2-254,8,248,100,()->{leaveConfirm=false;feedback="Продолжай размещение.";dirty=true;});
+            button("exit","Выйти",false,w/2+6,8,248,100,this::exit);
+            return;
+        }
+        button("route",demo>=0?"Стоп пути":"Проверить путь",false,w-264,612,248,96,()->{demo=demo>=0?-1:0;feedback=demo>=0?"Демонстрация маршрута.":"Выбери карточку или защитника.";dirty=true;});
+        label("title","Тихая тропа",.82f,204,660,w-484,48);
+        label("mana","Мана: "+board.mana()+"   Сердце: "+level.heartHP(),.62f,204,616,w-484,44);
+        label("feedback",feedback,.56f,20,111,w-40,48);
+        switch(selection.mode()) {
+            case INSPECT -> {
+                var unit=board.byId(selection.unitId());
+                if(unit==null) {cancelSelection();return;}
+                float left=w/2-426;
+                label("inspect",unit.type().title(),.60f,left,8,214,100);
+                button("move","Пересадить",true,left+222,8,222,100,()->{
+                    if(selection.moveSelected()){feedback="Выбери новую клетку.";dirty=true;}
+                });
+                button("remove","Убрать +"+board.refund(unit.id()),false,left+452,8,222,100,()->{
+                    int refund=board.refund(unit.id());var result=selection.removeSelected();
+                    feedback=result==PreparationBoard.Outcome.OK?"Возвращено маны: "+refund:message(result);dirty=true;
+                });
+                button("cancel","Отмена",false,left+682,8,170,100,this::cancelSelection);
+            }
+            case MOVING -> {
+                label("moving","Пересадка бесплатна",.65f,24,8,w-260,100);
+                button("cancel","Отмена",true,w-226,8,210,100,this::cancelSelection);
+            }
+            default -> {
+                float left=w/2-423;
+                button("fire","Огонь 40",selection.type()==DefenderType.FIRE_SLIME,left,8,260,100,()->select(DefenderType.FIRE_SLIME));
+                button("flower","Цветок природы 25",selection.type()==DefenderType.NATURE_FLOWER,left+268,8,370,100,()->select(DefenderType.NATURE_FLOWER));
+                if (selection.mode()==PlacementSelection.Mode.SELECTED)
+                    button("cancel","Отмена",false,left+646,8,200,100,this::cancelSelection);
+                else label("phase","Подготовка",.60f,left+646,8,200,100);
+            }
+        }
+    }
+    @Override public void render(float delta) {
+        resizeIfNeeded();
+        if (dirty) rebuild();
+        if (demo>=0) {
+            demo+=Math.min(delta,.1f)*1.6;
+            if (demo>board.grid().routeLength()+.9) {demo=-1;dirty=true;}
+        }
+        ScreenUtils.clear(MenuStyle.BACKGROUND);
+        Cell preview=candidate;
+        if (preview==null && selection.mode()==PlacementSelection.Mode.INSPECT) {
+            var unit=board.byId(selection.unitId()); if(unit!=null) preview=unit.cell();
+        }
+        renderer.draw(world,board,selection,preview,demo);
+        ui.apply();
+        stage.act(Math.min(delta,1f/15f));stage.draw();
+    }
+    @Override public void dispose() { renderer.dispose();stage.dispose(); }
+}

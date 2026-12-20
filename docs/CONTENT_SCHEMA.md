@@ -1,5 +1,5 @@
 # CONTENT_SCHEMA — проектные контракты JSON
-Стабильные lower_snake_case ID, schemaVersion=1; определения неизменяемы в runtime, состояние игрока отдельно. Пока файлов игровых каталогов нет, не выдавать примеры за реализованный контент.
+Стабильные lower_snake_case ID, schemaVersion=1; определения неизменяемы в runtime, состояние игрока отдельно. LK-02: реализован поднабор уровня v1 в assets/levels/quiet_path.json (геометрия, стартовые ресурсы); полные каталоги волн, атак, unlock и экономики ещё не реализованы.
 | Catalog | Поля |
 |---|---|
 | slimes | id, element, role, rarity, damage, attacksPerSecond, range, manaCost, abilityId, nameKey, descriptionKey, spriteId |
