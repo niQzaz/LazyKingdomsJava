@@ -32,7 +32,7 @@ public class DevelopmentTest {
             assertTrue(p().progress().unlocked().containsAll(level.unlocks));
             assertEquals(receipt,s.settle(run,VICTORY,0));
         }
-        assertEquals(12,p().progress().unlocked().size());assertEquals(10,p().wallet().biomass());
+        assertEquals(12,p().progress().unlocked().size());assertEquals(15,p().wallet().biomass());
         var retry=s.beginCampaign(CampaignLevel.STONE_STREAM.id);var receipt=s.settle(retry,VICTORY,0);
         assertEquals(35,receipt.credited().gold());assertEquals(0,receipt.credited().biomass());
     }
@@ -105,7 +105,7 @@ public class DevelopmentTest {
         assertTrue(sim.start());sim.step();assertEquals(180-25.92,sim.snapshot().enemies().get(0).hp(),1e-8);
         sim.step();assertEquals(180-25.92-25.92*.35/30,sim.snapshot().enemies().get(0).hp(),1e-8);
     }
-    @Test public void allFiveLevelsActuallyWinnableWithNoPermanentSpending()throws Exception{
+    @Test public void allSixLevelsActuallyWinnableWithNoPermanentSpending()throws Exception{
         String waveData=Files.readString(Path.of("../assets/levels/waves.json"));
         var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies.json")));
         for(var level:CampaignLevel.values()){
@@ -126,6 +126,6 @@ public class DevelopmentTest {
             System.out.println(level.id+" HP "+sim.snapshot().heart()+" kills "+sim.snapshot().kills()+"/"+(sim.snapshot().kills()+sim.snapshot().leaks()));
             s.finishCampaign(run,sim);
         }
-        assertEquals(5,p().progress().clearedLevelIds().size());assertEquals(650,p().wallet().gold());assertEquals(10,p().wallet().biomass());
+        assertEquals(6,p().progress().clearedLevelIds().size());assertEquals(780,p().wallet().gold());assertEquals(15,p().wallet().biomass());
     }
 }

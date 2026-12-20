@@ -94,6 +94,7 @@ public final class PreparationBoard {
         if (phase!=Phase.RUNNING || reward<0 || reward>999) return false;
         mana=Math.min(999,mana+reward); phase=Phase.PREP; return true;
     }
+    boolean finishFromPrep(){if(phase!=Phase.PREP||!firstWaveStarted)return false;phase=Phase.VICTORY;return true;}
     public boolean endBattle(boolean won) {
         if (phase!=Phase.RUNNING) return false;
         phase=won?Phase.VICTORY:Phase.DEFEAT; return true;

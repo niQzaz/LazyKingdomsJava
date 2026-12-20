@@ -18,15 +18,18 @@ import java.io.IOException;
 import java.util.*;
 import com.niqzaz.lazykingdoms.content.*;
 import com.niqzaz.lazykingdoms.profile.*;
+import com.niqzaz.lazykingdoms.world.Cell;
+import static com.niqzaz.lazykingdoms.content.DefenderType.FIRE_SLIME;
 
 /** Opt-in GL + input smoke, separate from normal play; fails on any wrong visible state. */
 final class FoundationSmoke extends ApplicationAdapter {
     private LazyKingdomsGame game;
     private Path saveDir;
     private int step;
-    private long waitStart;
+    private long waitStart, challengeSeed;
+    private List<Cell> challengeCells;
     @Override public void create(){
-        try{saveDir=Files.createTempDirectory("lk06-smoke-");}
+        try{saveDir=Files.createTempDirectory("lk07-smoke-");}
         catch(IOException e){throw new IllegalStateException(e);}
         game=new LazyKingdomsGame(saveDir);game.create();
     }
@@ -176,18 +179,63 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 128 -> {mana(160);text("feedback","Эликсир");shot("elixir-in-battle");restart();}
             case 129 -> {text("wallet","Золото: 570");click("Развитие");}
             case 130 -> click("workshop-tab");
-            case 131 -> {
-                text("elixir-stock","0 / 3");shot("elixir-consumed-after-restart");
-                Gdx.app.log("LK-06","Smoke PASS: LK-05 campaign and recovery regression; map; upgrade 24 to 25.92 actual battle display; advanced isolated fixture: incubation, craft, +20 starting mana, no refund on restart");
+            case 131 -> {text("elixir-stock","0 / 3");shot("elixir-consumed-after-restart");click("Назад");}
+            case 132 -> click("Испытания");
+            case 133 -> {text("endless-record","Рекорд: 0");text("challenge-record","Рекорд: нет");shot("modes");click("next-map");}
+            case 134 -> {text("endless-map","Два поворота");click("previous-map");}
+            case 135 -> {text("endless-map","Тихая тропа");click("play-endless");}
+            case 136 -> {mana(140);text("title","Endless");click("fire");}
+            case 137 -> cell(2,0);
+            case 138 -> click("fire");
+            case 139 -> cell(3,3);
+            case 140 -> click("fire");
+            case 141 -> cell(6,1);
+            case 142 -> click("start");
+            case 143 -> {click("speed");waitStart=System.nanoTime();}
+            case 144 -> {if(!awaitActor("start"))step--;else click("start");}
+            case 145 -> {if(!awaitActor("start"))step--;else click("fire");}
+            case 146 -> cell(5,3);
+            case 147 -> click("start");
+            case 148 -> {if(!awaitActor("start"))step--;else {text("feedback","Финиш");shot("endless-between");click("back");}}
+            case 149 -> {require("finish-endless");shot("endless-finish");click("finish-endless");}
+            case 150 -> {text("feedback","Рекорд: 3");text("feedback","Золото: +15");shot("endless-result");click("exit");}
+            case 151 -> {text("endless-record","Рекорд: 3");shot("modes-record");click("new-seed");}
+            case 152 -> {
+                challengeSeed=Long.parseLong(((Label)require("challenge-seed")).getText().toString().substring("Код: ".length()));
+                var grid=ChallengeGenerator.generate(challengeSeed).grid();challengeCells=new ArrayList<>();
+                for(int x=0;x<grid.width();x++)for(int y=0;y<grid.height();y++){var c=new Cell(x,y);if(grid.buildable(c))challengeCells.add(c);}
+                challengeCells.sort(Comparator.<Cell>comparingLong(c->-grid.route().stream().filter(r->Math.hypot(c.col()-r.col(),c.row()-r.row())<=FIRE_SLIME.radius()).count()).thenComparingInt(Cell::col).thenComparingInt(Cell::row));
+                click("play-challenge");
+            }
+            case 153 -> {mana(140);text("title",Long.toString(challengeSeed));shot("challenge-map");click("fire");}
+            case 154 -> challengeCell(0);
+            case 155 -> click("fire");
+            case 156 -> challengeCell(1);
+            case 157 -> click("fire");
+            case 158 -> challengeCell(2);
+            case 159 -> click("start");
+            case 160 -> {click("speed");waitStart=System.nanoTime();}
+            case 161 -> {if(!awaitActor("start"))step--;else click("fire");}
+            case 162 -> challengeCell(3);
+            case 163 -> click("start");
+            case 164 -> {if(!awaitActor("start"))step--;else click("fire");}
+            case 165 -> challengeCell(4);
+            case 166 -> click("start");
+            case 167 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +45");text("feedback",Long.toString(challengeSeed));shot("challenge-result");click("retry");}}
+            case 168 -> {mana(140);text("title",Long.toString(challengeSeed));shot("challenge-repeat");restart();}
+            case 169 -> {text("wallet","Золото: 630");click("Испытания");}
+            case 170 -> {
+                text("endless-record","Рекорд: 3");shot("endless-record-restart");
+                Gdx.app.log("LK-07","Smoke PASS: LK-06 regression; Endless real 3 waves, voluntary finish, persisted reward and record; generated challenge real 3 waves, same-code retry and cold abandon.");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
         }
     }
-    /** Separate advanced fixture for graphics/UI coverage; full five-level victory is tested in DevelopmentTest. */
+    /** Separate advanced fixture for graphics/UI coverage; full six-level victory is tested in DevelopmentTest. */
     private void openWorkshopFixture(){
         try{
-            saveDir=Files.createTempDirectory("lk06-workshop-fixture-");
+            saveDir=Files.createTempDirectory("lk07-workshop-fixture-");
             var store=new SaveRepository(saveDir);var old=store.open(false).profile();
             var ranks=new EnumMap<DefenderType,Integer>(DefenderType.class);
             for(var t:DefenderType.values())if(!t.flower())ranks.put(t,1);
@@ -232,6 +280,7 @@ final class FoundationSmoke extends ApplicationAdapter {
         float cell=Math.min((w-48)/8,444f/4);
         return stage().stageToScreenCoordinates(new Vector2(w/2+(col-3.5f)*cell,384+(1.5f-row)*cell));
     }
+    private void challengeCell(int index){var c=challengeCells.get(index);cell(c.col(),c.row());}
     private void cell(int col,int row){Vector2 p=point(col,row);touch(p,p);}
     private void drag(int a,int b,int c,int d){touch(point(a,b),point(c,d));}
     private void touch(Vector2 from,Vector2 to){
@@ -242,7 +291,7 @@ final class FoundationSmoke extends ApplicationAdapter {
         input.touchUp(Math.round(to.x),Math.round(to.y),0,Input.Buttons.LEFT);
     }
     private void shot(String name){
-        var path=Gdx.files.local("../lwjgl3/build/lk06-smoke/"+name+".png");
+        var path=Gdx.files.local("../lwjgl3/build/lk07-smoke/"+name+".png");
         path.parent().mkdirs();
         Pixmap pixels=ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getBackBufferWidth(),Gdx.graphics.getBackBufferHeight());
         try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}

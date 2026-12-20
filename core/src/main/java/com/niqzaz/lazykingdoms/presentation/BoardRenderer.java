@@ -105,7 +105,7 @@ public final class BoardRenderer implements Disposable {
             shapes.setColor(INK);shapes.circle(x-.065f,y+.035f,.028f,10);shapes.circle(x+.065f,y+.035f,.028f,10);
             if(e.burning()){shapes.setColor(FIRE_LIGHT);shapes.circle(x,y-radius,.075f,14);}
             shapes.setColor(INK);shapes.rect(x-.22f,y+radius+.07f,.44f,.055f);
-            shapes.setColor(CORE);shapes.rect(x-.21f,y+radius+.08f,.42f*(float)(e.hp()/e.type().hp),.035f);
+            shapes.setColor(CORE);shapes.rect(x-.21f,y+radius+.08f,.42f*(float)(e.hp()/e.maxHp()),.035f);
         }
         for(var shot:battle.shots()){
             float t=1-shot.ticks()/6f;

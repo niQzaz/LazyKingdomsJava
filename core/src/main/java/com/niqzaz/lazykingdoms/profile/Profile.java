@@ -20,8 +20,13 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
         public Receipt {
             Objects.requireNonNull(run);Objects.requireNonNull(status);Objects.requireNonNull(credited);Objects.requireNonNull(overflow);
             newlyUnlocked=Set.copyOf(newlyUnlocked);
-            if(goldVein<0||goldVein>50||status!=Status.VICTORY&&
-                    (!credited.equals(Wallet.ZERO)||!overflow.equals(Wallet.ZERO)||firstClear||!newlyUnlocked.isEmpty()||goldVein!=0))
+            boolean endlessDefeat=run.mode()==Mode.ENDLESS&&status==Status.DEFEAT;
+            boolean nonWin=status!=Status.VICTORY;
+            if(goldVein<0||goldVein>50||
+                    nonWin&&(firstClear||!newlyUnlocked.isEmpty()||goldVein!=0)||
+                    nonWin&&!endlessDefeat&&(!credited.equals(Wallet.ZERO)||!overflow.equals(Wallet.ZERO))||
+                    endlessDefeat&&(credited.gold()+overflow.gold()>100||credited.biomass()!=0||overflow.biomass()!=0||credited.wisdomSeeds()!=0||overflow.wisdomSeeds()!=0)||
+                    run.mode()!=Mode.CAMPAIGN&&(firstClear||!newlyUnlocked.isEmpty()||credited.biomass()!=0||overflow.biomass()!=0||credited.wisdomSeeds()!=0||overflow.wisdomSeeds()!=0))
                 throw new IllegalArgumentException("Invalid receipt");
         }
     }
@@ -70,6 +75,24 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
         Meta inventory(int elixirs,long counter){
             return new Meta(bestEndless,challengeBest,legacyRanks,artifactUnlocks,tutorialFlags,elixirs,counter,lastIdleHighWater,backgroundIntervalStart,backgroundRateSnapshot,pendingIdleGold,idleRemainder);
         }
+        Meta recordEndless(String level,int score){
+            var next=new HashMap<>(bestEndless);next.merge(level,score,Math::max);
+            return records(next,challengeBest);
+        }
+        Meta recordChallenge(String key,int score){
+            var next=new TreeMap<>(challengeBest);
+            if(!next.containsKey(key)&&next.size()>=256){
+                // Keep stronger records; deterministic tie break by key. Bounded storage.
+                var weakest=next.entrySet().stream().min(Comparator.<Map.Entry<String,Integer>>comparingInt(Map.Entry::getValue).thenComparing(Map.Entry::getKey)).orElseThrow();
+                if(weakest.getValue()>score)return this;
+                next.remove(weakest.getKey());
+            }
+            next.merge(key,score,Math::max);
+            return records(bestEndless,next);
+        }
+        private Meta records(Map<String,Integer> endless,Map<String,Integer> challenges){
+            return new Meta(endless,challenges,legacyRanks,artifactUnlocks,tutorialFlags,elixirCount,incubatorCounter,lastIdleHighWater,backgroundIntervalStart,backgroundRateSnapshot,pendingIdleGold,idleRemainder);
+        }
         public static Meta initial(){return new Meta(Map.of(),Map.of(),Map.of(),Set.of(),Set.of(),0,0,0,null,0,0,0);}
     }
     public Profile {
@@ -93,7 +116,10 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
     }
     Profile develop(Wallet funds,Progress progress,Meta meta){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,funds,progress,largeText,meta);}
     Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress){
-        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,meta);
+        return settle(receipt,newWallet,newProgress,meta);
+    }
+    Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress,Meta newMeta){
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,newMeta);
     }
     Profile settings(boolean value){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,value,meta);}
     Profile migrated(){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,meta);}

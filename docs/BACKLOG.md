@@ -50,3 +50,6 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 Карта 5 уровней, гарантированные открытия, коллекция, upgrade/purchase/incubate/craft and consumable command, rank damage, actual 5-level win through pure engine, receipt for every level. 71 local JVM incl 10 new. CI/desktop/device pending. L6–L8/L10 and legacy/idle/artifact/etc remain roadmap.
 
 - LK-06 final source 7c86b3c1… CI 50653163669 SUCCESS, 72/72 JVM, five-level simulated campaign, actual desktop map/collection/upgrade and advanced workshop fixture, APK signed with stable dev key outside Git (verified). VERIFIED automated; Android and owner QA pending.
+
+### LK-07
+- Implemented: shared battle model, capped lazy Endless, seeded route/waves and fallback, L6, mode selection/locks, confirmed finish, atomic record and reward, repeat seed. Local 77 JVM PASS; CI and device gate pending.

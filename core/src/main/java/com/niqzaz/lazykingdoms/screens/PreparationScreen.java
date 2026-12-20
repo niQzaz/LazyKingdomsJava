@@ -21,7 +21,9 @@ import com.niqzaz.lazykingdoms.profile.Profile;
 import com.niqzaz.lazykingdoms.profile.ProfileService;
 import com.niqzaz.lazykingdoms.content.SynergyCatalog;
 import com.niqzaz.lazykingdoms.content.EnemyType;
-import com.niqzaz.lazykingdoms.content.WaveCatalog;
+import com.niqzaz.lazykingdoms.content.WaveSource;
+import com.niqzaz.lazykingdoms.content.EndlessWaves;
+import com.niqzaz.lazykingdoms.content.ChallengeGenerator;
 import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Phase;
 import java.util.List;
 import com.niqzaz.lazykingdoms.battle.PreparationBoard;
@@ -45,7 +47,8 @@ public final class PreparationScreen extends ScreenAdapter {
     private PreparationBoard board;
     private PlacementSelection selection;
     private BattleSimulation battle;
-    private final List<WaveCatalog.Wave> waves;
+    private final WaveSource waves;
+    private final boolean fallback;
     private final Synergies synergies;
     private final boolean lab;
     private final ProfileService profiles;
@@ -75,10 +78,10 @@ public final class PreparationScreen extends ScreenAdapter {
     private String feedback="Выбери защитника, затем свободную клетку.";
     private float w=1280;
 
-    public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run) {
+    public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback) {
         this.style=style; this.home=home; this.level=level;lab=level.id().equals("synergy_garden");this.profiles=profiles;this.run=run;
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies.json").readString("UTF-8"));
-        waves=WaveCatalog.parse(Gdx.files.internal("levels/waves.json").readString("UTF-8"),level.waveIds());
+        this.waves=waves;this.fallback=fallback;
         reset();
         world=new FitViewport(level.grid().width(),level.grid().height());
         input=new InputMultiplexer(new InputAdapter() {
@@ -107,6 +110,8 @@ public final class PreparationScreen extends ScreenAdapter {
             }
         },stage,new BoardInput());
     }
+    private boolean endless(){return !lab&&run.mode()==Profile.Mode.ENDLESS;}
+    private boolean challenge(){return !lab&&run.mode()==Profile.Mode.CHALLENGE;}
     private void reset() {
         Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):profiles.snapshot().progress().unlocked();
         var loadouts=new java.util.ArrayList<Loadout>();
@@ -123,6 +128,7 @@ public final class PreparationScreen extends ScreenAdapter {
         recipe=0;
         speed=1;leaveConfirm=false;dirty=true;
         feedback=lab?"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
+        if(fallback)feedback="Резервная карта. "+feedback;
         cancelPointer();
     }
     @Override public void show() {
@@ -265,7 +271,7 @@ public final class PreparationScreen extends ScreenAdapter {
         if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT){if(lab||receipt!=null)exit();return;}
         if (selection.mode()!=PlacementSelection.Mode.IDLE) {cancelSelection();return;}
         if (!board.snapshot().firstWaveStarted() && board.snapshot().units().isEmpty()) {exit();return;}
-        leaveConfirm=true;feedback="Выйти? Текущий бой будет сброшен.";dirty=true;
+        leaveConfirm=true;feedback=battle.canFinishEndless()?"Завершить с наградой или выйти без неё?":"Выйти? Текущий бой будет сброшен.";dirty=true;
     }
     private void exit() {
         if(!lab&&receipt==null){
@@ -277,14 +283,18 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void settleResult(){
         if(lab||receipt!=null)return;
-        try{receipt=profiles.finishCampaign(run,battle);saveError="";}
+        try{receipt=profiles.finishRun(run,battle);saveError="";}
         catch(ProfileService.SaveFailure e){saveError=e.getMessage();}
         dirty=true;
     }
     private void retryBattle(){
         if(lab){reset();return;}
         if(receipt==null)return;
-        try{run=profiles.beginCampaign(level.id());reset();}
+        try{run=switch(run.mode()){
+            case CAMPAIGN->profiles.beginCampaign(level.id());
+            case ENDLESS->profiles.beginEndless(level.id(),false);
+            case CHALLENGE->profiles.beginChallenge(run.seed(),false);
+        };reset();}
         catch(ProfileService.SaveFailure e){saveError=e.getMessage();dirty=true;}
     }
     private String rewardText(){
@@ -342,9 +352,10 @@ public final class PreparationScreen extends ScreenAdapter {
     private void rebuild() {
         stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
         Phase phase=battle.phase(); var snap=battle.snapshot();
-        button("back","Назад",false,16,612,150,96,this::back);
+        button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,150,96,this::back);
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
-        label("title",(lab?"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount(),.68f,174,660,w-444,48);
+        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
+        label("title",header,challenge()?.57f:.68f,174,660,w-444,48);
         stats=label("mana","",.58f,174,616,w-444,44);
         if(!leaveConfirm&&(phase==Phase.RUNNING||phase==Phase.PAUSED)) {
             button("speed","x"+speed,false,w-260,612,100,96,()->{speed=speed==1?2:1;dirty=true;});
@@ -357,18 +368,28 @@ public final class PreparationScreen extends ScreenAdapter {
         } else label("phase",phase==Phase.PREP?"Подготовка":"Результат",.52f,w-256,620,240,80);
         if (leaveConfirm) {
             label("feedback",feedback,.60f,20,111,w-40,48);
-            button("stay","Остаться",true,w/2-254,8,248,100,()->{leaveConfirm=false;feedback="Продолжай игру.";dirty=true;});
-            button("exit","Выйти",false,w/2+6,8,248,100,this::exit);
+            if(battle.canFinishEndless()){
+                float left=w/2-405;
+                button("stay","Остаться",false,left,8,250,100,()->{leaveConfirm=false;feedback="Продолжай игру.";dirty=true;});
+                int reward=EndlessWaves.award(battle.clearedWaves())+snap.pendingGold();
+                button("finish-endless","Финиш +"+reward,true,left+260,8,290,100,()->{if(battle.finishEndless()){leaveConfirm=false;settleResult();dirty=true;}});
+                button("exit","Без награды",false,left+560,8,250,100,this::exit);
+            }else{
+                button("stay","Остаться",true,w/2-254,8,248,100,()->{leaveConfirm=false;feedback="Продолжай игру.";dirty=true;});
+                button("exit","Выйти",false,w/2+6,8,248,100,this::exit);
+            }
         } else if(phase==Phase.VICTORY||phase==Phase.DEFEAT) {
             if(!lab&&receipt==null){
                 label("feedback",saveError.isEmpty()?"Сохраняем результат...":saveError,.56f,20,111,w-40,48);
                 button("retrySave","Повторить сохранение",true,w/2-240,8,480,100,this::settleResult);
             }else{
                 String result=(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Волны: "+snap.wave()+"/"+snap.waveCount()+"   Побеждено: "+snap.kills();
+                if(endless())result=(phase==Phase.VICTORY?"Завершено":"Поражение")+"   Волн: "+battle.clearedWaves()+"   Рекорд: "+profiles.snapshot().meta().bestEndless().getOrDefault(level.id(),0);
+                else if(challenge())result=(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Код: "+run.seed()+"   Рекорд: "+profiles.snapshot().meta().challengeBest().getOrDefault(ChallengeGenerator.key(run.seed()),0)+" HP";
                 if(lab)result+="   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap);
                 else result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 label("feedback",result,.46f,20,111,w-40,48);
-                button("retry","Повторить",true,w/2-254,8,248,100,this::retryBattle);
+                button("retry",challenge()?"Тот же код":"Повторить",true,w/2-254,8,248,100,this::retryBattle);
                 button("exit","В меню",false,w/2+6,8,248,100,this::exit);
             }
         } else if(phase==Phase.PAUSED) {
@@ -427,7 +448,7 @@ public final class PreparationScreen extends ScreenAdapter {
         if(!leaveConfirm)battle.advance(delta,speed);
         if(previous!=battle.phase()) {
             dirty=true;cancelGesture();
-            if(battle.phase()==Phase.PREP)feedback="Волна пройдена. +35 маны. Пересадка закрыта.";
+            if(battle.phase()==Phase.PREP)feedback=battle.canFinishEndless()?"Волна пройдена. +35 маны. Финиш или следующая волна.":"Волна пройдена. +35 маны. Пересадка закрыта.";
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
         if(dirty) rebuild();

@@ -16,7 +16,7 @@
 | GD-13 ARCH-04 | GDD/ARCH | Aura | compatible/incompatible | Chebyshev diagonal, tie priority/row/col/ID, order independent, six effects, no recursion | CI_JVM_PASS (43 total), GL preview and all-six garden battle PASS; device pending LK-04 |
 | GD-14 | GDD | Campaign | unlocks/boss | all 8 accessible in order without mandatory grind, test min/max rank, two strategies | OPEN tuning LK-10 |
 | GD-15 ECO-01 | GDD/BALANCE | Modes/META | unlock timing | no UI clutter, 4 currencies context; all modes in release | SPEC/NOT_RUN LK-06..08 |
-| GD-15 ARCH-07 | GDD/ARCH | Endless/challenges | select/seed/fallback | 1000 seed structurally valid or explicit fallback; cap wave stats; repeat seed stable | SPEC/NOT_RUN LK-07 |
+| GD-15 ARCH-07 | GDD/ARCH | Endless/challenges | select/seed/fallback | 1000 seed structurally valid or explicit fallback; cap wave stats; repeat seed stable | 77 local JVM PASS / CI pending LK-07 |
 | ECO-01/04 | BALANCE | wallet/workshop | sufficient/insufficient/cap/maxrank | no negative; deterministic odds; duplicate biomass; buy/craft/abort atomic | SPEC/NOT_RUN LK-05/06/08 |
 | ECO-03 ARCH-06 | BALANCE/ARCH | persistence/reward | reward/save error | kill IDs once, stale receipt rejected, crash/temp backup, lastSettlement | CI_JVM_PASS LK-05; desktop recovery PASS; Android device pending |
 | ECO-04 GD-15 | BALANCE/GDD | legacy/idle | preview/reset/collect | reset only current epoch after final; 0/8/24h rollback, repeated collect/CAS; all retained IDs | SPEC/NOT_RUN LK-08 |
@@ -100,3 +100,6 @@ ProfilePersistenceTest: 19 JVM tests PASS; fresh profile, canonical roundtrip in
 DevelopmentTest 10 tests: prerequisites, reward by level/receipt, costs/caps, double/stale command, purchase and guaranteed unlock, pool odds and duplicate, deterministic RNG counter/IO, craft cap, use on run/abandon, actual rank damage/DoT, every authored level won through simulation without upgrades or consumables. 71 total local tests PASS (font coverage CI). Desktop smoke adds real map, rank upgrade, upgraded battle damage, isolated advanced workshop fixture and elixir start/cold abort; pending CI.
 
 - LK-06 final CI 50653163669 SUCCESS; 72/72 tests, 42 actual GL screenshots; rank 1→2 and damage 24→25.92, separate workshop fixture incubate/craft/use/cold-abandon, map, previous settlement/recovery; visual card overlap from first CI fixed. APK payload unchanged after stable development signing, v2/v3 signature and zipalignment pass. No physical Android test.
+
+### LK-07 local QA
+ModesTest: 6 new tests covering 1000 deterministic seeds (484 unique paths, 0 natural fallbacks, forced fallback), all 1000 Endless wave caps, gated entry, real 3-wave voluntary finish, defeat counting cleared waves, record retention and cold abandon, real seed 42 victory, replay, max 256 records and atomic settlement retry. DevelopmentTest now simulates all 6 authored levels. 77 local JVM PASS; desktop and signed APK pending CI. No physical Android test or guarantee that every seed can be won.
