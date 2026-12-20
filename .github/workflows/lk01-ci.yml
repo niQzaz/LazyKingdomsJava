@@ -1,7 +1,7 @@
 name: LazyKingdoms CI
 on:
   push:
-    branches: [feature/lk-01-foundation, feature/lk-02-grid]
+    branches: [feature/lk-01-foundation, feature/lk-02-grid, feature/lk-03-battle]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -32,13 +32,20 @@ jobs:
           fi
       - name: Desktop rendering and touch smoke
         run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"
+      - name: APK verification
+        run: |
+          APK=android/build/outputs/apk/debug/android-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
+          sha256sum "$APK"
       - name: Debug APK and evidence (not a signed release)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lazykingdoms-lk02-debug
+          name: lazykingdoms-lk03-debug
           path: |
             android/build/outputs/apk/debug/*.apk
             core/build/test-results/test/*.xml
-            lwjgl3/build/lk02-smoke/*.png
+            lwjgl3/build/lk03-smoke/*.png
           if-no-files-found: warn

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.niqzaz.lazykingdoms.battle.PreparationBoard;
+import com.niqzaz.lazykingdoms.battle.BattleSimulation;
 import com.niqzaz.lazykingdoms.battle.PlacementSelection;
 import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
@@ -22,7 +23,7 @@ public final class BoardRenderer implements Disposable {
             FLOWER=Color.valueOf("F8E7AB"), STEM=Color.valueOf("597A4B"), CORE=Color.valueOf("D47773"),
             INK=Color.valueOf("263B2D"), CREAM=Color.valueOf("F5E8CA");
     public void draw(Viewport viewport, PreparationBoard board, PlacementSelection selection,
-                     Cell candidate, double demoDistance) {
+                     Cell candidate, BattleSimulation.Snapshot battle) {
         Grid grid=board.grid();
         viewport.apply();
         shapes.setProjectionMatrix(viewport.getCamera().combined);
@@ -64,12 +65,26 @@ public final class BoardRenderer implements Disposable {
             shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.40f,30);
             drawUnit(x,y,unit.type());
         }
-        if (demoDistance>=0) {
-            Grid.RoutePoint point=grid.positionAt(demoDistance);
-            float x=(float)point.col(), y=grid.height()-(float)point.row();
-            shapes.setColor(INK); shapes.circle(x,y,.21f,24);
-            shapes.setColor(CREAM); shapes.circle(x,y,.155f,24);
-            shapes.setColor(SELECT); shapes.circle(x,y,.085f,20);
+        for(var e:battle.enemies()) {
+            Grid.RoutePoint point=grid.positionAt(e.distance());
+            float x=(float)point.col(),y=grid.height()-(float)point.row();
+            float radius=e.type()==com.niqzaz.lazykingdoms.content.EnemyType.HEAVY?.27f:.19f;
+            shapes.setColor(INK);shapes.circle(x,y,radius+.035f,20);
+            shapes.setColor(switch(e.type()) {
+                case ORDINARY -> CREAM;case FAST -> Color.GOLD;case HEAVY -> Color.SLATE;case SPECIALIST -> Color.VIOLET;
+            });
+            shapes.circle(x,y,radius,20);
+            shapes.setColor(INK);shapes.circle(x-.065f,y+.035f,.028f,10);shapes.circle(x+.065f,y+.035f,.028f,10);
+            if(e.burning()){shapes.setColor(FIRE_LIGHT);shapes.circle(x,y-radius,.075f,14);}
+            shapes.setColor(INK);shapes.rect(x-.22f,y+radius+.07f,.44f,.055f);
+            shapes.setColor(CORE);shapes.rect(x-.21f,y+radius+.08f,.42f*(float)(e.hp()/e.type().hp),.035f);
+        }
+        for(var shot:battle.shots()){
+            float t=1-shot.ticks()/6f;
+            float x=(float)(shot.fromX()+(shot.toX()-shot.fromX())*t);
+            float y=grid.height()-(float)(shot.fromY()+(shot.toY()-shot.fromY())*t);
+            shapes.setColor(shot.type()==DefenderType.FIRE_SLIME?FIRE_LIGHT:SELECT);
+            shapes.circle(x,y,.075f,14);
         }
         shapes.end();
         if (candidate!=null && grid.contains(candidate) && selection.mode()!=PlacementSelection.Mode.IDLE
@@ -105,7 +120,7 @@ public final class BoardRenderer implements Disposable {
             }
             shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.03f,.13f,20);
         } else {
-            shapes.setColor(FIRE); shapes.circle(x,y-.06f,.31f,28);
+            shapes.setColor(type==DefenderType.WATER_SLIME?SELECT:FIRE); shapes.circle(x,y-.06f,.31f,28);
             shapes.triangle(x-.25f,y+.08f,x+.25f,y+.08f,x,y+.35f);
             shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.10f,.13f,20);
             shapes.setColor(INK); shapes.circle(x-.10f,y-.10f,.035f,12); shapes.circle(x+.10f,y-.10f,.035f,12);

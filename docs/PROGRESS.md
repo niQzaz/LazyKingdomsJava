@@ -5,8 +5,9 @@
 |---|---|---|
 | LK-00 | ACCEPTED | 20.12.2026 владелец принял дизайн 0.2 (D17–D28); документация интегрирована в отдельную ветку. Аудит статический. |
 | LK-01 | ACCEPTED | CI 50613364456 green; 20.12.2026 владелец проверил APK и подтвердил «Всё работает». Детальная матрица устройств не заявлена. |
-| LK-02 | IN_PROGRESS | Поле, путь, размещение/пересадка/возврат; 28/28 JVM и desktop GL smoke PASS, Android APK собран. QA владельцем ожидается. |
-| LK-03–LK-13 | PLANNED | Нет подтверждённой реализации |
+| LK-02 | ACCEPTED | Поле, путь, размещение/пересадка/возврат; 28/28 JVM и desktop GL smoke PASS, Android APK собран. QA владельцем подтверждена. |
+| LK-03 | IN_PROGRESS | Боевой цикл, новая политика пересадки; проверка CI ожидается. |
+| LK-04–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
 В этой инициализации не выполнялись Gradle, JUnit, Desktop/Android запуск, APK/AAB, тесты производительности. Наличие исходников не равно успешной сборке. Простейший экран — демонстрация жизненного цикла, не игровая механика.
@@ -50,3 +51,6 @@
 - Tested code `807f3a2d487214fb252c5a13496d73da886fdca9`, [CI run 50615739501](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50615739501): SUCCESS. `./gradlew --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug` BUILD SUCCESSFUL 71s; 28 tests / 0 failures / 0 errors. `xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"` BUILD SUCCESSFUL 12s; actual desktop GL and touch route, road and occupied rejection, mana charge/free move/refund, drag and both Stage-first/world-first multi-touch cancellation, resize/menu regression; nine screenshots including long flower name verified in selected representative images.
 - [APK + QA artifact 17362151482](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50615739501/artifacts/17362151482): debug APK 4,152,420 bytes SHA256 `8ca3051cb9ba7c1f06e96d0df0ba326cd99e12153342b3f8831706cc963d95ed`. Package com.niqzaz.lazykingdoms, 0.3.0-dev / code 2, min SDK26, target36, arm64-v8a/armeabi-v7a/x86_64. No INTERNET permission; apksigner v2 PASS; 16KiB zipalign PASS (not proof of runtime native 16KB compatibility). CI debug cert 4edd4525… differs from LK-01 cert 1f92a155…; uninstall previous debug APK if Android refuses update, clears only old local settings (no game-profile system yet). No release signing.
 - LK-02 IN_PROGRESS only manual Android/owner acceptance pending; not tested on a physical device in this turn. Test valid/invalid cell, switch/cancel, insufficient mana, move/refund, two fingers/drag, path marker, Back, resize/rotate safe landscape, background. LK-03 remains next: actual deterministic waves, enemy damage/attacks/results. No merge or store publication.
+
+## 20.12.2026 — LK-03, 0.4.0-dev
+Владелец подтвердил LK-02. Запрет пересадки после первого старта волны применяется в доменной модели и интерфейсе. Боевой цикл 30 Гц, 3 волны, пауза, x2, результат и повтор. Профиль и постоянные награды не реализованы. CI/устройство пока NOT_RUN.

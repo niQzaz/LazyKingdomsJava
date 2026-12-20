@@ -8,7 +8,7 @@
 | GD-02 | GDD | Collection/Battle | unlocked types | стартовые пары, повторный экземпляр не тратит ownership | SPEC/NOT_RUN LK-06 |
 | GD-03/06 | GDD | Battle | selected/cancel | select/change/cancel/back money unchanged | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
 | GD-04/05 ECO-02 | GDD/BALANCE | Grid/Wallet | valid/invalid/no money/running | occupied/road/outside/39 vs40/duplicate tap, атомарность | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
-| GD-07 | GDD | inspect/move/remove | preview/confirm | free relocate; invalid leaves old cell, 100/50% refund, duplicate remove | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
+| GD-07 | GDD | inspect/move/remove | preview/confirm | free relocate only before wave 1; locked after wave 1 even between waves; invalid leaves old cell, 100/50% refund, duplicate remove | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
 | GD-08/09 ARCH-03/05 | GDD/ARCH | start/pause/next | PREP/RUNNING/PAUSED | wave exhausted; pause cannot edit; x2 tick parity, Back/resume | SPEC/NOT_RUN LK-03 |
 | GD-10 ECO-03 | GDD/BALANCE | Result | terminal/win/loss/IO | HP0 priority; award once; zero on abort, retry old run | SPEC/NOT_RUN LK-03/05 |
 | GD-11 ARCH-02 | GDD/ARCH | Board | valid/invalid path | route connected/no repeats/endpoints, unproject, resize, blocked disjoint | CI_JVM_PASS; representative GL smoke; device pending LK-02 |

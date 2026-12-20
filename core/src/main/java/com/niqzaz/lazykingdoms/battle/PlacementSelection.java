@@ -17,7 +17,7 @@ public final class PlacementSelection {
     public void select(DefenderType type) { this.type=type; id=-1; mode=Mode.SELECTED; }
     public void cancel() { mode=Mode.IDLE; type=null; id=-1; }
     public boolean moveSelected() {
-        if (mode!=Mode.INSPECT || board.byId(id)==null) return false;
+        if (mode!=Mode.INSPECT || board.byId(id)==null || board.snapshot().firstWaveStarted() || board.snapshot().phase()!=PreparationBoard.Phase.PREP) return false;
         mode=Mode.MOVING; return true;
     }
     public PreparationBoard.Outcome tap(Cell cell) {
