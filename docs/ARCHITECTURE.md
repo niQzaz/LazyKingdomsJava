@@ -125,3 +125,6 @@ ARCH-09: one regression command core unit/JVM, desktop classes+smoke, Android as
 | ADR05 | shared simulation all modes; bounded generator | отдельные engines rejected; validate content before launch |
 | ADR06 | stage UI and viewport adapter | absolute pixels break density/insets; choose final viewport on device test |
 | ADR07 | 4 currencies per owner, contextual display | absent currency in unrelated HUD; prevent economic dead ends through guaranteed unlock |
+
+### LK-05 implementation note
+ProfileService — single writer, game routes through commands. SaveRepository: same-directory verified temp with FileChannel.force(true), backup of previous validated commit, atomic move when supported, otherwise replace with verified backup; recover last valid backup with visible warning. Ambiguous IO after replace is resolved by reading exact next revision, not crediting again. Local corruption protection, not encryption/anti-cheat or a guarantee against hardware failure. Recovery may lose latest commit; abandoned active token is closed without reward.
