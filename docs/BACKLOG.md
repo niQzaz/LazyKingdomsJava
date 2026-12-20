@@ -43,3 +43,5 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 
 ### LK-05 — профиль
 19 новых JVM тестов PASS локально. Save v1 с checksum, миграция fixture, восстановление, atomic receipt, первый и повторный clear, cold abandon, caps, stale revision, fault injection. Desktop/Android CI pending; owner gate pending. Коллекция/улучшения/уровни/инкубатор остаются LK-06.
+
+- LK-05 tested commit 706bad8… CI 50650708905 SUCCESS, 62/62 tests, desktop full campaign first/repeat and lab, reload, backup recovery and reset, Android APK verified. VERIFIED automated; owner device gate pending.

@@ -10,7 +10,7 @@
 | GD-04/05 ECO-02 | GDD/BALANCE | Grid/Wallet | valid/invalid/no money/running | occupied/road/outside/39 vs40/duplicate tap, атомарность | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
 | GD-07 | GDD | inspect/move/remove | preview/confirm | free relocate only before wave 1; locked after wave 1 even between waves; invalid leaves old cell, 100/50% refund, duplicate remove | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
 | GD-08/09 ARCH-03/05 | GDD/ARCH | start/pause/next | PREP/RUNNING/PAUSED | wave exhausted; pause cannot edit; x2 tick parity, Back/resume | CI_JVM_PASS; desktop GL smoke; device pending LK-03 |
-| GD-10 ECO-03 | GDD/BALANCE | Result | terminal/win/loss/IO | HP0 priority; award once; zero on abort, retry old run | CI_JVM_PASS battle result/retry; GL victory; persistent settlement LK-05 NOT_RUN; device pending |
+| GD-10 ECO-03 | GDD/BALANCE | Result | terminal/win/loss/IO | HP0 priority; award once; zero on abort, retry old run | CI_JVM_PASS battle result/retry; GL victory; persistent settlement CI_JVM_PASS / desktop GL PASS LK-05; device pending |
 | GD-11 ARCH-02 | GDD/ARCH | Board | valid/invalid path | route connected/no repeats/endpoints, unproject, resize, blocked disjoint | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
 | GD-12 | GDD | Battle | goals/projectiles | tie by ID, target leaves range, no target, hit after death no extra | CI_JVM_PASS; desktop GL smoke; device pending LK-03 |
 | GD-13 ARCH-04 | GDD/ARCH | Aura | compatible/incompatible | Chebyshev diagonal, tie priority/row/col/ID, order independent, six effects, no recursion | CI_JVM_PASS (43 total), GL preview and all-six garden battle PASS; device pending LK-04 |
@@ -18,7 +18,7 @@
 | GD-15 ECO-01 | GDD/BALANCE | Modes/META | unlock timing | no UI clutter, 4 currencies context; all modes in release | SPEC/NOT_RUN LK-06..08 |
 | GD-15 ARCH-07 | GDD/ARCH | Endless/challenges | select/seed/fallback | 1000 seed structurally valid or explicit fallback; cap wave stats; repeat seed stable | SPEC/NOT_RUN LK-07 |
 | ECO-01/04 | BALANCE | wallet/workshop | sufficient/insufficient/cap/maxrank | no negative; deterministic odds; duplicate biomass; buy/craft/abort atomic | SPEC/NOT_RUN LK-05/06/08 |
-| ECO-03 ARCH-06 | BALANCE/ARCH | persistence/reward | reward/save error | kill IDs once, stale receipt rejected, crash/temp backup, lastSettlement | SPEC/NOT_RUN LK-05 |
+| ECO-03 ARCH-06 | BALANCE/ARCH | persistence/reward | reward/save error | kill IDs once, stale receipt rejected, crash/temp backup, lastSettlement | CI_JVM_PASS LK-05; desktop recovery PASS; Android device pending |
 | ECO-04 GD-15 | BALANCE/GDD | legacy/idle | preview/reset/collect | reset only current epoch after final; 0/8/24h rollback, repeated collect/CAS; all retained IDs | SPEC/NOT_RUN LK-08 |
 | ECO-05/06 | BALANCE | numbers | model scenarios | arithmetic fixtures, contrasts, real playtest first 3 waves | arithmetic check / gameplay NOT_RUN LK-03/10 |
 | UX-01 | DESIGN | boot | loading/corrupt/no content | backup/reset explicit, bytes retained, retry | SPEC/NOT_RUN LK-01/05 |
@@ -28,7 +28,7 @@
 | UX-10/11/12 | DESIGN | META/Modes/Legacy | locked/error/confirm | all cards/actions, cancel no debit/reset, show spend and outcomes, save retries | SPEC/NOT_RUN LK-06..08 |
 | UX-13 | DESIGN | tutorial | guided/skip/replay | 5 novices, ≥4 execute pair/next without external help | OPEN human LK-10 |
 | ARCH-01 | ARCH | launcher/viewports | resize/insets/dispose | real dp touch, frame not clipped, Cyrillic, repeated screen enter/exit | NOT_RUN LK-01/09/12 |
-| ARCH-06 | ARCH | saves | unknown schema/corrupt/low disk | crash injection phases, old receipt never awarded after abandoned run, migration fixtures | SPEC/NOT_RUN LK-05 |
+| ARCH-06 | ARCH | saves | unknown schema/corrupt/low disk | crash injection phases, old receipt never awarded after abandoned run, migration fixtures | CI_JVM_PASS LK-05; desktop recovery PASS; Android device pending |
 | ARCH-08 | ARCH | perf/art/sound | stress/pause/reduced motion | sustained 15min, p95, allocation/asset leak, music mute, FX count | NOT_RUN LK-09/10 |
 | ARCH-09 | ARCH | build/release | desktop/Android offline | Gradle; device install, smoke, package and ABI verify, actual APK; release checklist | BLOCKED local tools LK-01/11 |
 
@@ -93,3 +93,5 @@ Desktop: startup, resize, переходы, 3 волны, победа/пора�
 
 ### LK-05 local QA
 ProfilePersistenceTest: 19 JVM tests PASS; fresh profile, canonical roundtrip including signed long seed, v0 fixture migration, legacy settings, first/repeat/duplicate/stale settlement, loss/abandon/cold start, bounds/overflow, corrupt/missing primary, invalid checksum, unsupported schema, both corrupt/reset, stale temp, revision conflict, injected failures before/after replace. Actual desktop end-to-end and APK pending CI; Android runtime pending owner. Backup may roll back latest transaction; no anti-cheat guarantee.
+
+- Final LK-05 CI 50650708905 SUCCESS: 62/62 tests, 30 actual GL/input screenshots, first/repeat grants and unlocks, lab isolation, abandon after simulated cold restart, backup recovery and both-invalid confirm/reset on isolated temp directory. Gradle Android assembleDebug and apksigner/zipalign PASS. CI does not run Android emulator or physical device. Manual device gate remains.

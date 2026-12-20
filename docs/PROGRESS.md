@@ -8,7 +8,7 @@
 | LK-02 | ACCEPTED | Поле, путь, размещение/пересадка/возврат; 28/28 JVM и desktop GL smoke PASS, Android APK собран. QA владельцем подтверждена. |
 | LK-03 | VERIFIED | Боевой цикл, новая политика пересадки; 34/34 CI JVM, desktop GL и APK PASS; владелец разрешил перейти дальше; детальная Android QA не заявлена. |
 | LK-04 | VERIFIED | Шесть пар, ауры и тестовый сад; 43/43 CI JVM, desktop GL, APK PASS; владелец разрешил продолжить. Детальная Android QA не заявлена. |
-| LK-05 | IN_PROGRESS | Профиль v1, кошелёк, транзакции наград, recovery UI; 19 новых local JVM tests PASS, CI/устройство ожидаются. |
+| LK-05 | VERIFIED | 62/62 CI JVM, desktop GL campaign/restart/recovery, APK verified; ручная Android QA и приёмка владельца ожидаются. |
 | LK-06–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
@@ -74,3 +74,8 @@
 
 ## LK-05 — 0.6.0-dev
 Владелец разрешил переход после LK-04. Ветка feature/lk-05-profile от LK-04 bc05b678…; main и Unity не меняются. Immutable Profile/Wallet, отдельная SaveRepository с валидацией, checksum, temp/backup, ревизией, восстановлением и подтверждением сброса только при повреждении. Стабильный токен seeded campaign run сохраняется до входа, settlement атомарно обновляет кошелёк/прогресс/receipt, последний receipt повторно не оплачивается, stale token отклонён. Первое прохождение +80, повтор +20, loss/abandon 0, lab изолирован. Первый unlock Вода/Цветок молнии. Actual old UI Preferences migrated; v0 JSON migration synthetic fixture only. Биомасса и семена сохраняются; расход и дальнейшие источники LK-06/08. В бою мана не сохраняется; при холодном старте бой отменяется. 19/19 новых локальных JVM тестов; CI и устройство ожидаются.
+
+### LK-05 — подтверждённые CI доказательства
+- Tested source `706bad8c1cd83ef5d02cc15efe2a6e6d1bb03db6`; [CI run 50650708905](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50650708905) SUCCESS. Gradle build 54s; 62/62 JVM tests (19 new), 0 errors/failures/skips. Actual desktop GL smoke 70s: LK-04 regression, first +80 then repeat +20; unlock count 2→4; balance 150→230→250; six-pair lab leaves wallet unchanged; cold restart, abandoned active run, damaged primary recovered, double corruption blocks play and cancel/confirm new profile. 30 screenshots; visually checked new home/results/recovery states at 1000×650 and initial viewport.
+- [Artifact 17376261771](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50650708905/artifacts/17376261771) archive digest `4ea9b9a8cf96dd5a271ce1c4ac6546d6779184c73f940220a3536c1ee20fdd2d`; APK 4,202,986 bytes SHA256 `404d131c55445f1f93d48bac847fccd02cb203a3d2f9d9d051db44435f9eecd8`. Android package com.niqzaz.lazykingdoms versionCode 5, versionName 0.6.0-dev, minSDK26/target36, 3 ABI arm64-v8a/armeabi-v7a/x86_64; v2 signature and 16KiB ZIP alignment PASS. Debug CI signing only, no physical Android runtime or release signing.
+- Manual owner gate: install, campaign reward +80/+20, unlocks and repeat, process death mid-battle, reopen, offline, safe areas/lifecycle. Important: debug key may differ between CI builds; LK-04 had no persistent game profile, but from LK-05 do not uninstall to upgrade without a verified backup/export/migration path. Stable private signing to be resolved before next APK update. Backup restore may lose last operation, no tamper-proof guarantee. Next LK-06 selection/collection/upgrade/incubator. Draft PR #5 stacked, no merge.
