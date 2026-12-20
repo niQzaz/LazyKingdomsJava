@@ -38,3 +38,5 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 
 ### LK-04 — цветочные синергии
 6 эффектов реализованы, 6 пар в JSON; 8-соседняя аура, конфликт priority/distance/row/col/ruleId, preview без мутаций, secondary без рекурсии, heal cap и условный gold cap. Тестовый сад без постоянных наград. Владелец разрешил продолжить LK-03; Android QA LK-04 pending.
+
+- Final LK-04 source 9bae64ff… CI 50645676903 passed, 43/43 JVM, full 3-wave campaign + test garden, all six effects triggered, APK v2/zipalign verified. Device owner gate pending.
