@@ -411,8 +411,8 @@ public final class PreparationScreen extends ScreenAdapter {
                         button("cancel","Отмена",false,left+514,8,150,100,this::cancelSelection);
                     else {
                         var types=battle.nextWaveTypes();
-                        String names=types.stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";}).collect(java.util.stream.Collectors.joining(" / "));
-                        Label next=label("next",lab?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n"+rule.rule().effect().title():(availableRecipes.size()>1?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n":"")+"Врагов: "+battle.nextWaveSize()+"\n"+names,.42f,left+514,8,150,100);
+                        String names=types.stream().map(t->switch(t){case ORDINARY->"Обыч.";case FAST->"Быстр.";case HEAVY->"Тяж.";case SPECIALIST->"Особ.";}).collect(java.util.stream.Collectors.joining(", "));
+                        Label next=label("next",lab?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n"+rule.rule().effect().title():(availableRecipes.size()>1?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n":"")+"Врагов: "+battle.nextWaveSize()+"\n"+names,lab?.42f:.38f,left+514,8,150,100);
                         next.setWrap(true);
                     }
                     button("start","Начать волну",true,left+672,8,224,100,this::startWave);

@@ -218,7 +218,7 @@ public final class FoundationScreen extends ScreenAdapter {
         Table tabs=new Table();
         tabs.add(compact("collection-tab","Коллекция",!workshop,()->{developmentMessage="";confirmHatch=false;navigation.collection();dirty=true;})).width(260).height(78).padRight(12);
         if(DevelopmentRules.incubator(profiles.snapshot()))tabs.add(compact("workshop-tab","Мастерская",workshop,()->{developmentMessage="";confirmHatch=false;navigation.workshop();dirty=true;})).width(270).height(78);
-        else tabs.add(named("workshop-lock","Мастерская: доступна с уровня 3",.58f,true)).width(480);
+        else tabs.add(named("workshop-lock","Мастерская: с уровня 3",.58f,true)).width(480);
         root.add(tabs).width(1160).left().padBottom(10).row();
     }
     private String damage(double value){return String.format(Locale.ROOT,"%.2f",value).replace('.',',');}
@@ -230,12 +230,14 @@ public final class FoundationScreen extends ScreenAdapter {
         var p=profiles.snapshot();navTitle(root,"Развитие","Золото: "+p.wallet().gold());developmentTabs(root,false);
         Table panel=new Table(),list=new Table(),details=new Table();list.top();details.top();
         Table category=new Table();
-        category.add(compact("slimes","Слизни",!flowers,()->{flowers=false;chosenType=DefenderType.FIRE_SLIME;dirty=true;})).width(238).height(72).padRight(8);
-        category.add(compact("flowers","Цветы",flowers,()->{flowers=true;chosenType=DefenderType.NATURE_FLOWER;dirty=true;})).width(238).height(72);
+        category.add(compact("slimes","Слизни",!flowers,()->{flowers=false;chosenType=DefenderType.FIRE_SLIME;developmentMessage="";dirty=true;})).width(238).height(72).padRight(8);
+        category.add(compact("flowers","Цветы",flowers,()->{flowers=true;chosenType=DefenderType.NATURE_FLOWER;developmentMessage="";dirty=true;})).width(238).height(72);
         list.add(category).colspan(2).padBottom(8).row();
         int i=0;for(var type:DefenderType.values())if(type.flower()==flowers){
             boolean owned=p.progress().unlocked().contains(type);
-            String caption=type.title()+"\n"+(owned?(type.flower()?"Открыт":"Ур. "+p.progress().slimeLevels().get(type)):"Закрыт");
+            String shortName=type.flower()?type.title().substring("Цветок ".length()):type.title();
+            shortName=Character.toUpperCase(shortName.charAt(0))+shortName.substring(1);
+            String caption=shortName+"\n"+(owned?(type.flower()?"Открыт":"Ур. "+p.progress().slimeLevels().get(type)):"Закрыт");
             list.add(compact("type-"+type.id(),caption,type==chosenType,()->{chosenType=type;developmentMessage="";dirty=true;})).width(238).height(94).padRight(8).padBottom(8);
             if(++i%2==0)list.row();
         }
@@ -269,7 +271,7 @@ public final class FoundationScreen extends ScreenAdapter {
         Table panel=new Table(),inc=new Table(),elixir=new Table();inc.top();elixir.top();
         var pool=DevelopmentRules.pool(p);long owned=pool.stream().filter(p.progress().unlocked()::contains).count();
         inc.add(style.label("Инкубатор",.94f,false)).width(550).left().padBottom(7).row();
-        inc.add(named("odds","Новый вид: "+String.format(Locale.ROOT,"%.1f",100.0*(pool.size()-owned)/pool.size())+"%   Дубликат: "+String.format(Locale.ROOT,"%.1f",100.0*owned/pool.size())+"%\nДубликат даёт +10 биомассы.",.66f,false)).width(550).padBottom(8).row();
+        inc.add(named("odds","Новый вид: "+String.format(Locale.ROOT,"%.1f",100.0*(pool.size()-owned)/pool.size())+"%\nДубликат: "+String.format(Locale.ROOT,"%.1f",100.0*owned/pool.size())+"% (+10 биомассы).",.66f,false)).width(550).padBottom(8).row();
         StringBuilder items=new StringBuilder();
         for(var t:pool){if(items.length()>0)items.append(", ");items.append(t.title());}
         inc.add(named("pool","Равные шансы: "+items,.60f,true)).width(550).padBottom(8).row();
