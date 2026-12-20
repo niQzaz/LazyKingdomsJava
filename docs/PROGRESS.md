@@ -20,3 +20,11 @@
 
 ## 20.12.2026 — D6
 Пакет спецификаций 0.2 согласован. Сохранены все режимы и четыре валюты; обновлены существующие документы. Сборка/тесты игрового кода ещё не подтверждены.
+
+## 20.12.2026 — LK-01, 0.2.0-dev (feature/lk-01-foundation)
+- Official Gradle 8.13 wrapper added; wrapper JAR/distribution SHA-256 verified; `./gradlew --version` exit 0 after seeding cache with verified official distribution. Launcher JVM Temurin 17.0.21.1+2.
+- Home / explicit level preview / interface settings / exit confirmation implemented in Scene2D, Russian offline Nunito bitmap font, Back/Escape and edge insets. No battle, currency or profile logic added. Large text setting uses only UI Preferences.
+- Java 17 `javac --release 17` core, Android and desktop launchers: exit 0 against official libGDX 1.14.2 artifacts; JUnit 4.13.2: 8/8 passed (routes, safe bounds, Cyrillic descriptor). Design checks: 7 arithmetic assertions pass; modelled geometry/contrast only.
+- SDK packages platform 36/build-tools 35.0.0 downloaded and archive checksums verified. Wrapper network download via JVM failed (Network is unreachable); verified local ZIP works. `./gradlew --offline --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug` exit 1: AGP 8.11.0 not cached. No local APK or real GL launch yet. GitHub Actions workflow is configured for builds, tests and graphics smoke. CI status is evidence only when run actually completes.
+- GDX-Liftoff comparison: core / android / lwjgl3 / shared assets / Gradle wrapper consistent with generated Android + LWJGL3 template (https://github.com/libgdx/gdx-liftoff and https://github.com/tommyettinger/libgdx-lwjgl3-android-template). Structural comparison, not regeneration; retained pinned versions and existing namespace.
+- G0 remains **IN_PROGRESS** (device gate BLOCKED until phone/emulator available). Manual: install debug APK, landscape, all Russian glyphs, start/back/settings, Android Back, large text persists after restart, safe insets with system bars, resize/return from background, offline. No owner acceptance or merge.

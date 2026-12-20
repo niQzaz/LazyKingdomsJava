@@ -2,24 +2,23 @@
 
 Русскоязычная офлайн-игра Tactical Idle Tower Defense: расставляйте магических слизней и цветы, открывайте стихийные синергии, защищайте Сердце сада и развивайте королевство. Самостоятельная реализация на Java/libGDX для Android, также настольный запуск для разработки.
 
-**Статус:** LK-00 — дизайн 0.2 принят; LK-01 — в работе, сборки и запуск ещё не подтверждены. Это не релиз и не готовый игровой прототип.
+**Статус:** LK-00 — дизайн 0.2 принят; LK-01 — в работе, JVM-тесты пройдены; Android сборка и запуск ещё не подтверждены. Это не релиз и не готовый игровой прототип.
 
 ## Быстрый старт
 
-JDK 17, Android SDK Platform 36, Gradle 8.13. Проверьте JAVA_HOME и ANDROID_HOME; при необходимости создайте локальный local.properties с sdk.dir (не коммитить). Каркас создан вручную по структуре libGDX; официальный генератор GDX-Liftoff — эталон для сверки на LK-01.
+JDK 17, Android SDK Platform 36, Gradle 8.13. Проверьте JAVA_HOME и ANDROID_HOME; при необходимости создайте локальный local.properties с sdk.dir (не коммитить). Каркас создан вручную по структуре libGDX; структура сверена с публичным шаблоном GDX-Liftoff на LK-01. Официальный wrapper 8.13 включён.
 
 ```sh
-git clone https://github.com/niQzaz/LazyKingdomsJava.git
+git clone --branch feature/lk-01-foundation https://github.com/niQzaz/LazyKingdomsJava.git
 cd LazyKingdomsJava
-gradle --version
-gradle wrapper --gradle-version 8.13 --distribution-type bin
+./gradlew --version
 ./gradlew :core:test :lwjgl3:classes :android:assembleDebug
 ./gradlew :lwjgl3:run
 adb devices
 adb install -r android/build/outputs/apk/debug/android-debug.apk
 ```
 
-На Windows: gradlew.bat. Первый вызов требует сети для зависимостей; сама игра не должна требовать сети. Wrapper JAR и скрипты необходимо сгенерировать официальной командой и закоммитить на LK-01. Путь APK уточнить по фактическому результату сборки. Не публиковать ключи подписи.
+На Windows: gradlew.bat. Первый вызов требует сети для зависимостей; сама игра не должна требовать сети. Wrapper JAR и скрипты официального Gradle 8.13 уже закоммичены; глобальный Gradle не требуется. Путь APK уточнить по фактическому результату сборки. Не публиковать ключи подписи.
 
 ## Документация
 
@@ -44,3 +43,6 @@ adb install -r android/build/outputs/apk/debug/android-debug.apk
 | [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) | Происхождение ресурсов |
 
 Не считать запланированные функции реализованными. Следующая задача: LK-01, завершить проверку каркаса, затем LK-02.
+
+### LK-01
+Версия 0.2.0-dev: стартовое меню, экран подготовки (без боя), настройка крупных пояснений, подтверждение выхода. `./gradlew :lwjgl3:run --args="--smoke"` — ограниченный desktop GL smoke с реальными Scene2D-событиями; нужен графический дисплей (Linux CI: xvfb-run). Доказательства и блокеры — docs/PROGRESS.md.

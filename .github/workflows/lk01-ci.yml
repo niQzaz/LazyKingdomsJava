@@ -1,0 +1,36 @@
+name: LK-01 foundation
+on:
+  push:
+    branches: [feature/lk-01-foundation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - name: Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Build and JVM tests
+        run: ./gradlew --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug
+      - name: Desktop rendering and touch smoke
+        run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"
+      - name: Debug APK and evidence (not a signed release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lazykingdoms-lk01-debug
+          path: |
+            android/build/outputs/apk/debug/*.apk
+            core/build/test-results/test/*.xml
+            lwjgl3/build/lk01-smoke/*.png
+          if-no-files-found: warn
