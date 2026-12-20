@@ -24,6 +24,7 @@ import com.niqzaz.lazykingdoms.ui.SafeBounds;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
 import com.niqzaz.lazykingdoms.world.Cell;
 import java.util.Set;
+import java.util.HashSet;
 
 /** LK-02: independent board viewport, Stage overlay, pointer-up commands. */
 public final class PreparationScreen extends ScreenAdapter {
@@ -42,6 +43,8 @@ public final class PreparationScreen extends ScreenAdapter {
     private Cell candidate,downCell;
     private int pointer=-1,downX,downY;
     private boolean cancelled,dirty=true,leaveConfirm,leaving;
+    private final Set<Integer> pressed=new HashSet<>();
+    private boolean multiGesture;
     private String feedback="Выбери защитника, затем свободную клетку.";
     private double demo=-1;
     private float w=1280;
@@ -54,8 +57,23 @@ public final class PreparationScreen extends ScreenAdapter {
         world=new FitViewport(level.grid().width(),level.grid().height());
         input=new InputMultiplexer(new InputAdapter() {
             @Override public boolean touchDown(int x,int y,int p,int button) {
-                if (pointer!=-1 && p!=pointer) { cancelled=true;candidate=null;return true; }
-                return false;
+                pressed.add(p);
+                if (pressed.size()>1) {
+                    multiGesture=true;cancelPointer();stage.cancelTouchFocus();
+                }
+                return multiGesture;
+            }
+            @Override public boolean touchUp(int x,int y,int p,int button) {
+                boolean blocked=multiGesture||!pressed.remove(p);
+                if (multiGesture) pressed.remove(p);
+                if (pressed.isEmpty()) multiGesture=false;
+                return blocked;
+            }
+            @Override public boolean touchCancelled(int x,int y,int p,int button) {
+                boolean blocked=multiGesture||!pressed.remove(p);
+                if (multiGesture) pressed.remove(p);
+                if (pressed.isEmpty()) multiGesture=false;
+                return blocked;
             }
             @Override public boolean keyDown(int key) {
                 if (key==Input.Keys.BACK || key==Input.Keys.ESCAPE) { back(); return true; }
@@ -68,12 +86,12 @@ public final class PreparationScreen extends ScreenAdapter {
         resizeIfNeeded(); rebuild();
     }
     @Override public void hide() {
-        cancelPointer(); stage.cancelTouchFocus();
+        cancelGesture();
         if (Gdx.input.getInputProcessor()==input) {
             Gdx.input.setInputProcessor(null); Gdx.input.setCatchKey(Input.Keys.BACK,false);
         }
     }
-    @Override public void pause() { cancelPointer(); stage.cancelTouchFocus(); }
+    @Override public void pause() { cancelGesture(); }
     @Override public void resume() { safe=null; resizeIfNeeded(); }
     @Override public void resize(int width,int height) { resizeIfNeeded(); }
     private void resizeIfNeeded() {
@@ -82,7 +100,7 @@ public final class PreparationScreen extends ScreenAdapter {
         SafeBounds next=SafeBounds.of(width,height,Gdx.graphics.getSafeInsetLeft(),Gdx.graphics.getSafeInsetTop(),
                 Gdx.graphics.getSafeInsetRight(),Gdx.graphics.getSafeInsetBottom());
         if (next.equals(safe)) return;
-        safe=next; cancelPointer(); stage.cancelTouchFocus();
+        safe=next; cancelGesture();
         // Fixed logical height; adapt to narrow or wide landscape without stretching cells.
         w=Math.max(960,Math.min(1760,720f*safe.width()/safe.height()));
         ui.setWorldSize(w,720); ui.update(safe.width(),safe.height(),true);
@@ -103,6 +121,9 @@ public final class PreparationScreen extends ScreenAdapter {
         return BoardCoordinates.cellAt(cursor.x,cursor.y,board.grid());
     }
     private void cancelPointer() { pointer=-1; downCell=null; candidate=null; cancelled=false; }
+    private void cancelGesture() {
+        pressed.clear();multiGesture=false;cancelPointer();stage.cancelTouchFocus();
+    }
     private final class BoardInput extends InputAdapter {
         @Override public boolean touchDown(int x,int y,int p,int button) {
             if (leaveConfirm||leaving) return false;
@@ -177,11 +198,13 @@ public final class PreparationScreen extends ScreenAdapter {
 
     private Label label(String name,String text,float scale,float x,float y,float width,float height) {
         Label label=style.label(text,scale,false);
-        label.setName(name);label.setAlignment(Align.center);label.setBounds(x,y,width,height);
+        label.setName(name);label.setAlignment(Align.center);
+        if (name.equals("inspect") || name.equals("feedback")) label.setWrap(true);
+        label.setBounds(x,y,width,height);
         stage.addActor(label);return label;
     }
     private void button(String name,String text,boolean primary,float x,float y,float width,float height,Runnable action) {
-        TextButton button=style.button(text,primary); button.setName(name);button.getLabel().setFontScale(.60f);
+        TextButton button=style.button(text,primary); button.setName(name);button.getLabel().setFontScale(name.equals("route")?.52f:.60f);
         button.setBounds(x,y,width,height);
         button.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event,float x,float y) {
@@ -201,7 +224,7 @@ public final class PreparationScreen extends ScreenAdapter {
             button("exit","Выйти",false,w/2+6,8,248,100,this::exit);
             return;
         }
-        button("route",demo>=0?"Стоп пути":"Проверить путь",false,w-264,612,248,96,()->{demo=demo>=0?-1:0;dirty=true;});
+        button("route",demo>=0?"Стоп пути":"Проверить путь",false,w-264,612,248,96,()->{demo=demo>=0?-1:0;feedback=demo>=0?"Демонстрация маршрута.":"Выбери карточку или защитника.";dirty=true;});
         label("title","Тихая тропа",.82f,204,660,w-484,48);
         label("mana","Мана: "+board.mana()+"   Сердце: "+level.heartHP(),.62f,204,616,w-484,44);
         label("feedback",feedback,.56f,20,111,w-40,48);

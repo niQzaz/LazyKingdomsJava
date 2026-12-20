@@ -19,7 +19,7 @@ public final class BoardRenderer implements Disposable {
             EDGE=Color.valueOf("739453"), PATH=Color.valueOf("D9BB85"), PATH_EDGE=Color.valueOf("A98B5B"),
             AVAILABLE=Color.valueOf("D5E5AE"), SELECT=Color.valueOf("548BBD"),
             FIRE=Color.valueOf("D96A3A"), FIRE_LIGHT=Color.valueOf("F7B55D"),
-            FLOWER=Color.valueOf("F8E7AB"), CORE=Color.valueOf("D47773"),
+            FLOWER=Color.valueOf("F8E7AB"), STEM=Color.valueOf("597A4B"), CORE=Color.valueOf("D47773"),
             INK=Color.valueOf("263B2D"), CREAM=Color.valueOf("F5E8CA");
     public void draw(Viewport viewport, PreparationBoard board, PlacementSelection selection,
                      Cell candidate, double demoDistance) {
@@ -97,7 +97,7 @@ public final class BoardRenderer implements Disposable {
     }
     private void drawUnit(float x,float y,DefenderType type) {
         if (type.flower()) {
-            shapes.setColor(Color.valueOf("597A4B")); shapes.rect(x-.055f,y-.30f,.11f,.45f);
+            shapes.setColor(STEM); shapes.rect(x-.055f,y-.30f,.11f,.45f);
             shapes.setColor(FLOWER);
             for (int i=0;i<6;i++) {
                 double a=i*Math.PI/3;

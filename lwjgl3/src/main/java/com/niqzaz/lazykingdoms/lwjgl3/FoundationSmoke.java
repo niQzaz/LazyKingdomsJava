@@ -40,23 +40,25 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 12 -> click("remove");
             case 13 -> {mana(115);click("fire");}
             case 14 -> {drag(5,0,6,0);}
-            case 15 -> {mana(115);back();}
-            case 16 -> {mana(115);click("back");}
-            case 17 -> {require("stay");click("stay");}
-            case 18 -> click("route");
-            case 19 -> {shot("route-demo");Gdx.graphics.setWindowedMode(1000,650);}
-            case 20 -> {mana(115);shot("board-resized");cell(1,0);}
-            case 21 -> click("remove");
-            case 22 -> {mana(140);click("back");}
-            case 23 -> {require("Начать");click("Настройки");}
-            case 24 -> {shot("settings-resized");click(toggleName());}
-            case 25 -> click(toggleName());
-            case 26 -> back();
-            case 27 -> {require("Начать");back();}
-            case 28 -> {require("Выйти");click("Остаться");}
-            case 29 -> {
+            case 15 -> {mana(115);multi(point(5,0),actorPoint("flower"));}
+            case 16 -> {mana(115);multi(actorPoint("flower"),point(5,0));}
+            case 17 -> {mana(115);back();}
+            case 18 -> {mana(115);click("back");}
+            case 19 -> {require("stay");click("stay");}
+            case 20 -> click("route");
+            case 21 -> {shot("route-demo");Gdx.graphics.setWindowedMode(1000,650);}
+            case 22 -> {mana(115);shot("board-resized");cell(1,0);}
+            case 23 -> {shot("flower-inspect-resized");click("remove");}
+            case 24 -> {mana(140);click("back");}
+            case 25 -> {require("Начать");click("Настройки");}
+            case 26 -> {shot("settings-resized");click(toggleName());}
+            case 27 -> click(toggleName());
+            case 28 -> back();
+            case 29 -> {require("Начать");back();}
+            case 30 -> {require("Выйти");click("Остаться");}
+            case 31 -> {
                 require("Начать");
-                Gdx.app.log("LK-02","Smoke PASS: real GL, route, placement, rejected road/occupied, free move, refund, drag cancel, resize, menu regression");
+                Gdx.app.log("LK-02","Smoke PASS: real GL, route, placement, rejected road/occupied, free move, refund, drag/multitouch cancel, resize, menu regression");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
@@ -75,10 +77,17 @@ final class FoundationSmoke extends ApplicationAdapter {
     }
     private void mana(int value){text("mana","Мана: "+value+" ");}
     private void back(){Gdx.input.getInputProcessor().keyDown(Input.Keys.ESCAPE);}
-    private void click(String name){
+    private Vector2 actorPoint(String name){
         Actor actor=require(name);
-        Vector2 p=stage().stageToScreenCoordinates(actor.localToStageCoordinates(new Vector2(actor.getWidth()/2,actor.getHeight()/2)));
-        touch(p,p);
+        return stage().stageToScreenCoordinates(actor.localToStageCoordinates(new Vector2(actor.getWidth()/2,actor.getHeight()/2)));
+    }
+    private void click(String name){Vector2 p=actorPoint(name);touch(p,p);}
+    private void multi(Vector2 first,Vector2 second){
+        var input=Gdx.input.getInputProcessor();
+        input.touchDown(Math.round(first.x),Math.round(first.y),0,Input.Buttons.LEFT);
+        input.touchDown(Math.round(second.x),Math.round(second.y),1,Input.Buttons.LEFT);
+        input.touchUp(Math.round(first.x),Math.round(first.y),0,Input.Buttons.LEFT);
+        input.touchUp(Math.round(second.x),Math.round(second.y),1,Input.Buttons.LEFT);
     }
     private Vector2 point(int col,int row) {
         float w=stage().getViewport().getWorldWidth();

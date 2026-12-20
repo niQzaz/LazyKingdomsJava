@@ -95,7 +95,7 @@ public final class FoundationScreen extends ScreenAdapter {
                 content.add(title).left().padBottom(14).row();
                 Label intro = body("Вырастите свой сад защитников.");
                 content.add(intro).width(850).left().padBottom(42).row();
-                content.add(action("Начать", true, openPreparation)).width(456).height(132).left().padBottom(18).row();
+                content.add(action("Начать", true, () -> { navigation.start(); openPreparation.run(); })).width(456).height(132).left().padBottom(18).row();
                 content.add(action("Настройки", false, navigation::settings)).width(456).height(132).left();
                 root.add(content).expand().center();
             }
