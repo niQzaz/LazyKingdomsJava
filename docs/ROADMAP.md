@@ -1,26 +1,32 @@
-# ROADMAP — единый план
-Старт: декабрь 2026. Оценка 120 часов / 30 дней по 4 часа; защита ориентировочно середина января 2027. Не обещание сроков. Пересмотреть после первого полноценного уровня. 108 часов задач + 12 часов резерв. P0 — завершённый и проверенный цикл; P1 — дополнительный контент/полировка; P2 — после релиза.
+# ROADMAP — единый план LK-00..13
+20.12.2026 | ACCEPTED SPECIFICATION 0.2 | Утверждено владельцем. Реализацию и проверку см. PROGRESS; численные значения — гипотезы для playtest.
 
-| ID | Этап | Часы | Зависимости | Выход |
-|---|---|---:|---|---|
-| LK-00 | Аудит, репозиторий, документация | 3 | — | Базовый комплект |
-| LK-01 | Каркас, дизайн, Desktop/Android | 5 | 00 | Устанавливаемая APK, кириллица |
-| LK-02 | Поле, маршрут, размещение | 6 | 01 | Валидная карта |
-| LK-03 | Боевой вертикальный срез | 10 | 02 | Волны, победа/поражение |
-| LK-04 | Синергии | 12 | 03 | 6 рабочих пар |
-| LK-05 | Экономика и сохранения | 10 | 03 | Идемпотентность, backup |
-| LK-06 | Кампания, коллекция | 12 | 04,05 | Полный игровой цикл |
-| LK-07 | Endless и генерация | 8 | 04,06 | Seed, валидатор, рекорд |
-| LK-08 | Наследие, Idle, артефакты | 10 | 05,07 | Повторяемый цикл |
-| LK-09 | Арт и UI | 10 | 01–08 | Целостный интерфейс |
-| LK-10 | Контент, баланс, обучение | 10 | 09 | Проходимая кампания |
-| LK-11 | Android release | 6 | 10 | APK/AAB, проверки Play |
-| LK-12 | Защита | 6 | 10,11 | Материалы и репетиция |
-| LK-13 | Резерв | 12 | по рискам | Исправления |
-
-Ранний дизайн и Android APK — LK-01, первый играбельный бой — LK-03. Не откладывать проверку реального устройства. На каждом этапе сохранять запускаемую версию. Последние дни — только дефекты, сборки, защита. Публикация имеет внешний срок (аккаунт/тестирование/проверка), идёт параллельно, не блокирует защиту.
+Time: original 120h / 30 days * 4h (108+12 reserve), estimated not guaranteed; confirm date and available time. Full scope remains Must, no silent removal. Freeze scope, reduce duplicate screens/content/complex implementations; if G1 slips, ask owner for adjustment. Use one runnable vertical slice early. Grade/course requests and device criteria important; release separately from store approval. 
+| Existing ID | Time h | Dependencies | Exit criterion / evidence |
+|---|---:|---|---|
+| LK-00 | 3 | — | Audit/D0..D6 accepted; docs integration in approved separate branch |
+| LK-01 | 5 | LK-00 / D6 | official wrapper; version/compile tests; desktop launch and device APK, Russian menu Back/safe areas; explain Game/Screen |
+| LK-02 | 6 | 01 | 8×4 grid and route, stable world input; placement/atomic mana/selection; tests GD-03..07 |
+| LK-03 | 10 | 02 | 3 waves, 2 basic slimes/flowers, basic enemy roles, pause/×2/results/retry; first complete run + repeat; test fixed tick. G1 |
+| LK-04 | 12 | 03 | 6 synergy effects integrated progressively, preview/range; all tests GD-13 |
+| LK-05 | 10 | 03 | profile, atomic save/backup, money/reward receipts, migration/corrupt recovery; no farm-abort |
+| LK-06 | 12 | 04,05 | campaign map, unlocks, upgrades/collection+incubator purchase transactions; first full persistent flow G2 |
+| LK-07 | 8 | 04,06 | Endless + seeded challenges on same model, max caps, seed/fallback smoke; tests 1000 seeds |
+| LK-08 | 10 | 05,07 | 4 wallets complete, Legacy 3 branches, idle 8h, 6 artifacts + laboratory/1 elixir, reset/receipt integration G3 |
+| LK-09 | 10 | 01..08 | consistent UI, all real controls, original art + licenses, mobile legibility, feedback/audio |
+| LK-10 | 10 | 09 | 8 levels/2 regions/boss/6+6 types/4 enemies, gradual unlock & full onboarding, playtest, physical device G4 |
+| LK-11 | 6 | 10 | actual APK/AAB and device matrix, signed release if authorized, 16KB/ABI/SDK validation; store separate |
+| LK-12 | 6 | 10,11 | documentation/defense, actual code UML, slides/video, user explains mechanics and tests |
+| LK-13 | 12 | as needed | only critical fixes/regression, no new features |
+Total original 120h (sum verify). D0..D6 project review produced specification; actual time of prior initialization unknown. Capacity reassess after LK-01+03. if estimate exceeds availability ask owner, not assume.
+ 
+## Prioritization within full scope
+**Must:** all advertised modes and currencies, working campaign with final boss, 6 pairs, clear purchases/placement and all screens, save, offline lifecycle, APK/device acceptance. All old target counts retained. 
+**Should:** 60 FPS target, 2D original art polished, tutorial usability, 6 meaningful artifact effects, difficulty tuning; all essential controls still Must. 
+**Could/after release:** more regions/12+ levels, new enemy/synergy types, evolution, intricate gear, many laboratory recipes, extra cosmetics and analytics. **Not now:** ads, network, IAP, multiplayer.
+ 
+## Controls
+One branch per stage; never force-push/merge without permission. Existing AGENTS instructions and status labels unchanged. D6 design gate accepted; LK-01 authorized. For LK-01 user needs JDK17 SDK36 Gradle8.13 and phone/emulator. First commands as README: official wrapper, ./gradlew :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug, then desktop launch and adb install; do not run unknown scripts blindly. Verify baseline SHA/dirty files first locally. Build evidence in PROGRESS, acceptance in BACKLOG.
 
 ## Гейты
-G0 LK-01: desktop и Android smoke. G1 LK-03: полноценный уровень с победой/поражением. G2 LK-06: прогресс сохраняется, замкнутый цикл. G3 LK-08: все режимы и повторяемый прогресс. G4 LK-10: P0, обучение, баланс, нет критических ошибок. G5 LK-11–12: release + защита. Критерии в BACKLOG. Факты в PROGRESS.
-## Управление объёмом
-Цели в GDD. Сначала урезать однотипный контент и сложность лаборатории/эволюции, не убирать синергии и замкнутый цикл. При угрозе срокам зафиксировать альтернативы и решение. Не добавлять серверы, монетизацию, открытый мир.
+G0 LK-01: desktop/Android smoke; G1 LK-03: полный бой; G2 LK-06: сохранение и метацикл; G3 LK-08: все режимы; G4 LK-10: контент, баланс, обучение; G5 LK-11–12: сборки и защита. Критерии BACKLOG, факты PROGRESS.

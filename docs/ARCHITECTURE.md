@@ -1,42 +1,127 @@
-# Архитектура
-Статус: проектная спецификация. Реальные классы — PROGRESS.
+# Технический дизайн
+20.12.2026 | ACCEPTED SPECIFICATION 0.2 | Утверждено владельцем. Реализацию и проверку см. PROGRESS; численные значения — гипотезы для playtest.
+Официальные источники (20.12): [Viewports](https://libgdx.com/wiki/graphics/viewports), [Scene2D UI](https://libgdx.com/wiki/graphics/2d/scene2d/scene2d-ui), [AssetManager](https://libgdx.com/wiki/managing-your-assets), [lifecycle](https://libgdx.com/wiki/app/the-life-cycle), [Android insets](https://developer.android.com/develop/ui/views/layout/edge-to-edge). Проверять конкретную версию API при реализации.
 
-## Модули и зависимости
-android → core ← lwjgl3. core содержит приложение, UI и модель, модель не импортирует libGDX. Gradle Java 17; libGDX 1.14.2; AGP 8.11.0 / Gradle 8.13; API 36, minSdk 26 предварительно. Подтвердить в LK-01. Источники: https://libgdx.com/dev/versions/ ; https://libgdx.com/dev/project-generation/ ; https://developer.android.com/build/releases/agp-8-11-0-release-notes .
-Пакет com.niqzaz.lazykingdoms — предварительный applicationId, окончательно подтвердить до публикации. Папки добавляются по необходимости: application, screens, battle, entities, combat, synergy, world, generation, content, progression, economy, persistence, rendering, assets, ui, audio.
-
-## Слои
-Platform launcher → LazyKingdomsGame → Screen (Scene2D, Input) → команды приложения → домен (battle/meta) → интерфейсы репозиториев. Отрисовка получает read-only BattleSnapshot. Домен не читает глобальный Gdx и не вызывает UI; persistence/JSON — адаптер. Game владеет общим AssetManager/SpriteBatch; Screen освобождает только свои ресурсы. Не использовать Box2D без требования, DI/ECS — не нужны на старте.
 ```mermaid
-flowchart TD
- A[AndroidLauncher] --> G[LazyKingdomsGame]
- L[Lwjgl3Launcher] --> G
- G --> UI[Screen / Input / Renderer]
- UI --> AP[Application services]
- AP --> B[BattleSimulation]
- AP --> M[Economy / Campaign / Legacy]
- B --> C[ContentCatalog]
- M --> C
- AP --> S[SaveRepository]
+flowchart LR
+ AndroidLauncher --> Game
+ Lwjgl3Launcher --> Game
+ Game --> Nav[Screen navigation & assets]
+ Nav --> Screen[Stage + renderer + input]
+ Screen --> App[Application commands]
+ App --> Domain[BattleSimulation / Campaign]
+ App --> Economy[Wallet / Progress / reward]
+ Domain --> Catalog[ContentCatalog immutable]
+ Economy --> Catalog
+ App --> Save[SaveRepository]
+ Domain --> Snapshot[Read-only BattleSnapshot]
+ Snapshot --> Screen
+ Domain --> Events[Presentation events]
+ Events --> Screen
+```
+В core/com.niqzaz.lazykingdoms:
+application (router and orchestration), screens (Boot/Home/Campaign/Preparation/Battle/Result/Development/Modes/Settings), battle (state, commands, simulation, snapshot), world (Cell/Grid/Route), content (definitions, loader/validator), synergy (Resolver/EffectRegistry), progression/economy (wallet, unlock, rewards, legacy, idle), persistence (repository/mapper/migrations), presentation (renderer/UI/VFX/audio). Добавлять пакеты только по вертикальному срезу. Settings/PAUSE могут быть overlay. AndroidLauncher передаёт insets/lifecycle через небольшой platform adapter, не доменная зависимость. 
+ARCH-01: Game единственный владелец AssetManager и общих assets; Screen создан при переходе, dispose/clear input при уходе; pause/resume вперед текущему screen, dispose гарантирован один раз. Не статический AssetManager. Stage с Table и Skin; board viewport and UI viewport separation; InputMultiplexer first modal/Stage then world. Input unproject в координаты grid, y invert только в одном adapter (верхний row=0). Принятие touch commit на pointer up, номер pointer и одно действие/dispatch; немедленная блокировка repeat при save.
+
+## ARCH-02: контракты
+```text
+Cell(col:int,row:int)
+Route(cells: List<Cell>) -> validate / positionAt(distance)
+Grid(w,h,path,blocked,occupants) -> validateBuildable(cell)
+SlimeDefinition(id, element, damage, attacksPerSecond, range, manaCost, spriteId...)
+FlowerDefinition(id, element, radius, manaCost)
+EnemyDefinition(id, hp, speed, heartDamage, resistance, ...)
+PlacedUnit(instanceId, definitionId, cell, paidMana, effectiveStats, nextAttackTick)
+LevelDefinition(id, region, width,height,route,blocked,waves,startingMana,heartHP,unlocks)
+WaveDefinition(groups[{enemyId,count,startTick,intervalTicks}], manaReward)
+BattleState(runId, mode, epoch, phase, previousPhase, waveIndex, ticks, mana, heartHP,
+            units, enemy state, spawn schedule, pendingGoldBonus, seed, equipped)
+CommandResult(ok, code, userSafeMessage, snapshot)
+BattleSimulation.dispatch(command) -> CommandResult
+BattleSimulation.tick() -> immutable snapshot / event list
+ProgressionService.commit(command, profileRevision) -> result / IO error
+ContentCatalog.load()/validate() -> immutable data or diagnostics
+SaveRepository.load()/commit(profile, expectedRevision) -> Success | Conflict | IO | Corrupt
+```
+Commands select preview = UI-only; domain Place(defId,cell), Move(instanceId,newCell), Remove(instanceId), StartWave, Pause, Resume, Speed(mode), GiveUp, Restart/FinishEndless app-level. Model validates ownership/unlock and phase; no negative balances, occupied cell duplicates, illegal route, duplicate instance IDs. Selection and gestures not authoritative. Record price paid per instance. Invalidate/recompute synergies only on place/remove/move. 
+Snapshot lists immutable DTO views, not mutable collections; renderer reads, no domain mutation. VFX event queue with tick/index and id, dedup on UI; no damage from animation.
+
+ARCH-03: fixed tick 1/30 s, integer ticks for spawn/cooldown/status duration, stable sorted instanceId. Attack period = round(30 / attacksPerSecond), min1; initialize cooldown 0, only set when valid attack. Render accumulator with max 0.25s elapsed and max 15 ticks/frame, ×2 multiplies simulated delta; excess backlog discard and log diagnostic (test equivalence only when no cap hit). Pause freezes accumulator and clears pending inputs. Spawn groups scripted; status pulses, move/exit, attack selection, primary hit/secondary/cooldown, kill/reward event, terminal. On death mark enemy dead immediately before processing next hit; on frame terminal after all tick actions, defeat priority. Available enemies stable ordering. 
+Authoritative damage in fixed tick with epsilon definition (radius squared <= threshold), double stats finite; no cross-device byte determinism claims. Slow hit visuals interpolation independent of tick. Max active enemies and pending events cap from data, delay spawn rather than silently lose. 
+ARCH-04: effect registry effectId -> function with explicit parameters, one active aura, event queue never recurses. RNG per run seeded; combat and incubator separate RNG, persist incubator counter. Auras computed on placement, stable comparator GD-13. Content JSON definitions immutable and validated before game. IDs stable lower_snake_case, catalog schemaVersion1, validate duplicate IDs, bounds, orthogonal route, path uniqueness, endpoint border, blocked disjoint, references, enum, min/max finite, tick timing, nonzero interval/count, registered effects, localization/asset presence before release.
+
+```json
+{"schemaVersion":1,"id":"quiet_path","width":8,"height":4,"route":[{"col":0,"row":1},{"col":1,"row":1},{"col":2,"row":1},{"col":3,"row":1},{"col":3,"row":2},{"col":4,"row":2},{"col":5,"row":2},{"col":6,"row":2},{"col":7,"row":2}],"blocked":[],"startingMana":140,"heartHP":20,"waveIds":["quiet_1","quiet_2","quiet_3"],"unlockIds":["water_slime","electric_flower","two_turns"]}
+```
+Пример сохраняет исходный CONTENT_SCHEMA с объектами {col,row}; добавить blocked на этапе LK-02, без двух форматов. Combat effects params and unlockConditions data, modes use same catalog.
+ 
+## ARCH-05: состояния и навигация
+```mermaid
+stateDiagram-v2
+ [*] --> PREP
+ PREP --> RUNNING: start wave
+ PREP --> PAUSED: pause remembers PREP
+ RUNNING --> PAUSED: pause remembers RUNNING
+ PAUSED --> PREP: resume PREP
+ PAUSED --> RUNNING: resume RUNNING
+ RUNNING --> PREP: cleared nonfinal wave / mana
+ RUNNING --> VICTORY: final clear and HP>0
+ RUNNING --> DEFEAT: HP<=0
+ PREP --> FINISHED: voluntary Endless finish after threshold
+ PREP --> ABORTED: confirm exit
+ PAUSED --> ABORTED: confirm exit
+ VICTORY --> [*]
+ DEFEAT --> [*]
+ FINISHED --> [*]
+ ABORTED --> [*]
+```
+ABORTED terminal has no reward. Endless defeat eligible award conditional ECO-03. Restart discards run, creates new ID (no award), paid consumable not reused. 
+```mermaid
+sequenceDiagram
+ participant U as Player
+ participant S as Screen
+ participant A as Application
+ participant P as SaveRepository
+ participant B as BattleSimulation
+ U->>S: launch
+ S->>A: bootstrap
+ A->>P: load/validate
+ P-->>A: profile or recovery
+ A-->>S: Home/recovery
+ U->>S: start level
+ S->>A: StartRun
+ A->>P: reserve monotonic runId + consume optional item
+ P-->>A: commit OK
+ A->>B: new run with frozen definitions
+ U->>S: select card and cell
+ S->>B: Place
+ B->>B: guard + debit + place + recompute
+ B-->>S: snapshot or reason
+ U->>S: start wave
+ S->>B: StartWave/tick
+ B-->>A: terminal result
+ A->>P: commit reward+receipt+unlocks
+ P-->>A: durable result or retry
+ A-->>S: result state
 ```
 
-## Доменные контракты
-- Cell(col,row), Grid(width,height,blocked,occupants), Route(cells), Position(distance): маршрут и интерполяция, без графики.
-- Slime/Flower/Enemy: instanceId, definitionId, position, mutable runtime state; определения immutable.
-- BattleState: phase, waveIndex, heartHP, mana, active entities, elapsedTicks, battleId. Команды place/remove/start/pause/resume/nextWave возвращают результат с причиной отказа.
-- BattleSimulation.tick(): fixed 1/30 sec (проектно); accumulator в адаптере, ограничение delta и числа шагов, ×2 увеличивает симуляцию не FPS. Стабильная сортировка ID, RNG передаётся явно; одинаковый seed/команды/тики → одинаковый результат в рамках проверенной среды. Не обещать побитовую детерминированность всех устройств без тестов.
-- Порядок тика: spawn → статусы → движение/прорыв → цели/атаки → снаряды/эффекты → удаление и награды → завершение. Точный порядок закрепить тестами LK-03. Не изменять коллекцию при итерации; очередь событий/удалений.
-- PREPARATION → RUNNING ↔ PAUSED; RUNNING → WAVE_COMPLETE → PREPARATION либо VICTORY/DEFEAT. Terminal state immutable. Пауза сохраняет таймеры; RUNNING нельзя редактировать даже через PAUSED.
-- SynergyResolver.resolve(slime,flowers,rules) → optional match. EffectRegistry связывает effectId и реализацию CombatEffect; отдельные эффекты и ограничения вторичных атак.
-- ContentCatalog загружает и валидирует ссылки/диапазоны/уникальность. JSON DTO не равны runtime state.
-- CampaignService, EconomyService, RewardService, OfflineIncomeService, LegacyService: команды возвращают изменённый PlayerProgress; баланс/прогресс не изменяется UI.
-- MapGenerator(seed, constraints) → validated map or explicit failure; ограничение попыток и авторский fallback.
-- SaveRepository.load/save: primary/temp/backup, validate before replace; версия schemaVersion, миграции, read-back тест. Награда + receipt + timestamp в одной транзакции сохранения. Не выдавать награду UI, пока запись не подтверждена. При повреждении primary попробовать backup; сообщить о восстановлении, не стирать повреждённые данные молча.
-- PlayerProgress: permanent currency, collection, levels, unlocks, campaign, best scores, legacy, settings, settledBattleIds, lastIncomeTimestamp. Незавершённая битва может сбрасываться. Для повторных уровней новый уникальный battleId, повтор старого receipt идемпотентен; продумать ограничение истории без повторной выдачи.
-- Offline clock инъецируется; max(0,min(now-last,8h)), сохранение награды и времени вместе; при откате часов не уменьшать high-water timestamp. Полная защита от изменения системного времени невозможна офлайн.
+## ARCH-06: profile and saves
+SchemaVersion1, profileId, revision, epoch, nextRunSeq, activeRun (nullable {runSeq,mode,levelId,seed,epoch,consumableUsed}), lastSettledRunSeq + lastSettlement (award amounts/status), permanent wallet gold/biomass/seeds, unlocked IDs and slime ranks, cleared level IDs in epoch, bestEndless per map and challenge best (bounded entries), legacyRanks, artifactUnlocks, elixirCount, tutorial flags, settings, incubatorCounter, lastIdleHighWater, backgroundIntervalStart/rateSnapshot, pendingIdleGold, idleRemainder. No unfinished battle snapshot in v1; on cold start if activeRun not settled, mark abandoned and clear; no retroactive reward. One active run at a time, monotonic runSeq; settlement guard activeRun.seq==result.runSeq and same epoch; same last receipt idempotently returns result; old IDs rejected. No unbounded battleId history. Incubator/purchase/Legacy command revision + transaction writing result token; repeated tap blocked until commit; on ambiguous post-IO retry read profile/revision and match token.
+Atomic strategy: same-directory write temp and flush, parse+validate; preserve previous valid primary as backup via atomic replace where supported; move temp over primary with atomic filesystem operation where supported, re-read revision; fallback recoverable two-slot protocol if filesystem cannot guarantee replacement. Backup old committed state explicitly may lose last transaction if primary is corrupted; warn user and require old active-run handling (never pay an abandoned run). Keep corrupt bytes in recovery folder; reset only with explicit confirmation. Migrations: fixture versioned, validation after migration, unknown schema reject; missing profile generated once. Settings write separate commands in same profile revision, no silent data loss. Offline clock injected; on backwards time preserve high-water. Close persisted background interval and accrue pending only once on foreground; claim pending in separate atomic transaction (ECO-04). No anti-cheat claims for local storage, no backend.
+ 
+## ARCH-07: content and modes
+Campaign unlock graph sequential. Endless uses generated wave spec for capped inputs with base template, not separate engine. MapGenerator(seed, constraints) pure Java bounded 100 attempts; dimensions safe e.g. 8×4, path len 8–16, cannot revisit, both endpoints on boundary, ≥8 buildable cells including ≥3 neighbors to route, each enemy group valid. Fallback authored layout with displayed seed and fallback note; deterministic fixed seed within version, version generation algorithm separately. Seed validator checks structure, not guaranteed win. Legacy reset is single profile transformation with epoch++, old rewards rejected; preserve unlocked IDs, historically opened sections, artifact IDs and clear elixirs and pending idle; document before confirm. 
+Save/reward/retry command service only, no menus calling wallet setters. No DI/ECS/Box2D/server. 
+ARCH-08: performance targets (measurement required): 60 FPS target, min30 on target Redmi Note 12 / lower tier test; p95 frame time≤33ms in representative scene, 15min sustained, memory working target ≤150MiB PSS, cold launch≤5s target, debug APK≤80MiB goal. Maintain atlas/sprite batching, no allocation heavy logging/textures per frame; cap active enemies 80 and particle count 120, animation/memory reuse after profiling. Instrument tick count, render frame histograms, spawned/active, asset load time, GC, no personal data. 
+ARCH-09: one regression command core unit/JVM, desktop classes+smoke, Android assemble debug & install and smoke; wrapper generated official Gradle 8.13 (not invented). Needs JDK17, SDK36, build deps; APK only if actual build. Check on real device safe area, offline, pause, process kill, inputs, no duplicate award. CI gradle compile/tests and debug APK after successful local wrapper; manual device gate mandatory. Release instructions already in RELEASE.md; verify current Play policy separately before store preparation; no publishing or keys without authorization.
 
-## UI
-FitViewport или ExtendViewport после device-тестов; поле квадратные клетки, ориентация landscape, safe area Android, масштаб HUD. Scene2D Stage/skin, SpriteBatch/TextureAtlas; FreeType или заранее сгенерированный кириллический BitmapFont с лицензией. Не создавать текстуры в render. Pause/resume/dispose; графические ресурсы восстанавливать корректно, не дублировать AssetManager.
-
-## Тестирование
-Чистая модель JUnit, seeded fixtures, headless только при необходимости. Разделять build, desktop smoke, device smoke, release verification. См. TESTING.
+## ADR
+| ID | Решение | Вариант и последствия / пересмотр |
+|---|---|---|
+| ADR01 | Existing core/android/lwjgl3 | Unity/движок не менять; пересмотр только incompatible build/course requirement |
+| ADR02 | Pure Java fixed tick | render-driven logic rejected; stable tests, cap slow frame; пересмотр при profile evidence |
+| ADR03 | one effect per slime; registry | stacking combinatorial explosion; revisit после 6 pairs regression |
+| ADR04 | profile + monotonic receipts; abort on kill | full battle save сложнее, ясно предупреждать; revisit if user retention evidence |
+| ADR05 | shared simulation all modes; bounded generator | отдельные engines rejected; validate content before launch |
+| ADR06 | stage UI and viewport adapter | absolute pixels break density/insets; choose final viewport on device test |
+| ADR07 | 4 currencies per owner, contextual display | absent currency in unrelated HUD; prevent economic dead ends through guaranteed unlock |

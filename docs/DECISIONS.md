@@ -19,3 +19,21 @@
 | D16 | PROPOSED | applicationId com.niqzaz.lazykingdoms, подтвердить до первой публикации |
 
 Каждое существенное изменение: дата, ID, альтернативы, причина, последствия, статус. Не менять фундаментальные продуктовые решения молча.
+
+## 20.12.2026 — утверждение 0.2
+D17–D28 уточняют исторические D01–D16; при конфликте действует версия 0.2. D09 и D16 подтверждать сборкой/релизом.
+
+| ID | Статус | Решение |
+|---|---|---|
+| D17 | ACCEPTED | Work in niQzaz/LazyKingdomsJava; Unity repo untouched. |
+| D18 | ACCEPTED | First release includes all earlier planned 4 currencies, campaign, Endless, seeded challenges, Legacy, workshop/idle etc. Stage/UX consolidation; do not defer these out of release. |
+| D19 | ACCEPTED | Main difference = directed elemental slime+flower synergy; one active effect, six pairs mandatory, progressively teach. Existing GDD compatible. |
+| D20 | ACCEPTED | All owned types reusable; mana paid per placement in PREP only; free relocation + full pre-wave / half between-wave sell; no direct battle gold. Guaranteed type unlock, optional purchase/crafting. |
+| D21 | ACCEPTED | 4 resources contextual, full sources/sinks in BALANCE; campaign first/repeat/defeat rules, incubator earned gold and explicit odds, no mandatory grinding. |
+| D22 | ACCEPTED | 3 main destinations plus continue, progressive release of workshop and modes; no separate menu for each currency. |
+| D23 | ACCEPTED | 8×4 first map; 48dp actual touch targets; UI fits landscape. Palette herbarium B. |
+| D24 | ACCEPTED | Save activeRun monotonic ID, no unfinished combat resume on cold start; exact Legacy retained artifact unlocks, epoch and reset rules. Third Legacy branch Heart HP (instead of intra-run artifact switching). |
+| D25 | ACCEPTED | Existing technical/roadmap IDs retained; current D0–D6 gate then LK-01; no parallel codebase. |
+| D26 | ACCEPTED | Владелец разрешил обновить документацию 0.2 в отдельной ветке публичного Java Git. Unity не изменять. |
+| D27 | OPEN | Real deadline/velocity and teacher requirements (Box2D?), device access; validate 120h estimate after G1. |
+| D28 | ACCEPTED | 20.12.2026 — принят пакет 0.2, разрешён LK-01. Численные tunables уточняются по тестам. |
