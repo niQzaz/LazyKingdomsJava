@@ -33,3 +33,5 @@ LK-01 accepted by owner after APK. LK-02 model/route/UI coded; 28 local JVM test
 
 ### LK-03 — боевой цикл (20.12.2026)
 LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device acceptance. Regression requirement: no free relocation after starting wave 1. Initial two synergy effects wired; remaining four effects belong to LK-04.
+
+- Final LK-03 source be503549… CI 50622923812 green; 34/34 tests, actual desktop 3-wave victory and retry; APK signed debug and verified; owner Android gate pending.
