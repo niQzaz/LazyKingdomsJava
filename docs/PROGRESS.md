@@ -4,17 +4,18 @@
 | Этап | Статус | Доказательство / ограничение |
 |---|---|---|
 | LK-00 | ACCEPTED | 20.12.2026 владелец принял дизайн 0.2 (D17–D28); документация интегрирована в отдельную ветку. Аудит статический. |
-| LK-01 | IN_PROGRESS | Владелец разрешил LK-01. Каркас ещё не прошёл G0. |
-| LK-02–LK-13 | PLANNED | Нет подтверждённой реализации |
+| LK-01 | ACCEPTED | CI 50613364456 green; 20.12.2026 владелец проверил APK и подтвердил «Всё работает». Детальная матрица устройств не заявлена. |
+| LK-02 | IN_PROGRESS | Поле, путь, размещение/пересадка/возврат; 28 JVM tests local PASS; CI и Android QA ожидаются. |
+| LK-03–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
 В этой инициализации не выполнялись Gradle, JUnit, Desktop/Android запуск, APK/AAB, тесты производительности. Наличие исходников не равно успешной сборке. Простейший экран — демонстрация жизненного цикла, не игровая механика.
 
 ## Блокеры / следующее
-- Завершить LK-01 локально: JDK/SDK, официальная генерация wrapper, сборки, кириллица, safe areas, устройство.
+- Завершить LK-02: CI Android APK, desktop GL/input smoke, ручная проверка владельцем.
 - Закрыть остаток аудита ассетов и лицензий прежде чем использовать старые материалы; ничего приватного не переносить в публичный Git.
 - Подтвердить требования преподавателя и статус Google Play Console, тестировщиков и подпись вне Git.
-- После LK-01 перейти к LK-02, не начинать параллельные движки.
+- После приёмки LK-02 перейти к LK-03, не начинать параллельные движки.
 
 Шаблон записи: дата, ID, branch/SHA, изменения, команды и результат, ручная проверка, ограничения, следующее действие. ACCEPTED только по подтверждению владельца.
 
@@ -35,3 +36,11 @@
 - Tested source commit `fecac89ce8178bb6a6bd0b9f25078b975f70b5be`, [CI run 50613364456](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50613364456): SUCCESS. Official wrapper validation PASS; SDK 36 PASS; `./gradlew --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug` BUILD SUCCESSFUL (55s), 8/8 JUnit tests, 0 failures/errors. `xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"` BUILD SUCCESSFUL (12s); actual GL render, Scene2D touch, Back, preview/settings, resize to 1000×650, exit cancellation. Three screenshots visually checked; no clipped text in those frames.
 - Debug APK `android/build/outputs/apk/debug/android-debug.apk` (4,119,215 bytes), artifact [lazykingdoms-lk01-debug](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/50613364456/artifacts/17361131036). SHA256 `2fe0bbdf7bb415b92b7f6f76a8d4c9c2b7d0ac0f02673093019709bd84a4a112`. aapt: package com.niqzaz.lazykingdoms version 0.2.0-dev code 1, minSdk26/target36, arm64-v8a/armeabi-v7a/x86_64; no INTERNET permission. apksigner verify v2 PASS; ZIP alignment `zipalign -c -P 16 -v 4` PASS (not proof of full native 16KB runtime compatibility). Debug-only CI signing, not release key.
 - LK-01 implementation and automated CI checks ready for owner device QA. Status remains IN_PROGRESS, manual device gate BLOCKED here; no Android runtime/emulator/physical device tested. Install on real landscape device, test Start → Preview → Back, Settings → toggle → restart, Back confirmation, suspend/resume, airplane mode, touch/cutout/navigation bars. Owner acceptance outstanding; LK-02 not started.
+
+
+## 20.12.2026 — LK-01 acceptance / LK-02 implementation
+- Owner reported «Всё работает, переходи к следующему этапу» after LK-01 APK delivery. Accept LK-01/G0 for this project stage; automated CI evidence already recorded. No claim of individual device matrix tests.
+- Branch feature/lk-02-grid based on LK-01 head 2a6a0c24a7d4fea9ccc9171fbe6c64a6184719dc; main and Unity untouched. Debug version 0.3.0-dev code 2.
+- `world/Grid, Cell, BoardCoordinates`: immutable rectangular map, route/obstacles validation, clamped cell-centre interpolation, top-down coordinates. `assets/levels/quiet_path.json` uses approved v1 geometry and starting mana/heart. Full wave and unlock catalogs deferred as specified.
+- `battle/PreparationBoard, PlacementSelection`: immutable unit snapshots, validate-before-mutate, 140 mana; fire 40/nature flower 25, locked water/electricity, selection and cancel, free relocate, actual paid-price refund (100% before wave 1, floor 50% later; 999 cap), phase guards. Minimal wave transition API is tested but no combat UI/engine yet. `PreparationScreen/BoardRenderer`: independent aspect-fit world viewport, adaptive UI, Stage-first pointer-up input, drag/multitouch cancellation, preview of route travel (not real combat), selected/range indication, inspect/move/remove and leave confirmation. Original generated geometry only.
+- Local Java 17 compile of core, desktop and Android launcher against libGDX 1.14.2 artifacts PASS. JUnitCore: 28/28 tests PASS (8 existing + 20 grid/route/layout/atomic placement/selection/phase tests); first test run had 3 fixture symbol-shadow errors, corrected expected values, not implementation. CI full build/smoke pending. Device test pending. No LK-03 combat started.

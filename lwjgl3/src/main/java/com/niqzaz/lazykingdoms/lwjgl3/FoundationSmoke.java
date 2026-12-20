@@ -7,68 +7,97 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.niqzaz.lazykingdoms.LazyKingdomsGame;
 
-/** Opt-in actual GL, Scene2D touch and navigation smoke; not used in normal play. */
+/** Opt-in GL + input smoke, separate from normal play; fails on any wrong visible state. */
 final class FoundationSmoke extends ApplicationAdapter {
-    private final LazyKingdomsGame game = new LazyKingdomsGame();
+    private final LazyKingdomsGame game=new LazyKingdomsGame();
     private int step;
-    @Override public void create() { game.create(); }
-    @Override public void resize(int width, int height) { game.resize(width, height); }
-    @Override public void pause() { game.pause(); }
-    @Override public void resume() { game.resume(); }
-    @Override public void dispose() { game.dispose(); }
-
-    @Override public void render() {
+    @Override public void create(){game.create();}
+    @Override public void resize(int w,int h){game.resize(w,h);}
+    @Override public void pause(){game.pause();}
+    @Override public void resume(){game.resume();}
+    @Override public void dispose(){game.dispose();}
+    @Override public void render(){
         game.render();
-        switch (step++) {
-            case 0 -> { screenshot("home"); click("Начать"); }
-            case 1 -> { screenshot("preview"); click("Назад"); }
-            case 2 -> { require("Начать"); Gdx.graphics.setWindowedMode(1000, 650); }
-            case 3 -> click("Настройки");
-            case 4 -> {
-                screenshot("settings-resized");
-                Actor toggle = stage().getRoot().findActor("Крупный текст: выкл.");
-                click(toggle != null ? "Крупный текст: выкл." : "Крупный текст: вкл.");
-            }
-            case 5 -> {
-                // Toggle back to leave the UI preference in its prior state.
-                Actor toggle = stage().getRoot().findActor("Крупный текст: выкл.");
-                click(toggle != null ? "Крупный текст: выкл." : "Крупный текст: вкл.");
-            }
-            case 6 -> Gdx.input.getInputProcessor().keyDown(Input.Keys.ESCAPE);
-            case 7 -> { require("Начать"); Gdx.input.getInputProcessor().keyDown(Input.Keys.ESCAPE); }
-            case 8 -> { require("Выйти"); click("Остаться"); }
-            case 9 -> {
+        switch(step++){
+            case 0 -> {shot("home");click("Начать");}
+            case 1 -> {mana(140);shot("board-empty");click("fire");}
+            case 2 -> {shot("selection");cell(0,1);}
+            case 3 -> {mana(140);text("feedback","На дороге");cell(2,0);}
+            case 4 -> {mana(100);click("flower");}
+            case 5 -> cell(2,0);
+            case 6 -> {mana(100);text("feedback","занята");cell(1,0);}
+            case 7 -> {mana(75);shot("placed");cell(2,0);}
+            case 8 -> {require("move");shot("inspect");click("move");}
+            case 9 -> cell(3,1);
+            case 10 -> {mana(75);text("feedback","На дороге");cell(4,0);}
+            case 11 -> {mana(75);text("feedback","Пересажено");cell(4,0);}
+            case 12 -> click("remove");
+            case 13 -> {mana(115);click("fire");}
+            case 14 -> {drag(5,0,6,0);}
+            case 15 -> {mana(115);back();}
+            case 16 -> {mana(115);click("back");}
+            case 17 -> {require("stay");click("stay");}
+            case 18 -> click("route");
+            case 19 -> {shot("route-demo");Gdx.graphics.setWindowedMode(1000,650);}
+            case 20 -> {mana(115);shot("board-resized");cell(1,0);}
+            case 21 -> click("remove");
+            case 22 -> {mana(140);click("back");}
+            case 23 -> {require("Начать");click("Настройки");}
+            case 24 -> {shot("settings-resized");click(toggleName());}
+            case 25 -> click(toggleName());
+            case 26 -> back();
+            case 27 -> {require("Начать");back();}
+            case 28 -> {require("Выйти");click("Остаться");}
+            case 29 -> {
                 require("Начать");
-                Gdx.app.log("LK-01", "Smoke PASS: rendered home, preview, settings, resize, touch, Back, exit cancel");
+                Gdx.app.log("LK-02","Smoke PASS: real GL, route, placement, rejected road/occupied, free move, refund, drag cancel, resize, menu regression");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
         }
     }
-    private Stage stage() { return (Stage) ((InputMultiplexer) Gdx.input.getInputProcessor()).getProcessors().get(1); }
-    private Actor require(String name) {
-        Actor actor = stage().getRoot().findActor(name);
-        if (actor == null || !actor.isVisible()) throw new IllegalStateException("Missing actor: " + name);
+    private String toggleName(){return stage().getRoot().findActor("Крупный текст: выкл.")!=null?"Крупный текст: выкл.":"Крупный текст: вкл.";}
+    private Stage stage(){return (Stage)((InputMultiplexer)Gdx.input.getInputProcessor()).getProcessors().get(1);}
+    private Actor require(String name){
+        Actor actor=stage().getRoot().findActor(name);
+        if(actor==null||!actor.isVisible())throw new IllegalStateException("Missing actor: "+name+" at step "+step);
         return actor;
     }
-    private void click(String name) {
-        Actor actor = require(name);
-        Vector2 p = stage().stageToScreenCoordinates(actor.localToStageCoordinates(new Vector2(actor.getWidth()/2, actor.getHeight()/2)));
-        var input = Gdx.input.getInputProcessor();
-        if (!input.touchDown(Math.round(p.x), Math.round(p.y), 0, Input.Buttons.LEFT))
-            throw new IllegalStateException("Touch not handled: " + name);
-        input.touchUp(Math.round(p.x), Math.round(p.y), 0, Input.Buttons.LEFT);
+    private void text(String name,String part) {
+        String actual=((Label)require(name)).getText().toString();
+        if(!actual.contains(part))throw new IllegalStateException("Expected "+part+" in "+actual+" at step "+step);
     }
-    private void screenshot(String name) {
-        var path = Gdx.files.local("../lwjgl3/build/lk01-smoke/" + name + ".png");
+    private void mana(int value){text("mana","Мана: "+value+" ");}
+    private void back(){Gdx.input.getInputProcessor().keyDown(Input.Keys.ESCAPE);}
+    private void click(String name){
+        Actor actor=require(name);
+        Vector2 p=stage().stageToScreenCoordinates(actor.localToStageCoordinates(new Vector2(actor.getWidth()/2,actor.getHeight()/2)));
+        touch(p,p);
+    }
+    private Vector2 point(int col,int row) {
+        float w=stage().getViewport().getWorldWidth();
+        float cell=Math.min((w-48)/8,444f/4);
+        return stage().stageToScreenCoordinates(new Vector2(w/2+(col-3.5f)*cell,384+(1.5f-row)*cell));
+    }
+    private void cell(int col,int row){Vector2 p=point(col,row);touch(p,p);}
+    private void drag(int a,int b,int c,int d){touch(point(a,b),point(c,d));}
+    private void touch(Vector2 from,Vector2 to){
+        var input=Gdx.input.getInputProcessor();
+        if(!input.touchDown(Math.round(from.x),Math.round(from.y),0,Input.Buttons.LEFT))
+            throw new IllegalStateException("Touch not handled at step "+step+" "+from);
+        if(!from.equals(to))input.touchDragged(Math.round(to.x),Math.round(to.y),0);
+        input.touchUp(Math.round(to.x),Math.round(to.y),0,Input.Buttons.LEFT);
+    }
+    private void shot(String name){
+        var path=Gdx.files.local("../lwjgl3/build/lk02-smoke/"+name+".png");
         path.parent().mkdirs();
-        Pixmap pixels = ScreenUtils.getFrameBufferPixmap(0, 0, Gdx.graphics.getBackBufferWidth(), Gdx.graphics.getBackBufferHeight());
-        try { PixmapIO.writePNG(path, pixels, -1, true); }
-        finally { pixels.dispose(); }
+        Pixmap pixels=ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getBackBufferWidth(),Gdx.graphics.getBackBufferHeight());
+        try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}
     }
 }

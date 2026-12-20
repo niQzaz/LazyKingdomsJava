@@ -1,7 +1,7 @@
-name: LK-01 foundation
+name: LazyKingdoms CI
 on:
   push:
-    branches: [feature/lk-01-foundation]
+    branches: [feature/lk-01-foundation, feature/lk-02-grid]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,9 +36,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lazykingdoms-lk01-debug
+          name: lazykingdoms-lk02-debug
           path: |
             android/build/outputs/apk/debug/*.apk
             core/build/test-results/test/*.xml
-            lwjgl3/build/lk01-smoke/*.png
+            lwjgl3/build/lk02-smoke/*.png
           if-no-files-found: warn

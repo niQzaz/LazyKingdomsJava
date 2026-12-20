@@ -19,21 +19,23 @@ import com.niqzaz.lazykingdoms.ui.MenuStyle;
 import com.niqzaz.lazykingdoms.ui.Navigation;
 import com.niqzaz.lazykingdoms.ui.SafeBounds;
 
-/** LK-01 shell: genuine navigation, settings, and an explicitly non-playable preview. */
+/** Menu navigation and settings; preparation is a separate screen. */
 public final class FoundationScreen extends ScreenAdapter {
     private final FitViewport viewport = new FitViewport(1280, 720);
     private final Stage stage = new Stage(viewport);
     private final Navigation navigation = new Navigation();
     private final MenuStyle style;
     private final Preferences preferences;
+    private final Runnable openPreparation;
     private final InputMultiplexer input;
     private Navigation.Destination displayed;
     private SafeBounds bounds;
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style) {
+    public FoundationScreen(MenuStyle style, Runnable openPreparation) {
         this.style = style;
+        this.openPreparation = openPreparation;
         preferences = Gdx.app.getPreferences("lazykingdoms-ui");
         largeText = preferences.getBoolean("largeText", false);
         input = new InputMultiplexer(new InputAdapter() {
@@ -93,17 +95,11 @@ public final class FoundationScreen extends ScreenAdapter {
                 content.add(title).left().padBottom(14).row();
                 Label intro = body("Вырастите свой сад защитников.");
                 content.add(intro).width(850).left().padBottom(42).row();
-                content.add(action("Начать", true, navigation::start)).width(456).height(132).left().padBottom(18).row();
+                content.add(action("Начать", true, openPreparation)).width(456).height(132).left().padBottom(18).row();
                 content.add(action("Настройки", false, navigation::settings)).width(456).height(132).left();
                 root.add(content).expand().center();
             }
-            case LEVEL_PREVIEW -> {
-                heading(root, "Первая глава");
-                root.add(body("Уровень 1: первое поселение")).width(930).padBottom(24).row();
-                root.add(body("Бой пока недоступен. Поле и размещение появятся на следующем этапе."))
-                        .width(930).padBottom(44).row();
-                root.add(action("Назад", true, navigation::back)).width(456).height(132);
-            }
+            case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
                 heading(root, "Настройки");
                 root.add(body("Увеличивает пояснения в меню.")).width(880).padBottom(26).row();

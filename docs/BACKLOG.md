@@ -25,3 +25,6 @@ P1: 8–12+ уровней, дополнительные артефакты, а�
 
 ### G0 — доказательства (20.12.2026)
 LK-01: wrapper, compile/test, desktop GL/touch/resize smoke, debug APK — PASS в CI 50613364456; проверка реального Android, вырезов/системных панелей, offline и lifecycle на устройстве — BLOCKED до ручного теста. Статус IN_PROGRESS; детали PROGRESS.
+
+### LK-02 — подготовка (20.12.2026)
+LK-01 accepted by owner after APK. LK-02 model/route/UI coded; 28 local JVM tests PASS; CI and owner device QA pending. No merge; no actual waves until LK-03.
