@@ -1,6 +1,59 @@
-# TESTING
-Никакая проверка ниже не считается пройденной без записи фактического результата в PROGRESS.
+# Верификация проектирования / матрица требований
+20.12.2026 | ACCEPTED SPECIFICATION 0.2 | Утверждено владельцем. Реализацию и проверку см. PROGRESS; численные значения — гипотезы для playtest.
+Требования существующего BACKLOG и T01..T14 не отменять. Ниже дополнительная трассировка; статус SPEC = описано и согласовано между документами, NOT_RUN = необходима проверка реализации. Реальные тесты после Gate и на каждом LK.
 
+| Requirement ID | Документ | Экран/система | UI состояние/правило | Тест (ожидание) | Статус/этап |
+|---|---|---|---|---|---|
+| GD-01 | GDD | Home/Map/Result | Continue/next | clean start, unlock, возврат | SPEC/NOT_RUN LK-06 |
+| GD-02 | GDD | Collection/Battle | unlocked types | стартовые пары, повторный экземпляр не тратит ownership | SPEC/NOT_RUN LK-06 |
+| GD-03/06 | GDD | Battle | selected/cancel | select/change/cancel/back money unchanged | SPEC/NOT_RUN LK-02 |
+| GD-04/05 ECO-02 | GDD/BALANCE | Grid/Wallet | valid/invalid/no money/running | occupied/road/outside/39 vs40/duplicate tap, атомарность | SPEC/NOT_RUN LK-02 |
+| GD-07 | GDD | inspect/move/remove | preview/confirm | free relocate; invalid leaves old cell, 100/50% refund, duplicate remove | SPEC/NOT_RUN LK-02 |
+| GD-08/09 ARCH-03/05 | GDD/ARCH | start/pause/next | PREP/RUNNING/PAUSED | wave exhausted; pause cannot edit; x2 tick parity, Back/resume | SPEC/NOT_RUN LK-03 |
+| GD-10 ECO-03 | GDD/BALANCE | Result | terminal/win/loss/IO | HP0 priority; award once; zero on abort, retry old run | SPEC/NOT_RUN LK-03/05 |
+| GD-11 ARCH-02 | GDD/ARCH | Board | valid/invalid path | route connected/no repeats/endpoints, unproject, resize, blocked disjoint | SPEC/NOT_RUN LK-02 |
+| GD-12 | GDD | Battle | goals/projectiles | tie by ID, target leaves range, no target, hit after death no extra | SPEC/NOT_RUN LK-03 |
+| GD-13 ARCH-04 | GDD/ARCH | Aura | compatible/incompatible | Chebyshev diagonal, tie priority/row/col/ID, order independent, six effects, no recursion | SPEC/NOT_RUN LK-04 |
+| GD-14 | GDD | Campaign | unlocks/boss | all 8 accessible in order without mandatory grind, test min/max rank, two strategies | OPEN tuning LK-10 |
+| GD-15 ECO-01 | GDD/BALANCE | Modes/META | unlock timing | no UI clutter, 4 currencies context; all modes in release | SPEC/NOT_RUN LK-06..08 |
+| GD-15 ARCH-07 | GDD/ARCH | Endless/challenges | select/seed/fallback | 1000 seed structurally valid or explicit fallback; cap wave stats; repeat seed stable | SPEC/NOT_RUN LK-07 |
+| ECO-01/04 | BALANCE | wallet/workshop | sufficient/insufficient/cap/maxrank | no negative; deterministic odds; duplicate biomass; buy/craft/abort atomic | SPEC/NOT_RUN LK-05/06/08 |
+| ECO-03 ARCH-06 | BALANCE/ARCH | persistence/reward | reward/save error | kill IDs once, stale receipt rejected, crash/temp backup, lastSettlement | SPEC/NOT_RUN LK-05 |
+| ECO-04 GD-15 | BALANCE/GDD | legacy/idle | preview/reset/collect | reset only current epoch after final; 0/8/24h rollback, repeated collect/CAS; all retained IDs | SPEC/NOT_RUN LK-08 |
+| ECO-05/06 | BALANCE | numbers | model scenarios | arithmetic fixtures, contrasts, real playtest first 3 waves | arithmetic check / gameplay NOT_RUN LK-03/10 |
+| UX-01 | DESIGN | boot | loading/corrupt/no content | backup/reset explicit, bytes retained, retry | SPEC/NOT_RUN LK-01/05 |
+| UX-02/03/04 | DESIGN | nav/ready | first/return/locked | logical Back, content error, start consumes once, no dead tabs | SPEC/NOT_RUN LK-01/06 |
+| UX-05/06/07 | DESIGN | board/pause/settings | select/invalid/confirm | pointer-up, swipe cancel/multitouch, paused settings return, no through-modal taps | SPEC/NOT_RUN LK-02/03 |
+| UX-08/09 | DESIGN | result | victory/defeat/IO | safe retry, no next before save, correct origin by mode | SPEC/NOT_RUN LK-05/06 |
+| UX-10/11/12 | DESIGN | META/Modes/Legacy | locked/error/confirm | all cards/actions, cancel no debit/reset, show spend and outcomes, save retries | SPEC/NOT_RUN LK-06..08 |
+| UX-13 | DESIGN | tutorial | guided/skip/replay | 5 novices, ≥4 execute pair/next without external help | OPEN human LK-10 |
+| ARCH-01 | ARCH | launcher/viewports | resize/insets/dispose | real dp touch, frame not clipped, Cyrillic, repeated screen enter/exit | NOT_RUN LK-01/09/12 |
+| ARCH-06 | ARCH | saves | unknown schema/corrupt/low disk | crash injection phases, old receipt never awarded after abandoned run, migration fixtures | SPEC/NOT_RUN LK-05 |
+| ARCH-08 | ARCH | perf/art/sound | stress/pause/reduced motion | sustained 15min, p95, allocation/asset leak, music mute, FX count | NOT_RUN LK-09/10 |
+| ARCH-09 | ARCH | build/release | desktop/Android offline | Gradle; device install, smoke, package and ABI verify, actual APK; release checklist | BLOCKED local tools LK-01/11 |
+
+## D6 gate checklist
+| Item | status | reason |
+|---|---|---|
+| Working repo/stack / first-release scope | PASS (owner-confirmed) | Java repo; all modes/all 4 currencies retained |
+| Goal / unique distinction / core loop | PASS specification only | Combat + adjacent flowers; actual fun OPEN |
+| All currency source/sink, purchases and recovery | PASS specification only / OPEN tuning | ECO-01..06, numeric hypothesis/reward policy; verify tuning with playtest |
+| Placement, enemy routing, conditions, levels | PASS specification only / OPEN tuning | Grid rule, states, invalid actions, initial level; full maps and waves need content iteration |
+| Navigation / loading / back / pause / error / onboarding | PASS specification only | Graph/transition matrix; actual render not run |
+| Design/art/audio feedback, budgets | OPEN | selected direction, tokens/manifest; no final assets or screen/device render |
+| Data ownership/atomicity/receipts/migration | PASS specification only | Contract and failure cases; implementation not run |
+| Requirement/QA bidirectional trace | PASS for listed rules | Testing table, actual unit and device NOT_RUN |
+| Deadline/feasibility | OPEN | confirmed full scope, 120h estimate from original roadmap not a measured velocity; risks high |
+| Source access | PASS partial | API read Java docs/code; detailed private legacy and current local changes not accessible; no false completeness |
+| Gate authorization | PASS (owner-confirmed) | Владелец утвердил документацию 0.2, ветку Java и старт LK-01 |
+
+### Defects / risk
+P0: D23 route size and input plan unverified; LK-01 first build not verified (LK-01). P1: full scope may exceed time; playability not known; asset time; recovery/backup actual filesystem semantics; all effects need integration tests. P2: visual direction and animation timing tune after touch feedback. 
+D0..D6 — проектирование; код начинается с LK-01. No test marked PASS merely because a rule is specified; arithmetic fixture output in checks.txt and check script included. 
+
+После проверки python3 design_checks.py: 7 арифметических утверждений PASS, 5 модельных viewport geometry и 4 непрозрачных цветовых пары PASS по выбранному критерию; реальные измерения игровых экранов NOT_RUN. См. design-checks.txt.
+
+## Базовые проверки (T01..T14 и регрессия; сохранены)
 ## Команды
 ```sh
 ./gradlew --version
@@ -13,7 +66,7 @@ adb install -r android/build/outputs/apk/debug/android-debug.apk
 adb logcat
 ./gradlew :android:bundleRelease
 ```
-На Windows gradlew.bat. Wrapper требуется сгенерировать LK-01. Release AAB без подписи не считается публикационным. Запись: OS/JDK/SDK/device, command, exit code, summary, branch/SHA. Не коммитить длинные логи или личные данные.
+На Windows gradlew.bat. Проверить официальный wrapper LK-01. Release AAB без подписи не считается публикационным. Запись: OS/JDK/SDK/device, command, exit code, summary, branch/SHA. Не коммитить длинные логи или личные данные.
 
 ## Матрица чистой модели
 | ID | Проверка | Ожидание |

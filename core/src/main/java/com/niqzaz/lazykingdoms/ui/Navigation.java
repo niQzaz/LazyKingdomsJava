@@ -1,0 +1,18 @@
+package com.niqzaz.lazykingdoms.ui;
+
+/** Pure Java routes. No platform input, rendering, or persistence. */
+public final class Navigation {
+    public enum Destination { HOME, LEVEL_PREVIEW, SETTINGS, EXIT_CONFIRM }
+    private Destination destination = Destination.HOME;
+    public Destination destination() { return destination; }
+    public void start() {
+        if (destination == Destination.HOME) destination = Destination.LEVEL_PREVIEW;
+    }
+    public void settings() {
+        if (destination == Destination.HOME) destination = Destination.SETTINGS;
+    }
+    public void back() {
+        destination = destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
+    }
+    public boolean canExit() { return destination == Destination.EXIT_CONFIRM; }
+}

@@ -12,6 +12,8 @@ public final class Lwjgl3Launcher {
         config.setWindowedMode(1280, 720);
         config.useVsync(true);
         config.setForegroundFPS(60);
-        new Lwjgl3Application(new LazyKingdomsGame(), config);
+        boolean smoke = java.util.Arrays.asList(args).contains("--smoke");
+        if (smoke) config.disableAudio(true);
+        new Lwjgl3Application(smoke ? new FoundationSmoke() : new LazyKingdomsGame(), config);
     }
 }

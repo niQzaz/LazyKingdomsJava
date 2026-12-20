@@ -6,11 +6,11 @@
 | flowers | id, element, auraRadius, manaCost, nameKey, spriteId |
 | enemies | id, hp, speed, heartDamage, rewardGold, resistance, abilityId, spriteId |
 | synergies | id, slimeElement, flowerElement, effectId, priority, params |
-| waves | id, groups[{enemyId,count,startTick,intervalTicks}], reward |
-| levels | id, regionId, width,height,route[{col,row}], waveIds, startingMana, heartHP, unlockIds |
+| waves | id, groups[{enemyId,count,startTick,intervalTicks}], manaReward |
+| levels | id, regionId, width,height,route[{col,row}], blocked[{col,row}], waveIds, startingMana, heartHP, unlockIds |
 | artifacts | id, effectId, params, unlockCondition, iconId |
 | legacy | id, maxRank, costs, effectId, params |
 Валидировать schemaVersion, duplicate IDs, enum, ссылки, конечные положительные характеристики, разрешённые нули, границы/смежность маршрута, достаточное число клеток, wave count/interval, overflow limits, registered effect IDs, локализацию, sprite IDs для релиза. При неверных данных — диагностическая ошибка до боя, без скрытого fallback. Unknown version — явный отказ или миграция.
 
-## Save v1 (предварительно)
-schemaVersion, profileId, gold, biomass, wisdomSeeds, unlockedSlimeIds, unlockedFlowerIds, slimeLevels, clearedLevelIds, bestEndless, legacyRanks, equippedArtifactIds, settledBattleIds, lastIncomeEpochMillis, settings. Не хранить Android paths, UI references, secrets. Числа long где нужна ёмкость; validate nonnegative; неизвестные content IDs обработать миграцией. Обновление версии — отдельные migration tests.
+## Save v1 (утверждённая проектная спецификация 0.2; реализация LK-05)
+Единственный источник правил сохранения — ARCHITECTURE / ARCH-06. schemaVersion, profileId, revision, epoch, nextRunSeq, activeRun (nullable: runSeq, mode, levelId, seed, epoch, consumableUsed), lastSettledRunSeq, lastSettlement, gold, biomass, wisdomSeeds, unlockedSlimeIds, unlockedFlowerIds, slimeLevels, clearedLevelIds, bestEndless, challengeBest, legacyRanks, artifactUnlocks, elixirCount, tutorial flags, settings, incubatorCounter, lastIdleHighWater, backgroundIntervalStart/rateSnapshot, pendingIdleGold, idleRemainder. Ограниченные записи рекордов; нет неограниченного списка receipts; устаревшие runSeq отклоняются. После холодного старта незавершённый бой закрывается без награды. Не хранить Android paths, UI references, secrets. Числа long где требуется; validate nonnegative/ranges; unknown content IDs обработать миграцией; неизвестная версия — явный отказ или миграция. Политика reset/idle — BALANCE / ECO-04.
