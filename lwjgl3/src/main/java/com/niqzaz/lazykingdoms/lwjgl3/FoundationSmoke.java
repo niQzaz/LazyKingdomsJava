@@ -15,6 +15,9 @@ import com.niqzaz.lazykingdoms.LazyKingdomsGame;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.IOException;
+import java.util.*;
+import com.niqzaz.lazykingdoms.content.*;
+import com.niqzaz.lazykingdoms.profile.*;
 
 /** Opt-in GL + input smoke, separate from normal play; fails on any wrong visible state. */
 final class FoundationSmoke extends ApplicationAdapter {
@@ -23,7 +26,7 @@ final class FoundationSmoke extends ApplicationAdapter {
     private int step;
     private long waitStart;
     @Override public void create(){
-        try{saveDir=Files.createTempDirectory("lk05-smoke-");}
+        try{saveDir=Files.createTempDirectory("lk06-smoke-");}
         catch(IOException e){throw new IllegalStateException(e);}
         game=new LazyKingdomsGame(saveDir);game.create();
     }
@@ -80,13 +83,13 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 38 -> click("start");
             case 39 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +80");text("feedback","Всего: 230");shot("result");click("retry");}}
             case 40 -> {mana(140);require("nextRecipe");shot("retry");click("back");}
-            case 41 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-unlocked");require("Начать");click("Настройки");}
+            case 41 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-unlocked");require("Продолжить");click("Настройки");}
             case 42 -> {shot("settings-resized");click(toggleName());}
             case 43 -> click(toggleName());
             case 44 -> back();
-            case 45 -> {require("Начать");back();}
+            case 45 -> {require("Продолжить");back();}
             case 46 -> {require("Выйти");click("Остаться");}
-            case 47 -> {require("Начать");click("Тест синергий");}
+            case 47 -> {require("Продолжить");click("Тест синергий");}
             case 48 -> {mana(500);text("next","Поджог");shot("test-garden");click("fire");}
             case 49 -> cell(0,0);
             case 50 -> click("flower");
@@ -127,39 +130,73 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 82 -> {if(!awaitActor("start"))step--;else {shot("lab-wave-two");click("start");}}
             case 83 -> {if(!awaitActor("start"))step--;else {shot("lab-wave-three");click("start");}}
             case 84 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Лечение 1");text("mana","Сердце: 13");shot("lab-result");click("exit");}}
-            case 85 -> {text("wallet","Золото: 230");click("Начать");}
-            case 86 -> {mana(140);click("fire");}
-            case 87 -> cell(2,0);
-            case 88 -> click("fire");
-            case 89 -> cell(3,3);
+            case 85 -> {text("wallet","Золото: 230");click("Карта");}
+            case 86 -> {require("locked-hill_roots");text("levelReward","90 золота");shot("campaign-map");click("level-quiet_path");}
+            case 87 -> {text("levelReward","20 золота");click("play-level");}
+            case 88 -> {mana(140);click("fire");}
+            case 89 -> cell(2,0);
             case 90 -> click("fire");
-            case 91 -> cell(6,1);
-            case 92 -> click("start");
-            case 93 -> {click("speed");waitStart=System.nanoTime();}
-            case 94 -> {if(!awaitActor("start"))step--;else click("start");}
-            case 95 -> {if(!awaitActor("start"))step--;else click("fire");}
-            case 96 -> cell(5,3);
-            case 97 -> click("start");
-            case 98 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");click("exit");}}
-            case 99 -> {text("wallet","Золото: 250");restart();}
-            case 100 -> {text("wallet","Золото: 250");text("progress","Открыто видов: 4");shot("cold-restart");click("Начать");}
-            case 101 -> click("fire");
-            case 102 -> cell(2,0);
-            case 103 -> click("start");
-            case 104 -> {require("remaining");restart();}
-            case 105 -> {text("wallet","Золото: 250");text("notice","Незавершённый бой");shot("abandoned-restart");corrupt("profile.json");restart();}
-            case 106 -> {text("wallet","Золото: 250");text("notice","резервная");shot("backup-restored");corrupt("profile.json");corrupt("profile.bak");restart();}
-            case 107 -> {require("Новый профиль");text("recoveryReason","повреждено");shot("corrupt-blocked");click("Новый профиль");}
-            case 108 -> {require("Создать новый");shot("reset-confirm");click("Отмена");}
-            case 109 -> click("Новый профиль");
-            case 110 -> click("Создать новый");
-            case 111 -> {
-                text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("reset-complete");
-                Gdx.app.log("LK-05","Smoke PASS: campaign first/repeat 80/20, unlocks, six-pair lab isolation, cold restart, abandoned run, verified backup and confirmed reset; LK-04 regression");
+            case 91 -> cell(3,3);
+            case 92 -> click("fire");
+            case 93 -> cell(6,1);
+            case 94 -> click("start");
+            case 95 -> {click("speed");waitStart=System.nanoTime();}
+            case 96 -> {if(!awaitActor("start"))step--;else click("start");}
+            case 97 -> {if(!awaitActor("start"))step--;else click("fire");}
+            case 98 -> cell(5,3);
+            case 99 -> click("start");
+            case 100 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");click("exit");}}
+            case 101 -> {text("wallet","Золото: 250");click("Развитие");}
+            case 102 -> {text("damage","24,00");text("upgradePreview","25,92");shot("before-upgrade");click("upgrade");}
+            case 103 -> {text("damage","25,92");text("developmentMessage","Уровень повышен");shot("after-upgrade");click("flowers");}
+            case 104 -> {shot("collection-flowers");click("Назад");}
+            case 105 -> {text("wallet","Золото: 190");restart();}
+            case 106 -> {text("wallet","Золото: 190");text("progress","Открыто видов: 4");shot("cold-restart");click("Продолжить");}
+            case 107 -> {text("levelReward","90 золота");click("play-level");}
+            case 108 -> {mana(140);text("title","Два поворота");click("fire");}
+            case 109 -> {text("feedback","25,92");shot("boosted-damage-in-battle");cell(2,0);}
+            case 110 -> click("start");
+            case 111 -> {require("remaining");restart();}
+            case 112 -> {text("wallet","Золото: 190");text("notice","Незавершённый бой");shot("abandoned-restart");corrupt("profile.json");restart();}
+            case 113 -> {text("wallet","Золото: 190");text("notice","резервная");shot("backup-restored");corrupt("profile.json");corrupt("profile.bak");restart();}
+            case 114 -> {require("Новый профиль");text("recoveryReason","повреждено");shot("corrupt-blocked");click("Новый профиль");}
+            case 115 -> {require("Создать новый");shot("reset-confirm");click("Отмена");}
+            case 116 -> click("Новый профиль");
+            case 117 -> click("Создать новый");
+            case 118 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("reset-complete");openWorkshopFixture();}
+            case 119 -> {text("wallet","Золото: 650");click("Развитие");}
+            case 120 -> click("workshop-tab");
+            case 121 -> {text("odds","100.0%");text("elixir-stock","0 / 3");shot("workshop-before");click("hatch");}
+            case 122 -> {shot("incubator-confirm");click("confirm-hatch");}
+            case 123 -> {text("developmentMessage","+10 биомассы");shot("incubator-result");click("craft");}
+            case 124 -> {text("elixir-stock","1 / 3");text("developmentMessage","Эликсир готов");shot("elixir-crafted");click("Назад");}
+            case 125 -> {text("wallet","Золото: 570");click("Карта");}
+            case 126 -> {click("elixir-toggle");}
+            case 127 -> {text("elixir-warning","Расходуется");shot("elixir-selected");click("play-level");}
+            case 128 -> {mana(160);text("feedback","Эликсир");shot("elixir-in-battle");restart();}
+            case 129 -> {text("wallet","Золото: 570");click("Развитие");}
+            case 130 -> click("workshop-tab");
+            case 131 -> {
+                text("elixir-stock","0 / 3");shot("elixir-consumed-after-restart");
+                Gdx.app.log("LK-06","Smoke PASS: LK-05 campaign and recovery regression; map; upgrade 24 to 25.92 actual battle display; advanced isolated fixture: incubation, craft, +20 starting mana, no refund on restart");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
         }
+    }
+    /** Separate advanced fixture for graphics/UI coverage; full five-level victory is tested in DevelopmentTest. */
+    private void openWorkshopFixture(){
+        try{
+            saveDir=Files.createTempDirectory("lk06-workshop-fixture-");
+            var store=new SaveRepository(saveDir);var old=store.open(false).profile();
+            var ranks=new EnumMap<DefenderType,Integer>(DefenderType.class);
+            for(var t:DefenderType.values())if(!t.flower())ranks.put(t,1);
+            var ids=new HashSet<String>();for(var l:CampaignLevel.values())ids.add(l.id);
+            var progress=new Profile.Progress(Set.of(DefenderType.values()),ranks,ids);
+            var advanced=new Profile(old.profileId(),old.revision()+1,0,1,null,null,new Wallet(650,10,0),progress,false,Profile.Meta.initial());
+            if(store.commit(old,advanced)!=SaveRepository.CommitStatus.SUCCESS)throw new IllegalStateException("Fixture commit failed");
+            restart();
+        }catch(IOException e){throw new IllegalStateException(e);}
     }
     private boolean awaitActor(String name) {
         if(System.nanoTime()-waitStart>120_000_000_000L)throw new IllegalStateException("Timed out waiting for "+name);
@@ -205,7 +242,7 @@ final class FoundationSmoke extends ApplicationAdapter {
         input.touchUp(Math.round(to.x),Math.round(to.y),0,Input.Buttons.LEFT);
     }
     private void shot(String name){
-        var path=Gdx.files.local("../lwjgl3/build/lk05-smoke/"+name+".png");
+        var path=Gdx.files.local("../lwjgl3/build/lk06-smoke/"+name+".png");
         path.parent().mkdirs();
         Pixmap pixels=ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getBackBufferWidth(),Gdx.graphics.getBackBufferHeight());
         try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}

@@ -27,6 +27,8 @@ import java.util.List;
 import com.niqzaz.lazykingdoms.battle.PreparationBoard;
 import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.content.LevelLayout;
+import com.niqzaz.lazykingdoms.content.CampaignLevel;
+import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
 import com.niqzaz.lazykingdoms.ui.SafeBounds;
@@ -50,7 +52,10 @@ public final class PreparationScreen extends ScreenAdapter {
     private Profile.Run run;
     private Profile.Receipt receipt;
     private String saveError="";
-    private List<Synergies.Rule> availableRecipes;
+    private record Loadout(DefenderType slime,DefenderType flower,Synergies.Rule rule){
+        String description(){return rule==null?"Смешанные элементы. Эффект зависит от соседних защитников.":rule.effect().title()+": "+rule.effect().description();}
+    }
+    private List<Loadout> availableRecipes;
     private int recipe;
     private Label feedbackLabel,effectsLabel;
     private int speed=1;
@@ -104,14 +109,20 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void reset() {
         Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):profiles.snapshot().progress().unlocked();
-        availableRecipes=synergies.rules().stream().filter(r->unlocked.contains(r.slime())&&unlocked.contains(r.flower())).toList();
-        board=new PreparationBoard(level.grid(),level.startingMana(),unlocked);
+        var loadouts=new java.util.ArrayList<Loadout>();
+        for(var r:synergies.rules())if(unlocked.contains(r.slime())&&unlocked.contains(r.flower()))loadouts.add(new Loadout(r.slime(),r.flower(),r));
+        for(var t:DefenderType.values())if(unlocked.contains(t)){
+            if(t.flower()&&loadouts.stream().noneMatch(l->l.flower()==t))loadouts.add(new Loadout(DefenderType.FIRE_SLIME,t,null));
+            if(!t.flower()&&loadouts.stream().noneMatch(l->l.slime()==t))loadouts.add(new Loadout(t,DefenderType.NATURE_FLOWER,null));
+        }
+        availableRecipes=List.copyOf(loadouts);
+        board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.consumableUsed()?DevelopmentRules.ELIXIR_MANA:0),unlocked);
         selection=new PlacementSelection(board);
-        battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed());
+        battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels());
         receipt=null;saveError="";
         recipe=0;
         speed=1;leaveConfirm=false;dirty=true;
-        feedback=lab?"Тестовый сад. Все пары доступны, наград нет.":"Выбери защитника, затем свободную клетку.";
+        feedback=lab?"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
         cancelPointer();
     }
     @Override public void show() {
@@ -207,10 +218,10 @@ public final class PreparationScreen extends ScreenAdapter {
         if(links.isEmpty())return "Нет эффекта.";
         return links.get(0).rule().effect().title()+(links.size()>1?" ("+links.size()+")":"")+".";
     }
-    private Synergies.Rule currentRecipe(){return availableRecipes.get(recipe);}
+    private Loadout currentRecipe(){return availableRecipes.get(recipe);}
     private void changeRecipe(int delta){
         cancelSelection();recipe=Math.floorMod(recipe+delta,availableRecipes.size());
-        var rule=currentRecipe();feedback=rule.effect().title()+": "+rule.effect().description();dirty=true;
+        var rule=currentRecipe();feedback=rule.description();dirty=true;
     }
     private String previewText(Cell cell) {
         if(cell==null)return feedback;
@@ -240,7 +251,7 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void select(DefenderType type) {
         cancelPointer();selection.select(type);
-        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type.flower()?currentRecipe().effect().title()+": "+currentRecipe().effect().description():"Выбрано: "+type.title()+". Тапни клетку.";
+        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type.flower()?currentRecipe().description():"Выбрано: "+type.title()+"  Урон: "+formatDamage(battle.damage(type))+". Тапни клетку.";
         dirty=true;
     }
     private void cancelSelection() {
@@ -280,10 +291,12 @@ public final class PreparationScreen extends ScreenAdapter {
         if(receipt==null)return "";
         String value="Золото: +"+receipt.credited().gold()+"   Всего: "+profiles.snapshot().wallet().gold();
         if(receipt.overflow().gold()>0)value+="   Лимит: -"+receipt.overflow().gold();
-        if(!receipt.newlyUnlocked().isEmpty())value+="   Открыто: Вода и Цветок молнии";
+        if(receipt.credited().biomass()>0)value+="   Биомасса: +"+receipt.credited().biomass();
+        if(!receipt.newlyUnlocked().isEmpty())value+="   Открыто: "+receipt.newlyUnlocked().stream().sorted().map(DefenderType::title).collect(java.util.stream.Collectors.joining(" и "));
         return value;
     }
 
+    private String formatDamage(double d){return String.format(java.util.Locale.ROOT,"%.2f",d).replace('.',',');}
     private Label label(String name,String text,float scale,float x,float y,float width,float height) {
         Label label=style.label(text,scale,false);
         label.setName(name);label.setAlignment(Align.center);
@@ -331,7 +344,7 @@ public final class PreparationScreen extends ScreenAdapter {
         Phase phase=battle.phase(); var snap=battle.snapshot();
         button("back","Назад",false,16,612,150,96,this::back);
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
-        label("title",(lab?"Тестовый сад   ":"Тихая тропа   ")+shown+"/"+snap.waveCount(),.68f,174,660,w-444,48);
+        label("title",(lab?"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount(),.68f,174,660,w-444,48);
         stats=label("mana","",.58f,174,616,w-444,44);
         if(!leaveConfirm&&(phase==Phase.RUNNING||phase==Phase.PAUSED)) {
             button("speed","x"+speed,false,w-260,612,100,96,()->{speed=speed==1?2:1;dirty=true;});
@@ -373,7 +386,7 @@ public final class PreparationScreen extends ScreenAdapter {
                     var unit=board.byId(selection.unitId());
                     if(unit==null) {cancelSelection();return;}
                     float left=w/2-426;
-                    label("inspect",unit.type().title(),.57f,left,8,214,100);
+                    label("inspect",unit.type().title()+(unit.type().flower()?"":"\nУрон: "+formatDamage(battle.damage(unit.type()))),.50f,left,8,214,100);
                     if(!board.snapshot().firstWaveStarted()) {
                         button("move","Пересадить",true,left+222,8,222,100,()->{
                             if(selection.moveSelected()){feedback="Выбери новую клетку.";dirty=true;}
@@ -399,7 +412,7 @@ public final class PreparationScreen extends ScreenAdapter {
                     else {
                         var types=battle.nextWaveTypes();
                         String names=types.stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";}).collect(java.util.stream.Collectors.joining(" / "));
-                        Label next=label("next",lab?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n"+rule.effect().title():(availableRecipes.size()>1?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n":"")+"Врагов: "+battle.nextWaveSize()+"\n"+names,.42f,left+514,8,150,100);
+                        Label next=label("next",lab?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n"+rule.rule().effect().title():(availableRecipes.size()>1?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n":"")+"Врагов: "+battle.nextWaveSize()+"\n"+names,.42f,left+514,8,150,100);
                         next.setWrap(true);
                     }
                     button("start","Начать волну",true,left+672,8,224,100,this::startWave);

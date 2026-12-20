@@ -31,10 +31,21 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
             if(!unlocked.containsAll(Set.of(FIRE_SLIME,NATURE_FLOWER))||
                     !slimeLevels.keySet().equals(unlocked.stream().filter(t->!t.flower()).collect(java.util.stream.Collectors.toSet()))||
                     slimeLevels.values().stream().anyMatch(v->v<1||v>10))throw new IllegalArgumentException("Invalid unlocked/rank set");
-            if(clearedLevelIds.contains("quiet_path")&&!unlocked.containsAll(Set.of(WATER_SLIME,ELECTRIC_FLOWER)))
-                throw new IllegalArgumentException("First-clear unlocks missing");
+            for(var level:com.niqzaz.lazykingdoms.content.CampaignLevel.values())
+                if(clearedLevelIds.contains(level.id)&&(!level.available(clearedLevelIds)||!unlocked.containsAll(level.unlocks)))
+                    throw new IllegalArgumentException("First-clear unlocks or prerequisite missing");
         }
         public static Progress initial(){return new Progress(Set.of(FIRE_SLIME,NATURE_FLOWER),Map.of(FIRE_SLIME,1),Set.of());}
+        Progress unlock(Set<DefenderType> award){
+            var next=EnumSet.copyOf(unlocked);next.addAll(award);
+            var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
+            for(var t:next)if(!t.flower())levels.putIfAbsent(t,1);
+            return new Progress(next,levels,clearedLevelIds);
+        }
+        Progress upgrade(DefenderType t){
+            var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
+            levels.put(t,levels.get(t)+1);return new Progress(unlocked,levels,clearedLevelIds);
+        }
         Progress clear(String level,Set<DefenderType> award){
             var next=EnumSet.copyOf(unlocked);next.addAll(award);
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
@@ -56,6 +67,9 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                     pendingIdleGold<0||pendingIdleGold>1000||idleRemainder<0||idleRemainder>=3_600_000)
                 throw new IllegalArgumentException("Invalid meta state");
         }
+        Meta inventory(int elixirs,long counter){
+            return new Meta(bestEndless,challengeBest,legacyRanks,artifactUnlocks,tutorialFlags,elixirs,counter,lastIdleHighWater,backgroundIntervalStart,backgroundRateSnapshot,pendingIdleGold,idleRemainder);
+        }
         public static Meta initial(){return new Meta(Map.of(),Map.of(),Map.of(),Set.of(),Set.of(),0,0,0,null,0,0,0);}
     }
     public Profile {
@@ -73,7 +87,11 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
         return new Profile(UUID.randomUUID().toString(),0,0,1,null,null,new Wallet(150,0,0),Progress.initial(),largeText,Meta.initial());
     }
     public long lastSettledRunSeq(){return lastSettlement==null?0:lastSettlement.run.runSeq;}
-    Profile start(Run run){return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,meta);}
+    Profile start(Run run){
+        var updated=run.consumableUsed()?meta.inventory(meta.elixirCount()-1,meta.incubatorCounter()):meta;
+        return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,updated);
+    }
+    Profile develop(Wallet funds,Progress progress,Meta meta){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,funds,progress,largeText,meta);}
     Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress){
         return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,meta);
     }
