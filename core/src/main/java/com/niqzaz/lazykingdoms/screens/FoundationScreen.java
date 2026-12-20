@@ -93,16 +93,16 @@ public final class FoundationScreen extends ScreenAdapter {
                 content.add(title).left().padBottom(14).row();
                 Label intro = body("Вырастите свой сад защитников.");
                 content.add(intro).width(850).left().padBottom(42).row();
-                content.add(action("Начать", true, navigation::start)).width(456).height(116).left().padBottom(18).row();
-                content.add(action("Настройки", false, navigation::settings)).width(456).height(100).left();
-                root.add(content).expand().left().padLeft(56);
+                content.add(action("Начать", true, navigation::start)).width(456).height(132).left().padBottom(18).row();
+                content.add(action("Настройки", false, navigation::settings)).width(456).height(132).left();
+                root.add(content).expand().center();
             }
             case LEVEL_PREVIEW -> {
                 heading(root, "Первая глава");
-                root.add(body("Уровень 1: первое поселение")).padBottom(24).row();
+                root.add(body("Уровень 1: первое поселение")).width(930).padBottom(24).row();
                 root.add(body("Бой пока недоступен. Поле и размещение появятся на следующем этапе."))
                         .width(930).padBottom(44).row();
-                root.add(action("Назад", true, navigation::back)).width(456).height(116);
+                root.add(action("Назад", true, navigation::back)).width(456).height(132);
             }
             case SETTINGS -> {
                 heading(root, "Настройки");
@@ -111,13 +111,13 @@ public final class FoundationScreen extends ScreenAdapter {
                     largeText = !largeText;
                     preferences.putBoolean("largeText", largeText).flush();
                     dirty = true;
-                })).width(650).height(116).padBottom(20).row();
-                root.add(action("Назад", false, navigation::back)).width(456).height(100);
+                })).width(650).height(132).padBottom(20).row();
+                root.add(action("Назад", false, navigation::back)).width(456).height(132);
             }
             case EXIT_CONFIRM -> {
                 heading(root, "Выйти из игры?");
-                root.add(action("Остаться", true, navigation::back)).width(456).height(116).padBottom(20).row();
-                root.add(action("Выйти", false, () -> { if (navigation.canExit()) Gdx.app.exit(); })).width(456).height(100);
+                root.add(action("Остаться", true, navigation::back)).width(456).height(132).padBottom(20).row();
+                root.add(action("Выйти", false, () -> { if (navigation.canExit()) Gdx.app.exit(); })).width(456).height(132);
             }
         }
     }
