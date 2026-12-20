@@ -13,7 +13,7 @@
 | GD-10 ECO-03 | GDD/BALANCE | Result | terminal/win/loss/IO | HP0 priority; award once; zero on abort, retry old run | CI_JVM_PASS battle result/retry; GL victory; persistent settlement LK-05 NOT_RUN; device pending |
 | GD-11 ARCH-02 | GDD/ARCH | Board | valid/invalid path | route connected/no repeats/endpoints, unproject, resize, blocked disjoint | CI_JVM_PASS; representative GL smoke; device pending LK-02 |
 | GD-12 | GDD | Battle | goals/projectiles | tie by ID, target leaves range, no target, hit after death no extra | CI_JVM_PASS; desktop GL smoke; device pending LK-03 |
-| GD-13 ARCH-04 | GDD/ARCH | Aura | compatible/incompatible | Chebyshev diagonal, tie priority/row/col/ID, order independent, six effects, no recursion | SPEC/NOT_RUN LK-04 |
+| GD-13 ARCH-04 | GDD/ARCH | Aura | compatible/incompatible | Chebyshev diagonal, tie priority/row/col/ID, order independent, six effects, no recursion | CI_JVM_PASS (43 total), GL preview and all-six garden battle PASS; device pending LK-04 |
 | GD-14 | GDD | Campaign | unlocks/boss | all 8 accessible in order without mandatory grind, test min/max rank, two strategies | OPEN tuning LK-10 |
 | GD-15 ECO-01 | GDD/BALANCE | Modes/META | unlock timing | no UI clutter, 4 currencies context; all modes in release | SPEC/NOT_RUN LK-06..08 |
 | GD-15 ARCH-07 | GDD/ARCH | Endless/challenges | select/seed/fallback | 1000 seed structurally valid or explicit fallback; cap wave stats; repeat seed stable | SPEC/NOT_RUN LK-07 |

@@ -26,16 +26,16 @@ public final class FoundationScreen extends ScreenAdapter {
     private final Navigation navigation = new Navigation();
     private final MenuStyle style;
     private final Preferences preferences;
-    private final Runnable openPreparation;
+    private final Runnable openPreparation,openSynergyTest;
     private final InputMultiplexer input;
     private Navigation.Destination displayed;
     private SafeBounds bounds;
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style, Runnable openPreparation) {
+    public FoundationScreen(MenuStyle style, Runnable openPreparation,Runnable openSynergyTest) {
         this.style = style;
-        this.openPreparation = openPreparation;
+        this.openPreparation = openPreparation;this.openSynergyTest=openSynergyTest;
         preferences = Gdx.app.getPreferences("lazykingdoms-ui");
         largeText = preferences.getBoolean("largeText", false);
         input = new InputMultiplexer(new InputAdapter() {
@@ -96,7 +96,8 @@ public final class FoundationScreen extends ScreenAdapter {
                 Label intro = body("Вырастите свой сад защитников.");
                 content.add(intro).width(850).left().padBottom(42).row();
                 content.add(action("Начать", true, () -> { navigation.start(); openPreparation.run(); })).width(456).height(132).left().padBottom(18).row();
-                content.add(action("Настройки", false, navigation::settings)).width(456).height(132).left();
+                content.add(action("Тест синергий", false, openSynergyTest)).width(456).height(112).left().padBottom(18).row();
+                content.add(action("Настройки", false, navigation::settings)).width(456).height(112).left();
                 root.add(content).expand().center();
             }
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");

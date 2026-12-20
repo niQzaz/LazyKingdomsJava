@@ -10,14 +10,15 @@ import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Phase.*;
 import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 
 public class BattleSimulationTest {
+    static Synergies catalog() throws Exception {return SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies.json")));}
     record Run(PreparationBoard board,BattleSimulation sim){}
     Run run(boolean attack) throws Exception {
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
         var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),level.waveIds());
-        var board=new PreparationBoard(level.grid(),140,Set.of(FIRE_SLIME,NATURE_FLOWER,WATER_SLIME,ELECTRIC_FLOWER));
+        var board=new PreparationBoard(level.grid(),140,Set.of(DefenderType.values()));
         if(attack){for(var c:List.of(new Cell(2,0),new Cell(3,3),new Cell(6,1)))assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,c));}
         else board.place(NATURE_FLOWER,new Cell(0,0));
-        return new Run(board,new BattleSimulation(board,20,waves));
+        return new Run(board,new BattleSimulation(board,20,waves,catalog(),42));
     }
     void finish(Run r) {
         assertTrue(r.sim.start());
@@ -56,11 +57,11 @@ public class BattleSimulationTest {
 
     private Run fixture(DefenderType slime,DefenderType flower,EnemyType type,int count) throws Exception {
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
-        var board=new PreparationBoard(level.grid(),140,Set.of(FIRE_SLIME,NATURE_FLOWER,WATER_SLIME,ELECTRIC_FLOWER));
+        var board=new PreparationBoard(level.grid(),140,Set.of(DefenderType.values()));
         board.place(slime,new Cell(1,0));
         if(flower!=null)board.place(flower,new Cell(2,0));
         var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(type,count,0,1)),0);
-        return new Run(board,new BattleSimulation(board,20,List.of(wave)));
+        return new Run(board,new BattleSimulation(board,20,List.of(wave),catalog(),42));
     }
     @Test public void burnRefreshAndSpecialistResistance() throws Exception {
         var normal=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.HEAVY,1);
