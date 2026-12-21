@@ -1,0 +1,10 @@
+SOURCE S135 | web page | evidence A | fetched 2026-12-21T20:29:49Z
+TITLE: Little Alchemy 2
+URL: https://littlealchemy2.com/
+META: Mix items and create the world from scratch! Discover interesting items accompanied by funny descriptions and lose yourself exploring the huge, exciting library!
+
+KEYWORD PASSAGES:
+- (no keyword passages; page text is short or script-driven)
+
+TEXT SNIPPET:
+ play

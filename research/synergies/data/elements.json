@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_NOT_IMPLEMENTED",
+  "note": "Research data for approval. Coexists with assets/content/synergies.json v1; it is not loaded by the game.",
+  "baseElements": [
+    {"id": "fire",     "slime": "fire_slime",     "flower": "fire_flower",     "nameKey": "element.fire",     "nameRu": "Огонь",   "cost": 40, "damage": 24, "rate": 1.0,  "radius": 2.5, "periodTicks": 30, "role": "burn"},
+    {"id": "water",    "slime": "water_slime",    "flower": "water_flower",    "nameKey": "element.water",    "nameRu": "Вода",    "cost": 40, "damage": 15, "rate": 1.2,  "radius": 2.7, "periodTicks": 25, "role": "stream"},
+    {"id": "nature",   "slime": "nature_slime",   "flower": "nature_flower",   "nameKey": "element.nature",   "nameRu": "Природа", "cost": 40, "damage": 18, "rate": 0.9,  "radius": 2.4, "periodTicks": 33, "role": "sustain"},
+    {"id": "electric", "slime": "electric_slime", "flower": "electric_flower", "nameKey": "element.electric", "nameRu": "Молния",  "cost": 45, "damage": 12, "rate": 1.8,  "radius": 2.0, "periodTicks": 17, "role": "tempo"},
+    {"id": "light",    "slime": "light_slime",    "flower": "light_flower",    "nameKey": "element.light",    "nameRu": "Свет",    "cost": 45, "damage": 20, "rate": 0.8,  "radius": 3.0, "periodTicks": 38, "role": "precision"},
+    {"id": "dark",     "slime": "dark_slime",     "flower": "dark_flower",     "nameKey": "element.dark",     "nameRu": "Тьма",    "cost": 55, "damage": 38, "rate": 0.55, "radius": 2.3, "periodTicks": 55, "role": "heavy"}
+  ],
+  "affinities": [
+    {"id": "pure_flame",     "element": "fire",     "nameRu": "Чистое пламя",     "nameEn": "Pure Flame",     "damageBonus": 0.25, "radiusBonus": 0.10},
+    {"id": "pure_stream",    "element": "water",    "nameRu": "Чистый поток",     "nameEn": "Pure Stream",    "damageBonus": 0.25, "radiusBonus": 0.10},
+    {"id": "pure_nature",    "element": "nature",   "nameRu": "Чистая природа",   "nameEn": "Pure Nature",    "damageBonus": 0.25, "radiusBonus": 0.10},
+    {"id": "pure_lightning", "element": "electric", "nameRu": "Чистая молния",    "nameEn": "Pure Lightning", "damageBonus": 0.25, "radiusBonus": 0.10},
+    {"id": "pure_light",     "element": "light",    "nameRu": "Чистый свет",      "nameEn": "Pure Light",     "damageBonus": 0.25, "radiusBonus": 0.10},
+    {"id": "pure_dark",      "element": "dark",     "nameRu": "Чистая тьма",      "nameEn": "Pure Dark",      "damageBonus": 0.25, "radiusBonus": 0.10}
+  ],
+  "forms": [
+    {"id": "steam",        "tier": 1, "slime": "fire",     "flower": "water",    "nameRu": "Пар",             "nameEn": "Steam",        "ingredients": ["fire", "water"],       "tags": ["heat", "mist", "area", "slow"]},
+    {"id": "ash",          "tier": 1, "slime": "fire",     "flower": "dark",     "nameRu": "Пепел",           "nameEn": "Ash",          "ingredients": ["fire", "dark"],        "tags": ["mark", "debuff", "spread"]},
+    {"id": "prism",        "tier": 1, "slime": "water",    "flower": "light",    "nameRu": "Призма",          "nameEn": "Prism",        "ingredients": ["water", "light"],      "tags": ["bounce", "geometry"]},
+    {"id": "whirlpool",    "tier": 1, "slime": "water",    "flower": "dark",     "nameRu": "Омут",            "nameEn": "Whirlpool",    "ingredients": ["water", "dark"],       "tags": ["pull", "slow", "control"]},
+    {"id": "wildfire",     "tier": 1, "slime": "nature",   "flower": "fire",     "nameRu": "Пожар",           "nameEn": "Wildfire",     "ingredients": ["nature", "fire"],      "tags": ["burn", "spread", "area"]},
+    {"id": "grove",        "tier": 1, "slime": "nature",   "flower": "light",    "nameRu": "Роща",            "nameEn": "Grove",        "ingredients": ["nature", "light"],     "tags": ["shield", "heart", "defense"]},
+    {"id": "spore",        "tier": 1, "slime": "electric", "flower": "nature",   "nameRu": "Спора",           "nameEn": "Spore",        "ingredients": ["electric", "nature"],  "tags": ["stacks", "detonate", "stun"]},
+    {"id": "storm",        "tier": 1, "slime": "electric", "flower": "water",    "nameRu": "Гроза",           "nameEn": "Storm",        "ingredients": ["electric", "water"],   "tags": ["area", "burst", "shock"]},
+    {"id": "plasma",       "tier": 1, "slime": "light",    "flower": "electric", "nameRu": "Плазма",          "nameEn": "Plasma",       "ingredients": ["light", "electric"],   "tags": ["line", "pierce", "geometry"]},
+    {"id": "solar_flare",  "tier": 1, "slime": "light",    "flower": "fire",     "nameRu": "Солнечный залп",  "nameEn": "Solar Flare",  "ingredients": ["light", "fire"],       "tags": ["charge", "burst", "area"]},
+    {"id": "wither",       "tier": 1, "slime": "dark",     "flower": "nature",   "nameRu": "Увядание",        "nameEn": "Wither",       "ingredients": ["dark", "nature"],      "tags": ["stacks", "single-target"]},
+    {"id": "shadow_bind",  "tier": 1, "slime": "dark",     "flower": "electric", "nameRu": "Теневые оковы",   "nameEn": "Shadow Bind",  "ingredients": ["dark", "electric"],    "tags": ["root", "control", "cooldown"]}
+  ],
+  "tier2Candidates": [
+    {"id": "thundercloud", "tier": 2, "slime": "fire",     "flowers": ["water", "electric"], "nameRu": "Грозовая туча", "nameEn": "Thundercloud", "parents": ["fire_water_steam", "fire_electric"]},
+    {"id": "tree_of_life", "tier": 2, "slime": "nature",   "flowers": ["light", "water"],    "nameRu": "Древо жизни",   "nameEn": "Tree of Life", "parents": ["nature_light_grove", "nature_water"]},
+    {"id": "aurora",       "tier": 2, "slime": "water",    "flowers": ["light", "electric"], "nameRu": "Аврора",        "nameEn": "Aurora",       "parents": ["water_light_prism", "water_electric"]},
+    {"id": "supernova",    "tier": 2, "slime": "light",    "flowers": ["fire", "electric"],  "nameRu": "Сверхновая",    "nameEn": "Supernova",    "parents": ["light_fire_solar_flare", "light_electric_plasma"]},
+    {"id": "smog",         "tier": 2, "slime": "fire",     "flowers": ["dark", "water"],     "nameRu": "Смог",          "nameEn": "Smog",         "parents": ["fire_dark_ash", "fire_water_steam"]},
+    {"id": "mire",         "tier": 2, "slime": "water",    "flowers": ["dark", "nature"],    "nameRu": "Трясина",       "nameEn": "Mire",         "parents": ["water_dark_whirlpool", "water_nature"]}
+  ],
+  "tier3Candidates": [
+    {"id": "wrath_of_heaven", "tier": 3, "parent": "thundercloud", "nameRu": "Гнев небес",     "nameEn": "Wrath of Heaven", "status": "EXTENDED_ONLY"},
+    {"id": "world_tree",      "tier": 3, "parent": "tree_of_life", "nameRu": "Мировое древо",  "nameEn": "World Tree",      "status": "EXTENDED_ONLY"},
+    {"id": "hypernova",       "tier": 3, "parent": "supernova",    "nameRu": "Гиперновая",     "nameEn": "Hypernova",       "status": "EXTENDED_ONLY"},
+    {"id": "bottomless_mire", "tier": 3, "parent": "mire",         "nameRu": "Топь без дна",   "nameEn": "Bottomless Mire", "status": "EXTENDED_ONLY"}
+  ]
+}

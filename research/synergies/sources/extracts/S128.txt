@@ -1,0 +1,8 @@
+SOURCE S128 | web page | evidence C | fetched 2026-12-21T20:29:44Z
+TITLE: Official Factorio Wiki
+URL: https://wiki.factorio.com/
+
+
+KEYWORD PASSAGES:
+- Factorio is a game in which you build and maintain factories. You will be mining resources, researching technologies, building infrastructure, automating production and fighting enemies.
+- In the beginning you will find yourself chopping trees, mining ore and crafting mechanical arms and transport belts by hand, but in a short time you can become an industrial powerhouse, with huge solar fields, oil refining and cracking, manufacture and deployment of construction and logistic robots, all for your resource needs.

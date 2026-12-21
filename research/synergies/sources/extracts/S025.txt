@@ -1,0 +1,6 @@
+SOURCE S025 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:56Z
+TITLE: Monster Train
+PAGE: https://en.wikipedia.org/wiki/Monster_Train
+REVISION: 1374650005
+
+Monster Train is a roguelike deck-building game developed by American studio Shiny Shoe and published by Good Shepherd Entertainment. It was initially released on May 21, 2020, for Windows, followed by releases on Xbox One on December 17, 2020, iOS on October 27, 2022, and PlayStation 5 on July 25, 2024. A Complete Edition of the game titled Monster Train First Class was released for Nintendo Switch on August 19, 2021. The game received positive reviews, being nominated in the category of Best Strategy/Tactics Game at IGN Best of 2020, as well as Strategy/Simulation Game of the Year at the 24th Annual D.I.C.E. Awards.

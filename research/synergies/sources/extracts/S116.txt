@@ -1,0 +1,16 @@
+SOURCE S116 | web page | evidence C | fetched 2026-12-21T20:29:37Z
+TITLE: Mutations - Dead Cells Wiki
+URL: https://deadcells.fandom.com/wiki/Mutations
+META: Perks are passive items that modify and increase the abilities of the player in various ways. They are obtained between levels from Guillain. Most are not initially available, so in order to unlock them, one must bring their blueprints to The Collector, then spend the required cells. The player...
+
+KEYWORD PASSAGES:
+- Each area cleared in a run allows one more mutation, up to a total of 11 (unless in custom mode, where many more can be picked).
+- However, the player can spend gold between levels to remove all current mutations, allowing a new choice of mutations to replace the old set.
+- Most Perks are associated with and scale their benefits with a specific stat. That is, Perks' base damage and/or healing magnitudes are multiplied by 1.15 n -1 , where n is the current level of the appropriate stat, rounded to produce the final amount.
+- For example, if a Brutality Perks provides an extra 90 base DPS and the player's Brutality is 2, the final extra DPS is 90 × 1.15 2-1 = 90 × 1.15 = 103.5 ≈ 104). Note that damage and DPS bonuses from mutations are not affected by gear-specific damage bonuses or Affixes .
+- Colored Perks have fixed benefits unaffected by Stats, except for Instinct of the Master of Arms and Frostbite which scale on the highest stat.
+- There are 54 mutations in the game: 12 for Brutality, 12 for Tactics, 12 for Survival and 18 that are Colorless.
+- Saves you ONE TIME if you die prematurely while not cursed. Cannot be picked up after first mutation selection. Cannot be dropped once picked up, even if used.
+- HP is increased by 50%, but the efficiency of all sources of healing (food, mutations or health potions) is cut in half.
+- 1.5 : Introduced Networking , Crow's Foot and Tactical Retreat .
+- 1.9 : Skills no longer activate cooldown reduction mutations.

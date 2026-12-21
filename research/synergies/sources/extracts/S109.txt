@@ -1,0 +1,28 @@
+SOURCE S109 | web page | evidence C | fetched 2026-12-21T20:29:33Z
+TITLE: Gems | Gemcraft Wiki | Fandom
+URL: https://gemcraft.fandom.com/wiki/Gems
+META: Gems are your main weapons in GemCraft to fight the monsters and other enemies. This sets the series apart from other tower defense games where the towers themselves don't do the attacking, and the title of the series refers to the mechanic of creating and combining gems. Gems can be placed in...
+
+KEYWORD PASSAGES:
+- Gems are your main weapons in GemCraft to fight the monsters and other enemies.
+- This sets the series apart from other tower defense games where the towers themselves don't do the attacking, and the title of the series refers to the mechanic of creating and combining gems.
+- Gems can be placed in towers to release balls of magical energy to attack the targets, used as bombs, or slotted into other structures for various effects.
+- The color of the balls varies based on the color of the gem.
+- A gem can have one or more color components. A gem with one color component is called a pure gem, one with two color components is known as a dual gem. A gem with all color components at the same time is called a prismatic gem.
+- The color components of a gem determine its power and special abilities.
+- A pure gem has a bonus to its special, while a dual gem has a bonus to to its damage and slightly reduced specials.
+- Gems with 3 color components have further decreased specials and may have no bonuses at all, while gems with 4 or more color components never have any inherent bonuses except for Prismatic Gems in Gemcraft Chapter Zero.
+- They also have increasingly weak specials, and in earlier installments may not even exhibit all of their specials at all.
+- In GemCraft and GemCraft Chapter Zero , gems also have a "hue" value depending on their color. The role of this is not explained in the game.
+- The specials corresponding to the colors changed between the games:
+- A pure gem can be created from mana.
+- In GemCraft and GemCraft Chapter Zero , it is only possible to choose the grade of the gem, the color is random. The colors available vary from level to level.
+- In GemCraft Labyrinth , it is possible to choose the color as well as the grade. However, only certain colors are available from the start depending on the level. The other colors can be unlocked, but this costs a lot of mana.
+- In GemCraft: Chasing Shadows , it is possible to choose the color as well as the grade. Only certain colors are available depending on the level. For non-vision fields, other gem types may be unlocked by obtaining the corresponding skill tome from a tome chamber.
+- Two gems can be combined using mana, regardless of their color. A gem can have any combination of color components.
+- Starting with GemCraft Labyrinth , it is possible to duplicate gems (by pressing D over a gem), which creates a gem with the exact same color combination. This game also introduces the upgrade feature (by pressing U over a gem) which is equivalent to duplicating the gem and then combining the two copies together.
+- The stats of a combined gem are determined by a combination of the gems used to make it using an algorithm that differs between games. For more information, see the Gem Optimization page.
+- In GemCraft and GemCraft Chapter Zero there are six shapes corresponding to the gem grades:
+- Starting from GemCraft Labyrinth there are 12 different gem shapes:
+- In GemCraft red gems have the splash special.
+- This special allows a gem to hit multiple targets inside a given splash radius, up to 55.

@@ -1,0 +1,6 @@
+SOURCE S032 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:02Z
+TITLE: Factorio
+PAGE: https://en.wikipedia.org/wiki/Factorio
+REVISION: 1390813029
+
+Factorio is a factory simulation game developed and published by Czech studio Wube Software. The game follows an engineer crash landing on an alien planet who must harvest resources and create automated industry to build a rocket; players can continue the game after achieving the end goal. There are both single-player and multiplayer modes, as well as eight additional game scenarios.

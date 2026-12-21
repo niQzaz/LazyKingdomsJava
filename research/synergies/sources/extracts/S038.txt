@@ -1,0 +1,10 @@
+SOURCE S038 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:07Z
+TITLE: Dead Cells
+PAGE: https://en.wikipedia.org/wiki/Dead_Cells
+REVISION: 1386804777
+
+Dead Cells is a 2018 roguelike-Metroidvania game developed by Motion Twin and Evil Empire. The player takes the role of an amorphous creature called the Prisoner. As the Prisoner, the player must fight their way out of a diseased island in order to slay the island's King. The player gains weapons, treasure and other tools through exploration of the procedurally generated levels. Dead Cells features a permadeath system, causing the player to lose all items and other abilities upon dying. A currency called Cells can be collected from defeated enemies, allowing the player to buy permanent upgrades.
+
+KEYWORD SENTENCES (curated keywords):
+- Dead Cells is a 2018 roguelike-Metroidvania game developed by Motion Twin and Evil Empire.
+- The player gains weapons, treasure and other tools through exploration of the procedurally generated levels.

@@ -1,0 +1,9 @@
+SOURCE S052 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:18Z
+TITLE: Pokémon
+PAGE: https://en.wikipedia.org/wiki/Pok%C3%A9mon
+REVISION: 1391715353
+
+Pokémon is a Japanese media franchise consisting of video games, animated series and films, a trading card game, and other related media. The franchise takes place in a shared universe in which humans co-exist with the eponymous creatures, a large variety of species endowed with special powers. The franchise's primary target audience is children aged 5 to 12, but it is known to attract people of all ages. Pokémon is estimated to be the world's highest-grossing media franchise, including Pokémon media among the best-selling video games and trading card games.
+
+KEYWORD SENTENCES (curated keywords):
+- The franchise takes place in a shared universe in which humans co-exist with the eponymous creatures, a large variety of species endowed with special powers.

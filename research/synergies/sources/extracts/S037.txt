@@ -1,0 +1,9 @@
+SOURCE S037 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:06Z
+TITLE: Risk of Rain 2
+PAGE: https://en.wikipedia.org/wiki/Risk_of_Rain_2
+REVISION: 1391712387
+
+Risk of Rain 2 is a 2020 roguelike third-person shooter developed by Hopoo Games and published by Gearbox Publishing. A sequel to 2013's Risk of Rain, it was released in early access for Microsoft Windows, Nintendo Switch, PlayStation 4, and Xbox One in 2019 before fully releasing in August 2020 with a release for Stadia coming a month later. Versions for PlayStation 5 and Xbox Series X/S released in August 2024.
+
+KEYWORD SENTENCES (curated keywords):
+- Risk of Rain 2 is a 2020 roguelike third-person shooter developed by Hopoo Games and published by Gearbox Publishing.

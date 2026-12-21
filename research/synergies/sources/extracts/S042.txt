@@ -1,0 +1,6 @@
+SOURCE S042 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:10Z
+TITLE: Suika Game
+PAGE: https://en.wikipedia.org/wiki/Suika_Game
+REVISION: 1378716599
+
+Suika Game is a Japanese puzzle video game by Aladdin X, which combines the elements of falling and merging puzzle games. The game was originally developed for the company's digital projectors in April 2021 and due to its initial success, released on the Nintendo eShop in December 2021 in Japan. After gaining popularity, it was made available globally in October 2023. The concept originates from a Chinese browser game titled Merge Big Watermelon that was released in January 2021.

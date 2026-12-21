@@ -1,0 +1,28 @@
+SOURCE S126 | web page | evidence C | fetched 2026-12-21T20:29:43Z
+TITLE: Jokers | Balatro Wiki | Fandom
+URL: https://balatrogame.fandom.com/wiki/Jokers
+META: For the Joker that gives +4 Mult, see Joker. Jokers are special cards at the core of Balatro's gameplay. Instead of being included in Decks and played alongside standard cards, Jokers are obtained through the Shop and occasionally other means, and are held in the player's dedicated Joker slots...
+
+KEYWORD PASSAGES:
+- For the Joker that gives +4 Mult, see Joker .
+- Jokers are special cards at the core of Balatro 's gameplay.
+- Instead of being included in Decks and played alongside standard cards, Jokers are obtained through the Shop and occasionally other means, and are held in the player's dedicated Joker slots until the player sells them or they are destroyed.
+- Players usually start with five Joker slots, but can lose or gain slots in some circumstances.
+- Jokers possess unique effects that can synergize, and a strong combination of Jokers is typically essential for the player to defeat Blinds at higher Antes.
+- As of update 1.0.1o-FULL , there are 150 total Jokers of varying rarities, with 105 unlocked from the start and 45 unlockable through specific conditions.
+- Various editions displayed in the Collection .
+- Jokers can be enhanced with one of four different Editions , resulting in higher shop costs but adding an additional effect:
+- In higher stakes , Jokers can also appear with Eternal, Perishable, and/or Rental Stickers .
+- Jokers have four different rarities, denoting how likely they are to appear in a given run: Common (61 Jokers), Uncommon (64 Jokers), Rare (20 Jokers), and Legendary (5 Jokers).
+- In general, higher rarity Jokers can be more powerful, but when a Joker has no direct analogue of a lower rarity, it can be difficult to determine if it is "better".
+- When generating Jokers at random, there is a 70% chance of generating a Common Joker, a 25% chance of generating an Uncommon Joker, and a 5% chance of generating a Rare Joker. A Legendary Joker can only appear from The Soul Spectral Card .
+- Jokers have a number of key terms that are vital in understanding how they work.
+- When Scored : The effect triggers when a card is scored. If the card is played but not scored, either from not being part of the scored poker hand or from being debuffed by a Boss Blind, the effect will not trigger.
+- A Four of a Kind played with five cards of the same suit "contains" a Flush, and will trigger Flush Joker effects.
+- Is : In contrast, "poker hand is a pair" means the whole hand is classified as a pair, and the cards played don't constitute a higher-ranked hand.
+- In Deck : The effect depends on the remaining cards in your deck, not including cards in hand, played or discarded.
+- In Full Deck : This counts some attribute of your complete deck, referencing all cards whether they were drawn, played, discarded, or are held in hand.
+- Add : Adds a playing card to your deck permanently.
+- Destroy : Remove the target card. If a Joker is destroyed, no money or bonuses are gained that selling it would give.
+- Create : Creates a certain type of card, be it a consumable or Joker. This action always requires room for the card in question to take up.
+- Gains : Adds a (usually) permanent effect to the target card. This is usually referring to the Joker with the effect, though not always, as seen with Hiker.

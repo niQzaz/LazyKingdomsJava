@@ -1,0 +1,28 @@
+SOURCE S112 | web page | evidence C | fetched 2026-12-21T20:29:35Z
+TITLE: Battlegrounds - Hearthstone Wiki
+URL: https://hearthstone.fandom.com/wiki/Battlegrounds
+META: For the cosmetic maps games are played on, see Battlefield. Battlegrounds is a game mode where eight players face off in 1v1 rounds, with the goal to be the last player standing. Each round consists of two phases. The Recruit Phase lets players purchase and sell minions, upgrade the tavern, use...
+
+KEYWORD PASSAGES:
+- The Recruit Phase lets players purchase and sell minions, upgrade the tavern, use their hero power , and rearrange their minions' attack order.
+- Combat Phase has minions automatically attacking the opponents' until one player (or both) has no minions remaining, at which point the victor attacks the loser.
+- All minions cost 3 Coins, with the power of minions instead dictated by their Tavern Tier, shown in the usual place of mana on the card interface.
+- Minions do not attack the opponent directly - rather, surviving minions add Tavern Tier to the hero's attack once the round is over.
+- A Battlegrounds minion. Note the Tier rating in place of a mana cost.
+- Hovering over any icon will give you detailed information about that player, including the player's username, their hero power, Tavern Tier, how many of the majority minion Tribe they have in their lineup, as well as a summary of who they fought in the last two rounds and how much damage was dealt (either receiving or attacking on that player's end).
+- Most abilities functionally exactly like they do in the base game, including aura effects like Battlegrounds/Titus Rivendare and Battlegrounds/Brann Bronzebeard working just like you'd expect. Minion abilities are active during both the Recruit Phase and Combat Phase. There are a few minor changes though.
+- Windfury causes the minion to attack twice in each sequence.
+- Taunt forces all minions to attack it first. If there are multiple Taunt minions, targets are chosen randomly between them. Very few cards can ignore Taunt.
+- Random Summon effects can only create minions from the Battlegrounds mode.
+- Rather than building a deck of cards, Bob's Tavern allows players to manipulate the game by purchasing, selling, and rearranging minions in play.
+- Just like Mana Crystals, Coins are not conserved between rounds, so it's best to spend all Coins each time you visit the tavern.
+- All enchantments received by minions in the Recruit Phase are permanent, encouraging the player to invest in buffs to build their best minions up.
+- Upon entering the Tavern, Bob will have a group of minions lined up ready to be purchased. Minions can be purchased by dragging the minion over your hero or into your hand. Each minion costs 3 Coins (no matter their Tavern Tier), so choose wisely. Available minions automatically reset at the start of each round.
+- Once a minion is purchased, it is added to your hand and can be played at any time for free as long as you have the board space. You can have a maximum of seven minions at a time. Minions in play cannot be returned to your hand however, only removed by being sold or fused into Triple Cards.
+- You can access higher-tier minions by upgrading your Tavern Tier.
+- The minions that are offered to you in Bob's Tavern come from a pool of shared minions, shared by all players.
+- All minions that are at or below your Tavern Tier level are available to be offered to you in Bob's Tavern, with the minions being randomly selected from the shared pool.
+- Because the minion pool is shared, if another player buys a minion that you can buy (and the player is also still alive), you will have less chance of being offered that specific minion when Bob's Tavern is re-rolled, because there is one less in the pool.
+- The following is a table of the number of copies of each minion associated with each Tavern Tier: [ 3 ]
+- Minion Type Pool Count by Tier level
+- *Numbers include minions that are a part of a type's pool, even without having that minion type

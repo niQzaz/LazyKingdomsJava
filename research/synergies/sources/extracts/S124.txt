@@ -1,0 +1,28 @@
+SOURCE S124 | web page | evidence C | fetched 2026-12-21T20:29:42Z
+TITLE: Type - Bulbapedia, the community-driven Pokémon encyclopedia
+URL: https://bulbapedia.bulbagarden.net/wiki/Type
+
+
+KEYWORD PASSAGES:
+- If you were looking for the property of a Pokémon called "type" in The Official Pokémon Handbook , see Pokémon category .
+- Types (Japanese: タイプ Type ) are properties applied to Pokémon and their moves , which affect the power of moves in battles .
+- As of Generation IX , there are 19 types, with 18 regular types and the special Stellar type.
+- Most of the types were introduced during Generation I , but the Dark and Steel types were introduced in Generation II , the Fairy type was introduced in Generation VI , and the Stellar type was introduced in Generation IX .
+- type also existed from Generations II to IV .
+- The types are largely based on the concept of classical elements in popular culture.
+- In Generation I, types were occasionally referred to as elements (Japanese: 属性 ( ぞくせい ) attribute ).
+- Dual-type damage misinformation glitch
+- A Pokémon may have either one or two types.
+- For instance, Charmander is a Fire type, while Bulbasaur is both a Grass type and a Poison type.
+- Pokémon with two types are known as dual-type Pokémon, while Pokémon with only one type are known as pure type Pokémon.
+- With this system and there currently being 18 types, there is a total of 324 possible ways to assign types to Pokémon, with 171 unique combinations , 162 of which have been used as of Generation IX .
+- Similarly to Pokémon, Pokéstar Studios opponents also have types.
+- All moves have exactly one type each.
+- The type of a damaging move typically determines which types of Pokémon it is super effective against, which types of Pokémon it is not very effective against, and which types of Pokémon it is completely ineffective against (with very few exceptions ).
+- If the type of a move matches one of the types of the Pokémon using it, it gains a boost in power .
+- Most Gym Leaders , Elite Four members, Trial Captains , and island kahunas have a type-specific theme .
+- The Stellar type is a special case, as no Pokémon or moves naturally bear it. However, a Pokémon can Terastallize into the Stellar type, which can also change Tera Blast and Tera Starstorm into the type as well.
+- Each type is assigned a particular index number used to identify it within a particular game, such as the data structures defining the types of a Pokémon or move.
+- Prior to Generation IV , a type's index number is also used to determine whether a move of that type deals physical or special damage, with all types from the Fire type onward dealing special damage.
+- In the Generation III games, a damaging ???-type move would be treated as dealing neither physical nor special damage, and deal 2 base damage.
+- Value 6 in Generations I and II is the unused Bird type, which was removed in subsequent games.

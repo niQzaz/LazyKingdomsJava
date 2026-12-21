@@ -1,0 +1,9 @@
+SOURCE S045 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:12Z
+TITLE: Defense Grid: The Awakening
+PAGE: https://en.wikipedia.org/wiki/Defense_Grid%3A_The_Awakening
+REVISION: 1386311097
+
+Defense Grid: The Awakening is a tower defense video game developed by Hidden Path Entertainment for Windows and Xbox Live Arcade on the Xbox 360. The game was one of the titles promoted by Microsoft during their Game Developers Conference keynote speech on February 20, 2008. The game was released for Microsoft Windows on December 8, 2008, and for Xbox 360 on September 2, 2009. The OS X version shipped from Virtual Programming on July 7, 2010.
+
+KEYWORD SENTENCES (curated keywords):
+- Defense Grid: The Awakening is a tower defense video game developed by Hidden Path Entertainment for Windows and Xbox Live Arcade on the Xbox 360.

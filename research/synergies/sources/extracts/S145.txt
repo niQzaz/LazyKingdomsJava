@@ -1,0 +1,22 @@
+SOURCE S145 | web page | evidence A | fetched 2026-12-21T20:29:55Z
+TITLE: Save 80% on GemCraft - Frostborn Wrath on Steam
+URL: https://store.steampowered.com/app/1106530/GemCraft__Frostborn_Wrath/
+META: The epic tower defense dark fantasy journey continues! Create powerful gems with various abilities and take on the battle against an endlessly flowing army of monsters, and face the growing darkness as you fight your way back towards the Spiritforge.
+
+KEYWORD PASSAGES:
+- The epic tower defense dark fantasy journey continues! Create powerful gems with various abilities and take on the battle against an endlessly flowing army of monsters, and face the growing darkness as you fight your way back towards the Spiritforge.
+- GemCraft - Chasing Shadows , GemCraft - Frostborn Wrath , GemCraft - Legacy Collection
+- The epic tower defense journey continues with GemCraft - Frostborn Wrath.
+- Reclaim your knowledge of wizardry, create versatile gems, and place them into various buildings to turn them into deadly weapons.
+- GemCraft is a dark fantasy, fast-paced, real-time strategy, tower defense game where you can create and combine gems of various properties, combine and upgrade them, construct buildings to house your gems for even more diverse uses, and cast spells to further enhance your gems or strike at the enemy.
+- GemCraft - Frostborn Wrath is the fifth chapter in the series, a new puzzle piece in a branching epic story arch.
+- Craft and combine six types of gems with different effects to shape your defense strategy or make quick tactical decisions in the heat of the battle.
+- Cast devastating spells to decimate your foes or enhance your gems.
+- Unlock a wide range of battle traits, combine and stack them to replay battlefields for more dangerous battles with greater rewards and more XP to level up even more.
+- Fight in Trial mode with a fixed set of gem types, spells, and difficulty settings to test your bare hands gemcrafting skills and unlock wizard stashes with various rewards.
+- Feature highlights for veteran wizards of GemCraft - Chasing Shadows: A brand new GemCraft chapter with whole new fields and chapter map to explore.
+- Larger battlefields (GCCS: 54x32 tiles, 1 tile = 17x17 pixels; GCFW: 60x38 tiles, 1 tile = 28x28 pixels) Redesigned player interface, gem types, skills, battle traits, strike spells.
+- Gems get stronger when your mana pool levels up (all gems have the poolbound bonus only white gem component had in GCCS).
+- Almost all of the fields have a challenging Trial mode with fixed spells and mana regardless of wizard level (similar to vision fields in GCCS) Linked waves (2 waves start at the same time, i.e.
+- One click gem creation, pre-adjustable gem creation grade, upgrade gems in the inventory with the mouse wheel too.
+- Enraging gem slot - enrage all waves by socketing one gem.

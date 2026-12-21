@@ -1,0 +1,28 @@
+SOURCE S107 | web page | evidence C | fetched 2026-12-21T20:29:32Z
+TITLE: Alchemist | Bloons Wiki | Fandom
+URL: https://bloons.fandom.com/wiki/Alchemist
+META: The Alchemist is a Magic Class tower that made its debut in the initial release of Bloons TD 6, alongside the Druid. It throws potions that slowly deal damage to bloons over time, similar to Corrosive Glue, just without the slow effect. The Alchemist throws a potion towards a bloon every 2.0s...
+
+KEYWORD PASSAGES:
+- 1 (attack potion and acid pools) 1 / 2.0s for 4.0s (corrosion DoT )
+- Alchemist (BTDB2) , BTDB2 counterpart
+- Harnessing powers of science and magic, splashes Bloons with acid, also brews various potions with different effects.
+- The Alchemist is a Magic Class tower that made its debut in the initial release of Bloons TD 6 , alongside the Druid .
+- It throws potions that slowly deal damage to bloons over time, similar to Corrosive Glue , just without the slow effect.
+- The Alchemist throws a potion towards a bloon every 2.0s, lobbing the potion over Line of Sight obstacles, hitting a location and splashing acid around a 14 splash radius.
+- Bloons affected by acid from an unupgraded Alchemist receives a damage-over-time effect that deals 1 damage every 2.0s for up to 4.0s.
+- While the Alchemist cannot detect Camo Bloons without aid from other towers, it has the Acid damage type even without upgrades, making it the only tower to be able to pop any type of non-camo bloon without being upgraded.
+- The Alchemist can be upgraded to generate additional income from Bloons or to support nearby monkeys, allowing them to pop Lead Bloons and do extra damage to MOAB-Class Bloons .
+- The Alchemist is also fantastic at buffing other towers via its brews and stimulants, being one of the cheapest and most effective ways to do so.
+- However, the Alchemist by itself is relatively weak and generally relies on other monkeys to truly utilize its power.
+- The Alchemist, like most other towers, has the appearance of a monkey, despite not having "Monkey" in the name.
+- Strangely, the goggles are never worn directly over the Alchemist's eyes except for the Unstable Concoction (x-3-x).
+- Although the Bloon Master Alchemist (x-x-5) does wear something over their eyes, they wear glasses, not goggles.
+- See also: Alchemist Brewing Strategy
+- Starting from the Alchemist's Acidic Mixture Dip upgrade, the Alchemist can support other towers with its own special support potions, referred to as "Alch buffs".
+- Alch buffs are a unique aspect of the Alchemist that makes it so unique in Bloons TD 6 , as many of the upgrades that add Alch buffs are cheap but provide effective buffs for towers it applies its potions to.
+- With the upgrade Faster Throwing, the Alchemist throws its special helpful brews faster at other monkeys.
+- Most Alch buffs are operated on a per-shot basis, meaning that the buffs will wear out after a certain number of shots are made by the tower.
+- "Shots" are determined by the number of separate attacks a tower makes, regardless of how many projectiles are produced from each attack.
+- As a result, a slow but multi-projectile tower such as Tack Sprayer will retain Alch buffs much better than a fast-attacking multi-attack tower such as Robo Monkey .
+- While cheap, the Acidic Mixture Dip buff can greatly improve the potential for towers to handle Ceramics and MOAB-class bloons more reliably and deal with Leads effectively.

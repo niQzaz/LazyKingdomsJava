@@ -1,0 +1,6 @@
+SOURCE S020 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:52Z
+TITLE: Dota Auto Chess
+PAGE: https://en.wikipedia.org/wiki/Dota_Auto_Chess
+REVISION: 1386850880
+
+Dota Auto Chess is a strategy video game mod for the video game Dota 2. Developed by Drodo Studio and released in January 2019, the game features teams of automated Dota 2 heroes fighting battles on a chessboard.

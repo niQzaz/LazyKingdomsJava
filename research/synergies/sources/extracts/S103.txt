@@ -1,0 +1,23 @@
+SOURCE S103 | web page | evidence C | fetched 2026-12-21T20:29:30Z
+TITLE: Duo Boons - Hades Wiki
+URL: https://hades.fandom.com/wiki/Duo_Boons
+META: Duo Boons are a type of Boon which combine the powers of two different gods for a unique effect. Duo Boons can only be obtained when you have the prerequisite boons and, like all boons, are lost when Zagreus dies and returns to the House of Hades.
+In Hades there are 28 Duo Boons, shared between 8 different...
+
+KEYWORD PASSAGES:
+- Duo Boons are a type of Boon which combine the powers of two different gods for a unique effect. Duo Boons can only be obtained when you have the prerequisite boons and, like all boons, are lost when Zagreus dies and returns to the House of Hades .
+- In Hades there are 28 Duo Boons, shared between 8 different gods: Aphrodite , Ares , Artemis , Athena , Dionysus , Demeter , Poseidon , and Zeus . Neither Hermes nor Chaos will offer Duo Boons. Every god that may have Duo boons shares one with each other god.
+- The chances for Duo Boons can be increased with specific gods' Keepsakes , Eurydice 's Refreshing Nectar, Well of Charon item Yarn of Ariadne, and the Mirror of Night talent Gods' Legacy.
+- Acquiring all Duo Boons awards 15 from the Fated List of Minor Prophecies .
+- Note that when using certain Weapon Aspects , prerequisite boons may have different names. Example: Aspect of Beowulf: Flood Shot -> Flood Flare
+- Cannot be combined with Aspect of Beowulf
+- Cannot be combined with Crystal Clarity
+- Cannot be combined With Freezing Vortex
+- Cannot be combined with Hunting Blades
+- Cannot be combined with Mirage Shot or Blizzard Shot
+- Revenge Boon: Wave of Despair ( Aphrodite ), Curse of Vengeance ( Ares ), Holy Shield ( Athena ), Frozen Touch ( Demeter ), or Heaven's Vengeance ( Zeus ).
+- Vengeful Mood requires at least 1 Revenge Boon from any god.
+- Cannot be combined with Cold Embrace
+- Cannot be combined with Curse of Drowning
+- Any Boons you find have superior effects.
+- This includes non-boon sources, like the Shield's Attack and the Sword's Thrust and Special.

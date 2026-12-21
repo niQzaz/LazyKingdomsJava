@@ -1,0 +1,17 @@
+SOURCE S147 | web page | evidence A | fetched 2026-12-21T20:29:56Z
+TITLE: Save 60% on Noita on Steam
+URL: https://store.steampowered.com/app/881100/Noita/
+META: Noita is a magical action roguelite set in a world where every pixel is physically simulated. Fight, explore, melt, burn, freeze and evaporate your way through the procedurally generated world using spells you
+
+KEYWORD PASSAGES:
+- Noita is a magical action roguelite set in a world where every pixel is physically simulated. Fight, explore, melt, burn, freeze and evaporate your way through the procedurally generated world using spells you've created yourself.
+- Genre: Action , Adventure , Indie , RPG , Simulation
+- Crayon Physics Deluxe , The Swapper , Environmental Station Alpha , Baba Is You , Noita
+- Noita is a magical action roguelite set in a world where every pixel is physically simulated.
+- Fight, explore, melt, burn, freeze and evaporate your way through the procedurally generated world using spells you've created yourself.
+- Pixel-based physics: Every pixel in the world is simulated.
+- Enter a simulated world that is more interactive than anything you've seen before.
+- Your own magic: Combine spells to create your own magic as you delve deeper into the caverns.
+- Use magic to crush your enemies and manipulate the world around you.
+- Procedurally generated world: Explore a unique world every time you play.
+- The three gents in question are: Petri Purho Petri is best known as the creator of Crayon Physics Deluxe.

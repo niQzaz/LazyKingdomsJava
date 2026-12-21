@@ -1,0 +1,28 @@
+SOURCE S119 | web page | evidence C | fetched 2026-12-21T20:29:39Z
+TITLE: Upgrades | Monster Train Wiki | Fandom
+URL: https://monstertrain.fandom.com/wiki/Upgrades
+META: Upgrades can be applied to Cards to give them certain Effects or increased stats. See also: Merchants Orange upgrades are common, red upgrades are rare. At Divine Temples, a unit can be sacrificed in order to infuse its essence into another unit, at the cost of +25. A unit can be infused with...
+
+KEYWORD PASSAGES:
+- Upgrades can be applied to Cards to give them certain Effects or increased stats.
+- Orange upgrades are common, red upgrades are rare.
+- Upgrade a unit with +10 and Spikes 3 .
+- Upgrade a unit with Incant : Gain Armor 2 .
+- Upgrade a unit with Damage Shield 3 .
+- Upgrade a unit with Burnout 1 , +5 and +5 .
+- Upgrade a unit with +1 , +15 , and +40 .
+- Upgrade a unit with Multistrike 1 .
+- Extinguish: Deal 40 damage to the front enemy unit.
+- +30 . Revenge: +1 to all friendly units.
+- Quick . Extinguish: Deal 60 damage to the front enemy unit.
+- Upgrade a unit with +2 , +30 , and +30 .
+- Upgrade a unit with +20 and +20 and add Purge .
+- Upgrade a unit with ' Strike: Apply Melee Weakness 1 .'
+- Upgrade a unit with ' Summon: Apply Sap 4 to enemy units.'
+- At Divine Temples , a unit can be sacrificed in order to infuse its essence into another unit, at the cost of +25 . A unit can be infused with another unit's essence only once.
+- Blue or white upgrades are common, purple or black upgrades are rare.
+- Upgrade a spell with +10 Magic Power .
+- Upgrade a spell with +20 Magic Power and Consume .
+- Upgrade a spell to remove Consume and cost +1 .
+- Upgrade a spell to gain Permafrost .
+- Upgrade a spell to gain Doublestack and cost +1 .

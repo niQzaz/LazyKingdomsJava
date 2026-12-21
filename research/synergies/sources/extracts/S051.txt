@@ -1,0 +1,6 @@
+SOURCE S051 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:17Z
+TITLE: League of Legends
+PAGE: https://en.wikipedia.org/wiki/League_of_Legends
+REVISION: 1390316689
+
+League of Legends, commonly referred to as League, is a multiplayer online battle arena video game developed and published by Riot Games. Inspired by Defense of the Ancients, a custom map for Warcraft III, Riot's founders sought to develop a stand-alone game in the same genre. Since its release in October 2009, League has been free-to-play and is monetized through purchasable character customization. The game is available for Windows and macOS.

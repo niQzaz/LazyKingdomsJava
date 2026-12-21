@@ -1,0 +1,11 @@
+SOURCE S056 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:22Z
+TITLE: Deck-building game
+PAGE: https://en.wikipedia.org/wiki/Deck-building_game
+REVISION: 1392399654
+
+A deck-building game is a card game or board game where construction of a deck of cards is a main element of gameplay. Deck-building games are similar to collectible card games (CCGs) in that each player has their own deck. However, unlike CCGs, the cards are not sold in randomized packs, and the majority of the deck is built during the game, instead of before the game.
+
+KEYWORD SENTENCES (curated keywords):
+- A deck-building game is a card game or board game where construction of a deck of cards is a main element of gameplay.
+- Deck-building games are similar to collectible card games (CCGs) in that each player has their own deck.
+- However, unlike CCGs, the cards are not sold in randomized packs, and the majority of the deck is built during the game, instead of before the game.

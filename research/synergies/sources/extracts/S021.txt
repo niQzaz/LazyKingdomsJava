@@ -1,0 +1,9 @@
+SOURCE S021 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:53Z
+TITLE: Hearthstone
+PAGE: https://en.wikipedia.org/wiki/Hearthstone
+REVISION: 1389702657
+
+Hearthstone is a 2014 free-to-play digital collectible card video game produced by Blizzard Entertainment. Originally subtitled Heroes of Warcraft, Hearthstone builds upon the existing lore of the Warcraft series by using the same elements, characters, and relics. The game is available on the Windows, macOS, iOS and Android platforms, featuring cross-platform play. It has been a critical and commercial success, with Blizzard reporting more than 100 million Hearthstone players as of November 2018, and the game has become popular as an esport, with cash prize tournaments hosted by Blizzard and other organizers.
+
+KEYWORD SENTENCES (curated keywords):
+- Hearthstone is a 2014 free-to-play digital collectible card video game produced by Blizzard Entertainment.

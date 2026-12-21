@@ -56,3 +56,9 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 ### LK-07
 - Implemented: shared battle model, capped lazy Endless, seeded route/waves and fallback, L6, mode selection/locks, confirmed finish, atomic record and reward, repeat seed. Local 77 JVM PASS; final CI 50678671679 SUCCESS, 78/78 JVM, 51 screenshots, actual Endless and challenge gameplay, stable dev signing verified. Device gate remains, balance provisional.
 
+
+### LK-07A — ELEMENTAL EVOLUTION (исследование, ветка research/elemental-evolution)
+- Подготовлено исследование и дизайн-предложение расширения матрицы стихий: `research/synergies/` + `ELEMENTAL-*.md` + `REVIEW-RESULTS.md`. Код, `assets/` и профиль не менялись; LK-07A.2–.4 не начаты.
+- Артефакты: 60 игр, 24 глубоких разбора, 113 источников (A 18 / B 62 / C 33; 10 weak, 1 unusable, S057 вне темы), 10 моделей (рекомендация M2 = 4,20), матрица 36 клеток (18+12+6; 6 legacy без изменений), аналитика D-уровня (валидатор 36/36; max пара 48,0; ступень 2 слабее родителей 0,29–0,76), офлайн-прототип `research/synergies/prototypes/elemental-lab.html` (11/11 Node-тестов; smoke-тест в DOM-заглушке и headless Chrome desktop — OK; на реальном Android/тач-устройстве не проверялся). «Дерево стихий в Magica.io» не подтверждено.
+- Ожидает решения владельца по 8 вопросам (`ELEMENTAL-ROADMAP.md` §3): состав матрицы, правило 2 аур, объём MVP (15–24 ч) / RECOMMENDED (21–33 ч) / EXTENDED, числа, ступень 2, ступень 3, рекорды, тестовые группы LK-07A.4. ACCEPTED не выставлен.
+

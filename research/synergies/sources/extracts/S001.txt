@@ -1,0 +1,6 @@
+SOURCE S001 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:37Z
+TITLE: Magicka
+PAGE: https://en.wikipedia.org/wiki/Magicka
+REVISION: 1391572085
+
+Magicka is an action-adventure game developed by Arrowhead Game Studios. It was released for Windows on January 25, 2011.

@@ -1,0 +1,9 @@
+SOURCE S027 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:58Z
+TITLE: Backpack Battles
+PAGE: https://en.wikipedia.org/wiki/Backpack_Battles
+REVISION: 1381495372
+
+Backpack Battles is an auto battler inventory management video game developed by PlayWithFurcifer and published by PlayWithFurcifer and IndieArk. The game was released into early access on Steam on March 8, 2024, and regular work has continued on the game into 2025. The release of the full game was announced for June 13, 2025.
+
+KEYWORD SENTENCES (curated keywords):
+- Backpack Battles is an auto battler inventory management video game developed by PlayWithFurcifer and published by PlayWithFurcifer and IndieArk.

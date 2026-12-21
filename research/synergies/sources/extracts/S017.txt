@@ -1,0 +1,6 @@
+SOURCE S017 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:50Z
+TITLE: Infinite Craft
+PAGE: https://en.wikipedia.org/wiki/Infinite_Craft
+REVISION: 1382918434
+
+Infinite Craft is a 2024 sandbox game developed by Neal Agarwal. In the game, players combine various AI-generated elements to form new ones. It was released on January 31, 2024, on Agarwal's website neal.fun, followed by iOS on April 30, 2024, and Android on May 21, 2024. The game received wide popularity and a positive reception from critics, who praised the game's unpredictable nature. When it was released, it was very popular on Twitch and YouTube.

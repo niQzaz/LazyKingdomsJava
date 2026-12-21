@@ -1,0 +1,6 @@
+SOURCE S012 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:46Z
+TITLE: Vampire Survivors–like
+PAGE: https://en.wikipedia.org/wiki/Vampire_Survivors%E2%80%93like
+REVISION: 1392167130
+
+Vampire Survivors–like, also known as Survivors-like, horde survivor, bullet heaven or reverse bullet hell, is a subgenre of shoot 'em up video games in which the player's character attacks automatically while the player maneuvers to survive successive waves of enemies. Typically, the player unlocks periodic upgrades to their attacks and passive abilities, with each successive run proceeding in the fashion of a roguelike.

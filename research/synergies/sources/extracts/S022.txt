@@ -1,0 +1,6 @@
+SOURCE S022 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:54Z
+TITLE: Auto battler
+PAGE: https://en.wikipedia.org/wiki/Auto_battler
+REVISION: 1386292724
+
+An auto battler is a subgenre of strategy video games that typically feature a two phase gameplay loop in which players create or build a team of units during a preparation phase, that then fight opposing team's units without any further direct input from the player during a battle phase.

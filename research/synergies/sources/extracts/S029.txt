@@ -1,0 +1,6 @@
+SOURCE S029 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:59Z
+TITLE: The Legend of Zelda: Tears of the Kingdom
+PAGE: https://en.wikipedia.org/wiki/The_Legend_of_Zelda%3A_Tears_of_the_Kingdom
+REVISION: 1392136255
+
+The Legend of Zelda: Tears of the Kingdom is a 2023 action-adventure game developed by Nintendo EPD for the Nintendo Switch. The player controls Link as he searches for Princess Zelda and fights to prevent Ganondorf from destroying Hyrule. Tears of the Kingdom retains the open-world gameplay and setting of its predecessor, Breath of the Wild (2017), but features new environments, including islands floating in the sky and a vast underground area called the Depths. It introduces construction elements, allowing the player to create devices that aid in combat or exploration.

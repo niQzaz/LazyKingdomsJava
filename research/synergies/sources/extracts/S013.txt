@@ -1,0 +1,11 @@
+SOURCE S013 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:46Z
+TITLE: Bloons TD 6
+PAGE: https://en.wikipedia.org/wiki/Bloons_TD_6
+REVISION: 1389587541
+
+Bloons TD 6 is a 2018 tower defense game developed and published by Ninja Kiwi and created in Unity. In Bloons TD 6, various monkeys are placed around the map to defend against "Bloons" that are traveling towards the exit. Being the sixth and latest entry in the Bloons Tower Defense series, it first released on June 13, 2018, for iOS and Android. It was later released on Microsoft Windows in December 2018, and macOS in March 2020 via Steam. In February 2022, Bloons TD 6+ was released for Apple Arcade on both iOS and macOS. It was later released on the Epic Games Store on June 19, 2022. On June 12, 2023, Bloons TD 6 Netflix was released on iOS and Android for Netflix members only. Bloons TD 6 was released for the Apple Vision Pro on February 2, 2024. Bloons TD 6 has releases for consoles, starting with Xbox One on September 5, 2023, PlayStation 4 on July 31, 2024, and Nintendo Switch on June 18, 2026. The mobile version was praised by critics and is considered to be one of the best mobile games of all time.
+
+KEYWORD SENTENCES (curated keywords):
+- Bloons TD 6 is a 2018 tower defense game developed and published by Ninja Kiwi and created in Unity.
+- In Bloons TD 6, various monkeys are placed around the map to defend against "Bloons" that are traveling towards the exit.
+- Being the sixth and latest entry in the Bloons Tower Defense series, it first released on June 13, 2018, for iOS and Android.

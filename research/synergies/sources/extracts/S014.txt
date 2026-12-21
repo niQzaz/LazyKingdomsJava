@@ -1,0 +1,6 @@
+SOURCE S014 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:47Z
+TITLE: Bloons Tower Defense
+PAGE: https://en.wikipedia.org/wiki/Bloons_Tower_Defense
+REVISION: 1392328519
+
+Bloons Tower Defense is a series of tower defense games under the Bloons series created and produced by Ninja Kiwi. The game was initially developed as a browser game, built upon the Adobe Flash platform and released in mid 2007. Later games in the series expanded to support various mobile platforms, including Android, iOS, Windows Phone, PlayStation Portable, Nintendo DSi, Windows, Linux and MacOS. Older games in the Bloons series are available through the Ninja Kiwi Archive on Steam, with the newest game in the archive being Bloons TD 5.

@@ -1,0 +1,28 @@
+SOURCE S104 | web page | evidence C | fetched 2026-12-21T20:29:30Z
+TITLE: Items - Binding of Isaac: Rebirth Wiki
+URL: https://bindingofisaacrebirth.fandom.com/wiki/Items
+META: ltems are an integral part of the game play of The Binding of Isaac: Rebirth. They modify Isaac's attributes, grant or modify tear effects, and much more. Items are classified into several distinct types and groups. Some items are passive, which add an effect permanently to Isaac, while others...
+
+KEYWORD PASSAGES:
+- ltems are an integral part of the game play of The Binding of Isaac: Rebirth . They modify Isaac's attributes , grant or modify tear effects , and much more.
+- Items are classified into several distinct types and groups. Some items are passive, which add an effect permanently to Isaac, while others only activate when used.
+- The original The Binding of Isaac had 196 items.
+- Afterbirth added 95 new items, for a total of 436 items.
+- Afterbirth † added 111 new items, for a total of 547 items.
+- Repentance added 169 new items, for a total of 716 items. An update for Repentance, V1.7.5 , added 3 new items, for a total of 719 items.
+- In Afterbirth † and prior, 13 items are considered special and will be less likely to appear if the player has already come across other special items. The Repentance expansion removed the Special Item mechanic, replacing it with the item weight and item quality mechanics.
+- For a list of which items can potentially appear in a given special room or under certain conditions, see item pool and Item Tags .
+- For the grids of items that appear in the stats menu, see Collection Page .
+- Unless the player has Schoolbag , only one activated item can be held at a time, with the old collectible being placed on a pedestal if a new activated item is picked up.
+- Most activated items need to recharge before use, with the recharge bar filling either by clearing rooms or recharging over time.
+- Other activated items do not have a charge bar, and, with a few exceptions (such as How to Jump ), will instead either disappear after a single use or require resources such as coins or health .
+- Some activated items will also grant passive effects as long as they are equipped.
+- In some special circumstances, activated items can be placed in the consumable slot instead of the standard activated item slot.
+- This counts as both an extra activated item slot and an extra consumable slot, meaning that other activated items and consumables can be picked up as normal.
+- Items in this slot are used with the consumable key, and can't be lost through any means (unless they're consumed like items from Dice Bag ).
+- Otherwise, they function the same as other activated items.
+- Batteries , Charged Keys , and Battery Beggars charge the item(s) in the activated item slot first, then the item in the consumable slot. The exception to this is the Mega Battery , which recharges the items in both slots.
+- Most trinkets that work with activated items (e.g. Vibrant Bulb , Panic Button , etc.) ignore the items in the consumable slot.
+- There is a total of 171 activated items.
+- Passively grants flight and increases speed to 1.5. Upon use, Isaac charges in the direction the pony is facing, giving invulnerability during the charge and dealing damage to enemies hit.
+- Copies the effect of the card or rune currently held by Isaac. Copies the effect of the card currently held by Isaac. The charge time is based on the power of the card.

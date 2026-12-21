@@ -1,0 +1,11 @@
+SOURCE S030 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:00Z
+TITLE: Plants vs. Zombies
+PAGE: https://en.wikipedia.org/wiki/Plants_vs._Zombies
+REVISION: 1392558166
+
+Plants vs. Zombies is a video game franchise created and designed by George Fan. The series follows the affiliates of David "Crazy Dave" Blazing as they use his plants to defend against a zombie invasion, led by Dr. Edgar George Zomboss. The first game, Plants vs. Zombies (2009), was developed by PopCap Seattle and released by PopCap Games before being acquired by Electronic Arts (EA). After PopCap's acquisition, EA expanded the game into a franchise with games on many different platforms, including a comic book series written by Paul Tobin and published by Dark Horse Comics, and a web series published by Dorkly.
+
+KEYWORD SENTENCES (curated keywords):
+- Plants vs.
+- The series follows the affiliates of David "Crazy Dave" Blazing as they use his plants to defend against a zombie invasion, led by Dr.
+- The first game, Plants vs.

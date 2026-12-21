@@ -1,0 +1,28 @@
+SOURCE S114 | web page | evidence C | fetched 2026-12-21T20:29:36Z
+TITLE: Crafting | Don't Starve Wiki | Fandom
+URL: https://dontstarve.fandom.com/wiki/Crafting
+META: Crafting is an in-game mechanic that allows players to craft or make Items and Structures. This is done by selecting an item or structure to be crafted in one of the 19 Crafting Tabs (including DLCs, and Character-Specific tabs). Provided the player has sufficient materials in their inventory...
+
+KEYWORD PASSAGES:
+- “ I find myself returning more and more frequently to my magnificent science machine, busying myself with prototyping new tools to aid in our survival. After all, I must do something to keep myself sane in this strange place... ”
+- Crafting is an in-game mechanic that allows players to craft or make Items and Structures .
+- This is done by selecting an item or structure to be crafted in one of the 19 Crafting Tabs (including DLCs , and Character-Specific tabs).
+- Provided the player has sufficient materials in their inventory and, if necessary, has unlocked the item recipe, they will receive 1 or more of the crafted item.
+- Below are the crafting tables for the different game modes available.
+- The availability of crafting recipes are further affected by game version, the player's world (Game Mode), special Events , etc.
+- Some items or structures must be "prototyped" at a particular Prototyper or through other means like Blueprints .
+- Once the item has been unlocked, it can be crafted anywhere, anytime (so long as the required materials are available).
+- Tier 1 items can be unlocked at either a Science Machine or Alchemy Engine .
+- Standing near the Prototyper allows prototyping new recipes. The following is a list of all the Prototypers:
+- Science Machine Tier1 Alchemy Engine Tier2 Prestihatitator Tier1 Shadow Manipulator Tier2 Sea Lab Tier2 Piratihatitator Tier1 Hogus Porkusator Tier1 Bookcase Tier2 Think Tank Tackle Receptacle Terra Firma Tamper
+- Crafting Station is similar to Prototyper, except that they do not unlock the recipe for the player after they make it, so the player must return to Crafting Station if they want to make the item again.
+- In the Hamlet DLC, the interior areas of Slanty Shanty can be considered to be a hidden Crafting Station.
+- The Key to the City can be carried in the inventory, making it movable unlike other Crafting Stations.
+- The following is a list of all the Crafting Station:
+- Broken Ancient Pseudoscience Station Tier1 Ancient Pseudoscience Station Tier2 Obsidian Workbench Key to the City Cartographer's Desk Potter's Wheel Rock Den Celestial Orb Tier1 Celestial Altar Tier2 Celestial Tribute Tier2 Celestial Sanctum Tier2 Codex Umbra Portable Grinding Mill Masonry Oven Mad Scientist Lab Gobbler Shrine Varg Shrine Pig Shrine Carrat Shrine Beefalo Shrine Catcoon Shrine
+- There are 19 Crafting Tabs in Don't Starve and its DLCs for different Items and Structures that can be crafted.
+- Tools Light Survival Food Science Fight Structures Refine Magic Dress Ancient Books Tinkering Nautical Volcanic Treasure Hunting Renovate City Planning Green Thumb
+- In Don't Starve Together , the Crafting menu has been redesigned to accommodate more items, with filters replacing categories.
+- Crafting Filters are a Don't Starve Together feature in the Crafting Menu that organize craftable items based on filters rather than the tabs used in the single player games. Unlike tabs, the same item can appear in multiple filters.
+- Some filters are similar to the original Don't Starve crafting tabs while others are new and can help players find items based on criteria like season .
+- Survivor Items Tools Light Sources Prototypers & Stations Refined Materials Weapons Armour Clothing Healing Shadow Magic Decorations Structures Storage Solutions Cooking Food & Gardening Fishing Seafaring Beefalo Riding Winter Items Summer Items Rain Gear Everything Special Event Ancient Pseudoscience Cartography Celestial Brightsmithy Shadowcrafting Bottle Exchange Seasonings Critters Sculptures Winter's Feast Cooking Mad Science Offerings Trinket Trove Cawnival Creation

@@ -1,0 +1,9 @@
+SOURCE S003 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:38Z
+TITLE: Noita (video game)
+PAGE: https://en.wikipedia.org/wiki/Noita_(video_game)
+REVISION: 1392047185
+
+Noita is a 2020 platformer and roguelike game developed by Nolla Games. Players control a witch, called minä in the in game bestiary, that can collect and cast spells with wands in order to defeat enemies named after Finnish mythological creatures. The main game leads the player down a series of pseudorandomly generated areas ending in a boss fight, although the game contains much more secret and supplementary content. It was released in early access for Microsoft Windows on 24 September 2019, with the official 1.0 release on 15 October 2020.
+
+KEYWORD SENTENCES (curated keywords):
+- Players control a witch, called minä in the in game bestiary, that can collect and cast spells with wands in order to defeat enemies named after Finnish mythological creatures.

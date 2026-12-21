@@ -1,0 +1,6 @@
+SOURCE S010 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:44Z
+TITLE: The Binding of Isaac: Rebirth
+PAGE: https://en.wikipedia.org/wiki/The_Binding_of_Isaac%3A_Rebirth
+REVISION: 1392576065
+
+The Binding of Isaac: Rebirth is a 2014 roguelike action-adventure game designed by Edmund McMillen and developed and published by Nicalis. Rebirth was released for Linux, Microsoft Windows, macOS, PlayStation 4 and PlayStation Vita in November 2014, for Xbox One, New Nintendo 3DS and Wii U in July 2015, for iOS in January 2017, for Nintendo Switch in March 2017, for PlayStation 5 and Xbox Series X/S in November 2021, and for Nintendo Switch 2 in November 2026.
