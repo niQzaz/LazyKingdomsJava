@@ -64,9 +64,24 @@ public class PreparationBoardTest {
         s.select(FIRE_SLIME);s.select(NATURE_FLOWER);assertEquals(140,b.mana());
         assertEquals(ROAD,s.tap(ROAD_CELL));assertEquals(PlacementSelection.Mode.SELECTED,s.mode());
         s.cancel();assertEquals(PlacementSelection.Mode.IDLE,s.mode());assertEquals(140,b.mana());
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));assertEquals(PlacementSelection.Mode.IDLE,s.mode());assertEquals(100,b.mana());
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));assertEquals(140,b.mana());assertEquals(OK,s.tap(A));assertEquals(140,b.mana());assertEquals(OK,s.confirm());assertEquals(PlacementSelection.Mode.IDLE,s.mode());assertEquals(100,b.mana());assertEquals(NOT_FOUND,s.confirm());
         s.tap(A);assertTrue(s.moveSelected());assertEquals(ROAD,s.tap(ROAD_CELL));
         assertEquals(PlacementSelection.Mode.MOVING,s.mode());s.cancel();assertNotNull(b.at(A));assertEquals(100,b.mana());
+    }
+    @Test public void previewCancellationAndChangedStateCannotSpend() {
+        var b=board(140);var s=new PlacementSelection(b);
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));s.cancel();
+        assertEquals(NOT_FOUND,s.confirm());assertEquals(140,b.mana());
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));b.place(NATURE_FLOWER,B);
+        assertEquals(NOT_FOUND,s.confirm());assertEquals(115,b.mana());assertNull(b.at(A));
+        assertEquals(OK,s.tap(A));assertTrue(b.beginWave());
+        assertEquals(NOT_FOUND,s.confirm());assertEquals(115,b.mana());
+    }
+    @Test public void previewsMoveWithoutChangingBoardUntilConfirmed() {
+        var b=board(140);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
+        s.tap(A);assertTrue(s.moveSelected());assertEquals(OK,s.tap(B));
+        assertNotNull(b.at(A));assertNull(b.at(B));assertEquals(OK,s.confirm());
+        assertNull(b.at(A));assertNotNull(b.at(B));assertEquals(100,b.mana());
     }
     @Test public void snapshotImmutableAndIndependent() {
         var b=board(140);b.place(FIRE_SLIME,A);var snapshot=b.snapshot();b.place(NATURE_FLOWER,B);
@@ -74,3 +89,4 @@ public class PreparationBoardTest {
         assertThrows(UnsupportedOperationException.class,()->snapshot.units().clear());
     }
 }
+

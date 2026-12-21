@@ -78,12 +78,29 @@ public final class Synergies {
         return Collections.unmodifiableMap(result);
     }
     /** Hypothetical board, never mutates mana or placement. */
-    public List<Link> preview(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId) {
-        if(type==null||cell==null)return List.of();
+    public Map<Long,Link> hypothetical(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId) {
+        if(type==null||cell==null)return resolve(units);
         long ghost=movingId>0?movingId:Long.MAX_VALUE;
         var hypothetical=new ArrayList<PreparationBoard.Unit>();
         for(var u:units)if(u.id()!=movingId)hypothetical.add(u);
         hypothetical.add(new PreparationBoard.Unit(ghost,type,cell,type.cost()));
-        return resolve(hypothetical).values().stream().filter(l->l.slime().id()==ghost||l.flower().id()==ghost).toList();
+        return resolve(hypothetical);
+    }
+    public List<Link> preview(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId) {
+        if(type==null||cell==null)return List.of();
+        long ghost=movingId>0?movingId:Long.MAX_VALUE;
+        return hypothetical(units,type,cell,movingId).values().stream().filter(l->l.slime().id()==ghost||l.flower().id()==ghost).toList();
+    }
+    public record Change(PreparationBoard.Unit slime,Link before,Link after) {}
+    public List<Change> changes(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId){
+        var before=resolve(units);var after=hypothetical(units,type,cell,movingId);
+        var keys=new TreeSet<Long>(before.keySet());keys.addAll(after.keySet());
+        var result=new ArrayList<Change>();
+        for(long id:keys){
+            var old=before.get(id);var next=after.get(id);
+            if(old!=null&&next!=null&&old.rule().equals(next.rule())&&old.flower().id()==next.flower().id()&&old.flower().cell().equals(next.flower().cell())&&old.slime().cell().equals(next.slime().cell()))continue;
+            result.add(new Change(next!=null?next.slime():old.slime(),old,next));
+        }
+        return List.copyOf(result);
     }
 }

@@ -49,3 +49,7 @@ D17–D28 уточняют исторические D01–D16; при конфл
 - LK-06: contextual currency display; gold at home/collection/map, biomass in workshop, mana in battle, wisdom seeds with explicit Legacy lock in development. Five authored levels to reach Endless unlock at LK-07; final 3 levels + boss LK-10. Approved test-signing continuity: local re-sign of CI APK with private dev-only key backup outside Git; no release signing.
 
 - LK-07: L6 authored as the challenge unlock gate (no additional defender pair); Endless selects previously cleared maps. Seed generator v1 accepts 0..999999999; key v1_seed_N. Challenge record = remaining heart on victory, best per code; cap 256, weakest then lexical record evicted only if new score is at least that score. Gold vein retained as capped victory/voluntary-finish bonus; no bonus on defeat; base Endless payout follows ECO-03. Profile schema stays v1. Difficulty curve provisional.
+
+
+## 21.12.2026 — LK-07A
+Владелец принял интерактивный вариант B. Сохранён корневой пакет LK07A; внедрение по четырём срезам перед LK-08. .1 сохраняет цены и шесть исходных пар; локальные уровни и расширенная матрица не включены. Отдельная ветка feature/lk-07a-combat, без merge.

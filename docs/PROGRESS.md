@@ -11,6 +11,8 @@
 | LK-05 | ACCEPTED | 62/62 CI JVM, desktop GL campaign/restart/recovery, APK verified; владелец 20.12 подтвердил «Всё работает». |
 | LK-06 | VERIFIED | 72/72 CI JVM, desktop map/upgrade/workshop/recovery, five level simulations; signed debug APK, owner Android QA pending. |
 | LK-07 | VERIFIED | CI 78/78 JVM, desktop modes/reward/replay/restart, stable dev APK. Android owner QA pending. |
+| LK-07A.1 | IN REVIEW | Независимый выбор и подтверждение, локальные JVM 81/81; CI/Android и полная графическая проверка ожидаются. |
+| LK-07A.2–4 | PLANNED | По корневому LK07A-Implementation-Plan.md. |
 | LK-08–LK-13 | PLANNED | Нет подтверждённой реализации |
 
 ## Проверки
@@ -96,3 +98,4 @@
 - Settlement atomic with map/seed records; abandon/cold restart zero reward; replay same seed new run ID; max 256 challenge records. Existing save v1 persists records without schema migration.
 - Local 77 JVM tests PASS (font test CI-only): six authored levels won by rank-1 Fire heuristic; 1000 seeds: 484 unique routes, no natural fallback, forced fallback valid; actual 3-wave Endless finish / defeat, challenge victory and replay, cap, fault/retry. Seed structural validity is not proof of win for every seed.
 - Owner continued after LK-06; no claim of physical-device results for LK-07. CI 50678671679 SUCCESS on b48c2d4a…: 78/78 JVM, 51 screenshots, actual GL/input Endless 3 waves, confirmed finish +15, challenge victory +45, same code replay and cold abort, previous regression. Stable dev APK v0.8.0-dev/code7 signed locally with same certificate as LK-06; 102 payload entries identical, v2/v3 and zipalign PASS. Additional local 300-seed combat probe: all 300 won with 20 HP using rank-1 Fire coverage; difficulty provisional and too forgiving for skilled players. Native Android input/update/performance not verified. Next LK-08 after owner gate. Draft PR #7, no merge.
+

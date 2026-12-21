@@ -45,6 +45,14 @@ public class SynergiesTest {
         assertTrue(c.preview(placed,NATURE_FLOWER,new Cell(7,3),3).isEmpty());
         assertEquals(2,c.resolve(placed).size());
     }
+    @Test public void forecastReportsLossAndGainForMovingFlower() throws Exception{
+        var c=catalog();var old=List.of(unit(1,FIRE_SLIME,0,0),unit(2,NATURE_FLOWER,1,0),unit(3,FIRE_SLIME,5,0));
+        var delta=c.changes(old,NATURE_FLOWER,new Cell(4,0),2);
+        assertEquals(2,delta.size());
+        assertEquals(1,delta.get(0).slime().id());assertNotNull(delta.get(0).before());assertNull(delta.get(0).after());
+        assertEquals(3,delta.get(1).slime().id());assertNull(delta.get(1).before());assertNotNull(delta.get(1).after());
+        assertEquals(1,c.resolve(old).size());
+    }
     @Test public void invalidCatalogRejected() throws Exception {
         var r=catalog().rules().get(0);
         assertThrows(IllegalArgumentException.class,()->new Synergies(List.of(r,r)));
@@ -118,3 +126,4 @@ public class SynergiesTest {
         assertTrue(sim.rewardGold()>0);assertTrue(sim.rewardGold()<=50);
     }
 }
+
