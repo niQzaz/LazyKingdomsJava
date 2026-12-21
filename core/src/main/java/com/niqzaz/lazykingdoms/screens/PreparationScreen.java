@@ -55,11 +55,9 @@ public final class PreparationScreen extends ScreenAdapter {
     private Profile.Run run;
     private Profile.Receipt receipt;
     private String saveError="";
-    private record Loadout(DefenderType slime,DefenderType flower,Synergies.Rule rule){
-        String description(){return rule==null?"Смешанные элементы. Эффект зависит от соседних защитников.":rule.effect().title()+": "+rule.effect().description();}
-    }
-    private List<Loadout> availableRecipes;
-    private int recipe;
+    private static final DefenderType[] SLIMES={DefenderType.FIRE_SLIME,DefenderType.WATER_SLIME,DefenderType.ELECTRIC_SLIME,DefenderType.NATURE_SLIME,DefenderType.DARK_SLIME,DefenderType.LIGHT_SLIME};
+    private static final DefenderType[] FLOWERS={DefenderType.NATURE_FLOWER,DefenderType.ELECTRIC_FLOWER,DefenderType.LIGHT_FLOWER,DefenderType.WATER_FLOWER,DefenderType.FIRE_FLOWER,DefenderType.DARK_FLOWER};
+    private boolean flowerTab,wide;
     private Label feedbackLabel,effectsLabel;
     private int speed=1;
     private Label stats, remaining;
@@ -88,7 +86,7 @@ public final class PreparationScreen extends ScreenAdapter {
             @Override public boolean touchDown(int x,int y,int p,int button) {
                 pressed.add(p);
                 if (pressed.size()>1) {
-                    multiGesture=true;cancelPointer();stage.cancelTouchFocus();
+                    multiGesture=true;cancelPointer();selection.clearTarget();dirty=true;stage.cancelTouchFocus();
                 }
                 return multiGesture;
             }
@@ -114,18 +112,11 @@ public final class PreparationScreen extends ScreenAdapter {
     private boolean challenge(){return !lab&&run.mode()==Profile.Mode.CHALLENGE;}
     private void reset() {
         Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):profiles.snapshot().progress().unlocked();
-        var loadouts=new java.util.ArrayList<Loadout>();
-        for(var r:synergies.rules())if(unlocked.contains(r.slime())&&unlocked.contains(r.flower()))loadouts.add(new Loadout(r.slime(),r.flower(),r));
-        for(var t:DefenderType.values())if(unlocked.contains(t)){
-            if(t.flower()&&loadouts.stream().noneMatch(l->l.flower()==t))loadouts.add(new Loadout(DefenderType.FIRE_SLIME,t,null));
-            if(!t.flower()&&loadouts.stream().noneMatch(l->l.slime()==t))loadouts.add(new Loadout(t,DefenderType.NATURE_FLOWER,null));
-        }
-        availableRecipes=List.copyOf(loadouts);
         board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.consumableUsed()?DevelopmentRules.ELIXIR_MANA:0),unlocked);
         selection=new PlacementSelection(board);
         battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels());
         receipt=null;saveError="";
-        recipe=0;
+        flowerTab=false;
         speed=1;leaveConfirm=false;dirty=true;
         feedback=lab?"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
@@ -141,7 +132,7 @@ public final class PreparationScreen extends ScreenAdapter {
             Gdx.input.setInputProcessor(null); Gdx.input.setCatchKey(Input.Keys.BACK,false);
         }
     }
-    @Override public void pause() { cancelGesture(); if(battle.phase()==Phase.RUNNING){battle.pause();dirty=true;} }
+    @Override public void pause() { cancelGesture(); selection.cancel(); dirty=true; if(battle.phase()==Phase.RUNNING){battle.pause();dirty=true;} }
     @Override public void resume() { safe=null; resizeIfNeeded(); }
     @Override public void resize(int width,int height) { resizeIfNeeded(); }
     private void resizeIfNeeded() {
@@ -150,14 +141,16 @@ public final class PreparationScreen extends ScreenAdapter {
         SafeBounds next=SafeBounds.of(width,height,Gdx.graphics.getSafeInsetLeft(),Gdx.graphics.getSafeInsetTop(),
                 Gdx.graphics.getSafeInsetRight(),Gdx.graphics.getSafeInsetBottom());
         if (next.equals(safe)) return;
-        safe=next; cancelGesture();
+        safe=next; cancelGesture(); selection.cancel();
         // Fixed logical height; adapt to narrow or wide landscape without stretching cells.
         w=Math.max(960,Math.min(1760,720f*safe.width()/safe.height()));
+        wide=w>=1279 && safe.width()/Math.max(1f,Gdx.graphics.getDensity())>=640;
         ui.setWorldSize(w,720); ui.update(safe.width(),safe.height(),true);
         ui.setScreenPosition(ui.getScreenX()+safe.x(),ui.getScreenY()+safe.y()); ui.apply(true);
         float sx=ui.getScreenWidth()/w,sy=ui.getScreenHeight()/720f;
-        int left=ui.getScreenX()+Math.round(24*sx),bottom=ui.getScreenY()+Math.round(162*sy);
-        int areaW=Math.max(1,Math.round((w-48)*sx)),areaH=Math.max(1,Math.round(444*sy));
+        float margin=wide?230:24, floor=wide?164:204;
+        int left=ui.getScreenX()+Math.round(margin*sx),bottom=ui.getScreenY()+Math.round(floor*sy);
+        int areaW=Math.max(1,Math.round((w-2*margin)*sx)),areaH=Math.max(1,Math.round((606-floor)*sy));
         world.update(areaW,areaH,true);
         world.setScreenPosition(world.getScreenX()+left,world.getScreenY()+bottom); world.apply(true);
         dirty=true;
@@ -176,10 +169,10 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private final class BoardInput extends InputAdapter {
         @Override public boolean touchDown(int x,int y,int p,int button) {
-            if (leaveConfirm||leaving||battle.phase()!=Phase.PREP) return false;
+            if (leaveConfirm||leaving||(battle.phase()!=Phase.PREP&&battle.phase()!=Phase.RUNNING)) return false;
             if (pointer!=-1) { cancelled=true; candidate=null; return true; }
             Cell cell=screenCell(x,y);
-            if (cell==null && selection.mode()==PlacementSelection.Mode.IDLE) return false;
+            if (cell==null) return false;
             pointer=p;downCell=cell;candidate=cell;downX=x;downY=y;cancelled=false;return true;
         }
         @Override public boolean touchDragged(int x,int y,int p) {
@@ -206,28 +199,24 @@ public final class PreparationScreen extends ScreenAdapter {
         }
     }
     private void handleCell(Cell cell) {
-        PlacementSelection.Mode previous=selection.mode();
+        var previous=selection.mode();
         var result=selection.tap(cell);
-        feedback=result==PreparationBoard.Outcome.OK?switch(previous) {
-            case SELECTED -> "Защитник размещён.";
-            case MOVING -> "Пересажено бесплатно.";
-            default -> selection.mode()==PlacementSelection.Mode.INSPECT?"Выбран защитник.":"Выбери карточку или защитника.";
-        }:message(result);
-        if(result==PreparationBoard.Outcome.OK&&board.at(cell)!=null){
-            var unit=board.at(cell);
-            feedback+=" "+effectText(unit.id());
-        }
+        if(result!=PreparationBoard.Outcome.OK)feedback=message(result);
+        else if(previous==PlacementSelection.Mode.SELECTED||previous==PlacementSelection.Mode.MOVING)feedback=previewText(selection.target());
+        else if(selection.mode()==PlacementSelection.Mode.INSPECT)feedback=effectText(selection.unitId());
+        else feedback="Выбери карточку или защитника.";
+        dirty=true;
+    }
+    private void confirmPlacement(){
+        var cell=selection.target();boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
+        var result=selection.confirm();
+        feedback=result==PreparationBoard.Outcome.OK?(moving?"Пересажено бесплатно.":"Защитник размещён.")+" "+effectText(board.at(cell).id()):"Прогноз устарел. Выбери клетку снова.";
         dirty=true;
     }
     private String effectText(long id) {
         var links=synergies.resolve(board.snapshot().units()).values().stream().filter(l->l.slime().id()==id||l.flower().id()==id).toList();
         if(links.isEmpty())return "Нет эффекта.";
         return links.get(0).rule().effect().title()+(links.size()>1?" ("+links.size()+")":"")+".";
-    }
-    private Loadout currentRecipe(){return availableRecipes.get(recipe);}
-    private void changeRecipe(int delta){
-        cancelSelection();recipe=Math.floorMod(recipe+delta,availableRecipes.size());
-        var rule=currentRecipe();feedback=rule.description();dirty=true;
     }
     private String previewText(Cell cell) {
         if(cell==null)return feedback;
@@ -236,10 +225,12 @@ public final class PreparationScreen extends ScreenAdapter {
         var type=selection.type();
         var guard=moving?board.canMove(selection.unitId(),cell):board.canPlace(type,cell);
         if(guard!=PreparationBoard.Outcome.OK)return message(guard);
-        var links=synergies.preview(board.snapshot().units(),type,cell,moving?selection.unitId():-1);
-        if(links.isEmpty())return "Нет эффекта в этой клетке.";
-        var e=links.get(0).rule().effect();
-        return e.title()+": "+e.description()+(links.size()>1?"  Целей: "+links.size():"");
+        var changes=synergies.changes(board.snapshot().units(),type,cell,moving?selection.unitId():-1);
+        String price=moving?"Бесплатно":type.cost()+" маны";
+        if(changes.isEmpty())return price+"  |  Связи без изменений";
+        return price+"  |  "+changes.stream().map(c->c.slime().type().title()+" "+(c.slime().cell().col()+1)+","+(c.slime().cell().row()+1)+": "+
+                (c.before()==null?"нет":c.before().rule().effect().title())+" > "+
+                (c.after()==null?"нет":c.after().rule().effect().title())).collect(java.util.stream.Collectors.joining("  |  "));
     }
     private String message(PreparationBoard.Outcome result) {
         return switch(result) {
@@ -256,8 +247,8 @@ public final class PreparationScreen extends ScreenAdapter {
         };
     }
     private void select(DefenderType type) {
-        cancelPointer();selection.select(type);
-        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type.flower()?currentRecipe().description():"Выбрано: "+type.title()+"  Урон: "+formatDamage(battle.damage(type))+". Тапни клетку.";
+        cancelPointer();if(!board.unlocked(type)) {feedback="Этот вид пока закрыт.";dirty=true;return;} flowerTab=type.flower();selection.select(type);
+        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type.flower()?"Выбрано: "+type.title()+". Тапни клетку.":"Выбрано: "+type.title()+"  Урон: "+formatDamage(battle.damage(type))+". Тапни клетку.";
         dirty=true;
     }
     private void cancelSelection() {
@@ -324,7 +315,29 @@ public final class PreparationScreen extends ScreenAdapter {
         });
         stage.addActor(button);
     }
+    private void cards(DefenderType[] types,float x,float y,float width,boolean panels){
+        if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
+        int columns=panels?2:6;
+        float cardW=(width-6*(columns-1))/columns,cardH=panels?104:130;
+        for(int i=0;i<types.length;i++){
+            var type=types[i];
+            String title=type.flower()?switch(type){
+                case NATURE_FLOWER->"Природа";case ELECTRIC_FLOWER->"Молния";case LIGHT_FLOWER->"Свет";
+                case WATER_FLOWER->"Вода";case FIRE_FLOWER->"Огонь";case DARK_FLOWER->"Тьма";default->type.title();
+            }:type.title();
+            boolean unlocked=board.unlocked(type);
+            String price=unlocked?(board.mana()<type.cost()?"- ":"")+type.cost():"Закрыт";
+            float cx=x+(i%columns)*(cardW+6),cy=panels?y+(2-i/columns)*(cardH+6):y;
+            button(type.id(),title+"\n"+price,selection.type()==type,cx,cy,cardW,cardH,()->select(type));
+            var card=(TextButton)stage.getRoot().findActor(type.id());
+            var caption=card.getLabel();caption.setFontScale(panels?.36f:.42f);
+            var icon=style.defenderIcon(type);icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+            card.clearChildren();card.pad(4);card.add(icon).size(panels?34:42).row();card.add(caption).expandX().fillX();
+            if(!unlocked){card.setColor(.75f,.75f,.75f,1);icon.setColor(.65f,.65f,.65f,1);}
+        }
+    }
     private void startWave() {
+        if(selection.target()!=null){feedback="Подтверди или отмени размещение.";dirty=true;return;}
         if(battle.start()) {
             selection.cancel();cancelGesture();feedback="Волна началась.";dirty=true;
         } else {feedback="Сначала размести защитника.";dirty=true;}
@@ -362,10 +375,9 @@ public final class PreparationScreen extends ScreenAdapter {
             button("pause",phase==Phase.RUNNING?"Пауза":"Далее",true,w-152,612,136,96,()->{
                 if(phase==Phase.RUNNING)battle.pause();else battle.resume();dirty=true;
             });
-        } else if(availableRecipes.size()>1&&phase==Phase.PREP&&!leaveConfirm){
-            button("previousRecipe","Пред.",false,w-260,612,116,96,()->changeRecipe(-1));
-            button("nextRecipe","След.",false,w-136,612,120,96,()->changeRecipe(1));
-        } else label("phase",phase==Phase.PREP?"Подготовка":"Результат",.52f,w-256,620,240,80);
+        } else if(phase==Phase.PREP&&!leaveConfirm){
+            button("start","Начать волну",true,w-240,612,224,96,this::startWave);
+        } else label("phase","Результат",.52f,w-256,620,240,80);
         if (leaveConfirm) {
             label("feedback",feedback,.60f,20,111,w-40,48);
             if(battle.canFinishEndless()){
@@ -397,11 +409,13 @@ public final class PreparationScreen extends ScreenAdapter {
             button("resume","Продолжить",true,w/2-254,8,248,100,()->{battle.resume();dirty=true;});
             button("leave","Выйти",false,w/2+6,8,248,100,this::back);
         } else if(phase==Phase.RUNNING) {
-            if(lab)effectsLabel=label("feedback","",.48f,20,111,w-40,48);
+            if(selection.mode()==PlacementSelection.Mode.INSPECT){var unit=board.byId(selection.unitId());label("feedback",unit.type().title()+"  "+effectText(unit.id()),.50f,20,111,w-40,48);}
+            else if(lab)effectsLabel=label("feedback","",.48f,20,111,w-40,48);
             else label("feedback","Во время волны расстановка закрыта",.53f,20,111,w-40,48);
             remaining=label("remaining","",.68f,20,8,w-40,100);
         } else {
-            feedbackLabel=label("feedback",feedback,.55f,20,111,w-40,48);
+            feedbackLabel=label("feedback",feedback,.49f,20,wide?110:144,w-40,wide?48:56);
+            if(wide) { cards(SLIMES,12,206,208,true);cards(FLOWERS,w-220,206,208,true); }
             switch(selection.mode()) {
                 case INSPECT -> {
                     var unit=board.byId(selection.unitId());
@@ -419,24 +433,23 @@ public final class PreparationScreen extends ScreenAdapter {
                     });
                     button("cancel","Отмена",false,left+682,8,170,100,this::cancelSelection);
                 }
-                case MOVING -> {
-                    label("moving","Пересадка бесплатна до первой волны",.60f,24,8,w-260,100);
-                    button("cancel","Отмена",true,w-226,8,210,100,this::cancelSelection);
+                case MOVING, SELECTED -> {
+                    boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
+                    label("selected",selection.type().title()+"  |  "+(moving?"Пересадка":selection.type().cost()+" маны"),.56f,16,8,w-470,100);
+                    button("cancel","Отмена",false,w-440,8,200,100,this::cancelSelection);
+                    if(selection.target()!=null)
+                        button("confirm",moving?"Пересадить":"Посадить "+selection.type().cost(),true,w-232,8,216,100,this::confirmPlacement);
+                    else label("target-hint","Выбери клетку",.52f,w-232,8,216,100);
                 }
                 default -> {
-                    float left=w/2-448;
-                    var rule=currentRecipe();
-                    button("fire",rule.slime().title()+" "+rule.slime().cost(),selection.type()==rule.slime(),left,8,192,100,()->select(rule.slime()));
-                    button("flower",rule.flower().title()+" "+rule.flower().cost(),selection.type()==rule.flower(),left+200,8,306,100,()->select(rule.flower()));
-                    if (selection.mode()==PlacementSelection.Mode.SELECTED)
-                        button("cancel","Отмена",false,left+514,8,150,100,this::cancelSelection);
-                    else {
-                        var types=battle.nextWaveTypes();
-                        String names=types.stream().map(t->switch(t){case ORDINARY->"Обыч.";case FAST->"Быстр.";case HEAVY->"Тяж.";case SPECIALIST->"Особ.";}).collect(java.util.stream.Collectors.joining(", "));
-                        Label next=label("next",lab?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n"+rule.rule().effect().title():(availableRecipes.size()>1?"Пара "+(recipe+1)+"/"+availableRecipes.size()+"\n":"")+"Врагов: "+battle.nextWaveSize()+"\n"+names,lab?.42f:.38f,left+514,8,150,100);
-                        next.setWrap(true);
+                    if(!wide){
+                        button("slimes-tab","Слаймы",!flowerTab,12,84,172,54,()->{flowerTab=false;dirty=true;});
+                        button("flowers-tab","Цветы",flowerTab,12,18,172,54,()->{flowerTab=true;dirty=true;});
+                        cards(flowerTab?FLOWERS:SLIMES,194,8,w-206,false);
+                    } else {
+                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";}).collect(java.util.stream.Collectors.joining(", "));
+                        label("next","Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
                     }
-                    button("start","Начать волну",true,left+672,8,224,100,this::startWave);
                 }
             }
         }
@@ -447,14 +460,14 @@ public final class PreparationScreen extends ScreenAdapter {
         Phase previous=battle.phase();
         if(!leaveConfirm)battle.advance(delta,speed);
         if(previous!=battle.phase()) {
-            dirty=true;cancelGesture();
+            dirty=true;cancelGesture();selection.cancel();
             if(battle.phase()==Phase.PREP)feedback=battle.canFinishEndless()?"Волна пройдена. +35 маны. Финиш или следующая волна.":"Волна пройдена. +35 маны. Пересадка закрыта.";
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
         if(dirty) rebuild();
         updateLabels();
         ScreenUtils.clear(MenuStyle.BACKGROUND);
-        Cell preview=candidate;
+        Cell preview=selection.target()!=null?selection.target():candidate;
         if (preview==null && selection.mode()==PlacementSelection.Mode.INSPECT) {
             var unit=board.byId(selection.unitId()); if(unit!=null) preview=unit.cell();
         }
@@ -467,3 +480,4 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     @Override public void dispose() { renderer.dispose();stage.dispose(); }
 }
+

@@ -78,8 +78,11 @@ public final class BoardRenderer implements Disposable {
                 }
             }
         }
-        for(var link:links.values()) drawLink(grid,link,false);
-        for(var link:previews) drawLink(grid,link,true);
+        // Render the projected link set, not the union with links that would disappear.
+        if(validPreview){
+            var projected=synergies.hypothetical(units,selection.type(),candidate,movingId);
+            for(var link:projected.values())drawLink(grid,link,previews.contains(link));
+        }else for(var link:links.values())drawLink(grid,link,false);
         for (var unit:units) {
             float x=BoardCoordinates.centerX(unit.cell()),y=BoardCoordinates.centerY(unit.cell(),grid);
             boolean focused=selection.unitId()==unit.id();
@@ -190,3 +193,4 @@ public final class BoardRenderer implements Disposable {
     }
     @Override public void dispose() { shapes.dispose(); }
 }
+

@@ -11,6 +11,8 @@
 | LK-05 | P0 | Save version, backup, повреждение primary, no negative balance, повтор receipt не выдаёт награду, рестарт посреди боя не фармит, миграция fixtures |
 | LK-06 | P0 | Выбор уровня, гарантированное открытие, коллекция, улучшение, упрощённый инкубатор, замкнутый цикл, сохранение прогресса, повтор уровня |
 | LK-07 | P0 | Endless масштабирование без overflow, рекорд; генератор с seed, проверка связности и границ, ограничение попыток, fallback, серия seed-тестов |
+| LK-07A.1 | P0 | Независимые карточки, адаптивная панель, прогноз без списания, явное подтверждение; неизменные шесть пар. |
+| LK-07A.2–4 | P1 | Копии и локальные уровни, расширение матрицы, комбинации, обучение и баланс: см. корневой LK07A-Implementation-Plan.md. |
 | LK-08 | P0 | Legacy 3 ветви, подтверждение/прозрачный сброс, офлайн лимит 8ч/откат времени/двойной сбор, 6 артефактов (3 только по отдельно согласованному аварийному минимуму) с тактическими эффектами; простая лаборатория |
 | LK-09 | P0/P1 | Русские тексты, safe areas, тач, единая палитра, отображение аур, нет мёртвых кнопок, лицензии, меню/панели всех P0 функций |
 | LK-10 | P0/P1 | 8 уровней (6 только по отдельно согласованному аварийному минимуму), 2 региона, финальный босс, 6 слизней/цветов, 4 врага, 6 синергий; обучение, баланс; полное прохождение и реальный Android |
@@ -53,3 +55,4 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 
 ### LK-07
 - Implemented: shared battle model, capped lazy Endless, seeded route/waves and fallback, L6, mode selection/locks, confirmed finish, atomic record and reward, repeat seed. Local 77 JVM PASS; final CI 50678671679 SUCCESS, 78/78 JVM, 51 screenshots, actual Endless and challenge gameplay, stable dev signing verified. Device gate remains, balance provisional.
+

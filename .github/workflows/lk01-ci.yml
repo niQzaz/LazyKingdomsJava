@@ -1,7 +1,7 @@
 name: LazyKingdoms CI
 on:
   push:
-    branches: [feature/lk-01-foundation, feature/lk-02-grid, feature/lk-03-battle, feature/lk-04-synergies, feature/lk-05-profile, feature/lk-06-progression, feature/lk-07-modes]
+    branches: [feature/lk-01-foundation, feature/lk-02-grid, feature/lk-03-battle, feature/lk-04-synergies, feature/lk-05-profile, feature/lk-06-progression, feature/lk-07-modes, feature/lk-07a-combat]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,9 +43,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lazykingdoms-lk07-debug
+          name: lazykingdoms-lk07a1-debug
           path: |
             android/build/outputs/apk/debug/*.apk
             core/build/test-results/test/*.xml
             lwjgl3/build/lk07-smoke/*.png
           if-no-files-found: warn
+

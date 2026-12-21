@@ -60,8 +60,8 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 12 -> click("remove");
             case 13 -> {mana(115);click("fire");}
             case 14 -> {drag(5,0,6,0);}
-            case 15 -> {mana(115);multi(point(5,0),actorPoint("flower"));}
-            case 16 -> {mana(115);multi(actorPoint("flower"),point(5,0));}
+            case 15 -> {mana(115);multi(point(5,0),actorPoint("cancel"));}
+            case 16 -> {mana(115);multi(actorPoint("cancel"),point(5,0));}
             case 17 -> {mana(115);back();}
             case 18 -> {mana(115);click("back");}
             case 19 -> {require("stay");click("stay");}
@@ -75,7 +75,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 27 -> click("fire");
             case 28 -> cell(6,1);
             case 29 -> {mana(20);click("start");}
-            case 30 -> {require("remaining");click("speed");}
+            case 30 -> {require("remaining");cell(2,0);text("feedback","Огонь");mana(20);require("remaining");click("speed");}
             case 31 -> {shot("combat");click("pause");}
             case 32 -> {text("feedback","паузе");shot("pause");click("resume");waitStart=System.nanoTime();}
             case 33 -> {if(!awaitActor("start"))step--;else {mana(55);shot("between-waves");cell(2,0);}}
@@ -85,7 +85,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 37 -> cell(5,3);
             case 38 -> click("start");
             case 39 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +80");text("feedback","Всего: 230");shot("result");click("retry");}}
-            case 40 -> {mana(140);require("nextRecipe");shot("retry");click("back");}
+            case 40 -> {mana(140);require("fire_slime");shot("retry");click("back");}
             case 41 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-unlocked");require("Продолжить");click("Настройки");}
             case 42 -> {shot("settings-resized");click(toggleName());}
             case 43 -> click(toggleName());
@@ -93,35 +93,44 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 45 -> {require("Продолжить");back();}
             case 46 -> {require("Выйти");click("Остаться");}
             case 47 -> {require("Продолжить");click("Тест синергий");}
-            case 48 -> {mana(500);text("next","Поджог");shot("test-garden");click("fire");}
+            case 48 -> {
+                mana(500);shot("test-garden");
+                for(var t:DefenderType.values())if(!t.flower())require(t.id());
+                click("flowers-tab");game.render();
+                for(var t:DefenderType.values())if(t.flower())require(t.id());
+                click("nature_flower");game.render();
+                Vector2 p=point(1,0);touch(p,p);game.render();require("confirm");mana(500);shot("compact-forecast");
+                click("cancel");game.render();mana(500);
+                click("fire");
+            }
             case 49 -> cell(0,0);
             case 50 -> click("flower");
             case 51 -> {var p=point(1,0);Gdx.input.getInputProcessor().mouseMoved(Math.round(p.x),Math.round(p.y));}
             case 52 -> {text("feedback","Поджог");shot("aura-preview");cell(1,0);}
-            case 53 -> {mana(435);text("feedback","Поджог");click("nextRecipe");}
-            case 54 -> {text("next","Цепь");click("fire");}
+            case 53 -> {mana(435);text("feedback","Поджог");}
+            case 54 -> {click("water_slime");}
             case 55 -> cell(4,1);
-            case 56 -> click("flower");
+            case 56 -> click("electric_flower");
             case 57 -> cell(5,1);
-            case 58 -> {text("feedback","Цепь");click("nextRecipe");}
-            case 59 -> {text("next","Критический");click("fire");}
+            case 58 -> {text("feedback","Цепь");}
+            case 59 -> {click("electric_slime");}
             case 60 -> cell(5,3);
-            case 61 -> click("flower");
+            case 61 -> click("light_flower");
             case 62 -> cell(6,3);
-            case 63 -> {text("feedback","Критический");click("nextRecipe");}
-            case 64 -> {text("next","Взрыв");click("fire");}
+            case 63 -> {text("feedback","Критический");}
+            case 64 -> {click("dark_slime");}
             case 65 -> cell(0,3);
-            case 66 -> click("flower");
+            case 66 -> click("fire_flower");
             case 67 -> cell(1,3);
-            case 68 -> {text("feedback","Взрыв");click("nextRecipe");}
-            case 69 -> {text("next","Исцеление");click("fire");}
+            case 68 -> {text("feedback","Взрыв");}
+            case 69 -> {click("nature_slime");}
             case 70 -> cell(6,0);
-            case 71 -> click("flower");
+            case 71 -> click("water_flower");
             case 72 -> cell(5,0);
-            case 73 -> {text("feedback","Исцеление");click("nextRecipe");}
-            case 74 -> {text("next","Золотая жила");click("fire");}
+            case 73 -> {text("feedback","Исцеление");}
+            case 74 -> {click("light_slime");}
             case 75 -> cell(3,0);
-            case 76 -> click("flower");
+            case 76 -> click("dark_flower");
             case 77 -> cell(2,0);
             case 78 -> {mana(85);text("feedback","Золотая жила");shot("six-pairs");click("start");}
             case 79 -> {require("remaining");click("speed");waitStart=System.nanoTime();}
@@ -267,7 +276,14 @@ final class FoundationSmoke extends ApplicationAdapter {
         Actor actor=require(name);
         return stage().stageToScreenCoordinates(actor.localToStageCoordinates(new Vector2(actor.getWidth()/2,actor.getHeight()/2)));
     }
-    private void click(String name){Vector2 p=actorPoint(name);touch(p,p);}
+    private void click(String name){
+        if(name.equals("fire"))name="fire_slime";
+        if(name.equals("flower"))name="nature_flower";
+        if((name.endsWith("_slime")||name.endsWith("_flower"))&&stage().getRoot().findActor(name)==null){
+            Vector2 tab=actorPoint(name.endsWith("_flower")?"flowers-tab":"slimes-tab");touch(tab,tab);game.render();
+        }
+        Vector2 p=actorPoint(name);touch(p,p);
+    }
     private void multi(Vector2 first,Vector2 second){
         var input=Gdx.input.getInputProcessor();
         input.touchDown(Math.round(first.x),Math.round(first.y),0,Input.Buttons.LEFT);
@@ -276,12 +292,26 @@ final class FoundationSmoke extends ApplicationAdapter {
         input.touchUp(Math.round(second.x),Math.round(second.y),1,Input.Buttons.LEFT);
     }
     private Vector2 point(int col,int row) {
-        float w=stage().getViewport().getWorldWidth();
-        float cell=Math.min((w-48)/8,444f/4);
-        return stage().stageToScreenCoordinates(new Vector2(w/2+(col-3.5f)*cell,384+(1.5f-row)*cell));
+        // Project using the actual independent viewport. Do not duplicate layout constants.
+        try {
+            var field=game.getScreen().getClass().getDeclaredField("world");field.setAccessible(true);
+            var viewport=(com.badlogic.gdx.utils.viewport.Viewport)field.get(game.getScreen());
+            Vector2 p=viewport.project(new Vector2(col+.5f,viewport.getWorldHeight()-row-.5f));
+            return new Vector2(p.x,Gdx.graphics.getHeight()-p.y);
+        } catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
     }
     private void challengeCell(int index){var c=challengeCells.get(index);cell(c.col(),c.row());}
-    private void cell(int col,int row){Vector2 p=point(col,row);touch(p,p);}
+    private void cell(int col,int row){
+        Vector2 p=point(col,row);
+        String prior=((Label)require("mana")).getText().toString();
+        touch(p,p);game.render();
+        if(stage().getRoot().findActor("confirm")!=null){
+            if(!prior.equals(((Label)require("mana")).getText().toString()))throw new IllegalStateException("Preview spent mana");
+            touch(p,p);game.render();
+            if(!prior.equals(((Label)require("mana")).getText().toString()))throw new IllegalStateException("Double tap spent mana");
+            click("confirm");game.render();
+        }
+    }
     private void drag(int a,int b,int c,int d){touch(point(a,b),point(c,d));}
     private void touch(Vector2 from,Vector2 to){
         var input=Gdx.input.getInputProcessor();
@@ -297,3 +327,4 @@ final class FoundationSmoke extends ApplicationAdapter {
         try{PixmapIO.writePNG(path,pixels,-1,true);}finally{pixels.dispose();}
     }
 }
+

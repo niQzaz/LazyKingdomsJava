@@ -38,6 +38,7 @@ public final class PreparationBoard {
     }
     public Unit byId(long id) { return units.get(id); }
     public int mana() { return mana; }
+    public boolean unlocked(DefenderType type){return unlocked.contains(type);}
     private Outcome cellGuard(Cell cell, long allowedId) {
         if (!grid.contains(cell)) return Outcome.OUTSIDE;
         if (grid.road(cell)) return Outcome.ROAD;
@@ -108,3 +109,4 @@ public final class PreparationBoard {
         phase=previousPhase; return true;
     }
 }
+
