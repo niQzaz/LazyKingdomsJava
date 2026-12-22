@@ -31,7 +31,9 @@ public final class BoardRenderer implements Disposable {
         boolean selecting=selection.mode()==PlacementSelection.Mode.SELECTED||selection.mode()==PlacementSelection.Mode.MOVING;
         boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
         long movingId=moving?selection.unitId():-1;
-        boolean validPreview=selecting&&candidate!=null&&(moving?board.canMove(movingId,candidate):board.canPlace(selection.type(),candidate))==OK;
+        var previewQuote=selecting&&candidate!=null&&!moving?board.quote(selection.type(),candidate):null;
+        boolean mergePreview=previewQuote!=null&&previewQuote.merge();
+        boolean validPreview=selecting&&candidate!=null&&(moving?board.canMove(movingId,candidate)==OK:previewQuote.outcome()==OK);
         var previews=validPreview?synergies.preview(units,selection.type(),candidate,movingId):java.util.List.<Synergies.Link>of();
         viewport.apply();
         shapes.setProjectionMatrix(viewport.getCamera().combined);
@@ -89,12 +91,13 @@ public final class BoardRenderer implements Disposable {
             var link=links.get(unit.id());
             if(link!=null){shapes.setColor(effectColor(link.rule().effect()));shapes.circle(x,y,.445f,30);}
             shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.37f,30);
-            drawUnit(x,y,unit.type());
+            int shownLevel=mergePreview&&unit.cell().equals(candidate)?previewQuote.toLevel():unit.battleLevel();
+            drawUnit(x,y,unit.type(),shownLevel);
         }
-        if(validPreview) {
+        if(validPreview&&!mergePreview) {
             float x=BoardCoordinates.centerX(candidate),y=BoardCoordinates.centerY(candidate,grid);
             shapes.setColor(previews.isEmpty()?INK:effectColor(previews.get(0).rule().effect()));shapes.circle(x,y,.40f,30);
-            drawUnit(x,y,selection.type());
+            drawUnit(x,y,selection.type(),1);
         }
         for(var e:battle.enemies()) {
             Grid.RoutePoint point=grid.positionAt(e.distance());
@@ -171,7 +174,7 @@ public final class BoardRenderer implements Disposable {
             }
         }
     }
-    private void drawUnit(float x,float y,DefenderType type) {
+    private void drawUnit(float x,float y,DefenderType type,int level) {
         if (type.flower()) {
             shapes.setColor(STEM); shapes.rect(x-.055f,y-.30f,.11f,.45f);
             shapes.setColor(type==DefenderType.NATURE_FLOWER?FLOWER:element(type));
@@ -185,6 +188,13 @@ public final class BoardRenderer implements Disposable {
             shapes.triangle(x-.25f,y+.08f,x+.25f,y+.08f,x,y+.35f);
             shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.10f,.13f,20);
             shapes.setColor(INK); shapes.circle(x-.10f,y-.10f,.035f,12); shapes.circle(x+.10f,y-.10f,.035f,12);
+            // Local battle-level pips: one, two or three gold dots under the slime.
+            int count=Math.max(1,Math.min(level,3));float step=.095f,start=x-(count-1)*step/2f;
+            for(int i=0;i<count;i++){
+                float px=start+i*step,py=y-.395f;
+                shapes.setColor(INK);shapes.circle(px,py,.078f,16);
+                shapes.setColor(GOLD);shapes.circle(px,py,.050f,16);
+            }
         }
     }
     private void range(float x,float y,DefenderType type) {

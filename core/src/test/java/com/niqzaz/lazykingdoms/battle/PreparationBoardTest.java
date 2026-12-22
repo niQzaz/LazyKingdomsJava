@@ -2,6 +2,7 @@ package com.niqzaz.lazykingdoms.battle;
 
 import org.junit.Test;
 import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.world.Cell;
 import com.niqzaz.lazykingdoms.world.Grid;
 import java.util.List;
@@ -17,9 +18,151 @@ public class PreparationBoardTest {
         var grid=new Grid(4,3,List.of(ROAD_CELL,new Cell(1,1),new Cell(2,1),new Cell(3,1)),Set.of(BLOCKED_CELL));
         return new PreparationBoard(grid,mana,Set.of(FIRE_SLIME,NATURE_FLOWER));
     }
+    private PreparationBoard boardAll(int mana) {
+        var grid=new Grid(4,3,List.of(ROAD_CELL,new Cell(1,1),new Cell(2,1),new Cell(3,1)),Set.of(BLOCKED_CELL));
+        return new PreparationBoard(grid,mana,Set.of(DefenderType.values()));
+    }
+
+    @Test public void mergeChargesEachCopyOnceAndPreservesIdentity() {
+        var b=boardAll(300);
+        assertEquals(OK,b.place(FIRE_SLIME,A));
+        long id=b.at(A).id();
+        assertEquals(1,b.at(A).battleLevel());assertEquals(40,b.at(A).paidMana());assertEquals(260,b.mana());
+        assertEquals(OK,b.place(FIRE_SLIME,A));
+        assertEquals(id,b.at(A).id());assertEquals(2,b.at(A).battleLevel());assertEquals(80,b.at(A).paidMana());assertEquals(220,b.mana());
+        assertEquals(OK,b.place(FIRE_SLIME,A));
+        assertEquals(id,b.at(A).id());assertEquals(3,b.at(A).battleLevel());assertEquals(120,b.at(A).paidMana());assertEquals(180,b.mana());
+        var full=b.snapshot();
+        assertEquals(MAX_LEVEL,b.place(FIRE_SLIME,A));assertEquals(full,b.snapshot());assertEquals(180,b.mana());
+        // A rejected merge never consumes the next stable defender id.
+        assertEquals(OK,b.place(FIRE_SLIME,B));assertEquals(2,b.at(B).id());assertEquals(1,b.at(B).battleLevel());
+        assertEquals(140,b.mana());
+    }
+
+    @Test public void occupiedCellOnlyAcceptsSameTypeSlimeBelowMax() {
+        var b=boardAll(300);assertEquals(OK,b.place(FIRE_SLIME,A));var old=b.snapshot();
+        assertEquals(DIFFERENT_TYPE,b.place(WATER_SLIME,A));
+        assertEquals(OCCUPIED,b.place(NATURE_FLOWER,A));
+        assertEquals(old,b.snapshot());
+        assertEquals(OK,b.place(FIRE_SLIME,A));assertEquals(OK,b.place(FIRE_SLIME,A));
+        var max=b.snapshot();
+        assertEquals(MAX_LEVEL,b.place(FIRE_SLIME,A));assertEquals(max,b.snapshot());
+    }
+
+    @Test public void mergeNeedsFullCopyPriceAndDoesNotMutateOnFailure() {
+        var b=boardAll(70);assertEquals(OK,b.place(FIRE_SLIME,A));var old=b.snapshot();
+        assertEquals(NOT_ENOUGH_MANA,b.place(FIRE_SLIME,A));assertEquals(old,b.snapshot());
+        assertEquals(30,b.mana());assertEquals(1,b.at(A).battleLevel());assertEquals(40,b.at(A).paidMana());
+    }
+
+    @Test public void cumulativeRefundIsFullBeforeWaveAndFlooredHalfAfter() {
+        var b=boardAll(300);
+        assertEquals(OK,b.place(ELECTRIC_SLIME,A));
+        assertEquals(OK,b.place(ELECTRIC_SLIME,A));
+        assertEquals(OK,b.place(ELECTRIC_SLIME,A));
+        long id=b.at(A).id();
+        assertEquals(3,b.at(A).battleLevel());assertEquals(135,b.at(A).paidMana());assertEquals(165,b.mana());
+        assertEquals(135,b.refund(id));
+        assertTrue(b.beginWave());
+        assertEquals(NOT_PREP,b.place(ELECTRIC_SLIME,A));
+        assertTrue(b.finishNonFinalWave(35));
+        assertEquals(67,b.refund(id));
+        assertEquals(OK,b.remove(id));assertEquals(267,b.mana());
+    }
+
+    @Test public void canMergeReflectsTypeLevelAndPhase() {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);long id=b.at(A).id();assertTrue(b.canMerge(id));
+        b.place(FIRE_SLIME,A);b.place(FIRE_SLIME,A);assertFalse(b.canMerge(id));
+        b.place(NATURE_FLOWER,B);assertFalse(b.canMerge(b.at(B).id()));
+        var fresh=boardAll(300);fresh.place(FIRE_SLIME,A);long freshId=fresh.at(A).id();
+        assertTrue(fresh.canMerge(freshId));assertTrue(fresh.beginWave());assertFalse(fresh.canMerge(freshId));
+    }
+
+    @Test public void moveKeepsLevelPaidManaAndId() {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);b.place(FIRE_SLIME,A);
+        long id=b.at(A).id();
+        assertEquals(OK,b.move(id,C));assertEquals(id,b.at(C).id());
+        assertEquals(2,b.at(C).battleLevel());assertEquals(80,b.at(C).paidMana());assertEquals(220,b.mana());
+    }
+
+    @Test public void mergePreviewAndConfirmationAreSideEffectFreeUntilCommit() {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));
+        var quote=s.quote();assertTrue(quote.merge());
+        assertEquals(1,quote.fromLevel());assertEquals(2,quote.toLevel());
+        assertEquals(40,quote.price());assertEquals(220,quote.manaAfter());
+        assertEquals(260,b.mana());assertEquals(1,b.at(A).battleLevel());
+        assertEquals(OK,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        assertEquals(PlacementSelection.Mode.IDLE,s.mode());
+        assertEquals(NOT_FOUND,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+    }
+
+    @Test public void cancellingMergePreviewNeverCharges() {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));s.cancel();
+        assertEquals(260,b.mana());assertEquals(1,b.at(A).battleLevel());
+        assertEquals(NOT_FOUND,s.confirm());
+    }
+
+    @Test public void staleMergeForecastCannotChargeOrOverwrite() {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));
+        assertEquals(OK,b.place(FIRE_SLIME,A));
+        assertEquals(NOT_FOUND,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        assertEquals(OK,s.tap(A));assertTrue(b.beginWave());
+        assertEquals(NOT_FOUND,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+    }
+
+    @Test public void quoteDoesNotAllocateIdOrMutateBoard() {
+        var b=boardAll(300);var original=b.snapshot();
+        var quote=b.quote(FIRE_SLIME,A);assertEquals(OK,quote.outcome());assertEquals(0,quote.targetId());
+        assertEquals(original,b.snapshot());
+        assertEquals(OK,b.place(FIRE_SLIME,A));assertEquals(1,b.at(A).id());
+    }
+
+    @Test public void flowersStayLevelOneAndCannotMerge() {
+        var b=boardAll(300);assertEquals(OK,b.place(NATURE_FLOWER,A));long id=b.at(A).id();
+        assertEquals(1,b.at(A).battleLevel());assertFalse(b.canMerge(id));
+        assertEquals(OCCUPIED,b.place(NATURE_FLOWER,A));assertEquals(1,b.at(A).battleLevel());
+    }
+
+    @Test public void legacyUnitConstructorDefaultsToLevelOne() {
+        var unit=new PreparationBoard.Unit(7,FIRE_SLIME,A,80);
+        assertEquals(1,unit.battleLevel());assertEquals(80,unit.paidMana());
+        assertThrows(IllegalArgumentException.class,()->new PreparationBoard.Unit(8,NATURE_FLOWER,A,25,2));
+    }
+
+    @Test public void mergePreviewReusesExistingSlimeAndKeepsSynergyLink() throws Exception {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);b.place(NATURE_FLOWER,B);long id=b.at(A).id();
+        var synergies=BattleSimulationTest.catalog();
+        var units=b.snapshot().units();
+        var before=synergies.resolve(units);
+        assertEquals(id,before.get(id).slime().id());
+        var preview=synergies.preview(units,FIRE_SLIME,A,-1);
+        assertEquals(1,preview.size());assertEquals(id,preview.get(0).slime().id());
+        var projected=synergies.hypothetical(units,FIRE_SLIME,A,-1);
+        assertEquals(1,projected.size());assertEquals(id,projected.get(id).slime().id());
+        assertEquals(2,projected.get(id).slime().battleLevel());
+        assertTrue(synergies.changes(units,FIRE_SLIME,A,-1).isEmpty());
+        assertEquals(OK,b.place(FIRE_SLIME,A));
+        var after=synergies.resolve(b.snapshot().units());
+        assertEquals(id,after.get(id).slime().id());assertEquals(2,after.get(id).slime().battleLevel());
+    }
+
+    @Test public void movePreviewPreservesLocalLevelAndInvestment() throws Exception {
+        var b=boardAll(300);b.place(FIRE_SLIME,A);b.place(FIRE_SLIME,A);b.place(NATURE_FLOWER,B);
+        long id=b.at(A).id();
+        var synergies=BattleSimulationTest.catalog();
+        var moved=synergies.hypothetical(b.snapshot().units(),FIRE_SLIME,C,id);
+        assertEquals(1,moved.size());
+        assertEquals(2,moved.get(id).slime().battleLevel());
+        assertEquals(80,moved.get(id).slime().paidMana());
+        assertEquals(C,moved.get(id).slime().cell());
+    }
+
     @Test public void chargesOnceOnlyAndPreservesPaidPrice() {
-        var b=board(140);assertEquals(OK,b.place(FIRE_SLIME,A));assertEquals(100,b.mana());
-        var old=b.snapshot();assertEquals(OCCUPIED,b.place(FIRE_SLIME,A));assertEquals(old,b.snapshot());
+        var b=boardAll(140);assertEquals(OK,b.place(FIRE_SLIME,A));assertEquals(100,b.mana());
+        var old=b.snapshot();assertEquals(DIFFERENT_TYPE,b.place(WATER_SLIME,A));assertEquals(old,b.snapshot());
         assertEquals(40,b.at(A).paidMana());assertEquals(OK,b.place(NATURE_FLOWER,B));assertEquals(75,b.mana());
         assertNotEquals(b.at(A).id(),b.at(B).id());
     }
@@ -89,4 +232,3 @@ public class PreparationBoardTest {
         assertThrows(UnsupportedOperationException.class,()->snapshot.units().clear());
     }
 }
-

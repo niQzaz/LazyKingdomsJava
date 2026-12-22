@@ -63,6 +63,28 @@ public class BattleSimulationTest {
         var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(type,count,0,1)),0);
         return new Run(board,new BattleSimulation(board,20,List.of(wave),catalog(),42));
     }
+    private Run levelFixture(int copies,int rank) throws Exception {
+        var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
+        var board=new PreparationBoard(level.grid(),500,Set.of(DefenderType.values()));
+        for(int i=0;i<copies;i++)assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,new Cell(1,0)));
+        var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(EnemyType.HEAVY,1,0,1)),0);
+        return new Run(board,new BattleSimulation(board,20,List.of(wave),catalog(),42,Map.of(FIRE_SLIME,rank)));
+    }
+    @Test public void localLevelAndProfileRankScalePrimaryDamageIndependently() throws Exception {
+        var base=levelFixture(1,1);var rank2=levelFixture(1,2);var level3=levelFixture(3,1);
+        base.sim.start();rank2.sim.start();level3.sim.start();
+        base.sim.step();rank2.sim.step();level3.sim.step();
+        double baseHp=base.sim.snapshot().enemies().get(0).hp();
+        double rankHp=rank2.sim.snapshot().enemies().get(0).hp();
+        double levelHp=level3.sim.snapshot().enemies().get(0).hp();
+        assertEquals(24,180-baseHp,1e-9);
+        assertEquals(25.92,180-rankHp,1e-9);
+        assertEquals(54,180-levelHp,1e-9);
+        assertEquals(58.32,DevelopmentRules.damage(FIRE_SLIME,2,3),1e-9);
+        assertEquals(24,level3.sim.damage(FIRE_SLIME),1e-9);
+        assertEquals(54,level3.sim.damage(FIRE_SLIME,3),1e-9);
+    }
+
     @Test public void burnRefreshAndSpecialistResistance() throws Exception {
         var normal=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.HEAVY,1);
         var resist=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.SPECIALIST,1);

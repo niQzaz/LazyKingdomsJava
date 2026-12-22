@@ -95,6 +95,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 47 -> {require("Продолжить");click("Тест синергий");}
             case 48 -> {
                 mana(500);shot("test-garden");
+                mergeEvidence();
                 for(var t:DefenderType.values())if(!t.flower())require(t.id());
                 click("flowers-tab");game.render();
                 for(var t:DefenderType.values())if(t.flower())require(t.id());
@@ -235,11 +236,38 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 169 -> {text("wallet","Золото: 630");click("Испытания");}
             case 170 -> {
                 text("endless-record","Рекорд: 3");shot("endless-record-restart");
-                Gdx.app.log("LK-07","Smoke PASS: LK-06 regression; Endless real 3 waves, voluntary finish, persisted reward and record; generated challenge real 3 waves, same-code retry and cold abandon.");
+                Gdx.app.log("LK-07","Smoke PASS: LK-07A.2 merge preview/confirm/max-level/refund evidence; LK-06 regression; Endless real 3 waves, voluntary finish, persisted reward and record; generated challenge real 3 waves, same-code retry and cold abandon.");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state");
         }
+    }
+    /** LK-07A.2 evidence: preview, confirm, level pips, max level and cumulative refund on one live board. */
+    private void mergeEvidence(){
+        click("fire");game.render();
+        cell(7,3);game.render();mana(460);
+        click("fire");game.render();
+        Vector2 p=point(7,3);
+        touch(p,p);game.render();require("confirm");mana(460);
+        text("feedback","ур. 1 > 2");text("feedback","39,60");shot("merge-forecast-2");
+        click("confirm");game.render();mana(420);
+        text("feedback","Улучшено");text("feedback","39,60");shot("merge-level-2");
+        click("fire");game.render();
+        touch(p,p);game.render();require("confirm");mana(420);
+        text("feedback","ур. 2 > 3");text("feedback","54,00");shot("merge-forecast-3");
+        click("confirm");game.render();mana(380);
+        text("feedback","Улучшено");text("feedback","54,00");shot("merge-level-3");
+        click("fire");game.render();
+        touch(p,p);game.render();mana(380);
+        text("feedback","Достигнут максимальный уровень 3.");
+        if(stage().getRoot().findActor("confirm")!=null)throw new IllegalStateException("Max-level merge offered confirm");
+        shot("merge-max-level");
+        click("cancel");game.render();
+        cell(7,3);game.render();
+        text("inspect","ур. 3");text("inspect","54,00");shot("merge-inspect");
+        click("remove");game.render();mana(500);text("feedback","120");
+        if(stage().getRoot().findActor("confirm")!=null||stage().getRoot().findActor("move")!=null)
+            throw new IllegalStateException("Merge confirm or inspect survived removal");
     }
     /** Separate advanced fixture for graphics/UI coverage; full six-level victory is tested in DevelopmentTest. */
     private void openWorkshopFixture(){

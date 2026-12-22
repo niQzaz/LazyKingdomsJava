@@ -53,7 +53,9 @@ public final class BattleSimulation {
         this.board=Objects.requireNonNull(board);this.heart=heart;maxHeart=heart;this.synergies=Objects.requireNonNull(synergies);rng=new Random(seed);
         this.waves=Objects.requireNonNull(waves);
     }
-    public double damage(DefenderType type){return DevelopmentRules.damage(type,ranks.getOrDefault(type,1));}
+    public double damage(DefenderType type){return damage(type,DevelopmentRules.MIN_BATTLE_LEVEL);}
+    /** Primary base damage = profile rank × local battle level; local level never enters profile ranks. */
+    public double damage(DefenderType type,int battleLevel){return DevelopmentRules.damage(type,ranks.getOrDefault(type,1),battleLevel);}
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
         if(wave>=waves.count()||phase()!=Phase.PREP)return false;
@@ -121,7 +123,7 @@ public final class BattleSimulation {
             var pos=board.grid().positionAt(target.distance);
             shots.add(new Shot(x,y,pos.col(),pos.row(),u.type(),6));
             var link=links.get(u.id());var rule=link==null?null:link.rule();
-            double baseDamage=damage(u.type());
+            double baseDamage=damage(u.type(),u.battleLevel());
             double damage=baseDamage;
             if(rule!=null&&rule.effect()==Effect.CRITICAL&&rng.nextDouble()<rule.params().chance()){
                 damage*=rule.params().multiplier();pulse(Effect.CRITICAL,pos.col(),pos.row());

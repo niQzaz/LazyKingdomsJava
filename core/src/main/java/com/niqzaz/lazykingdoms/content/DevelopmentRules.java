@@ -8,6 +8,8 @@ import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 public final class DevelopmentRules {
     public static final int MAX_RANK=10, UNLOCK_COST=100, INCUBATOR_COST=80, DUPLICATE_BIOMASS=10,
             ELIXIR_COST=10, ELIXIR_MANA=20, ELIXIR_CAP=3;
+    public static final int MIN_BATTLE_LEVEL=1, MAX_BATTLE_LEVEL=3;
+    private static final double[] BATTLE_LEVEL_MULTIPLIER={0,1.0,1.65,2.25};
     private DevelopmentRules(){}
     public static int upgradeCost(int rank){
         if(rank<1||rank>=MAX_RANK)throw new IllegalArgumentException("Invalid rank");
@@ -15,8 +17,14 @@ public final class DevelopmentRules {
         long a=60,b=1;for(int i=1;i<rank;i++){a*=5;b*=4;}return (int)((a+b-1)/b);
     }
     public static double damage(DefenderType type,int rank){
+        return damage(type,rank,MIN_BATTLE_LEVEL);
+    }
+    public static double damage(DefenderType type,int rank,int battleLevel){
+        if(type==null)throw new IllegalArgumentException("Invalid defender");
         if(rank<1||rank>MAX_RANK)throw new IllegalArgumentException("Invalid rank");
-        return type.damage()*(1+.08*(rank-1));
+        if(battleLevel<MIN_BATTLE_LEVEL||battleLevel>MAX_BATTLE_LEVEL)throw new IllegalArgumentException("Invalid battle level");
+        // Rank is permanent profile progression; battleLevel is a local copy in this battle only.
+        return type.damage()*(1+.08*(rank-1))*BATTLE_LEVEL_MULTIPLIER[battleLevel];
     }
     public static boolean upgrades(Profile p){return CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
     public static boolean incubator(Profile p){return CampaignLevel.HILL_ROOTS.available(p.progress().clearedLevelIds());}

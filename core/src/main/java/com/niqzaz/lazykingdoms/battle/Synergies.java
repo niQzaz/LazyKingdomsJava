@@ -1,6 +1,7 @@
 package com.niqzaz.lazykingdoms.battle;
 
 import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.world.Cell;
 import java.util.*;
 
@@ -77,18 +78,38 @@ public final class Synergies {
         }
         return Collections.unmodifiableMap(result);
     }
+    /** The existing slime at a cell owns the preview link when a same-type copy upgrades it in place. */
+    private static long previewId(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId) {
+        if(movingId>0) return movingId;
+        if(type==null||type.flower()) return Long.MAX_VALUE;
+        for(var u:units) if(u.cell().equals(cell)&&u.type()==type&&u.battleLevel()<DevelopmentRules.MAX_BATTLE_LEVEL) return u.id();
+        return Long.MAX_VALUE;
+    }
     /** Hypothetical board, never mutates mana or placement. */
     public Map<Long,Link> hypothetical(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId) {
         if(type==null||cell==null)return resolve(units);
-        long ghost=movingId>0?movingId:Long.MAX_VALUE;
+        long ghost=previewId(units,type,cell,movingId);
+        PreparationBoard.Unit moved=movingId>0?units.stream().filter(u->u.id()==movingId).findFirst().orElse(null):null;
         var hypothetical=new ArrayList<PreparationBoard.Unit>();
-        for(var u:units)if(u.id()!=movingId)hypothetical.add(u);
-        hypothetical.add(new PreparationBoard.Unit(ghost,type,cell,type.cost()));
+        boolean replaced=false;
+        for(var u:units) {
+            if(u.id()==movingId) continue;
+            if(movingId<=0&&!type.flower()&&u.id()==ghost&&u.cell().equals(cell)&&u.type()==type) {
+                hypothetical.add(new PreparationBoard.Unit(u.id(),u.type(),u.cell(),u.paidMana()+type.cost(),
+                        Math.min(DevelopmentRules.MAX_BATTLE_LEVEL,u.battleLevel()+1)));
+                replaced=true;
+            }else hypothetical.add(u);
+        }
+        if(!replaced) {
+            // Moving keeps the unit's local level and cumulative investment; a new copy starts at level one.
+            hypothetical.add(moved!=null?new PreparationBoard.Unit(ghost,moved.type(),cell,moved.paidMana(),moved.battleLevel())
+                    :new PreparationBoard.Unit(ghost,type,cell,type.cost()));
+        }
         return resolve(hypothetical);
     }
     public List<Link> preview(List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId) {
         if(type==null||cell==null)return List.of();
-        long ghost=movingId>0?movingId:Long.MAX_VALUE;
+        long ghost=previewId(units,type,cell,movingId);
         return hypothetical(units,type,cell,movingId).values().stream().filter(l->l.slime().id()==ghost||l.flower().id()==ghost).toList();
     }
     public record Change(PreparationBoard.Unit slime,Link before,Link after) {}
