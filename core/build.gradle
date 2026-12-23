@@ -7,3 +7,12 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.register('balance', JavaExec) {
+    group = 'verification'
+    description = 'Run deterministic LK-07A.3a balance simulations and write CSV/JSON/Markdown reports'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.niqzaz.lazykingdoms.balance.BalanceHarness'
+    workingDir = rootProject.projectDir
+    dependsOn tasks.named('classes')
+    args rootProject.projectDir.absolutePath, rootProject.file('evidence/lk07a3a/balance').absolutePath
+}
