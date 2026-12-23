@@ -6,19 +6,39 @@ import java.util.*;
 import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Phase;
 import static com.niqzaz.lazykingdoms.battle.Synergies.Effect;
 
-/** Deterministic 30 Hz simulation; primary and bounded secondary hits never recurse. */
+/**
+ * Deterministic 30 Hz simulation.
+ *
+ * <p>Projectiles are pure-Java homing entities advanced on fixed ticks. Damage, death,
+ * rewards and all six legacy effect triggers happen only at impact. The step order is fixed:
+ * spawn enemies, advance enemies and resolve leaks, tick existing burn, advance/impact
+ * projectiles in creation order, reap deaths, let defenders fire, apply healing, increment
+ * tick, finish a wave. An enemy that reaches the heart in the same tick as an incoming
+ * projectile therefore escapes first and the projectile is counted as lost.</p>
+ */
 public final class BattleSimulation {
-    public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80;
+    public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80, MAX_PROJECTILES=240, MAX_PULSES=64, PROJECTILE_LIFETIME_TICKS=90;
     public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning) {}
-    public record Shot(double fromX,double fromY,double toX,double toY,DefenderType type,int ticks) {}
+    public record ProjectileView(long id,DefenderType type,double x,double y,long targetId,int ticksLeft) {}
     public record Pulse(Effect effect,double col,double row,int ticks) {}
     public record Snapshot(int wave,int waveCount,int heart,int kills,int leaks,int remaining,int tick,
-                           List<EnemyView> enemies,List<Shot> shots,List<Pulse> pulses,
-                           Map<Effect,Integer> effects,int pendingGold,int rewardGold,int healedThisWave) {}
+                           List<EnemyView> enemies,List<ProjectileView> projectiles,List<Pulse> pulses,
+                           Map<Effect,Integer> effects,int pendingGold,int rewardGold,int healedThisWave,
+                           int shotsFired,int impacts,int lostProjectiles,int totalFlightTicks,double overkill,
+                           double damageDealt,Map<DefenderType,Double> damageByDefender) {}
     private static final class Enemy {
         final long id; final EnemyType type; final double maxHp;
-        double distance,hp,burnDamage;int burnTicks;
+        double distance,hp,burnDamage;int burnTicks;DefenderType burnSource;
         Enemy(long id,EnemyType type,double multiplier) {this.id=id;this.type=type;hp=maxHp=type.hp*multiplier;}
+    }
+    private static final class Projectile {
+        final long id,sourceId; final DefenderType type; final long targetId;
+        final double baseDamage; final List<Synergies.Rule> rules; final double speed;
+        double x,y; int ticksLeft=PROJECTILE_LIFETIME_TICKS;
+        Projectile(long id,long sourceId,DefenderType type,long targetId,double x,double y,double baseDamage,List<Synergies.Rule> rules) {
+            this.id=id;this.sourceId=sourceId;this.type=type;this.targetId=targetId;this.x=x;this.y=y;
+            this.baseDamage=baseDamage;this.rules=rules;this.speed=type.projectileSpeed();
+        }
     }
     private final PreparationBoard board;
     private final int maxHeart;
@@ -29,25 +49,41 @@ public final class BattleSimulation {
     private int manaReward,clearedWaves;
     private double multiplier=1;
     private final Synergies synergies;
+    /**
+     * Diagnostic/balance mode reproducing pre-LK-07A instant damage: the shot resolves its impact
+     * in the firing tick without spawning a projectile entity. Never enabled by gameplay screens.
+     */
+    private final boolean instantDamage;
     private final Random rng;
     private final Map<DefenderType,Integer> ranks;
     private final List<Enemy> enemies=new ArrayList<>();
-    private final List<Shot> shots=new ArrayList<>();
+    private final List<Projectile> projectiles=new ArrayList<>();
     private final List<Pulse> pulses=new ArrayList<>();
     private final Map<Long,Integer> cooldowns=new HashMap<>();
     private final EnumMap<Effect,Integer> effects=new EnumMap<>(Effect.class);
-    private Map<Long,Synergies.Link> links=Map.of();
+    private final EnumMap<DefenderType,Double> damageByType=new EnumMap<>(DefenderType.class);
+    private Map<Long,Synergies.ActiveAuras> links=Map.of();
     private int heart,wave,tick,spawnIndex,kills,leaks,pendingGold,healed,healReadyTick,healInterval,healCap;
-    private long nextId=1;
+    private int shotsFired,impacts,lostProjectiles,totalFlightTicks;
+    private double overkill,damageDealt;
+    private long nextId=1,nextProjectileId=1;
     private double accumulator,healMeter;
     public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed) {
         this(board,heart,waves,synergies,seed,Map.of());
     }
     public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks) {
-        this(board,heart,WaveSource.fixed(waves),synergies,seed,ranks);
+        this(board,heart,WaveSource.fixed(waves),synergies,seed,ranks,false);
+    }
+    /** Balance-harness entry point: {@code instantDamage=true} reproduces the old instant-hit baseline. */
+    public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks,boolean instantDamage) {
+        this(board,heart,WaveSource.fixed(waves),synergies,seed,ranks,instantDamage);
     }
     public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks) {
+        this(board,heart,waves,synergies,seed,ranks,false);
+    }
+    public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks,boolean instantDamage) {
         this.ranks=Map.copyOf(ranks);
+        this.instantDamage=instantDamage;
         for(var e:ranks.entrySet())if(e.getKey().flower()||e.getValue()<1||e.getValue()>10)throw new IllegalArgumentException("Invalid battle ranks");
         if(heart<1||waves.count()<1||waves.count()>EndlessWaves.MAX_WAVES) throw new IllegalArgumentException("Invalid battle");
         this.board=Objects.requireNonNull(board);this.heart=heart;maxHeart=heart;this.synergies=Objects.requireNonNull(synergies);rng=new Random(seed);
@@ -64,9 +100,10 @@ public final class BattleSimulation {
         if(!Double.isFinite(scale)||scale<1||scale>8)throw new IllegalArgumentException("Invalid enemy scale");
         if(!board.beginWave())return false;
         schedule=next.schedule();manaReward=next.manaReward();multiplier=scale;
-        wave++;tick=spawnIndex=0;cooldowns.clear();shots.clear();pulses.clear();accumulator=0;
+        wave++;tick=spawnIndex=0;cooldowns.clear();projectiles.clear();pulses.clear();enemies.clear();accumulator=0;
         links=synergies.resolve(board.snapshot().units());
         healed=healReadyTick=0;healMeter=0;healInterval=90;healCap=0;
+        shotsFired=impacts=lostProjectiles=totalFlightTicks=0;overkill=0;damageDealt=0;damageByType.clear();
         return true;
     }
     public void pause() {if(phase()==Phase.RUNNING){board.pause();accumulator=0;}}
@@ -91,16 +128,27 @@ public final class BattleSimulation {
         int remaining=wave==0?nextWaveSize():schedule.size()-spawnIndex+enemies.size();
         return new Snapshot(wave,waves.count(),heart,kills,leaks,remaining,tick,
                 enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0)).toList(),
-                List.copyOf(shots),List.copyOf(pulses),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed);
+                projectiles.stream().map(p->new ProjectileView(p.id,p.type,p.x,p.y,p.targetId,p.ticksLeft)).toList(),
+                List.copyOf(pulses),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed,
+                shotsFired,impacts,lostProjectiles,totalFlightTicks,overkill,damageDealt,Map.copyOf(damageByType));
     }
     public int nextWaveSize(){var next=nextWave();return next==null?0:next.groups().stream().mapToInt(WaveCatalog.Group::count).sum();}
     public List<EnemyType> nextWaveTypes(){var next=nextWave();return next==null?List.of():next.groups().stream().map(WaveCatalog.Group::type).distinct().toList();}
+    /** Active aura map captured at wave start; exposed for diagnostics and renderers. */
+    public Map<Long,Synergies.ActiveAuras> activeAuras(){return links;}
+    public double effectiveRadius(PreparationBoard.Unit unit){
+        return unit.type().radius()*Synergies.radiusMultiplier(links.get(unit.id()));
+    }
+    public double effectiveDamage(PreparationBoard.Unit unit){
+        return damage(unit.type(),unit.battleLevel())*Synergies.damageMultiplier(links.get(unit.id()));
+    }
     public void step() {
         if(phase()!=Phase.RUNNING) return;
-        shots.replaceAll(s->new Shot(s.fromX,s.fromY,s.toX,s.toY,s.type,s.ticks-1));shots.removeIf(s->s.ticks<=0);
         pulses.replaceAll(p->new Pulse(p.effect,p.col,p.row,p.ticks-1));pulses.removeIf(p->p.ticks<=0);
+        // 1. Spawn.
         while(spawnIndex<schedule.size()&&schedule.get(spawnIndex).tick()<=tick&&enemies.size()<MAX_ACTIVE)
             enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++).type(),multiplier));
+        // 2. Movement and escapes. A heart arrival in this tick precedes projectile impacts.
         for(var it=enemies.iterator();it.hasNext();) {
             var e=it.next();e.distance+=e.type.speed/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength()) {
@@ -108,45 +156,108 @@ public final class BattleSimulation {
                 if(heart==0)break;
             }
         }
-        if(heart==0){board.endBattle(false);return;}
-        for(var e:enemies)if(e.burnTicks>0){hit(e,e.burnDamage);e.burnTicks--;}
+        if(heart==0){
+            // A heart arrival in this tick precedes all projectile impacts; already launched
+            // projectiles are lost and never apply damage after defeat.
+            lostProjectiles+=projectiles.size();projectiles.clear();
+            board.endBattle(false);return;
+        }
+        // 3. Existing burn ticks before new impacts start a fresh burn.
+        for(var e:enemies)if(e.burnTicks>0){hit(e,e.burnDamage,e.burnSource);e.burnTicks--;}
         reap();
+        // 4. Homing projectiles and impacts in ascending creation order.
+        advanceProjectiles();
+        reap();
+        // 5. Defenders acquire targets and fire projectiles; damage is not applied here.
         for(var u:board.snapshot().units()) {
             if(u.type().flower())continue;
             int cooldown=cooldowns.getOrDefault(u.id(),0);
             if(cooldown>0){cooldowns.put(u.id(),--cooldown);if(cooldown>0)continue;}
             double x=u.cell().col()+.5,y=u.cell().row()+.5;
-            Enemy target=enemies.stream().filter(e->e.hp>0&&distance(e,x,y)<=u.type().radius())
+            double radius=effectiveRadius(u);
+            Enemy target=enemies.stream().filter(e->e.hp>0&&distance(e,x,y)<=radius)
                     .min(Comparator.<Enemy>comparingDouble(e->-e.distance).thenComparingLong(e->e.id)).orElse(null);
             if(target==null)continue;
+            if(projectiles.size()>=MAX_PROJECTILES)continue; // bounded ordnance: retry on the next tick
             cooldowns.put(u.id(),u.type().periodTicks());
-            var pos=board.grid().positionAt(target.distance);
-            shots.add(new Shot(x,y,pos.col(),pos.row(),u.type(),6));
-            var link=links.get(u.id());var rule=link==null?null:link.rule();
-            double baseDamage=damage(u.type(),u.battleLevel());
-            double damage=baseDamage;
-            if(rule!=null&&rule.effect()==Effect.CRITICAL&&rng.nextDouble()<rule.params().chance()){
-                damage*=rule.params().multiplier();pulse(Effect.CRITICAL,pos.col(),pos.row());
+            var auras=links.get(u.id());
+            var rules=auras==null?List.<Synergies.Rule>of():auras.rules();
+            double base=damage(u.type(),u.battleLevel())*Synergies.damageMultiplier(auras);
+            if(rules.stream().anyMatch(r->r.effect()==Effect.PURE_RESONANCE))
+                effects.merge(Effect.PURE_RESONANCE,1,Integer::sum);
+            var projectile=new Projectile(nextProjectileId++,u.id(),u.type(),target.id,x,y,base,rules);
+            if(instantDamage){
+                var impactPos=board.grid().positionAt(target.distance);
+                projectile.x=impactPos.col();projectile.y=impactPos.row();
+                shotsFired++;
+                impact(projectile,target,impactPos);
+            }else{
+                projectiles.add(projectile);shotsFired++;
             }
-            double actual=hit(target,damage);
-            if(rule!=null)switch(rule.effect()){
+        }
+        if(instantDamage)reap(); // instant kills leave the field in the same tick
+        // 6. Healing meter and banked heart points.
+        if(heart==maxHeart)healMeter=0;
+        if(heart<maxHeart&&healMeter>=1&&healed<healCap&&tick>=healReadyTick){
+            heart++;healed++;healMeter=0;healReadyTick=tick+healInterval;
+            var finish=board.grid().positionAt(board.grid().routeLength());pulse(Effect.VAMPIRISM,finish.col(),finish.row());
+        }
+        tick++;
+        // 7. Wave completion: no pending spawns and no living enemies. Any orphaned projectiles are lost.
+        if(spawnIndex==schedule.size()&&enemies.isEmpty()){
+            lostProjectiles+=projectiles.size();projectiles.clear();pulses.clear();
+            clearedWaves=wave;
+            if(wave==waves.count())board.endBattle(true);else board.finishNonFinalWave(manaReward);
+        }
+    }
+    private void advanceProjectiles(){
+        for(var it=projectiles.iterator();it.hasNext();){
+            var p=it.next();
+            if(p.ticksLeft<=0){it.remove();lostProjectiles++;continue;}
+            Enemy target=findEnemy(p.targetId);
+            if(target==null||target.hp<=0){it.remove();lostProjectiles++;continue;}
+            p.ticksLeft--;
+            Grid.RoutePoint pos=board.grid().positionAt(target.distance);
+            double dx=pos.col()-p.x,dy=pos.row()-p.y,dist=Math.hypot(dx,dy),step=p.speed/TICKS_PER_SECOND;
+            if(dist<=step+1e-9){
+                p.x=pos.col();p.y=pos.row();it.remove();
+                totalFlightTicks+=PROJECTILE_LIFETIME_TICKS-p.ticksLeft;
+                impact(p,target,pos);
+            }else{
+                p.x+=dx/dist*step;p.y+=dy/dist*step;
+                // Maximum lifetime: a projectile that has moved PROJECTILE_LIFETIME_TICKS times is lost.
+                if(p.ticksLeft<=0){it.remove();lostProjectiles++;}
+            }
+        }
+    }
+    private void impact(Projectile p,Enemy target,Grid.RoutePoint pos){
+        impacts++;
+        double base=p.baseDamage,damage=base;
+        Synergies.Rule crit=null;
+        for(var rule:p.rules)if(rule.effect()==Effect.CRITICAL){crit=rule;break;}
+        // One crit roll per projectile, made at impact and only for a living target.
+        if(crit!=null&&rng.nextDouble()<crit.params().chance()){
+            damage*=crit.params().multiplier();pulse(Effect.CRITICAL,pos.col(),pos.row());
+        }
+        double actual=hit(target,damage,p.type);
+        for(var rule:p.rules){
+            switch(rule.effect()){
                 case IGNITE -> {
                     if(target.hp>0){
-                        double strength=baseDamage*rule.params().ratio()/TICKS_PER_SECOND;
+                        double strength=base*rule.params().ratio()/TICKS_PER_SECOND;
                         int duration=target.type==EnemyType.SPECIALIST?Math.max(1,rule.params().durationTicks()/2):rule.params().durationTicks();
                         target.burnDamage=target.burnTicks>0?Math.max(strength,target.burnDamage):strength;
-                        target.burnTicks=duration;pulse(Effect.IGNITE,pos.col(),pos.row());
+                        target.burnTicks=duration;target.burnSource=p.type;pulse(Effect.IGNITE,pos.col(),pos.row());
                     }
                 }
                 case CHAIN,EXPLOSION -> {
+                    int requested=rule.params().maxTargets()<=0?MAX_ACTIVE:rule.params().maxTargets();
+                    int cap=rule.effect()==Effect.CHAIN?requested:Math.max(1,Math.min(requested,MAX_ACTIVE));
                     var secondary=enemies.stream().filter(e->e!=target&&e.hp>0&&distance(e,pos.col(),pos.row())<=rule.params().radius())
-                        .sorted(Comparator.<Enemy>comparingDouble(e->distance(e,pos.col(),pos.row())).thenComparingLong(e->e.id))
-                        .limit(rule.effect()==Effect.CHAIN?rule.params().maxTargets():MAX_ACTIVE).toList();
+                            .sorted(Comparator.<Enemy>comparingDouble(e->distance(e,pos.col(),pos.row())).thenComparingLong(e->e.id))
+                            .limit(cap).toList();
                     if(!secondary.isEmpty())pulse(rule.effect(),pos.col(),pos.row());
-                    for(var e:secondary){
-                        hit(e,(rule.effect()==Effect.CHAIN?baseDamage:damage)*rule.params().ratio());
-                        var p=board.grid().positionAt(e.distance);shots.add(new Shot(pos.col(),pos.row(),p.col(),p.row(),u.type(),6));
-                    }
+                    for(var e:secondary)hit(e,(rule.effect()==Effect.CHAIN?base:damage)*rule.params().ratio(),p.type);
                 }
                 case VAMPIRISM -> {
                     // Shared heart meter, no charging at full HP; at most one banked HP.
@@ -162,26 +273,28 @@ public final class BattleSimulation {
                         if(next>pendingGold){pendingGold=next;pulse(Effect.GOLD_VEIN,pos.col(),pos.row());}
                     }
                 }
-                case CRITICAL -> {}
+                case CRITICAL,PURE_RESONANCE -> {}
             }
-            reap();
         }
-        if(heart==maxHeart)healMeter=0;
-        if(heart<maxHeart&&healMeter>=1&&healed<healCap&&tick>=healReadyTick){
-            heart++;healed++;healMeter=0;healReadyTick=tick+healInterval;
-            var finish=board.grid().positionAt(board.grid().routeLength());pulse(Effect.VAMPIRISM,finish.col(),finish.row());
-        }
-        tick++;
-        if(spawnIndex==schedule.size()&&enemies.isEmpty()){
-            shots.clear();pulses.clear();
-            clearedWaves=wave;
-            if(wave==waves.count())board.endBattle(true);else board.finishNonFinalWave(manaReward);
-        }
+    }
+    private Enemy findEnemy(long id){
+        for(var e:enemies)if(e.id==id)return e;
+        return null;
     }
     private void pulse(Effect effect,double col,double row){
-        effects.merge(effect,1,Integer::sum);pulses.add(new Pulse(effect,col,row,12));
+        effects.merge(effect,1,Integer::sum);
+        if(effect==Effect.PURE_RESONANCE)return;
+        if(pulses.size()>=MAX_PULSES)pulses.remove(0);
+        pulses.add(new Pulse(effect,col,row,12));
     }
-    private double hit(Enemy e,double damage){double actual=Math.min(e.hp,damage);e.hp-=actual;return actual;}
+    private double hit(Enemy e,double damage,DefenderType source){
+        double actual=Math.min(e.hp,damage);
+        if(damage>e.hp)overkill+=damage-e.hp;
+        e.hp-=actual;
+        damageDealt+=actual;
+        if(source!=null)damageByType.merge(source,actual,Double::sum);
+        return actual;
+    }
     private double distance(Enemy e,double x,double y){
         Grid.RoutePoint p=board.grid().positionAt(e.distance);return Math.hypot(x-p.col(),y-p.row());
     }

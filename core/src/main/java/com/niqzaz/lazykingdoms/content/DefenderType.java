@@ -27,6 +27,18 @@ public enum DefenderType {
     public double damage(){return damage;}
     public int periodTicks(){return flower()?0:Math.max(1,(int)Math.round(30/rate));}
     public boolean flower(){return damage==0;}
+    /** Homing projectile speed in cells per second (LK-07A baseline hypotheses). */
+    public double projectileSpeed(){
+        return switch(this){
+            case FIRE_SLIME -> 9;
+            case WATER_SLIME -> 8;
+            case NATURE_SLIME -> 7;
+            case ELECTRIC_SLIME -> 15;
+            case LIGHT_SLIME -> 13;
+            case DARK_SLIME -> 6;
+            default -> 0;
+        };
+    }
     public static DefenderType fromId(String id) {
         for(var t:values())if(t.id.equals(id))return t;
         throw new IllegalArgumentException("Unknown defender "+id);

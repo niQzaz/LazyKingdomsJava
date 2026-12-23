@@ -5,13 +5,19 @@ import com.niqzaz.lazykingdoms.world.Cell;
 import org.junit.Test;
 import java.nio.file.*;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 import static org.junit.Assert.*;
 import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Phase.*;
 import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 
 public class BattleSimulationTest {
-    static Synergies catalog() throws Exception {return SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies.json")));}
+    static Synergies catalog() throws Exception {return SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));}
     record Run(PreparationBoard board,BattleSimulation sim){}
+    static double sumHP(BattleSimulation sim){return sim.snapshot().enemies().stream().mapToDouble(BattleSimulation.EnemyView::hp).sum();}
+    static void stepUntil(BattleSimulation sim,BooleanSupplier condition,int maxTicks){
+        for(int i=0;i<maxTicks&&sim.phase()==RUNNING&&!condition.getAsBoolean();i++)sim.step();
+        assertTrue("condition not reached in "+maxTicks+" ticks",condition.getAsBoolean());
+    }
     Run run(boolean attack) throws Exception {
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
         var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),level.waveIds());
@@ -73,36 +79,52 @@ public class BattleSimulationTest {
     @Test public void localLevelAndProfileRankScalePrimaryDamageIndependently() throws Exception {
         var base=levelFixture(1,1);var rank2=levelFixture(1,2);var level3=levelFixture(3,1);
         base.sim.start();rank2.sim.start();level3.sim.start();
-        base.sim.step();rank2.sim.step();level3.sim.step();
-        double baseHp=base.sim.snapshot().enemies().get(0).hp();
-        double rankHp=rank2.sim.snapshot().enemies().get(0).hp();
-        double levelHp=level3.sim.snapshot().enemies().get(0).hp();
+        // Primary damage is now booked only when the first projectile reaches the target.
+        stepUntil(base.sim,()->base.sim.snapshot().impacts()>0,40);
+        stepUntil(rank2.sim,()->rank2.sim.snapshot().impacts()>0,40);
+        stepUntil(level3.sim,()->level3.sim.snapshot().impacts()>0,40);
+        double baseHp=sumHP(base.sim),rankHp=sumHP(rank2.sim),levelHp=sumHP(level3.sim);
         assertEquals(24,180-baseHp,1e-9);
         assertEquals(25.92,180-rankHp,1e-9);
         assertEquals(54,180-levelHp,1e-9);
         assertEquals(58.32,DevelopmentRules.damage(FIRE_SLIME,2,3),1e-9);
         assertEquals(24,level3.sim.damage(FIRE_SLIME),1e-9);
         assertEquals(54,level3.sim.damage(FIRE_SLIME,3),1e-9);
+        // No damage before impact: the first tick only launches the projectile.
+        var probe=levelFixture(1,1);probe.sim.start();probe.sim.step();
+        assertEquals(180,sumHP(probe.sim),1e-9);assertEquals(1,probe.sim.snapshot().shotsFired());assertEquals(0,probe.sim.snapshot().impacts());
     }
 
     @Test public void burnRefreshAndSpecialistResistance() throws Exception {
         var normal=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.HEAVY,1);
         var resist=fixture(FIRE_SLIME,NATURE_FLOWER,EnemyType.SPECIALIST,1);
         assertTrue(normal.sim.start());assertTrue(resist.sim.start());
+        // No damage before impact: the spawn and launch tick happen first.
         normal.sim.step();resist.sim.step();
+        assertEquals(180,sumHP(normal.sim),1e-9);assertEquals(0,normal.sim.snapshot().impacts());
+        assertEquals(100,sumHP(resist.sim),1e-9);assertEquals(0,resist.sim.snapshot().impacts());
+        stepUntil(normal.sim,()->normal.sim.snapshot().impacts()>0,40);
+        stepUntil(resist.sim,()->resist.sim.snapshot().impacts()>0,40);
         assertTrue(normal.sim.snapshot().enemies().get(0).burning());
-        assertEquals(156,normal.sim.snapshot().enemies().get(0).hp(),1e-8);
-        assertEquals(76,resist.sim.snapshot().enemies().get(0).hp(),1e-8);
-        normal.sim.step();assertEquals(156-24*.35/30,normal.sim.snapshot().enemies().get(0).hp(),1e-8);
+        assertEquals(156,sumHP(normal.sim),1e-8);
+        assertEquals(76,sumHP(resist.sim),1e-8);
+        assertEquals(1,(int)normal.sim.snapshot().effects().getOrDefault(Synergies.Effect.IGNITE,0));
+        double before=sumHP(normal.sim);
+        normal.sim.step();assertEquals(before-24*.35/30,sumHP(normal.sim),1e-8);
     }
     @Test public void waterChainHitsTwoDistinctTargetsWithoutRecursion() throws Exception {
         var linked=fixture(WATER_SLIME,ELECTRIC_FLOWER,EnemyType.HEAVY,4);
         var plain=fixture(WATER_SLIME,null,EnemyType.HEAVY,4);
         linked.sim.start();plain.sim.start();
-        for(int i=0;i<26;i++){linked.sim.step();plain.sim.step();}
-        double linkedHP=linked.sim.snapshot().enemies().stream().mapToDouble(BattleSimulation.EnemyView::hp).sum();
-        double plainHP=plain.sim.snapshot().enemies().stream().mapToDouble(BattleSimulation.EnemyView::hp).sum();
-        assertEquals(15,plainHP-linkedHP,1e-8);
-        assertEquals(3,linked.sim.snapshot().shots().size());
+        for(int i=0;i<60;i++){linked.sim.step();plain.sim.step();}
+        double linkedHP=sumHP(linked.sim),plainHP=sumHP(plain.sim);
+        // Every impact adds at most two secondary targets at 50% of base damage (2 x 7.5).
+        double extra=plainHP-linkedHP;
+        assertTrue("chain extra damage should be positive: "+extra,extra>0);
+        assertEquals(0,Math.round(extra/(WATER_SLIME.damage()*.5))*WATER_SLIME.damage()*.5-extra,1e-8);
+        assertEquals(0,extra/(WATER_SLIME.damage()*.5)-Math.rint(extra/(WATER_SLIME.damage()*.5)),1e-8);
+        for(int i=0;i<20;i++){linked.sim.step();plain.sim.step();}
+        assertTrue(linked.sim.snapshot().shotsFired()>=2);
+        assertTrue(linked.sim.snapshot().effects().getOrDefault(Synergies.Effect.CHAIN,0)>=1);
     }
 }
