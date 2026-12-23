@@ -28,7 +28,7 @@ public class ModesTest {
     record Fight(PreparationBoard board,BattleSimulation sim){}
     Fight fight(LevelLayout layout,WaveSource waves,long seed)throws Exception{
         var board=new PreparationBoard(layout.grid(),layout.startingMana(),service.snapshot().progress().unlocked());
-        var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies.json")));
+        var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
         return new Fight(board,new BattleSimulation(board,layout.heartHP(),waves,synergy,seed,service.snapshot().progress().slimeLevels()));
     }
     Fight endless(Profile.Run run)throws Exception{return fight(LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+run.levelId()+".json"))),new EndlessWaves(),run.seed());}

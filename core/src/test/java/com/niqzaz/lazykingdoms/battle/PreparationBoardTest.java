@@ -85,32 +85,47 @@ public class PreparationBoardTest {
         assertEquals(2,b.at(C).battleLevel());assertEquals(80,b.at(C).paidMana());assertEquals(220,b.mana());
     }
 
-    @Test public void mergePreviewAndConfirmationAreSideEffectFreeUntilCommit() {
+    @Test public void mergePreviewIsSideEffectFreeUntilCommitAndTapIsImmediate() {
         var b=boardAll(300);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));
+        // Hold-to-preview: explicit forecast, no charge, no ID or level change until commit.
+        s.select(FIRE_SLIME);assertEquals(OK,s.preview(A));
         var quote=s.quote();assertTrue(quote.merge());
         assertEquals(1,quote.fromLevel());assertEquals(2,quote.toLevel());
         assertEquals(40,quote.price());assertEquals(220,quote.manaAfter());
-        assertEquals(260,b.mana());assertEquals(1,b.at(A).battleLevel());
-        assertEquals(OK,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        assertEquals(260,b.mana());assertEquals(1,b.at(A).battleLevel());assertTrue(s.hasPreview());
+        assertEquals(OK,s.commitPreview());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
         assertEquals(PlacementSelection.Mode.IDLE,s.mode());
-        assertEquals(NOT_FOUND,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        // Stale or repeated commit cannot charge twice.
+        assertEquals(NOT_FOUND,s.commitPreview());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        // Two-tap: selecting a card and releasing on a valid cell commits immediately on the first tap.
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));
+        assertEquals(180,b.mana());assertEquals(3,b.at(A).battleLevel());assertEquals(PlacementSelection.Mode.IDLE,s.mode());
+        // No selection left after success: the next tap only inspects, never buys.
+        assertEquals(OK,s.tap(A));assertEquals(PlacementSelection.Mode.INSPECT,s.mode());assertEquals(180,b.mana());
     }
 
     @Test public void cancellingMergePreviewNeverCharges() {
         var b=boardAll(300);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));s.cancel();
-        assertEquals(260,b.mana());assertEquals(1,b.at(A).battleLevel());
-        assertEquals(NOT_FOUND,s.confirm());
+        s.select(FIRE_SLIME);assertEquals(OK,s.preview(A));assertEquals(1,b.at(A).battleLevel());
+        s.cancel();
+        assertEquals(260,b.mana());assertEquals(1,b.at(A).battleLevel());assertFalse(s.hasPreview());
+        assertEquals(NOT_FOUND,s.commitPreview());
     }
 
     @Test public void staleMergeForecastCannotChargeOrOverwrite() {
         var b=boardAll(300);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));
+        s.select(FIRE_SLIME);assertEquals(OK,s.preview(A));
+        // Another layout change invalidates the snapshot the forecast was built from.
         assertEquals(OK,b.place(FIRE_SLIME,A));
-        assertEquals(NOT_FOUND,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
-        assertEquals(OK,s.tap(A));assertTrue(b.beginWave());
-        assertEquals(NOT_FOUND,s.confirm());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        assertEquals(NOT_FOUND,s.commitPreview());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        assertEquals(OK,s.preview(A));assertTrue(b.beginWave());
+        assertEquals(NOT_FOUND,s.commitPreview());assertEquals(220,b.mana());assertEquals(2,b.at(A).battleLevel());
+        // A stale double pointer-up cannot commit a second time after a successful commit.
+        var fresh=boardAll(300);fresh.place(FIRE_SLIME,A);var doubleTap=new PlacementSelection(fresh);
+        doubleTap.select(FIRE_SLIME);assertEquals(OK,doubleTap.preview(B));
+        assertEquals(OK,doubleTap.commitPreview());assertEquals(220,fresh.mana());
+        assertEquals(NOT_FOUND,doubleTap.commitPreview());assertEquals(220,fresh.mana());assertEquals(1,fresh.at(B).battleLevel());
+        assertEquals(1,fresh.at(A).battleLevel());
     }
 
     @Test public void quoteDoesNotAllocateIdOrMutateBoard() {
@@ -137,16 +152,17 @@ public class PreparationBoardTest {
         var synergies=BattleSimulationTest.catalog();
         var units=b.snapshot().units();
         var before=synergies.resolve(units);
-        assertEquals(id,before.get(id).slime().id());
+        assertEquals(id,before.get(id).links().get(0).slime().id());
+        assertEquals(1,before.get(id).links().size());
         var preview=synergies.preview(units,FIRE_SLIME,A,-1);
         assertEquals(1,preview.size());assertEquals(id,preview.get(0).slime().id());
         var projected=synergies.hypothetical(units,FIRE_SLIME,A,-1);
-        assertEquals(1,projected.size());assertEquals(id,projected.get(id).slime().id());
-        assertEquals(2,projected.get(id).slime().battleLevel());
+        assertEquals(1,projected.size());assertEquals(id,projected.get(id).links().get(0).slime().id());
+        assertEquals(2,projected.get(id).links().get(0).slime().battleLevel());
         assertTrue(synergies.changes(units,FIRE_SLIME,A,-1).isEmpty());
         assertEquals(OK,b.place(FIRE_SLIME,A));
         var after=synergies.resolve(b.snapshot().units());
-        assertEquals(id,after.get(id).slime().id());assertEquals(2,after.get(id).slime().battleLevel());
+        assertEquals(id,after.get(id).links().get(0).slime().id());assertEquals(2,after.get(id).links().get(0).slime().battleLevel());
     }
 
     @Test public void movePreviewPreservesLocalLevelAndInvestment() throws Exception {
@@ -155,9 +171,9 @@ public class PreparationBoardTest {
         var synergies=BattleSimulationTest.catalog();
         var moved=synergies.hypothetical(b.snapshot().units(),FIRE_SLIME,C,id);
         assertEquals(1,moved.size());
-        assertEquals(2,moved.get(id).slime().battleLevel());
-        assertEquals(80,moved.get(id).slime().paidMana());
-        assertEquals(C,moved.get(id).slime().cell());
+        assertEquals(2,moved.get(id).links().get(0).slime().battleLevel());
+        assertEquals(80,moved.get(id).links().get(0).slime().paidMana());
+        assertEquals(C,moved.get(id).links().get(0).slime().cell());
     }
 
     @Test public void chargesOnceOnlyAndPreservesPaidPrice() {
@@ -207,24 +223,32 @@ public class PreparationBoardTest {
         s.select(FIRE_SLIME);s.select(NATURE_FLOWER);assertEquals(140,b.mana());
         assertEquals(ROAD,s.tap(ROAD_CELL));assertEquals(PlacementSelection.Mode.SELECTED,s.mode());
         s.cancel();assertEquals(PlacementSelection.Mode.IDLE,s.mode());assertEquals(140,b.mana());
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));assertEquals(140,b.mana());assertEquals(OK,s.tap(A));assertEquals(140,b.mana());assertEquals(OK,s.confirm());assertEquals(PlacementSelection.Mode.IDLE,s.mode());assertEquals(100,b.mana());assertEquals(NOT_FOUND,s.confirm());
-        s.tap(A);assertTrue(s.moveSelected());assertEquals(ROAD,s.tap(ROAD_CELL));
+        // Two taps: card, then cell release. A successful placement clears selection at once.
+        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));assertEquals(PlacementSelection.Mode.IDLE,s.mode());
+        assertEquals(100,b.mana());assertEquals(1,b.at(A).battleLevel());
+        assertEquals(OK,s.tap(A));assertEquals(PlacementSelection.Mode.INSPECT,s.mode());assertEquals(100,b.mana());
+        assertEquals(OK,s.tap(A));assertEquals(100,b.mana());
+        assertTrue(s.moveSelected());assertEquals(ROAD,s.tap(ROAD_CELL));
         assertEquals(PlacementSelection.Mode.MOVING,s.mode());s.cancel();assertNotNull(b.at(A));assertEquals(100,b.mana());
+        // Tapping the selected card again cancels it; another card switches immediately.
+        s.select(FIRE_SLIME);s.select(FIRE_SLIME);assertEquals(PlacementSelection.Mode.IDLE,s.mode());
+        s.select(FIRE_SLIME);s.select(NATURE_FLOWER);assertEquals(NATURE_FLOWER,s.type());assertEquals(100,b.mana());
     }
     @Test public void previewCancellationAndChangedStateCannotSpend() {
         var b=board(140);var s=new PlacementSelection(b);
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));s.cancel();
-        assertEquals(NOT_FOUND,s.confirm());assertEquals(140,b.mana());
-        s.select(FIRE_SLIME);assertEquals(OK,s.tap(A));b.place(NATURE_FLOWER,B);
-        assertEquals(NOT_FOUND,s.confirm());assertEquals(115,b.mana());assertNull(b.at(A));
-        assertEquals(OK,s.tap(A));assertTrue(b.beginWave());
-        assertEquals(NOT_FOUND,s.confirm());assertEquals(115,b.mana());
+        s.select(FIRE_SLIME);assertEquals(OK,s.preview(A));s.cancel();
+        assertEquals(NOT_FOUND,s.commitPreview());assertEquals(140,b.mana());
+        s.select(FIRE_SLIME);assertEquals(OK,s.preview(A));b.place(NATURE_FLOWER,B);
+        assertEquals(NOT_FOUND,s.commitPreview());assertEquals(115,b.mana());assertNull(b.at(A));
+        assertEquals(OK,s.preview(A));assertTrue(b.beginWave());
+        assertEquals(NOT_FOUND,s.commitPreview());assertEquals(115,b.mana());
     }
     @Test public void previewsMoveWithoutChangingBoardUntilConfirmed() {
         var b=board(140);b.place(FIRE_SLIME,A);var s=new PlacementSelection(b);
-        s.tap(A);assertTrue(s.moveSelected());assertEquals(OK,s.tap(B));
-        assertNotNull(b.at(A));assertNull(b.at(B));assertEquals(OK,s.confirm());
+        s.tap(A);assertTrue(s.moveSelected());assertEquals(OK,s.preview(B));
+        assertNotNull(b.at(A));assertNull(b.at(B));assertEquals(OK,s.commitPreview());
         assertNull(b.at(A));assertNotNull(b.at(B));assertEquals(100,b.mana());
+        assertEquals(PlacementSelection.Mode.IDLE,s.mode());
     }
     @Test public void snapshotImmutableAndIndependent() {
         var b=board(140);b.place(FIRE_SLIME,A);var snapshot=b.snapshot();b.place(NATURE_FLOWER,B);

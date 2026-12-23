@@ -97,17 +97,22 @@ public class DevelopmentTest {
     }
     @Test public void boostedAttackAndBurnAreRealSimulationValues()throws Exception{
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
-        var synergies=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies.json")));
+        var synergies=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
         var board=new PreparationBoard(level.grid(),140,Set.of(FIRE_SLIME,NATURE_FLOWER));
         board.place(FIRE_SLIME,new Cell(1,0));board.place(NATURE_FLOWER,new Cell(2,0));
         var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(EnemyType.HEAVY,1,0,1)),0);
         var sim=new BattleSimulation(board,20,List.of(wave),synergies,42,Map.of(FIRE_SLIME,2));
-        assertTrue(sim.start());sim.step();assertEquals(180-25.92,sim.snapshot().enemies().get(0).hp(),1e-8);
+        assertTrue(sim.start());sim.step();
+        // LK-07A.3a: launch books no damage; step fixed ticks until the first impact.
+        assertEquals(180,sim.snapshot().enemies().get(0).hp(),1e-8);
+        for(int i=0;i<40&&sim.snapshot().impacts()==0;i++)sim.step();
+        assertEquals(1,sim.snapshot().impacts());
+        assertEquals(180-25.92,sim.snapshot().enemies().get(0).hp(),1e-8);
         sim.step();assertEquals(180-25.92-25.92*.35/30,sim.snapshot().enemies().get(0).hp(),1e-8);
     }
     @Test public void allSixLevelsActuallyWinnableWithNoPermanentSpending()throws Exception{
         String waveData=Files.readString(Path.of("../assets/levels/waves.json"));
-        var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies.json")));
+        var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
         for(var level:CampaignLevel.values()){
             var layout=LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+level.id+".json")));
             assertEquals(level.id,layout.id());var waves=WaveCatalog.parse(waveData,layout.waveIds());

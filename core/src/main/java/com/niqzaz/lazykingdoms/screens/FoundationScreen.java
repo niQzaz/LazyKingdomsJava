@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
+import com.niqzaz.lazykingdoms.ui.Motion;
 import com.niqzaz.lazykingdoms.ui.Navigation;
 import com.niqzaz.lazykingdoms.ui.SafeBounds;
 
@@ -183,7 +184,10 @@ public final class FoundationScreen extends ScreenAdapter {
                     try{profiles.setLargeText(!largeText);largeText=profiles.snapshot().largeText();error="";}
                     catch(ProfileService.SaveFailure e){error=e.getMessage();}
                     dirty=true;
-                })).width(650).height(132).padBottom(20).row();
+                })).width(650).height(112).padBottom(16).row();
+                root.add(action(Motion.reduced() ? "Меньше анимаций: вкл." : "Меньше анимаций: выкл.", true, () -> {
+                    Motion.setReduced(!Motion.reduced());dirty=true;
+                })).width(650).height(112).padBottom(16).row();
                 root.add(action("Назад", false, navigation::back)).width(456).height(132);
             }
             case EXIT_CONFIRM -> {
