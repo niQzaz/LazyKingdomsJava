@@ -1,6 +1,6 @@
 # ELEMENTAL ARCHITECTURE — как это встраивается (план, код не изменён)
 
-**Статус:** `PLAN_ONLY`. Ветка `research/elemental-evolution`, 21.12.2026. В репозитории **нет** изменений `core/`, `assets/`, `android/`, `lwjgl3/`. Полная версия с таблицами файлов и рисками — [`research/synergies/ARCHITECTURE.md`](research/synergies/ARCHITECTURE.md); сгенерированный черновик каталога v2 — [`data/synergies-v2.proposal.json`](research/synergies/data/synergies-v2.proposal.json) (игрой не загружается).
+**Статус:** `PARTIALLY_IMPLEMENTED` — срез LK-07A.3a (`0.10.0-dev`, ветка `feature/lk-07a-elemental-evolution`, 23.12.2026) реализовал 24 клетки tier 0, M2-резолвер и реальные снаряды; 12 форм ступени 1, ступень 2 и Гримуар остаются планом. Исходный план — ветка `research/elemental-evolution`, 21.12.2026; полная версия с таблицами файлов и рисками — [`research/synergies/ARCHITECTURE.md`](research/synergies/ARCHITECTURE.md); черновик каталога v2 — [`data/synergies-v2.proposal.json`](research/synergies/data/synergies-v2.proposal.json) (рантайм использует [`assets/content/synergies-v2.json`](assets/content/synergies-v2.json)).
 
 ## 1. Что есть сейчас (проверено по коду)
 
@@ -129,3 +129,16 @@ resolve(units):
 - Память: +2 ссылки на слизня, несколько полей статусов у врага; без новых списков в горячем цикле.
 - **Тесты после одобрения:** Java-тест каталога (эквивалент `validate_matrix.py`); по тесту на каждую из 36 клеток; 60 пар; конфликт групп, дубль, три цветка, порядок постановки, резервный кандидат, `preview == resolve`; регрессия 6 примитивов; формулы 12 форм; отсутствие рекурсии; `k=0`; caps; v1-совместимость; детерминизм по seed; desktop GL smoke + Android QA владельцем.
 - **Уже сделано для прототипа:** Node-тесты `lab-core.js` (11/11) и smoke-тест рендера в DOM-заглушке. Это проверка исследовательского прототипа, а не игры.
+
+## 9. Что фактически реализовано в LK-07A.3a (0.10.0-dev)
+
+| Компонент | Факт .3a | Файлы |
+|---|---|---|
+| Каталог v2 | 24 правила tier 0 (6 legacy prio 10 + 12 прививок prio 5 + 6 резонансов prio 0); `deferredForms` (12 форм, 9 переработок) — `PROPOSED`; парсер отвергает `tier!=0`, `kind=form`, неизвестные kind; v1 читается | `assets/content/synergies-v2.json`, `content/SynergyCatalog.java`, `ProposalValidationTest` (5) |
+| M2-резолвер | ≤2 аур, 8 соседей, сортировка priority↓/distance²↑/row/col/rule id, уникальный `effectId`, группа `secondary` (chain/explosion), причины `CAP_REACHED`/`DUPLICATE_EFFECT`/`GROUP_CONFLICT`/`NO_RECIPE`, резервы, независимость от порядка, `RevisionCache` по ревизиям, `hypothetical`/`preview`/`changes` без мутаций и RNG | `battle/Synergies.java`, `SynergiesTest` (10), `SynergyMatrixTest` (7) |
+| Бой | `Projectile` (чистая Java), фиксированный тик 30 Гц, скорости 9/8/7/15/13/6, урон/смерть/награда/эффекты только в `impact()`, потеря/истечение без перенацеливания, лимиты 80/240/64/90 тиков, `instantDamage` только для baseline A, точки `ON_*` зарезервированы | `battle/BattleSimulation.java`, `DefenderType.projectileSpeed()`, `ProjectileCombatTest` (21), `BattleSimulationTest` (7) |
+| Ввод/UI | `PlacementSelection` (два касания, удержание, инспекция, пересадка, `commitPreview` с ревизиями и `Quote`), `Motion` (reduced, 280/220/90 мс), отмена по мультикасанию/`touchCancelled`/`pause`/`resize` в `PreparationScreen`; широкая/компактная компоновка; инспекция и причины отказа | `battle/PlacementSelection.java`, `ui/Motion.java`, `screens/PreparationScreen.java`, `presentation/BoardRenderer.java`, `screens/FoundationScreen.java`, `PlacementInputTest` (26), `PreparationBoardTest` (25) |
+| Баланс | `BalanceHarness` + задача `:core:balance`; A/B/C/D × 28 сценариев; детерминированно | `balance/BalanceHarness.java`, `core/build.gradle`, `evidence/lk07a3a/balance/`, `docs/COMBAT-BALANCE-REPORT.md` |
+| GL smoke | Сценарии .3a + регрессия; 99 PNG | `lwjgl3/.../FoundationSmoke.java`, `evidence/lk07a3a/` |
+
+**Ещё не реализовано (план сохраняется):** 12 форм ступени 1 (`.3b`, включая переработанные Грозовые корни/Электрическую сеть), статусы/геометрия новых форм, ступень 2 (`.3c`), Гримуар (`.3d`), обобщённый hook-API `ON_*` (сейчас только зафиксированные точки), `ruleSetId`-рекорды, сохранение reduced-motion в профиль. Ограничения производительности: на устройстве не измерялись; в коде `MAX_PROJECTILES 240`, `MAX_PULSES 64`, `MAX_ACTIVE 80`, кэш резолвера по ревизиям; декоративные эффекты не являются авторитетными снарядами.

@@ -1,6 +1,6 @@
 # ELEMENTAL MATRIX — матрица 6 × 6 (36 клеток)
 
-**Статус:** `PROPOSED_MATRIX_HYPOTHESIS` (D-уровень, не в игре). Ветка `research/elemental-evolution`, 21.12.2026. Боевой каталог `assets/content/synergies.json` (v1, 6 правил) не изменялся. Машиночитаемые данные: [`research/synergies/data/elements.json`](research/synergies/data/elements.json), [`data/recipes.json`](research/synergies/data/recipes.json), [`data/combinations.csv`](research/synergies/data/combinations.csv), черновик каталога v2: [`data/synergies-v2.proposal.json`](research/synergies/data/synergies-v2.proposal.json).
+**Статус:** `RESEARCH_ACCEPTED_WITH_REVISIONS` (D29–D40) и **частично реализовано**: срез LK-07A.3a (`0.10.0-dev`, ветка `feature/lk-07a-elemental-evolution`, 23.12.2026) реализует 24 клетки tier 0 (18 прививок + 6 резонансов), M2-резолвер (2 ауры, приоритеты, группы, причины отказа), реальный полёт снарядов и эффекты в момент попадания. 12 форм ступени 1 и 9 семантических переработок остаются `PROPOSED`; ступень 2 — гипотеза; ступень 3 — `EXTENDED_ONLY`. Исходное исследование — ветка `research/elemental-evolution` (коммит `bcf203e`), машиночитаемые данные: [`research/synergies/data/elements.json`](research/synergies/data/elements.json), [`recipes.json`](research/synergies/data/recipes.json), [`combinations.csv`](research/synergies/data/combinations.csv), черновик [`synergies-v2.proposal.json`](research/synergies/data/synergies-v2.proposal.json). Рантайм-каталог: [`assets/content/synergies-v2.json`](assets/content/synergies-v2.json).
 
 ## 1. Идея
 
@@ -152,3 +152,17 @@ python research/synergies/data/validate_matrix.py
 | 12 форм и их параметры | гипотеза (D) | 9 форм требуют новых состояний/статусов врага или геометрии; формулы — в `BALANCE.md` |
 | Кандидаты ступени 2 | гипотеза, **не готова к бою** | слабее суммы родителей; нужна переработка (надстройка с лимитом / перебалансировка / только утилита) |
 | Ступень 3 | заглушка-пометка | `EXTENDED_ONLY`, вне MVP и RECOMMENDED |
+
+## 8. Статус реализации (LK-07A.3a, 0.10.0-dev, 23.12.2026)
+
+| Часть матрицы | Клеток | Статус | Где |
+|---|---:|---|---|
+| Legacy 6 (приоритет 10) | 6 | `IMPLEMENTED`, `TESTED` (JVM + GL smoke) | `assets/content/synergies-v2.json`, `SynergyCatalog.parseV2`, `Synergies`, `BattleSimulation`; `SynergyMatrixTest`, `SynergiesTest`, `ProjectileCombatTest` |
+| 12 прививок (приоритет 5) | 12 | `IMPLEMENTED`, `TESTED` | те же файлы; 9 из 12 клеток имеют `PROPOSED`-альтернативу в `deferredForms.semanticReworks` (Кипение, Цветение, Грозовые корни, Ядовитые тернии, Электрическая сеть, Теневая молния, Преломление, Поглощение, Затмение), в игре пока действует примитив |
+| 6 чистых резонансов (приоритет 0) | 6 | `IMPLEMENTED`, `TESTED`; числа `+25%`/`+10%` — гипотеза, не плейтест | `Synergies` (`pure_resonance`), `BattleSimulation` (множитель при выстреле), `SynergyMatrixTest` (реальный бой: 20 → 25 урона, радиус ×1.1) |
+| 12 форм ступени 1 (приоритет 20) | 12 | `PROPOSED` (только метаданные `deferredForms.forms`); рантайм отвергает `kind=form`, `tier!=0` | `ProposalValidationTest.runtimeParserRejectsFormRuleFormEffectAndWrongTier`; реализация — LK-07A.3b |
+| 9 семантических переработок (D30) | — | `PROPOSED` (метаданные и тесты наличия) | `ProposalValidationTest.nineOwnerDirectedSemanticReworksAreDocumentedAsProposedOnly` |
+| Ступень 2 (6 кандидатов) | 6 | гипотеза, не готова к бою | `tier2Proposal` в proposal JSON; LK-07A.3c |
+| Ступень 3 (4 кандидата) | 4 | `EXTENDED_ONLY`, без параметров | не реализуется |
+
+Итог: **24 из 36 клеток активны** (18 прививок + 6 резонансов), M2-резолвер работает (до 2 аур, группы, приоритеты 20/10/5/0, причины отказа), 12 клеток форм — следующий срез. Статусы: `IMPLEMENTED`/`TESTED` локально; `VERIFIED` (локальная сборка/тесты/APK) — для среза .3a; `ACCEPTED` не выставлен до ручной проверки владельцем. Детали реализации и происхождение — [`ELEMENTAL-IMPLEMENTATION-REPORT.md`](ELEMENTAL-IMPLEMENTATION-REPORT.md).

@@ -1,6 +1,6 @@
 # ELEMENTAL BALANCE — аналитическая оценка и риски
 
-**Статус:** `D_HYPOTHESIS_ANALYTIC`. Ветка `research/elemental-evolution`, 21.12.2026. Это **не** результат боя и не утверждённые числа. Полные формулы, допущения и все таблицы — в [`research/synergies/BALANCE.md`](research/synergies/BALANCE.md), [`balance/`](research/synergies/balance/), [`results.json`](research/synergies/balance/results.json).
+**Статус:** `D_HYPOTHESIS_ANALYTIC` для 12 форм ступени 1 и ступени 2; для **24 клеток tier 0** (18 прививок + 6 резонансов) выполнены реальные симуляции `BattleSimulation` в срезе LK-07A.3a (0.10.0-dev) — см. §9 и [`docs/COMBAT-BALANCE-REPORT.md`](docs/COMBAT-BALANCE-REPORT.md). Исходная аналитика — ветка `research/elemental-evolution`, 21.12.2026; это **не** плейтест и не утверждённые числа. Полные формулы, допущения и все таблицы — в [`research/synergies/BALANCE.md`](research/synergies/BALANCE.md), [`balance/`](research/synergies/balance/), [`results.json`](research/synergies/balance/results.json).
 
 ## 1. Что и как считалось
 
@@ -125,3 +125,13 @@ flowchart LR
 5. Проверить верхние выбросы (`fire chain+steam`, `water chain+prism`) и применить точечные коэффициенты из §5 до общего ослабления M3.
 
 **Чего в этом документе нет:** результатов запуска `BattleSimulation` с новыми правилами, вероятностей победы, реальных замеров на Android. Всё это — следующие срезы после решения владельца.
+
+## 9. Реальные симуляции tier 0 (LK-07A.3a, 0.10.0-dev)
+
+Выполнено после одобрения D29–D40, в ветке `feature/lk-07a-elemental-evolution`; аналитические таблицы §1–§8 относятся к формам/ступени 2 и остаются гипотезами.
+
+- **Инструмент:** `BalanceHarness` (`:core:balance`), реальная `BattleSimulation` (фиксированный тик 30 Гц, снаряды, синергии, бот), 4 baseline × 28 сценариев = 112 строк; два прогона дали одинаковые SHA-256 (CSV `9ad1a81b…`, JSON `914d70a9…`, `summary.md` `279d9c36…`). Артефакты: `evidence/lk07a3a/balance/`.
+- **Baseline:** A — мгновенный урон + 6 legacy, 1 аура; B — снаряды + 6 legacy, 1 аура; C — снаряды + 2 ауры + 18 прививок (без резонансов); D — снаряды + 2 ауры + 24 правила (с 6 резонансами).
+- **Итоги:** A — 24 победы / 2 поражения / 2 STOP, ср. HP 16.64, утечки 2.00; B — 24/4/0, HP 15.46, утечки 2.68, потеряно 11.85 % выстрелов; C — 24/0/4, HP 19.39, утечки 0.21; D — 24/0/4, HP 19.68, утечки 0.11. В exit-вариантах длинных карт (`twilight_garden`, `grove_depths`) A даёт 5/10 HP, B — 2/3, C — 15/20, D — 20/20.
+- **Активации (D):** ignite 4254, chain 10 798, critical 8828, explosion 3541, vampirism 0, gold vein 0, resonance 6003; 15 из 24 правил имели ненулевые активации у бота, 9 — нулевые (включая `nature_water`, `light_dark`, три резонанса и др.) из-за политики бота, а не из-за отключения правил.
+- **Выводы и тюнинг:** коэффициенты не менялись (обоснование — `docs/COMBAT-BALANCE-REPORT.md` §6); кандидаты на `LK-07A.4`: скорость/цена Тьмы (6 клеток/с, бот её не строит в C/D), быстрые враги и оборона у выхода, overkill залпов (~10 % в C/D), востребованность вампиризма/золотой жилы. Аналитические оценки §1–§8 для 12 форм и ступени 2 остаются в силе как гипотезы до `.3b`/`.3c`.
