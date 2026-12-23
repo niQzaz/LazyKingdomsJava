@@ -18,6 +18,9 @@ signing.properties
 .DS_Store
 Thumbs.db
 *.log
+!evidence/**/*.log
+# Local deliverable bundles (APK/QA/Balance zips stay outside git)
+artifacts/
 # Local game saves
 saves/
 # Keep the official wrapper JAR when generated
