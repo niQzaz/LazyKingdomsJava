@@ -45,7 +45,11 @@ public final class ProfileCodec {
         put(o,"clearedLevelIds",strings(p.progress().clearedLevelIds()));
         var m=p.meta();put(o,"bestEndless",ints(m.bestEndless()));put(o,"challengeBest",ints(m.challengeBest()));put(o,"legacyRanks",ints(m.legacyRanks()));
         put(o,"artifactUnlocks",strings(m.artifactUnlocks()));put(o,"tutorialFlags",strings(m.tutorialFlags()));put(o,"elixirCount",m.elixirCount());
-        var settings=obj();put(settings,"largeText",p.largeText());put(o,"settings",settings);
+        // Settings are written in v1 canonical order. reducedMotion is emitted only when enabled so
+        // pre-0.11.0-dev v1 saves keep their exact checksum while new saves remain explicit.
+        var settings=obj();put(settings,"largeText",p.largeText());
+        if(p.reducedMotion())put(settings,"reducedMotion",true);
+        put(o,"settings",settings);
         put(o,"incubatorCounter",m.incubatorCounter());put(o,"lastIdleHighWater",m.lastIdleHighWater());
         put(o,"backgroundIntervalStart",m.backgroundIntervalStart()==null?nil():new JsonValue(m.backgroundIntervalStart()));
         put(o,"backgroundRateSnapshot",m.backgroundRateSnapshot());put(o,"pendingIdleGold",m.pendingIdleGold());put(o,"idleRemainder",m.idleRemainder());
@@ -77,9 +81,17 @@ public final class ProfileCodec {
                 strSet(o,"artifactUnlocks"),strSet(o,"tutorialFlags"),integer(o,"elixirCount"),number(o,"incubatorCounter"),
                 number(o,"lastIdleHighWater"),start.isNull()?null:longValue(start),integer(o,"backgroundRateSnapshot"),
                 number(o,"pendingIdleGold"),number(o,"idleRemainder"));
+        var settings=req(o,"settings");
+        if(!settings.isObject())throw new IllegalArgumentException("Expected object settings");
+        boolean reducedMotion=false;
+        var reduced=settings.get("reducedMotion");
+        if(reduced!=null){
+            if(!reduced.isBoolean())throw new IllegalArgumentException("Expected boolean reducedMotion");
+            reducedMotion=reduced.asBoolean();
+        }
         var p=new Profile(string(o,"profileId"),number(o,"revision"),number(o,"epoch"),number(o,"nextRunSeq"),
                 readRun(req(o,"activeRun")),readReceipt(req(o,"lastSettlement")),readWallet(o),progress,
-                bool(req(o,"settings"),"largeText"),meta);
+                bool(settings,"largeText"),reducedMotion,meta);
         if(number(o,"lastSettledRunSeq")!=p.lastSettledRunSeq()||!digest(json(payload(p))).equals(string(o,"checksum")))
             throw new IllegalArgumentException("Save checksum or receipt mismatch");
         return new Decoded(p,false);
@@ -88,7 +100,7 @@ public final class ProfileCodec {
     private static Profile migrateV0(JsonValue o){
         var progress=Profile.Progress.initial();
         if(bool(o,"clearedQuietPath"))progress=progress.clear("quiet_path",Set.of(DefenderType.WATER_SLIME,DefenderType.ELECTRIC_FLOWER));
-        return new Profile(string(o,"profileId"),number(o,"revision"),0,1,null,null,readWallet(o),progress,bool(o,"largeText"),Profile.Meta.initial());
+        return new Profile(string(o,"profileId"),number(o,"revision"),0,1,null,null,readWallet(o),progress,bool(o,"largeText"),false,Profile.Meta.initial());
     }
     private static Profile.Run readRun(JsonValue o){
         if(o.isNull())return null;

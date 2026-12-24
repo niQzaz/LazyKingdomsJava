@@ -6,7 +6,13 @@ import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 
 /** Immutable, versioned save state. Only ProfileService creates game revisions. */
 public record Profile(String profileId,long revision,long epoch,long nextRunSeq,Run activeRun,
-                      Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,Meta meta) {
+                      Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,
+                      boolean reducedMotion,Meta meta) {
+    /** Compatibility constructor for saves created before the persisted reduced-motion setting. */
+    public Profile(String profileId,long revision,long epoch,long nextRunSeq,Run activeRun,
+                   Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,Meta meta) {
+        this(profileId,revision,epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,false,meta);
+    }
     public static final int SCHEMA_VERSION=1;
     public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE }
     public enum Status { VICTORY, DEFEAT, ABANDONED }
@@ -107,22 +113,25 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
             throw new IllegalArgumentException("Inconsistent run/revision state");
     }
     public static Profile fresh(boolean largeText){
-        return new Profile(UUID.randomUUID().toString(),0,0,1,null,null,new Wallet(150,0,0),Progress.initial(),largeText,Meta.initial());
+        return new Profile(UUID.randomUUID().toString(),0,0,1,null,null,new Wallet(150,0,0),Progress.initial(),largeText,false,Meta.initial());
     }
     public long lastSettledRunSeq(){return lastSettlement==null?0:lastSettlement.run.runSeq;}
     Profile start(Run run){
         var updated=run.consumableUsed()?meta.inventory(meta.elixirCount()-1,meta.incubatorCounter()):meta;
-        return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,updated);
+        return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,reducedMotion,updated);
     }
-    Profile develop(Wallet funds,Progress progress,Meta meta){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,funds,progress,largeText,meta);}
+    Profile develop(Wallet funds,Progress progress,Meta meta){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,funds,progress,largeText,reducedMotion,meta);}
     Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress){
         return settle(receipt,newWallet,newProgress,meta);
     }
     Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress,Meta newMeta){
-        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,newMeta);
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,reducedMotion,newMeta);
     }
-    Profile settings(boolean value){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,value,meta);}
-    Profile migrated(){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,meta);}
+    Profile settings(boolean value){return settings(value,reducedMotion);}
+    Profile settings(boolean largeText,boolean reducedMotion){
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta);
+    }
+    Profile migrated(){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta);}
     private static boolean validId(String s){return s!=null&&s.matches("[a-z][a-z0-9_]{0,63}");}
     private static Set<String> ids(Set<String> values,int cap){
         var result=Set.copyOf(values);

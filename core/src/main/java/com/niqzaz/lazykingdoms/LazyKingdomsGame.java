@@ -11,6 +11,7 @@ import com.niqzaz.lazykingdoms.screens.PreparationScreen;
 import com.niqzaz.lazykingdoms.content.*;
 import com.niqzaz.lazykingdoms.profile.*;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
+import com.niqzaz.lazykingdoms.ui.Motion;
 import java.nio.file.Path;
 
 /** Owns assets and the single profile command service; transitions are deferred to the render thread. */
@@ -38,6 +39,7 @@ public final class LazyKingdomsGame extends Game {
         legacyLargeText=Gdx.app.getPreferences("lazykingdoms-ui").getBoolean("largeText",false);
         Path path=testDirectory==null?Gdx.files.local("lazykingdoms-profile").file().toPath():testDirectory;
         profiles=new ProfileService(new SaveRepository(path));loaded=profiles.open(legacyLargeText,false);
+        Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
         setScreen(homeScreen());
     }
     private FoundationScreen homeScreen(){
@@ -51,6 +53,7 @@ public final class LazyKingdomsGame extends Game {
             try{
                 if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
                     loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);next=homeScreen();
+                    Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
                 }else if(target==Target.HOME||target==Target.MODES_HOME){
                     loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);next=menu;
                 }else{

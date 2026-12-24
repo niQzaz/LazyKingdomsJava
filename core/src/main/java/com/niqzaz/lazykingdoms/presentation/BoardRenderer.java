@@ -1,6 +1,8 @@
 package com.niqzaz.lazykingdoms.presentation;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -9,24 +11,30 @@ import com.niqzaz.lazykingdoms.battle.BattleSimulation;
 import com.niqzaz.lazykingdoms.battle.Synergies;
 import com.niqzaz.lazykingdoms.battle.PlacementSelection;
 import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.ui.DesignTokens;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
 import com.niqzaz.lazykingdoms.world.Cell;
 import com.niqzaz.lazykingdoms.world.Grid;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Outcome.OK;
 
-/** Original stylised garden primitives; independent of simulation timing. */
+/**
+ * Stylised Storybook garden primitives drawn with ShapeRenderer; independent of simulation
+ * timing. All colours come from {@link DesignTokens}. Direct drag feedback: the dragged piece is
+ * lifted with a soft shadow, the drop candidate gets a valid/invalid tint and the ghost preview
+ * is drawn semi-transparent at the candidate cell while the original stays authoritative until
+ * the gesture commits.
+ */
 public final class BoardRenderer implements Disposable {
     private final ShapeRenderer shapes=new ShapeRenderer();
-    private static final Color GRASS=Color.valueOf("A8C77B"), GRASS_ALT=Color.valueOf("B3CD86"),
-            EDGE=Color.valueOf("739453"), PATH=Color.valueOf("D9BB85"), PATH_EDGE=Color.valueOf("A98B5B"),
-            AVAILABLE=Color.valueOf("D5E5AE"), SELECT=Color.valueOf("548BBD"), INVALID=Color.valueOf("C9584B"),
-            FIRE=Color.valueOf("D96A3A"), FIRE_LIGHT=Color.valueOf("F7B55D"),
-            FLOWER=Color.valueOf("F8E7AB"), STEM=Color.valueOf("597A4B"), CORE=Color.valueOf("D47773"),
-            INK=Color.valueOf("263B2D"), CREAM=Color.valueOf("F5E8CA"), NATURE=Color.valueOf("72B77A"), ELECTRIC=Color.valueOf("EACA54"), DARK=Color.valueOf("987AC6"), GOLD=Color.valueOf("E7B74B");
+    private static final Color GRASS=DesignTokens.GRASS, GRASS_ALT=DesignTokens.GRASS_ALT,
+            EDGE=DesignTokens.GRASS_EDGE, PATH=DesignTokens.PATH, PATH_EDGE=DesignTokens.PATH_EDGE,
+            AVAILABLE=DesignTokens.AVAILABLE, SELECT=DesignTokens.SELECTED, INVALID=DesignTokens.INVALID,
+            FIRE=DesignTokens.FIRE, FIRE_LIGHT=DesignTokens.FIRE_LIGHT,
+            FLOWER=DesignTokens.FLOWER, STEM=DesignTokens.STEM, CORE=DesignTokens.CORE,
+            INK=DesignTokens.INK, CREAM=DesignTokens.PARCHMENT, NATURE=DesignTokens.NATURE,
+            ELECTRIC=DesignTokens.ELECTRIC, DARK=DesignTokens.DARK, GOLD=DesignTokens.GOLD;
     public static final Color FLASH_INVALID=INVALID, FLASH_VALID=NATURE;
     private Synergies cachedCatalog;
     private PreparationBoard cachedBoard;
@@ -48,8 +56,9 @@ public final class BoardRenderer implements Disposable {
         Grid grid=board.grid();
         var units=board.snapshot().units();
         var resolved=resolved(synergies,board);
-        boolean selecting=selection.mode()==PlacementSelection.Mode.SELECTED||selection.mode()==PlacementSelection.Mode.MOVING;
-        boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
+        boolean selecting=selection.mode()==PlacementSelection.Mode.SELECTED||selection.movingSelection();
+        boolean moving=selection.movingSelection();
+        boolean dragging=selection.mode()==PlacementSelection.Mode.DRAGGING;
         long movingId=moving?selection.unitId():-1;
         var previewQuote=selecting&&candidate!=null&&!moving?board.quote(selection.type(),candidate):null;
         boolean mergePreview=previewQuote!=null&&previewQuote.merge();
@@ -66,6 +75,8 @@ public final class BoardRenderer implements Disposable {
         }
         viewport.apply();
         shapes.setProjectionMatrix(viewport.getCamera().combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(EDGE); shapes.rect(0,0,grid.width(),grid.height());
         for (int row=0;row<grid.height();row++) for (int col=0;col<grid.width();col++) {
@@ -73,12 +84,19 @@ public final class BoardRenderer implements Disposable {
             float y=grid.height()-1-row;
             boolean allowed=selection.mode()==PlacementSelection.Mode.SELECTED
                     ? board.canPlace(selection.type(),cell)==OK
-                    : selection.mode()==PlacementSelection.Mode.MOVING && board.canMove(selection.unitId(),cell)==OK;
+                    : selection.movingSelection() && board.canMove(selection.unitId(),cell)==OK;
             shapes.setColor(allowed?AVAILABLE:((row+col)%2==0?GRASS:GRASS_ALT));
             shapes.rect(col+0.025f,y+0.025f,0.95f,0.95f);
             if (grid.blocked().contains(cell)) {
                 shapes.setColor(INK); shapes.rect(col+.21f,y+.21f,.58f,.58f);
             }
+        }
+        // Valid/invalid drop candidate: translucent tint under the road and units (never colour alone:
+        // the outline below turns red/green as well and the caption states the reason).
+        if(selecting&&candidate!=null&&grid.contains(candidate)){
+            float cy=grid.height()-1-candidate.row();
+            shapes.setColor(validPreview?DesignTokens.VALID_TINT:DesignTokens.INVALID_TINT);
+            shapes.rect(candidate.col()+0.05f,cy+0.05f,0.90f,0.90f);
         }
         road(grid,PATH_EDGE,.82f);
         road(grid,PATH,.69f);
@@ -118,7 +136,8 @@ public final class BoardRenderer implements Disposable {
         }else for(var auras:resolved.values())for(var link:auras.links())drawLink(grid,link,false,false);
         for (var unit:units) {
             float x=BoardCoordinates.centerX(unit.cell()),y=BoardCoordinates.centerY(unit.cell(),grid);
-            boolean focused=selection.unitId()==unit.id()&&(selection.mode()==PlacementSelection.Mode.INSPECT||selection.mode()==PlacementSelection.Mode.MOVING);
+            boolean focused=selection.unitId()==unit.id()&&(selection.mode()==PlacementSelection.Mode.INSPECT||selection.movingSelection());
+            boolean lifted=unit.id()==movingId;
             var auras=resolved.get(unit.id());
             if(auras!=null&&!auras.links().isEmpty()){
                 for(int i=auras.links().size()-1;i>=0;i--){
@@ -126,14 +145,27 @@ public final class BoardRenderer implements Disposable {
                     shapes.circle(x,y,i==0?.445f:.475f,30);
                 }
             }
-            shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.37f,30);
-            int shownLevel=mergePreview&&unit.cell().equals(candidate)?previewQuote.toLevel():unit.battleLevel();
-            drawUnit(x,y,unit.type(),shownLevel);
+            if(lifted){
+                // Soft cast shadow + modest lift: the piece reads as picked up, not teleported.
+                shapes.setColor(DesignTokens.SHADOW);shapes.circle(x,y-.12f,.34f,26);
+                shapes.setColor(dragging?DesignTokens.CARD_SELECTED:SELECT);shapes.circle(x,y+.06f,.385f,30);
+                drawUnit(x,y+.07f,unit.type(),unit.battleLevel(),1f,1.06f);
+            }else{
+                shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.37f,30);
+                int shownLevel=mergePreview&&unit.cell().equals(candidate)?previewQuote.toLevel():unit.battleLevel();
+                drawUnit(x,y,unit.type(),shownLevel);
+            }
         }
-        if(validPreview&&!mergePreview) {
+        // The translucent ghost sits on the drop candidate. For a direct drag still hovering the origin
+        // cell the lifted piece above already represents that spot, so no doubled sprite is drawn.
+        var movingNow=moving?board.byId(movingId):null;
+        boolean ghostOnOrigin=movingNow!=null&&candidate!=null&&movingNow.cell().equals(candidate);
+        if(validPreview&&!mergePreview&&!ghostOnOrigin) {
             float x=BoardCoordinates.centerX(candidate),y=BoardCoordinates.centerY(candidate,grid);
+            if(moving){shapes.setColor(DesignTokens.SHADOW);shapes.circle(x,y-.12f,.33f,24);}
             shapes.setColor(previews.isEmpty()?INK:effectColor(previews.get(0).rule().effect()));shapes.circle(x,y,.40f,30);
-            drawUnit(x,y,selection.type(),moving&&board.byId(selection.unitId())!=null?board.byId(selection.unitId()).battleLevel():1);
+            float alpha=moving?.78f:1f;
+            drawUnit(x,y,selection.type(),moving&&board.byId(selection.unitId())!=null?board.byId(selection.unitId()).battleLevel():1,alpha,1f);
         }
         for(var e:battle.enemies()) {
             Grid.RoutePoint point=grid.positionAt(e.distance());
@@ -141,7 +173,7 @@ public final class BoardRenderer implements Disposable {
             float radius=e.type()==com.niqzaz.lazykingdoms.content.EnemyType.HEAVY?.27f:.19f;
             shapes.setColor(INK);shapes.circle(x,y,radius+.035f,20);
             shapes.setColor(switch(e.type()) {
-                case ORDINARY -> CREAM;case FAST -> Color.GOLD;case HEAVY -> Color.SLATE;case SPECIALIST -> Color.VIOLET;
+                case ORDINARY -> CREAM;case FAST -> GOLD;case HEAVY -> DesignTokens.MUTED_VIOLET;case SPECIALIST -> DARK;
             });
             shapes.circle(x,y,radius,20);
             shapes.setColor(INK);shapes.circle(x-.065f,y+.035f,.028f,10);shapes.circle(x+.065f,y+.035f,.028f,10);
@@ -175,8 +207,8 @@ public final class BoardRenderer implements Disposable {
             shapes.begin(ShapeRenderer.ShapeType.Line);
             shapes.setColor(validPreview||!selecting?SELECT:INVALID);
             float x=BoardCoordinates.centerX(candidate), y=BoardCoordinates.centerY(candidate,grid);
-            shapes.rect(x-.47f,y-.47f,.94f,.94f);
-            if (selection.mode()==PlacementSelection.Mode.SELECTED || selection.mode()==PlacementSelection.Mode.MOVING) {
+            for(int i=0;i<2;i++)shapes.rect(x-.47f+i*.015f,y-.47f+i*.015f,.94f-i*.03f,.94f-i*.03f);
+            if (selection.mode()==PlacementSelection.Mode.SELECTED || selection.movingSelection()) {
                 double radius=selection.type().flower()?1.5:selection.type().radius();
                 if(!selection.type().flower()&&validPreview){
                     var auras=projected==null?null:projected.get(ghostId(units,selection.type(),candidate,movingId));
@@ -193,6 +225,7 @@ public final class BoardRenderer implements Disposable {
             for(int i=0;i<3;i++)shapes.rect(x-.45f-i*.02f,y-.45f-i*.02f,.90f+i*.04f,.90f+i*.04f);
             shapes.end();
         }
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
     private static String key(Synergies.Link l){return l.slime().id()+":"+l.flower().id()+":"+l.flower().cell()+":"+l.rule().id();}
     private static long ghostId(java.util.List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId){
@@ -226,7 +259,7 @@ public final class BoardRenderer implements Disposable {
     }
     private static Color effectColor(Synergies.Effect e){
         return switch(e){
-            case IGNITE->FIRE_LIGHT;case CHAIN->Color.SKY;case CRITICAL->Color.GOLD;case EXPLOSION->FIRE;
+            case IGNITE->FIRE_LIGHT;case CHAIN->Color.SKY;case CRITICAL->GOLD;case EXPLOSION->FIRE;
             case VAMPIRISM->Color.LIME;case GOLD_VEIN->GOLD;case PURE_RESONANCE->Color.WHITE;
             case STEAM->Color.CYAN;case ASH->Color.GRAY;case PRISM->Color.VIOLET;case WHIRLPOOL->Color.TEAL;
             case WILDFIRE->Color.ORANGE;case GROVE->Color.LIME;case SPORE->Color.OLIVE;case STORM->Color.ROYAL;
@@ -245,29 +278,31 @@ public final class BoardRenderer implements Disposable {
             }
         }
     }
-    private void drawUnit(float x,float y,DefenderType type,int level) {
+    private void drawUnit(float x,float y,DefenderType type,int level){drawUnit(x,y,type,level,1f,1f);}
+    private void drawUnit(float x,float y,DefenderType type,int level,float alpha,float s) {
         if (type.flower()) {
-            shapes.setColor(STEM); shapes.rect(x-.055f,y-.30f,.11f,.45f);
-            shapes.setColor(type==DefenderType.NATURE_FLOWER?FLOWER:element(type));
+            shade(STEM,alpha); shapes.rect(x-.055f*s,y-.30f*s,.11f*s,.45f*s);
+            shade(type==DefenderType.NATURE_FLOWER?FLOWER:element(type),alpha);
             for (int i=0;i<6;i++) {
                 double a=i*Math.PI/3;
-                shapes.circle(x+(float)Math.cos(a)*.18f,y+.03f+(float)Math.sin(a)*.18f,.13f,16);
+                shapes.circle(x+(float)Math.cos(a)*.18f*s,y+(.03f+(float)Math.sin(a)*.18f)*s,.13f*s,16);
             }
-            shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.03f,.13f,20);
+            shade(FIRE_LIGHT,alpha); shapes.circle(x,y+.03f*s,.13f*s,20);
         } else {
-            shapes.setColor(type==DefenderType.FIRE_SLIME?FIRE:element(type)); shapes.circle(x,y-.06f,.31f,28);
-            shapes.triangle(x-.25f,y+.08f,x+.25f,y+.08f,x,y+.35f);
-            shapes.setColor(FIRE_LIGHT); shapes.circle(x,y+.10f,.13f,20);
-            shapes.setColor(INK); shapes.circle(x-.10f,y-.10f,.035f,12); shapes.circle(x+.10f,y-.10f,.035f,12);
+            shade(type==DefenderType.FIRE_SLIME?FIRE:element(type),alpha); shapes.circle(x,y-.06f*s,.31f*s,28);
+            shapes.triangle(x-.25f*s,y+.08f*s,x+.25f*s,y+.08f*s,x,y+.35f*s);
+            shade(FIRE_LIGHT,alpha); shapes.circle(x,y+.10f*s,.13f*s,20);
+            shade(INK,alpha); shapes.circle(x-.10f*s,y-.10f*s,.035f*s,12); shapes.circle(x+.10f*s,y-.10f*s,.035f*s,12);
             // Local battle-level pips: one, two or three gold dots under the slime.
-            int count=Math.max(1,Math.min(level,3));float step=.095f,start=x-(count-1)*step/2f;
+            int count=Math.max(1,Math.min(level,3));float step=.095f*s,start=x-(count-1)*step/2f;
             for(int i=0;i<count;i++){
-                float px=start+i*step,py=y-.395f;
-                shapes.setColor(INK);shapes.circle(px,py,.078f,16);
-                shapes.setColor(GOLD);shapes.circle(px,py,.050f,16);
+                float px=start+i*step,py=y-.395f*s;
+                shade(INK,alpha);shapes.circle(px,py,.078f*s,16);
+                shade(GOLD,alpha);shapes.circle(px,py,.050f*s,16);
             }
         }
     }
+    private void shade(Color color,float alpha){shapes.setColor(color.r,color.g,color.b,color.a*alpha);}
     private void range(float x,float y,DefenderType type,float radius) {
         if (type.flower()) shapes.rect(x-1.5f,y-1.5f,3,3);
         else shapes.circle(x,y,radius,64);

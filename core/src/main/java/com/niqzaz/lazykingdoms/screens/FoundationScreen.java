@@ -186,7 +186,10 @@ public final class FoundationScreen extends ScreenAdapter {
                     dirty=true;
                 })).width(650).height(112).padBottom(16).row();
                 root.add(action(Motion.reduced() ? "Меньше анимаций: вкл." : "Меньше анимаций: выкл.", true, () -> {
-                    Motion.setReduced(!Motion.reduced());dirty=true;
+                    boolean next=!Motion.reduced();
+                    try{profiles.setReducedMotion(next);Motion.setReduced(profiles.snapshot().reducedMotion());error="";}
+                    catch(ProfileService.SaveFailure e){Motion.setReduced(profiles.snapshot().reducedMotion());error=e.getMessage();}
+                    dirty=true;
                 })).width(650).height(112).padBottom(16).row();
                 root.add(action("Назад", false, navigation::back)).width(456).height(132);
             }

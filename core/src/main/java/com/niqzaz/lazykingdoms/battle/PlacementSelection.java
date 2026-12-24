@@ -4,15 +4,18 @@ import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.world.Cell;
 
 /**
- * UI interaction state for two-tap placement.
+ * UI interaction state for two-tap placement, hold forecasts and direct drag & drop.
  *
  * <p>A card tap selects a type. A subsequent valid touchUp places, merges or moves immediately.
  * Holding a cell can set an explicit {@link #preview(Cell)} forecast; {@link #commitPreview()}
  * revalidates it before committing so a stale or repeated pointer-up can never charge twice.
- * Choosing cards, previewing and cancelling never change the board.</p>
+ * A placed defender can also be dragged directly in PREP before the first wave:
+ * {@link #beginDrag(long, Cell)} enters {@link Mode#DRAGGING}, previews are side-effect-free and
+ * {@link #cancelDrag()} restores the previous selection without touching the board.
+ * Choosing cards, previewing, dragging and cancelling never change the board.</p>
  */
 public final class PlacementSelection {
-    public enum Mode { IDLE, SELECTED, INSPECT, MOVING }
+    public enum Mode { IDLE, SELECTED, INSPECT, MOVING, DRAGGING }
     private final PreparationBoard board;
     private Mode mode=Mode.IDLE;
     private DefenderType type;
@@ -21,21 +24,64 @@ public final class PlacementSelection {
     private PreparationBoard.Snapshot forecast;
     private PreparationBoard.Quote quote;
     private long forecastBoard=-1,forecastLayout=-1;
+    // Selection context captured when a direct drag starts so cancelling it is atomic.
+    private Mode dragReturnMode=Mode.IDLE;
+    private DefenderType dragReturnType;
+    private long dragReturnId=-1;
     public PlacementSelection(PreparationBoard board) { this.board=board; }
     public Mode mode() { return mode; }
     public DefenderType type() { return type; }
     public long unitId() { return id; }
     /** Evaluated preview for the held target; null unless a card placement is previewed. */
     public PreparationBoard.Quote quote() { return quote; }
+    /** True for both the explicit "move" command and a direct drag gesture. */
+    public boolean movingSelection() { return mode==Mode.MOVING||mode==Mode.DRAGGING; }
     /** Tapping the already selected card cancels; another card switches immediately. */
     public void select(DefenderType type) {
         if(mode==Mode.SELECTED&&this.type==type){cancel();return;}
-        clearPreview();this.type=type;id=-1;mode=Mode.SELECTED;
+        clearPreview();clearDragReturn();this.type=type;id=-1;mode=Mode.SELECTED;
     }
-    public void cancel() { clearPreview(); mode=Mode.IDLE; type=null; id=-1; }
+    public void cancel() {
+        clearPreview();clearDragReturn();mode=Mode.IDLE;type=null;id=-1;
+    }
+    private void clearDragReturn(){dragReturnMode=Mode.IDLE;dragReturnType=null;dragReturnId=-1;}
     public boolean moveSelected() {
         if (mode!=Mode.INSPECT || board.byId(id)==null || board.snapshot().firstWaveStarted() || board.phase()!=PreparationBoard.Phase.PREP) return false;
-        clearPreview(); mode=Mode.MOVING; return true;
+        clearPreview();mode=Mode.MOVING;return true;
+    }
+    /**
+     * Starts a direct drag of a placed defender. Only a defender at {@code from} can be dragged,
+     * only during PREP and only before the first wave; validation is side-effect-free.
+     * The previous selection is remembered for {@link #cancelDrag()}.
+     */
+    public PreparationBoard.Outcome beginDrag(long unitId, Cell from) {
+        if (mode==Mode.DRAGGING) return PreparationBoard.Outcome.NOT_FOUND;
+        if (board.phase()!=PreparationBoard.Phase.PREP) return PreparationBoard.Outcome.NOT_PREP;
+        if (board.snapshot().firstWaveStarted()) return PreparationBoard.Outcome.MOVE_LOCKED;
+        var unit=board.byId(unitId);
+        if (unit==null || from==null || !unit.cell().equals(from)) return PreparationBoard.Outcome.NOT_FOUND;
+        var guard=board.canMove(unitId,from);
+        if (guard!=PreparationBoard.Outcome.OK) return guard;
+        clearPreview();
+        dragReturnMode=mode==Mode.INSPECT?Mode.INSPECT:Mode.IDLE;
+        dragReturnType=type;dragReturnId=id;
+        mode=Mode.DRAGGING;type=unit.type();id=unit.id();
+        return PreparationBoard.Outcome.OK;
+    }
+    /**
+     * Cancels a direct drag without mutating the board and restores the selection that existed
+     * before {@link #beginDrag(long, Cell)} (an inspection or idle state).
+     */
+    public boolean cancelDrag() {
+        if (mode!=Mode.DRAGGING) return false;
+        clearPreview();
+        Mode restore=dragReturnMode;DefenderType priorType=dragReturnType;long priorId=dragReturnId;
+        clearDragReturn();mode=Mode.IDLE;type=null;id=-1;
+        if (restore==Mode.INSPECT) {
+            var unit=board.byId(priorId);
+            if (unit!=null) { mode=Mode.INSPECT;type=unit.type()!=null?unit.type():priorType;id=unit.id(); }
+        }
+        return true;
     }
     /** Immediate two-tap commit on touchUp. Invalid actions never mutate the board. */
     public PreparationBoard.Outcome tap(Cell cell) {
@@ -56,12 +102,13 @@ public final class PlacementSelection {
             if(result==PreparationBoard.Outcome.OK)cancel();
             return result;
         }
+        if (mode==Mode.DRAGGING) return PreparationBoard.Outcome.NOT_FOUND;
         return inspect(cell);
     }
-    /** Show a forecast for a held cell without spending mana or consuming an ID. */
+    /** Show a forecast for a held or dragged cell without spending mana or consuming an ID. */
     public PreparationBoard.Outcome preview(Cell cell) {
         clearPreview();
-        if (mode!=Mode.SELECTED && mode!=Mode.MOVING) return PreparationBoard.Outcome.NOT_FOUND;
+        if (mode!=Mode.SELECTED && mode!=Mode.MOVING && mode!=Mode.DRAGGING) return PreparationBoard.Outcome.NOT_FOUND;
         if(cell==null)return PreparationBoard.Outcome.OUTSIDE;
         target=cell;
         forecast=board.snapshot();forecastBoard=board.boardRevision();forecastLayout=board.layoutRevision();
@@ -82,9 +129,10 @@ public final class PlacementSelection {
             if(quote==null||!current.equals(quote)){clearPreview();return PreparationBoard.Outcome.NOT_FOUND;}
         }
         Cell held=target;
-        var result=mode==Mode.SELECTED?board.quote(type,held).outcome():mode==Mode.MOVING?board.canMove(id,held):PreparationBoard.Outcome.NOT_FOUND;
+        var result=mode==Mode.SELECTED?board.quote(type,held).outcome()
+                :mode==Mode.MOVING||mode==Mode.DRAGGING?board.canMove(id,held):PreparationBoard.Outcome.NOT_FOUND;
         if(result==PreparationBoard.Outcome.OK)
-            result=mode==Mode.SELECTED?board.place(type,held):board.move(id,held);
+            result=mode==Mode.SELECTED?board.place(type,held):mode==Mode.MOVING||mode==Mode.DRAGGING?board.move(id,held):PreparationBoard.Outcome.NOT_FOUND;
         if(result==PreparationBoard.Outcome.OK)cancel();else clearPreview();
         return result;
     }

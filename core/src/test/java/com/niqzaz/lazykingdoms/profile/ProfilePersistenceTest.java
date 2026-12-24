@@ -29,6 +29,29 @@ public class ProfilePersistenceTest {
         assertEquals(p,reopen().snapshot());service.setLargeText(false);assertFalse(reopen().snapshot().largeText());
         assertEquals(p.profileId(),reopen().snapshot().profileId());
     }
+    @Test public void reducedMotionPersistsIndependentlyOfLargeText(){
+        var p=load();assertFalse(p.reducedMotion());
+        service.setReducedMotion(true);
+        var reduced=reopen().snapshot();assertTrue(reduced.reducedMotion());assertFalse(reduced.largeText());
+        assertEquals(p.revision()+1,reduced.revision());
+        service.setLargeText(true);
+        var both=reopen().snapshot();assertTrue(both.reducedMotion());assertTrue(both.largeText());
+        service.setReducedMotion(false);
+        var onlyLarge=reopen().snapshot();assertFalse(onlyLarge.reducedMotion());assertTrue(onlyLarge.largeText());
+        var revision=service.snapshot().revision();service.setReducedMotion(false);assertEquals(revision,service.snapshot().revision());
+    }
+    @Test public void reducedMotionCodecIsBackwardCompatibleWithV1Saves(){
+        var p=load();var codec=new ProfileCodec();
+        String legacyJson=new String(codec.encode(p),java.nio.charset.StandardCharsets.UTF_8);
+        assertFalse(legacyJson.contains("reducedMotion"));
+        assertFalse(codec.decode(legacyJson.getBytes(java.nio.charset.StandardCharsets.UTF_8)).profile().reducedMotion());
+        var enabled=p.settings(p.largeText(),true);
+        String enabledJson=new String(codec.encode(enabled),java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(enabledJson.contains("\"reducedMotion\":true"));
+        assertEquals(enabled,codec.decode(enabledJson.getBytes(java.nio.charset.StandardCharsets.UTF_8)).profile());
+        var tampered=enabledJson.replace("\"reducedMotion\":true","\"reducedMotion\":false");
+        assertThrows(IllegalArgumentException.class,()->codec.decode(tampered.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+    }
     @Test public void codecRoundtripLongSeedAndImmutableSets(){
         var p=load();var codec=new ProfileCodec();
         var run=new Profile.Run(1,Profile.Mode.CAMPAIGN,"quiet_path",Long.MIN_VALUE,0,false);
@@ -106,7 +129,7 @@ public class ProfilePersistenceTest {
     @Test public void v0FixtureMigratesAndPreservesWalletAndProgress()throws Exception{
         try(var in=getClass().getResourceAsStream("/saves/profile-v0.json")){assertNotNull(in);Files.write(primary(),in.readAllBytes());}
         var r=repo.open(false);assertTrue(r.notice().contains("обновлён"));assertEquals(8,r.profile().revision());
-        assertEquals(new Wallet(321,12,2),r.profile().wallet());assertTrue(r.profile().largeText());assertTrue(r.profile().progress().clearedLevelIds().contains("quiet_path"));
+        assertEquals(new Wallet(321,12,2),r.profile().wallet());assertTrue(r.profile().largeText());assertFalse(r.profile().reducedMotion());assertTrue(r.profile().progress().clearedLevelIds().contains("quiet_path"));
         assertTrue(r.profile().progress().unlocked().contains(WATER_SLIME));assertFalse(new ProfileCodec().decode(Files.readAllBytes(primary())).migrated());
         assertTrue(new ProfileCodec().decode(Files.readAllBytes(backup())).migrated());
         assertEquals(r.profile(),repo.open(false).profile());

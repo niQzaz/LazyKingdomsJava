@@ -8,12 +8,14 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.niqzaz.lazykingdoms.battle.PlacementGesture;
 import com.niqzaz.lazykingdoms.battle.PlacementSelection;
 import com.niqzaz.lazykingdoms.battle.BattleSimulation;
 import com.niqzaz.lazykingdoms.battle.Synergies;
@@ -34,6 +36,8 @@ import com.niqzaz.lazykingdoms.content.LevelLayout;
 import com.niqzaz.lazykingdoms.content.CampaignLevel;
 import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
+import com.niqzaz.lazykingdoms.ui.BattleLayout;
+import com.niqzaz.lazykingdoms.ui.DesignTokens;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
 import com.niqzaz.lazykingdoms.ui.Motion;
 import com.niqzaz.lazykingdoms.ui.SafeBounds;
@@ -71,10 +75,10 @@ public final class PreparationScreen extends ScreenAdapter {
     private final InputMultiplexer input;
     private final Vector2 cursor=new Vector2();
     private SafeBounds safe;
-    private Cell candidate,downCell,flashCell;
-    private int pointer=-1,downX,downY,lastX,lastY;
-    private long downTimeMs,flashUntilMs;
-    private boolean cancelled,holding,dirty=true,leaveConfirm,leaving,flashValid,slow;
+    private Cell flashCell;
+    private long flashUntilMs;
+    private boolean dirty=true,leaveConfirm,leaving,flashValid,slow;
+    private PlacementGesture gesture;
     private final Set<Integer> pressed=new HashSet<>();
     private boolean multiGesture;
     private String feedback="Выбери защитника, затем свободную клетку.";
@@ -125,6 +129,7 @@ public final class PreparationScreen extends ScreenAdapter {
         auraCache=new Synergies.RevisionCache(synergies);
         previewKey="";previewCache="";
         selection=new PlacementSelection(board);
+        gesture=new PlacementGesture(board,selection);
         battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels());
         receipt=null;saveError="";
         flowerTab=false;
@@ -154,14 +159,14 @@ public final class PreparationScreen extends ScreenAdapter {
         if (next.equals(safe)) return;
         safe=next; cancelGesture(); selection.cancel(); clearFlash();
         // Fixed logical height; adapt to narrow or wide landscape without stretching cells.
-        w=Math.max(960,Math.min(1760,720f*safe.width()/safe.height()));
-        wide=w>=1279 && safe.width()/Math.max(1f,Gdx.graphics.getDensity())>=640;
-        ui.setWorldSize(w,720); ui.update(safe.width(),safe.height(),true);
+        var layout=BattleLayout.of(safe.width(),safe.height(),Gdx.graphics.getDensity());
+        w=layout.width();wide=layout.wide();
+        ui.setWorldSize(w,BattleLayout.HEIGHT); ui.update(safe.width(),safe.height(),true);
         ui.setScreenPosition(ui.getScreenX()+safe.x(),ui.getScreenY()+safe.y()); ui.apply(true);
-        float sx=ui.getScreenWidth()/w,sy=ui.getScreenHeight()/720f;
-        float margin=wide?230:24, floor=wide?164:204;
+        float sx=ui.getScreenWidth()/w,sy=ui.getScreenHeight()/BattleLayout.HEIGHT;
+        float margin=layout.sideMargin(), floor=layout.boardFloor();
         int left=ui.getScreenX()+Math.round(margin*sx),bottom=ui.getScreenY()+Math.round(floor*sy);
-        int areaW=Math.max(1,Math.round((w-2*margin)*sx)),areaH=Math.max(1,Math.round((606-floor)*sy));
+        int areaW=Math.max(1,Math.round((w-2*margin)*sx)),areaH=Math.max(1,Math.round((layout.boardTop()-floor)*sy));
         world.update(areaW,areaH,true);
         world.setScreenPosition(world.getScreenX()+left,world.getScreenY()+bottom); world.apply(true);
         dirty=true;
@@ -174,7 +179,7 @@ public final class PreparationScreen extends ScreenAdapter {
         world.unproject(cursor.set(x,y));
         return BoardCoordinates.cellAt(cursor.x,cursor.y,board.grid());
     }
-    private void cancelPointer() { pointer=-1; downCell=null; candidate=null; cancelled=false; holding=false; }
+    private void cancelPointer() { if(gesture!=null)gesture.cancel(); }
     private void cancelGesture() {
         pressed.clear();multiGesture=false;cancelPointer();selection.clearPreview();stage.cancelTouchFocus();
     }
@@ -186,85 +191,78 @@ public final class PreparationScreen extends ScreenAdapter {
     private final class BoardInput extends InputAdapter {
         @Override public boolean touchDown(int x,int y,int p,int button) {
             if (leaveConfirm||leaving||(battle.phase()!=Phase.PREP&&battle.phase()!=Phase.RUNNING)) return false;
-            if (pointer!=-1) { cancelPointer(); selection.clearPreview(); return true; }
+            if (gesture.active()) { cancelPointer(); selection.clearPreview(); return true; }
             Cell cell=screenCell(x,y);
             if (cell==null) return false;
-            pointer=p;downCell=cell;candidate=cell;downX=x;downY=y;lastX=x;lastY=y;
-            downTimeMs=System.currentTimeMillis();cancelled=false;holding=false;
-            // A purchase is never started on touchDown; only touchUp may commit.
-            return true;
+            // A purchase or move is never started on touchDown; only a release may commit.
+            return gesture.down(p,cell,x,y,System.currentTimeMillis(),(int)Math.ceil(swipeLimit()));
         }
         @Override public boolean touchDragged(int x,int y,int p) {
-            if (p!=pointer) return false;
-            lastX=x;lastY=y;
-            if(holding){
-                Cell cell=screenCell(x,y);
-                if(cell==null){cancelled=true;candidate=null;selection.clearPreview();}
-                else{
-                    candidate=cell;
-                    if(selection.mode()==PlacementSelection.Mode.SELECTED||selection.mode()==PlacementSelection.Mode.MOVING)
-                        selection.preview(cell);
-                }
-            }else if(Math.hypot(x-downX,y-downY)>swipeLimit()){
-                cancelled=true;candidate=null;
-            }
+            if (p!=gesture.pointer()) return false;
+            handleGestureEvent(gesture.drag(p,x,y,screenCell(x,y)));
             return true;
         }
         @Override public boolean touchUp(int x,int y,int p,int button) {
-            if (p!=pointer) return false;
-            Cell cell=screenCell(x,y);
-            boolean wasHolding=holding,wasCancelled=cancelled;
-            int sx=downX,sy=downY;Cell start=downCell;
-            cancelPointer();
-            if(leaveConfirm||leaving){selection.clearPreview();return true;}
-            if(wasCancelled){selection.clearPreview();return true;}
-            if(wasHolding){
-                if(cell==null){selection.clearPreview();return true;}
-                if(!cell.equals(selection.target()))selection.preview(cell);
-                commitHeld();
-                return true;
-            }
-            boolean same=java.util.Objects.equals(start,cell)&&Math.hypot(x-sx,y-sy)<=swipeLimit();
-            if(!same||cell==null){selection.clearPreview();return true;}
-            handleCell(cell);
+            if (p!=gesture.pointer()) return false;
+            if(leaveConfirm||leaving){cancelPointer();selection.clearPreview();return true;}
+            handleRelease(gesture.up(p,screenCell(x,y),x,y,System.currentTimeMillis()));
             return true;
         }
         @Override public boolean touchCancelled(int x,int y,int p,int button) {
-            if (p!=pointer) return false;
-            cancelPointer();selection.clearPreview();return true;
+            if (p!=gesture.pointer()) return false;
+            handleGestureEvent(gesture.touchCancelled(p));
+            selection.clearPreview();return true;
         }
         @Override public boolean mouseMoved(int x,int y) {
-            if (pointer==-1 && !leaveConfirm && battle.phase()==Phase.PREP) candidate=screenCell(x,y);
+            if (!gesture.active() && !leaveConfirm && battle.phase()==Phase.PREP) gesture.hover(screenCell(x,y));
             return false;
+        }
+    }
+    /** Reacts to a non-committing gesture transition without touching the authoritative board. */
+    private void handleGestureEvent(PlacementGesture.Event event){
+        switch(event){
+            case DRAG_STARTED -> {clearFlash();dirty=true;feedback="Пересадка: веди защитника к новой клетке и отпусти.";}
+            case DRAG_CANCELLED -> {clearFlash();dirty=true;feedback="Пересадка отменена.";}
+            default -> {}
         }
     }
     /** Shows the hold forecast once the configured threshold has elapsed without cancelling. */
     private void updateHold(){
-        if(pointer==-1||cancelled||holding)return;
-        if(battle.phase()!=Phase.PREP)return;
-        if(selection.mode()!=PlacementSelection.Mode.SELECTED&&selection.mode()!=PlacementSelection.Mode.MOVING)return;
-        if(System.currentTimeMillis()-downTimeMs<Motion.holdPreviewMillis())return;
-        Cell cell=screenCell(lastX,lastY);
-        if(cell==null){cancelled=true;return;}
-        holding=true;candidate=cell;selection.preview(cell);
+        var event=gesture.updateHold(System.currentTimeMillis(),screenCell(gesture.lastX(),gesture.lastY()));
+        handleGestureEvent(event);
     }
-    private void commitHeld(){
-        var cell=selection.target();
-        boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
-        var preQuote=selection.quote();
-        var result=selection.commitPreview();
-        if(result==PreparationBoard.Outcome.OK){
-            showFlash(cell,true);
-            afterPlacement(cell,moving,preQuote);
-        }else{
-            if(cell!=null)showFlash(cell,false);
-            feedback=result==PreparationBoard.Outcome.NOT_FOUND?"Прогноз устарел. Повтори действие.":message(result);
-            dirty=true;
+    /** Maps the single releasing commit/cancel gesture result to UI feedback. */
+    private void handleRelease(PlacementGesture.Release release){
+        switch(release.event()){
+            case TAP -> handleCell(release.cell());
+            case HOLD_COMMIT -> {
+                var cell=release.cell();
+                var result=release.outcome();
+                if(result==PreparationBoard.Outcome.OK){
+                    showFlash(cell,true);
+                    afterPlacement(cell,release.moving(),release.quote());
+                }else{
+                    if(cell!=null)showFlash(cell,false);
+                    feedback=result==PreparationBoard.Outcome.NOT_FOUND?"Прогноз устарел. Повтори действие.":message(result);
+                    dirty=true;
+                }
+            }
+            case DRAG_COMMIT -> {
+                showFlash(release.cell(),true);
+                afterPlacement(release.cell(),true,null);
+            }
+            case DRAG_REJECTED -> {
+                if(release.cell()!=null)showFlash(release.cell(),false);
+                feedback=release.outcome()==PreparationBoard.Outcome.NOT_FOUND?"Прогноз устарел. Повтори действие.":message(release.outcome());
+                dirty=true;
+            }
+            case DRAG_CANCELLED -> {feedback="Пересадка отменена.";dirty=true;}
+            default -> {}
         }
     }
     private void handleCell(Cell cell) {
         var previous=selection.mode();
-        boolean moving=previous==PlacementSelection.Mode.MOVING;
+        boolean moving=previous==PlacementSelection.Mode.MOVING||previous==PlacementSelection.Mode.DRAGGING;
         var preQuote=previous==PlacementSelection.Mode.SELECTED?board.quote(selection.type(),cell):null;
         var result=selection.tap(cell);
         if(result!=PreparationBoard.Outcome.OK){
@@ -272,7 +270,7 @@ public final class PreparationScreen extends ScreenAdapter {
             feedback=message(result);
             if(result==PreparationBoard.Outcome.NOT_ENOUGH_MANA&&previous==PlacementSelection.Mode.SELECTED&&selection.type()!=null)
                 feedback+=" Нужно "+selection.type().cost()+".";
-        } else if(previous==PlacementSelection.Mode.SELECTED||previous==PlacementSelection.Mode.MOVING){
+        } else if(previous==PlacementSelection.Mode.SELECTED||previous==PlacementSelection.Mode.MOVING||previous==PlacementSelection.Mode.DRAGGING){
             showFlash(cell,true);
             afterPlacement(cell,moving,preQuote);
         } else if(selection.mode()==PlacementSelection.Mode.INSPECT){
@@ -326,7 +324,7 @@ public final class PreparationScreen extends ScreenAdapter {
             var unit=board.byId(selection.unitId());
             return unit==null?feedback:unit.type().title()+(unit.type().flower()?"":" Ур. "+unit.battleLevel())+"  "+effectText(unit.id());
         }
-        boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
+        boolean moving=selection.movingSelection();
         if(!moving&&selection.mode()!=PlacementSelection.Mode.SELECTED)return feedback;
         var units=board.snapshot().units();
         var beforeAuras=auraCache.resolve(board);
@@ -430,6 +428,9 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void back() {
         if (leaving) return;
+        if(selection.mode()==PlacementSelection.Mode.DRAGGING){
+            cancelGesture();selection.cancel();clearFlash();feedback="Пересадка отменена.";dirty=true;return;
+        }
         cancelPointer();
         if (leaveConfirm) {leaveConfirm=false;feedback="Продолжай игру.";dirty=true;return;}
         if(battle.phase()==Phase.RUNNING){battle.pause();dirty=true;return;}
@@ -475,7 +476,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private Label label(String name,String text,float scale,float x,float y,float width,float height) {
         Label label=style.label(text,scale,false);
         label.setName(name);label.setAlignment(Align.center);
-        if (name.equals("inspect") || name.equals("feedback")) label.setWrap(true);
+        if (name.equals("inspect") || name.equals("feedback") || name.equals("asset-status")) label.setWrap(true);
         label.setBounds(x,y,width,height);
         stage.addActor(label);return label;
     }
@@ -489,6 +490,9 @@ public final class PreparationScreen extends ScreenAdapter {
         });
         stage.addActor(button);
     }
+    private Image panel(String name,float x,float y,float width,float height){
+        Image image=style.panel();image.setName(name);image.setBounds(x,y,width,height);return image;
+    }
     private void cards(DefenderType[] types,float x,float y,float width,boolean panels){
         if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
         int columns=panels?2:6;
@@ -500,14 +504,22 @@ public final class PreparationScreen extends ScreenAdapter {
                 case WATER_FLOWER->"Вода";case FIRE_FLOWER->"Огонь";case DARK_FLOWER->"Тьма";default->type.title();
             }:type.title();
             boolean unlocked=board.unlocked(type);
-            String price=unlocked?(board.mana()<type.cost()?"- ":"")+type.cost():"Закрыт";
+            boolean selected=selection.mode()==PlacementSelection.Mode.SELECTED&&selection.type()==type;
+            boolean affordable=unlocked&&board.mana()>=type.cost();
+            String price=!unlocked?"Закрыт":selected?"Выбрано · "+type.cost():affordable?Integer.toString(type.cost()):"- "+type.cost();
             float cx=x+(i%columns)*(cardW+6),cy=panels?y+(2-i/columns)*(cardH+6):y;
-            button(type.id(),title+"\n"+price,selection.type()==type,cx,cy,cardW,cardH,()->select(type));
-            var card=(TextButton)stage.getRoot().findActor(type.id());
-            var caption=card.getLabel();caption.setFontScale(panels?.36f:.42f);
+            TextButton card=style.card(title+"\n"+price,selected,affordable,panels?DesignTokens.FONT_CARD_COMPACT:DesignTokens.FONT_CARD);
+            card.setName(type.id());card.setBounds(cx,cy,cardW,cardH);
+            card.addListener(new ClickListener() {
+                @Override public void clicked(InputEvent event,float x,float y) {
+                    if (!dirty&&!leaving) {cancelPointer();select(type);}
+                }
+            });
+            stage.addActor(card);
+            var caption=card.getLabel();
             var icon=style.defenderIcon(type);icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
             card.clearChildren();card.pad(4);card.add(icon).size(panels?34:42).row();card.add(caption).expandX().fillX();
-            if(!unlocked){card.setColor(.75f,.75f,.75f,1);icon.setColor(.65f,.65f,.65f,1);}
+            if(!affordable)icon.setColor(1f,1f,1f,unlocked?.70f:.45f);
         }
     }
     private void startWave() {
@@ -545,6 +557,12 @@ public final class PreparationScreen extends ScreenAdapter {
     private void rebuild() {
         stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
         Phase phase=battle.phase(); var snap=battle.snapshot();
+        boolean bottomBar=leaveConfirm||phase==Phase.VICTORY||phase==Phase.DEFEAT||phase==Phase.PAUSED||phase==Phase.RUNNING
+                ||(phase==Phase.PREP&&(selection.mode()==PlacementSelection.Mode.INSPECT||selection.mode()==PlacementSelection.Mode.MOVING
+                ||selection.mode()==PlacementSelection.Mode.DRAGGING||selection.mode()==PlacementSelection.Mode.SELECTED));
+        stage.addActor(panel("hud-panel",8,608,w-16,104));
+        if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,156));
+        else if(phase==Phase.PREP&&wide)stage.addActor(panel("feedback-panel",w/2-360,104,720,60));
         button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,lab?120:150,96,this::back);
         if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback="Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
@@ -624,10 +642,14 @@ public final class PreparationScreen extends ScreenAdapter {
                     });
                     button("cancel","Отмена",false,left+682,8,170,100,this::cancelSelection);
                 }
-                case MOVING, SELECTED -> {
-                    boolean moving=selection.mode()==PlacementSelection.Mode.MOVING;
+                case MOVING, DRAGGING, SELECTED -> {
+                    boolean dragging=selection.mode()==PlacementSelection.Mode.DRAGGING;
+                    boolean moving=selection.movingSelection();
                     String caption;
-                    if(moving){
+                    if(dragging){
+                        var dragUnit=board.byId(selection.unitId());
+                        caption="Перетаскивание"+(dragUnit!=null?" · "+selection.type().title()+" Ур. "+dragUnit.battleLevel():"")+"  |  Веди к клетке или отпусти для отмены";
+                    }else if(moving){
                         var movingUnit=board.byId(selection.unitId());
                         caption="Пересадка"+(movingUnit!=null?" · "+selection.type().title()+" Ур. "+movingUnit.battleLevel():"")+"  |  Тапни клетку или удерживай";
                     }else{
@@ -637,6 +659,7 @@ public final class PreparationScreen extends ScreenAdapter {
                     button("cancel","Отмена",false,w-220,8,204,100,this::cancelSelection);
                 }
                 default -> {
+                    if(lab&&wide)label("asset-status",style.assetStatus(),DesignTokens.FONT_SMALL,12,52,208,88);
                     if(!wide){
                         button("slimes-tab","Слаймы",!flowerTab,12,84,172,54,()->{flowerTab=false;dirty=true;});
                         button("flowers-tab","Цветы",flowerTab,12,18,172,54,()->{flowerTab=true;dirty=true;});
@@ -664,7 +687,7 @@ public final class PreparationScreen extends ScreenAdapter {
         if(dirty) rebuild();
         updateLabels();
         ScreenUtils.clear(MenuStyle.BACKGROUND);
-        Cell preview=selection.target()!=null?selection.target():candidate;
+        Cell preview=selection.target()!=null?selection.target():gesture.candidate();
         if (preview==null && selection.mode()==PlacementSelection.Mode.INSPECT) {
             var unit=board.byId(selection.unitId()); if(unit!=null) preview=unit.cell();
         }

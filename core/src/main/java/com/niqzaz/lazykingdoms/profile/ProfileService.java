@@ -33,7 +33,8 @@ public final class ProfileService {
         if(result!=SaveRepository.CommitStatus.SUCCESS)throw new SaveFailure(result==SaveRepository.CommitStatus.CONFLICT?"Сохранение изменилось. Перезапустите игру.":"Не удалось записать сохранение. Повторите попытку.");
         profile=next;
     }
-    public void setLargeText(boolean value){if(snapshot().largeText()!=value)commit(profile.settings(value));}
+    public void setLargeText(boolean value){var p=snapshot();if(p.largeText()!=value)commit(p.settings(value,p.reducedMotion()));}
+    public void setReducedMotion(boolean value){var p=snapshot();if(p.reducedMotion()!=value)commit(p.settings(p.largeText(),value));}
     public Profile.Run beginCampaign(String levelId){return beginCampaign(levelId,false);}
     public Profile.Run beginCampaign(String levelId,boolean useElixir){
         var p=snapshot();
