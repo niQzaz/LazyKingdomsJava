@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.battle.SynergiesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.551Z" hostname="DESKTOP-12BTR6J" time="0.056">
+  <properties/>
+  <testcase name="criticalSeededChanceAndExactDoubleDamage" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.009"/>
+  <testcase name="invalidCatalogRejected" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.002"/>
+  <testcase name="healingUsesActualDamageAndSharedWaveCap" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.009"/>
+  <testcase name="oneAuraPriorityDistanceRowColIndependentOfOrder" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.006"/>
+  <testcase name="explosionPrimaryRatioNoRecursion" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.003"/>
+  <testcase name="allSixDirectedPairsAndDiagonal" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.005"/>
+  <testcase name="goldOnlyPrimaryKillsVictoryAndCap" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.007"/>
+  <testcase name="previewIsTransactionalAndFlowerCanLinkMany" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.001"/>
+  <testcase name="authoredTestGardenWinningLayoutTriggersAllSix" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.011"/>
+  <testcase name="forecastReportsLossAndGainForMovingFlower" classname="com.niqzaz.lazykingdoms.battle.SynergiesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.battle.PlacementDragTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.295Z" hostname="DESKTOP-12BTR6J" time="0.04">
+  <properties/>
+  <testcase name="case01_slimeDragToFreeCellMovesAtomicallyWithoutManaChange" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.005"/>
+  <testcase name="case13_dragNeverStartsWhileCardSelectedOrExplicitMoveMode" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case09_stalePreviewRevisionIsRejectedByCommitPreview" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case02_flowerDragToFreeCellMovesKeepsIdAndCostsNothing" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case06_touchCancelledAndExplicitCancelAbortAtomically" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case11_removedOrReplacedUnitDuringGestureRejectsDrop" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case05_releaseAtOriginCancelsDrag" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case18_pricesQuotesAndOrderStayStableAcrossCancelledAndCommittedDrags" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.008"/>
+  <testcase name="case15_pressWithSmallJitterWithinSlopRemainsTap" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case17_dragForecastCoversResonanceTwoAurasAndConflictRejection" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.014"/>
+  <testcase name="case08_repeatedTouchUpSecondPointerAndForeignPointersAreIgnored" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case03_invalidTargetsRejectDropWithoutDebtLossOrDuplication" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case07_cancelDragRestoresPriorInspectAndInvalidDropKeepsInspect" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case10_waveStartDuringGestureRejectsDrop" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case04_leavingBoardMidDragCancelsImmediatelyAndAtomically" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.0"/>
+  <testcase name="case14_tapHoldAndTwoTapPlacementStillWorkThroughTheSharedGesture" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case12_moveIsLockedAfterFirstWaveAndTapStillInspects" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.001"/>
+  <testcase name="case16_directFlowerDragForecastEqualsCommitAcrossLostAndGainedLink" classname="com.niqzaz.lazykingdoms.battle.PlacementDragTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

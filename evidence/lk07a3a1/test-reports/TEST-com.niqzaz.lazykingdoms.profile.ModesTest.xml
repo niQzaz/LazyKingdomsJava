@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.profile.ModesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:48.530Z" hostname="DESKTOP-12BTR6J" time="0.642">
+  <properties/>
+  <testcase name="belowThresholdAndChallengeReplay" classname="com.niqzaz.lazykingdoms.profile.ModesTest" time="0.159"/>
+  <testcase name="thousandSeedsReproduceAndValidate" classname="com.niqzaz.lazykingdoms.profile.ModesTest" time="0.119"/>
+  <testcase name="endlessDefeatCountsOnlyClearedAndColdAbortPaysNothing" classname="com.niqzaz.lazykingdoms.profile.ModesTest" time="0.11"/>
+  <testcase name="unlockGatesAndVoluntaryEndlessSettlement" classname="com.niqzaz.lazykingdoms.profile.ModesTest" time="0.089"/>
+  <testcase name="recordCapAndAtomicRetry" classname="com.niqzaz.lazykingdoms.profile.ModesTest" time="0.151"/>
+  <testcase name="endlessCapAndLazySchedule" classname="com.niqzaz.lazykingdoms.profile.ModesTest" time="0.014"/>
+  <system-out><![CDATA[1000 seed validation: 484 unique routes; 0 natural fallbacks; forced fallback verified
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
