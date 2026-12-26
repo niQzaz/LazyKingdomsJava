@@ -286,7 +286,6 @@ public final class PreparationScreen extends ScreenAdapter {
             showFlash(cell,true);
             afterPlacement(cell,moving,preQuote);
         } else if(selection.mode()==PlacementSelection.Mode.INSPECT){
-            if(flashCell!=null&&!flashValid)return feedback;
             var unit=board.byId(selection.unitId());
             feedback=unit.type().title()+(unit.type().flower()?"":" Ур. "+unit.battleLevel())+"  "+effectText(unit.id());
         } else feedback="Выбери карточку или защитника.";
@@ -506,6 +505,64 @@ public final class PreparationScreen extends ScreenAdapter {
     private Image panel(String name,float x,float y,float width,float height){
         Image image=style.panel();image.setName(name);image.setBounds(x,y,width,height);return image;
     }
+    /** Scene2D owns this pointer through release, even when it leaves the card.
+     * Do not rebuild the stage while dragging: that would cancel its touch focus. */
+    private final class CardInput extends ClickListener {
+        private final DefenderType type;
+        private int startX,startY;
+        private boolean dragging;
+        CardInput(DefenderType type){this.type=type;}
+        private Vector2 screen(InputEvent event){
+            return stage.stageToScreenCoordinates(cursor.set(event.getStageX(),event.getStageY()));
+        }
+        private Cell target(InputEvent event){
+            var pos=screen(event);
+            return screenCell(Math.round(pos.x),Math.round(pos.y));
+        }
+        @Override public boolean touchDown(InputEvent event,float x,float y,int pointer,int button){
+            if(dirty||leaving||leaveConfirm||!super.touchDown(event,x,y,pointer,button))return false;
+            var pos=screen(event);
+            startX=Math.round(pos.x);startY=Math.round(pos.y);dragging=false;
+            return true;
+        }
+        @Override public void touchDragged(InputEvent event,float x,float y,int pointer){
+            super.touchDragged(event,x,y,pointer);
+            if(!dragging){
+                var pos=screen(event);
+                if(Math.hypot(pos.x-startX,pos.y-startY)<=swipeLimit())return;
+                dragging=true;
+                cancelPointer();selection.cancel();clearFlash();
+                if(board.unlocked(type))selection.select(type);
+            }
+            var cell=target(event);
+            if(cell==null)selection.clearPreview();
+            else selection.preview(cell);
+        }
+        @Override public void clicked(InputEvent event,float x,float y){
+            if(!dragging&&!dirty&&!leaving&&!event.isTouchFocusCancel())select(type);
+        }
+        @Override public void touchUp(InputEvent event,float x,float y,int pointer,int button){
+            super.touchUp(event,x,y,pointer,button);
+            if(!dragging)return;
+            dragging=false;
+            if(event.isTouchFocusCancel()||multiGesture||dirty||leaving||leaveConfirm||board.phase()!=Phase.PREP||selection.type()!=type&&board.unlocked(type)){
+                selection.cancel();return;
+            }
+            var cell=target(event);
+            if(cell==null||!board.unlocked(type)){
+                selection.cancel();feedback=cell==null?"Размещение отменено.":message(PreparationBoard.Outcome.LOCKED);
+                dirty=true;return;
+            }
+            if(!cell.equals(selection.target()))selection.preview(cell);
+            var quote=selection.quote();
+            var result=selection.commitPreview();
+            if(result==PreparationBoard.Outcome.OK){
+                flowerTab=type.flower();showFlash(cell,true);afterPlacement(cell,false,quote);
+            }else{
+                selection.cancel();showFlash(cell,false);feedback=message(result);dirty=true;
+            }
+        }
+    }
     private void cards(DefenderType[] types,float x,float y,float width,boolean panels){
         if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
         int columns=panels?2:6;
@@ -523,11 +580,7 @@ public final class PreparationScreen extends ScreenAdapter {
             float cx=x+(i%columns)*(cardW+6),cy=panels?y+(2-i/columns)*(cardH+6):y;
             TextButton card=style.card(title+"\n"+price,selected,affordable,panels?DesignTokens.FONT_CARD_COMPACT:DesignTokens.FONT_CARD);
             card.setName(type.id());card.setBounds(cx,cy,cardW,cardH);
-            card.addListener(new ClickListener() {
-                @Override public void clicked(InputEvent event,float x,float y) {
-                    if (!dirty&&!leaving) {cancelPointer();select(type);}
-                }
-            });
+            card.addListener(new CardInput(type));
             stage.addActor(card);
             var caption=card.getLabel();
             var icon=style.defenderIcon(type);icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);

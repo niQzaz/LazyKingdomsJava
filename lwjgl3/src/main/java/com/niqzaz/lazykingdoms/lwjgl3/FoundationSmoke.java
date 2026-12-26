@@ -554,7 +554,13 @@ final class FoundationSmoke extends ApplicationAdapter {
                 text("feedback","Поджог");shot("v4-drag-merge");
                 Gdx.graphics.setWindowedMode(1000,650);
             }
-            case 220 -> {require("slimes-tab");placeNow("fire_slime",2,0);placeNow("fire_slime",2,0);mana(355);}
+            case 220 -> {
+                require("slimes-tab");click("slimes-tab");game.render();
+                touch(actorPoint("fire_slime"),point(2,1));game.render();mana(435);
+                touch(actorPoint("fire_slime"),point(2,0));game.render();mana(395);
+                touch(actorPoint("fire_slime"),point(2,0));game.render();mana(355);
+                if(board().at(new Cell(2,0)).battleLevel()!=2)throw new IllegalStateException("Card drag upgrade failed");
+            }
             case 221 -> {Motion.setReduced(true);holdDown(2,0);dragPointerTo(4,0);}
             case 222 -> {text("feedback","Без доплаты");shot("v4-compact-merge");releasePointer();}
             case 223 -> {
@@ -564,7 +570,12 @@ final class FoundationSmoke extends ApplicationAdapter {
                 if(!Motion.reduced())throw new IllegalStateException("Reduced motion reset");
                 Motion.setReduced(false);Gdx.graphics.setWindowedMode(1280,720);
             }
-            case 224 -> {require("asset-status");click("reset");}
+            case 224 -> {
+                require("asset-status");
+                touch(actorPoint("nature_flower"),point(1,0));game.render();mana(330);
+                if(board().at(new Cell(1,0))==null)throw new IllegalStateException("Flower drag failed");
+                click("reset");
+            }
             case 225 -> {
                 mana(540);text("feedback","Тестовый сад сброшен.");
                 if(!board().snapshot().units().isEmpty())throw new IllegalStateException("Final garden reset left defenders behind");
