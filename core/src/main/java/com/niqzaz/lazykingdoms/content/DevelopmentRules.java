@@ -10,6 +10,15 @@ public final class DevelopmentRules {
             ELIXIR_COST=10, ELIXIR_MANA=20, ELIXIR_CAP=3;
     public static final int MIN_BATTLE_LEVEL=1, MAX_BATTLE_LEVEL=3;
     private static final double[] BATTLE_LEVEL_MULTIPLIER={0,1.0,1.65,2.25};
+    /** Provisional V4 playtest thresholds, independent of the battle damage table. */
+    public static int rankForForm(int form){
+        return switch(form){
+            case 1 -> 1;
+            case 2 -> 5;
+            case 3 -> 10;
+            default -> throw new IllegalArgumentException("Unknown form");
+        };
+    }
     private DevelopmentRules(){}
     public static int upgradeCost(int rank){
         if(rank<1||rank>=MAX_RANK)throw new IllegalArgumentException("Invalid rank");

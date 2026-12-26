@@ -52,9 +52,9 @@ public final class PlacementGesture {
         downX=x;downY=y;lastX=x;lastY=y;downTimeMs=nowMs;this.slopPx=Math.max(1,slopPx);
         dragUnitId=-1;
         if((selection.mode()==PlacementSelection.Mode.IDLE||selection.mode()==PlacementSelection.Mode.INSPECT)
-                &&board.phase()==PreparationBoard.Phase.PREP&&!board.snapshot().firstWaveStarted()){
+                &&board.phase()==PreparationBoard.Phase.PREP&&(board.fieldMerges()||!board.snapshot().firstWaveStarted())){
             var unit=board.at(cell);
-            if(unit!=null&&board.canMove(unit.id(),cell)==PreparationBoard.Outcome.OK)dragUnitId=unit.id();
+            if(unit!=null&&(board.fieldMerges()?board.canMerge(unit.id()):board.canMove(unit.id(),cell)==PreparationBoard.Outcome.OK))dragUnitId=unit.id();
         }
         state=State.PRESSED;
         return true;
@@ -125,7 +125,7 @@ public final class PlacementGesture {
                 selection.cancelDrag();
                 return new Release(Event.DRAG_CANCELLED,origin,null,true,null);
             }
-            selection.preview(cell);
+            if(!cell.equals(selection.target()))selection.preview(cell);
             if(selection.target()==null){
                 selection.cancelDrag();
                 return new Release(Event.DRAG_REJECTED,cell,PreparationBoard.Outcome.NOT_FOUND,true,null);

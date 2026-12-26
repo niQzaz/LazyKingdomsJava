@@ -14,7 +14,7 @@ import java.util.Set;
  */
 public final class PreparationBoard {
     public enum Phase { PREP, RUNNING, PAUSED, VICTORY, DEFEAT }
-    public enum Outcome { OK, OUTSIDE, ROAD, BLOCKED, OCCUPIED, LOCKED, NOT_ENOUGH_MANA, NOT_PREP, MOVE_LOCKED, NOT_FOUND, DIFFERENT_TYPE, MAX_LEVEL }
+    public enum Outcome { OK, OUTSIDE, ROAD, BLOCKED, OCCUPIED, LOCKED, NOT_ENOUGH_MANA, NOT_PREP, MOVE_LOCKED, NOT_FOUND, DIFFERENT_TYPE, MAX_LEVEL, DIFFERENT_FORM, FORM_LOCKED }
     public record Unit(long id, DefenderType type, Cell cell, int paidMana, int battleLevel) {
         public Unit {
             if(type==null||cell==null||paidMana<0||battleLevel<DevelopmentRules.MIN_BATTLE_LEVEL||battleLevel>DevelopmentRules.MAX_BATTLE_LEVEL)
@@ -39,7 +39,18 @@ public final class PreparationBoard {
     private boolean firstWaveStarted;
     private Phase phase=Phase.PREP, previousPhase=Phase.PREP;
 
+    private final Map<DefenderType,Integer> ranks;
+
+    /** Historical balance replays only. Playable screens must supply a rank snapshot. */
+    @Deprecated
     public PreparationBoard(Grid grid, int startingMana, Set<DefenderType> unlocked) {
+        this(grid,startingMana,unlocked,Map.of(),true);
+    }
+    public PreparationBoard(Grid grid,int startingMana,Set<DefenderType> unlocked,Map<DefenderType,Integer> ranks) {
+        this(grid,startingMana,unlocked,Map.copyOf(ranks),false);
+    }
+    private PreparationBoard(Grid grid,int startingMana,Set<DefenderType> unlocked,Map<DefenderType,Integer> ranks,boolean replay) {
+        this.ranks=replay?null:ranks;
         if (grid==null || startingMana<0 || startingMana>999) throw new IllegalArgumentException("Invalid preparation");
         this.grid=grid; mana=startingMana; this.unlocked=Set.copyOf(unlocked);
     }
@@ -75,6 +86,10 @@ public final class PreparationBoard {
             Unit current=at(cell);
             if(current.type()!=type) return rejected(Outcome.DIFFERENT_TYPE,type,cell);
             if(current.battleLevel()>=DevelopmentRules.MAX_BATTLE_LEVEL) return rejected(Outcome.MAX_LEVEL,type,cell);
+            if(fieldMerges()){
+                if(current.battleLevel()!=1)return rejected(Outcome.DIFFERENT_FORM,type,cell);
+                if(!formOpen(current))return rejected(Outcome.FORM_LOCKED,type,cell);
+            }
             if(mana<type.cost()) return rejected(Outcome.NOT_ENOUGH_MANA,type,cell);
             return new Quote(Outcome.OK,type,cell,current.id(),current.battleLevel(),current.battleLevel()+1,type.cost(),mana-type.cost());
         }
@@ -82,10 +97,47 @@ public final class PreparationBoard {
         if(mana<type.cost()) return rejected(Outcome.NOT_ENOUGH_MANA,type,cell);
         return new Quote(Outcome.OK,type,cell,0,0,1,type.cost(),mana-type.cost());
     }
+    public boolean fieldMerges(){return ranks!=null;}
+    private boolean formOpen(Unit u){
+        return !fieldMerges() || ranks.getOrDefault(u.type(),1)>=DevelopmentRules.rankForForm(u.battleLevel()+1);
+    }
+    /** A missing or stale source cannot turn a merge into a purchase. */
+    public Outcome canCombine(long sourceId,long targetId){
+        if(phase!=Phase.PREP)return Outcome.NOT_PREP;
+        Unit from=byId(sourceId), to=byId(targetId);
+        if(from==null||to==null||sourceId==targetId)return Outcome.NOT_FOUND;
+        if(from.type().flower()||from.type()!=to.type())return Outcome.DIFFERENT_TYPE;
+        if(from.battleLevel()!=to.battleLevel())return Outcome.DIFFERENT_FORM;
+        if(to.battleLevel()>=DevelopmentRules.MAX_BATTLE_LEVEL)return Outcome.MAX_LEVEL;
+        return formOpen(to)?Outcome.OK:Outcome.FORM_LOCKED;
+    }
+    public Outcome combine(long sourceId,long targetId){
+        Outcome result=canCombine(sourceId,targetId);
+        if(result!=Outcome.OK)return result;
+        Unit from=byId(sourceId),to=byId(targetId);
+        var next=new Unit(to.id(),to.type(),to.cell(),Math.addExact(from.paidMana(),to.paidMana()),to.battleLevel()+1);
+        units.remove(sourceId);
+        units.put(targetId,next);
+        layoutRevision++;boardRevision++;
+        return Outcome.OK;
+    }
+    public Outcome canDrop(long id,Cell cell){
+        if(!fieldMerges())return canMove(id,cell);
+        if(phase!=Phase.PREP)return Outcome.NOT_PREP;
+        var target=at(cell);
+        if(target!=null)return canCombine(id,target.id());
+        var guard=cellGuard(cell,-1);
+        return guard==Outcome.OK?Outcome.MOVE_LOCKED:guard;
+    }
+    public Outcome drop(long id,Cell cell){
+        if(!fieldMerges())return move(id,cell);
+        var result=canDrop(id,cell);
+        return result==Outcome.OK?combine(id,at(cell).id()):result;
+    }
     /** Capability check: a slime below level 3 during preparation; mana is checked by {@link #quote}. */
     public boolean canMerge(long id) {
         Unit unit=units.get(id);
-        return phase==Phase.PREP&&unit!=null&&!unit.type().flower()&&unit.battleLevel()<DevelopmentRules.MAX_BATTLE_LEVEL;
+        return phase==Phase.PREP&&unit!=null&&!unit.type().flower()&&unit.battleLevel()<DevelopmentRules.MAX_BATTLE_LEVEL&&formOpen(unit);
     }
     public Outcome canPlace(DefenderType type, Cell cell) {
         return quote(type,cell).outcome();
@@ -108,7 +160,7 @@ public final class PreparationBoard {
     }
     public Outcome canMove(long id, Cell cell) {
         if (phase!=Phase.PREP) return Outcome.NOT_PREP;
-        if (firstWaveStarted) return Outcome.MOVE_LOCKED;
+        if (fieldMerges()||firstWaveStarted) return Outcome.MOVE_LOCKED;
         if (!units.containsKey(id)) return Outcome.NOT_FOUND;
         return cellGuard(cell,id);
     }
@@ -123,7 +175,7 @@ public final class PreparationBoard {
     }
     public int refund(long id) {
         Unit unit=units.get(id);
-        return unit==null?0:Math.min(999-mana,firstWaveStarted?unit.paidMana()/2:unit.paidMana());
+        return unit==null?0:Math.min(999-mana,(fieldMerges()||firstWaveStarted)?unit.paidMana()/2:unit.paidMana());
     }
     public Outcome remove(long id) {
         if (phase!=Phase.PREP) return Outcome.NOT_PREP;

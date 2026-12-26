@@ -46,7 +46,7 @@ public final class PlacementSelection {
     }
     private void clearDragReturn(){dragReturnMode=Mode.IDLE;dragReturnType=null;dragReturnId=-1;}
     public boolean moveSelected() {
-        if (mode!=Mode.INSPECT || board.byId(id)==null || board.snapshot().firstWaveStarted() || board.phase()!=PreparationBoard.Phase.PREP) return false;
+        if (board.fieldMerges() || mode!=Mode.INSPECT || board.byId(id)==null || board.snapshot().firstWaveStarted() || board.phase()!=PreparationBoard.Phase.PREP) return false;
         clearPreview();mode=Mode.MOVING;return true;
     }
     /**
@@ -57,10 +57,10 @@ public final class PlacementSelection {
     public PreparationBoard.Outcome beginDrag(long unitId, Cell from) {
         if (mode==Mode.DRAGGING) return PreparationBoard.Outcome.NOT_FOUND;
         if (board.phase()!=PreparationBoard.Phase.PREP) return PreparationBoard.Outcome.NOT_PREP;
-        if (board.snapshot().firstWaveStarted()) return PreparationBoard.Outcome.MOVE_LOCKED;
+        if (!board.fieldMerges() && board.snapshot().firstWaveStarted()) return PreparationBoard.Outcome.MOVE_LOCKED;
         var unit=board.byId(unitId);
         if (unit==null || from==null || !unit.cell().equals(from)) return PreparationBoard.Outcome.NOT_FOUND;
-        var guard=board.canMove(unitId,from);
+        var guard=board.fieldMerges()?(board.canMerge(unitId)?PreparationBoard.Outcome.OK:PreparationBoard.Outcome.MOVE_LOCKED):board.canMove(unitId,from);
         if (guard!=PreparationBoard.Outcome.OK) return guard;
         clearPreview();
         dragReturnMode=mode==Mode.INSPECT?Mode.INSPECT:Mode.IDLE;
@@ -96,13 +96,22 @@ public final class PlacementSelection {
         }
         if (mode==Mode.MOVING) {
             if(cell==null)return PreparationBoard.Outcome.OUTSIDE;
-            var result=board.canMove(id,cell);
+            var result=board.canDrop(id,cell);
             if(result!=PreparationBoard.Outcome.OK)return result;
             result=board.move(id,cell);
             if(result==PreparationBoard.Outcome.OK)cancel();
             return result;
         }
         if (mode==Mode.DRAGGING) return PreparationBoard.Outcome.NOT_FOUND;
+        if(board.fieldMerges()&&mode==Mode.INSPECT&&board.phase()==PreparationBoard.Phase.PREP){
+            var other=board.at(cell);
+            if(other!=null&&other.id()==id){cancel();return PreparationBoard.Outcome.OK;}
+            if(other!=null&&other.type()==type&&!type.flower()){
+                var result=board.combine(id,other.id());
+                if(result==PreparationBoard.Outcome.OK)cancel();
+                return result;
+            }
+        }
         return inspect(cell);
     }
     /** Show a forecast for a held or dragged cell without spending mana or consuming an ID. */
@@ -116,7 +125,7 @@ public final class PlacementSelection {
             quote=board.quote(type,cell);
             return quote.outcome();
         }
-        return board.canMove(id,cell);
+        return board.canDrop(id,cell);
     }
     /** Commit a held preview after revalidating revisions, price, target and level. */
     public PreparationBoard.Outcome commitPreview() {
@@ -130,9 +139,9 @@ public final class PlacementSelection {
         }
         Cell held=target;
         var result=mode==Mode.SELECTED?board.quote(type,held).outcome()
-                :mode==Mode.MOVING||mode==Mode.DRAGGING?board.canMove(id,held):PreparationBoard.Outcome.NOT_FOUND;
+                :mode==Mode.MOVING||mode==Mode.DRAGGING?board.canDrop(id,held):PreparationBoard.Outcome.NOT_FOUND;
         if(result==PreparationBoard.Outcome.OK)
-            result=mode==Mode.SELECTED?board.place(type,held):mode==Mode.MOVING||mode==Mode.DRAGGING?board.move(id,held):PreparationBoard.Outcome.NOT_FOUND;
+            result=mode==Mode.SELECTED?board.place(type,held):mode==Mode.MOVING||mode==Mode.DRAGGING?board.drop(id,held):PreparationBoard.Outcome.NOT_FOUND;
         if(result==PreparationBoard.Outcome.OK)cancel();else clearPreview();
         return result;
     }
