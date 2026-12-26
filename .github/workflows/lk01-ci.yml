@@ -23,6 +23,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Build and JVM tests
+        id: build
         run: ./gradlew --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug
       - name: Install virtual display if missing
         run: |
@@ -33,8 +34,10 @@ jobs:
       - name: Desktop rendering and touch smoke
         run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"
       - name: Art integration smoke
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--art-smoke"
       - name: APK verification
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           APK=android/build/outputs/apk/debug/android-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"

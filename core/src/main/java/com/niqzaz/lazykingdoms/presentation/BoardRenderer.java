@@ -216,14 +216,15 @@ public final class BoardRenderer implements Disposable {
         boolean dragging = selection.mode() == PlacementSelection.Mode.DRAGGING;
         long movingId = moving ? selection.unitId() : -1;
         var previewQuote = selecting && candidate != null && !moving ? board.quote(selection.type(), candidate) : null;
-        boolean mergePreview = previewQuote != null && previewQuote.merge();
-        boolean validPreview = selecting && candidate != null && (moving ? board.canMove(movingId, candidate) == OK : previewQuote.outcome() == OK);
-        var previews = validPreview ? synergies.preview(units, selection.type(), candidate, movingId) : List.<Synergies.Link>of();
-        var projected = validPreview ? synergies.hypothetical(units, selection.type(), candidate, movingId) : null;
+        boolean combining = moving && board.fieldMerges() && candidate != null && board.canDrop(movingId, candidate) == OK;
+        boolean mergePreview = combining || (previewQuote != null && previewQuote.merge());
+        boolean validPreview = selecting && candidate != null && (moving ? board.canDrop(movingId, candidate) == OK : previewQuote.outcome() == OK);
+        var previews = validPreview && !combining ? synergies.preview(units, selection.type(), candidate, movingId) : List.<Synergies.Link>of();
+        var projected = validPreview && !combining ? synergies.hypothetical(units, selection.type(), candidate, movingId) : null;
         long ghostId = validPreview ? ghostId(units, selection.type(), candidate, movingId) : -1;
         List<Synergies.Link> ghostLinks = validPreview && projected != null && projected.get(ghostId) != null
                 ? projected.get(ghostId).links() : List.of();
-        boolean ghostRingVisible = validPreview && !selection.type().flower() && !ghostLinks.isEmpty();
+        boolean ghostRingVisible = validPreview && !mergePreview && !selection.type().flower() && !ghostLinks.isEmpty();
         float ghostX = validPreview ? BoardCoordinates.centerX(candidate) : 0f;
         float ghostY = validPreview ? BoardCoordinates.centerY(candidate, grid) : 0f;
         var movingNow = moving ? board.byId(movingId) : null;
@@ -255,7 +256,7 @@ public final class BoardRenderer implements Disposable {
                     Cell cell = new Cell(col, row);
                     boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
                             ? board.canPlace(selection.type(), cell) == OK
-                            : selection.movingSelection() && board.canMove(selection.unitId(), cell) == OK;
+                            : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
                     if (!allowed) continue;
                     float y = rows - 1 - row;
                     shapes.setColor(AVAILABLE.r, AVAILABLE.g, AVAILABLE.b, 0.32f);
@@ -276,7 +277,7 @@ public final class BoardRenderer implements Disposable {
                 float y = rows - 1 - row;
                 boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
                         ? board.canPlace(selection.type(), cell) == OK
-                        : selection.movingSelection() && board.canMove(selection.unitId(), cell) == OK;
+                        : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
                 shapes.setColor(allowed ? AVAILABLE : ((row + col) % 2 == 0 ? GRASS : GRASS_ALT));
                 shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
                 if (grid.blocked().contains(cell)) { shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f); }
@@ -376,7 +377,7 @@ public final class BoardRenderer implements Disposable {
                 shapes.setColor(dragging ? DesignTokens.CARD_SELECTED : SELECT); shapes.circle(x, y + .06f, .385f, 30);
                 continue;
             }
-            int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+            int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
             TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
             if (region == null) {
                 shapes.setColor(focused ? SELECT : INK); shapes.circle(x, y, .37f, 30);
@@ -398,7 +399,7 @@ public final class BoardRenderer implements Disposable {
         for (var unit : units) {
             if (unit.id() == movingId) continue;
             float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
-            int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+            int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
             TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
             if (region != null) drawGrounded(region, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
         }
@@ -489,7 +490,7 @@ public final class BoardRenderer implements Disposable {
         for (var unit : units) {
             if (unit.type().flower()) continue;
             float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
-            int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+            int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
             if (unit.id() == movingId) { y += .07f; }
             drawLevelPips(x, y, shownLevel, 1f);
         }
@@ -639,9 +640,9 @@ public final class BoardRenderer implements Disposable {
         boolean reset = wave != lastWave || tick < lastTick;
         if (reset) {
             knownProjectiles.clear(); attackStart.clear();
+            // At low FPS the first rendered snapshot can already contain the opening volley.
+            // Let the normal pass register these shots and start their attack animations.
             lastWave = wave; lastTick = tick;
-            for (var p : battle.projectiles()) knownProjectiles.add(p.id());
-            return;
         }
         if (!reduced && frames("attack_once7").length > 0) {
             for (var p : battle.projectiles()) {
@@ -806,11 +807,12 @@ public final class BoardRenderer implements Disposable {
         boolean dragging = selection.mode() == PlacementSelection.Mode.DRAGGING;
         long movingId = moving ? selection.unitId() : -1;
         var previewQuote = selecting && candidate != null && !moving ? board.quote(selection.type(), candidate) : null;
-        boolean mergePreview = previewQuote != null && previewQuote.merge();
-        boolean validPreview = selecting && candidate != null && (moving ? board.canMove(movingId, candidate) == OK : previewQuote.outcome() == OK);
-        var previews = validPreview ? synergies.preview(units, selection.type(), candidate, movingId) : java.util.List.<Synergies.Link>of();
-        var projected = validPreview ? synergies.hypothetical(units, selection.type(), candidate, movingId) : null;
-        var changes = validPreview ? synergies.changes(units, selection.type(), candidate, movingId) : java.util.List.<Synergies.Change>of();
+        boolean combining = moving && board.fieldMerges() && candidate != null && board.canDrop(movingId, candidate) == OK;
+        boolean mergePreview = combining || (previewQuote != null && previewQuote.merge());
+        boolean validPreview = selecting && candidate != null && (moving ? board.canDrop(movingId, candidate) == OK : previewQuote.outcome() == OK);
+        var previews = validPreview && !combining ? synergies.preview(units, selection.type(), candidate, movingId) : java.util.List.<Synergies.Link>of();
+        var projected = validPreview && !combining ? synergies.hypothetical(units, selection.type(), candidate, movingId) : null;
+        var changes = validPreview && !combining ? synergies.changes(units, selection.type(), candidate, movingId) : java.util.List.<Synergies.Change>of();
         var gained = new HashSet<String>(); var lostKeys = new HashSet<String>();
         for (var change : changes) {
             var before = new HashSet<String>(); for (var l : change.before()) before.add(key(l));
@@ -829,7 +831,7 @@ public final class BoardRenderer implements Disposable {
             float y = grid.height() - 1 - row;
             boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
                     ? board.canPlace(selection.type(), cell) == OK
-                    : selection.movingSelection() && board.canMove(selection.unitId(), cell) == OK;
+                    : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
             shapes.setColor(allowed ? AVAILABLE : ((row + col) % 2 == 0 ? GRASS : GRASS_ALT));
             shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
             if (grid.blocked().contains(cell)) {
@@ -869,7 +871,7 @@ public final class BoardRenderer implements Disposable {
                 }
             }
         }
-        if (validPreview) {
+        if (validPreview && !combining) {
             for (var auras : projected.values()) for (var link : auras.links()) drawLink(grid, link, gained.contains(key(link)));
             for (var auras : resolved.values()) for (var link : auras.links()) if (lostKeys.contains(key(link))) drawLostLink(grid, link);
         } else for (var auras : resolved.values()) for (var link : auras.links()) drawLink(grid, link, false);
@@ -890,7 +892,7 @@ public final class BoardRenderer implements Disposable {
                 drawUnit(x, y + .07f, unit.type(), unit.battleLevel(), 1f, 1.06f);
             } else {
                 shapes.setColor(focused ? SELECT : INK); shapes.circle(x, y, .37f, 30);
-                int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+                int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
                 drawUnit(x, y, unit.type(), shownLevel);
             }
         }

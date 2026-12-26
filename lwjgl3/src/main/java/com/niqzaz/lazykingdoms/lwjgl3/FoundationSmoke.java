@@ -82,24 +82,24 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 5 -> {text("selected","Цветок природы");cell(2,0);}
             case 6 -> {mana(100);text("feedback","занята");cell(1,0);}
             case 7 -> {mana(75);text("feedback","Поджог");shot("placed");cell(2,0);}
-            case 8 -> {require("move");require("remove");text("inspect","Огонь");text("inspect","Ур. 1");text("inspect","24,00");text("feedback","Поджог");shot("inspect-wide");click("move");}
-            case 9 -> {text("selected","Пересадка");cell(3,1);}
-            case 10 -> {text("feedback","На дороге");cell(4,0);}
-            case 11 -> {mana(75);text("feedback","Пересажено");cell(4,0);}
-            case 12 -> {text("feedback","Нет эффекта");click("remove");}
-            case 13 -> {mana(115);click("fire");}
+            case 8 -> {require("locked");require("remove");text("inspect","Огонь");text("feedback","Поджог");shot("inspect-wide");cell(2,0);}
+            case 9 -> {if(stage().getRoot().findActor("inspect")!=null)throw new IllegalStateException("Second tap did not clear selection");click("fire");}
+            case 10 -> {cell(2,0);mana(75);text("feedback","Улучши вид");click("cancel");}
+            case 11 -> {drag(2,0,4,0);game.render();mana(75);if(board().at(new Cell(4,0))!=null)throw new IllegalStateException("Free relocation");cell(2,0);}
+            case 12 -> {text("feedback","Поджог");click("remove");}
+            case 13 -> {mana(95);click("fire");}
             case 14 -> {drag(5,0,6,0);}
-            case 15 -> {mana(115);require("selected");multi(point(5,0),actorPoint("cancel"));}
-            case 16 -> {text("feedback","Жест отменён");mana(115);click("fire");game.render();multi(actorPoint("cancel"),point(5,0));}
-            case 17 -> {text("feedback","Жест отменён");mana(115);click("fire");game.render();back();}
+            case 15 -> {mana(95);require("selected");multi(point(5,0),actorPoint("cancel"));}
+            case 16 -> {text("feedback","Жест отменён");mana(95);click("fire");game.render();multi(actorPoint("cancel"),point(5,0));}
+            case 17 -> {text("feedback","Жест отменён");mana(95);click("fire");game.render();back();}
             case 18 -> {if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("stay")!=null)throw new IllegalStateException("Back did not cancel selection");text("feedback","Выбери карточку");click("fire");game.render();click("cancel");}
             case 19 -> {if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Cancel button did not clear selection");back();}
             case 20 -> {require("stay");click("stay");}
-            case 21 -> {click("fire");game.render();click("flower");game.render();text("selected","Цветок природы");click("flower");game.render();if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Same card did not toggle off");mana(115);}
+            case 21 -> {click("fire");game.render();click("flower");game.render();text("selected","Цветок природы");click("flower");game.render();if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Same card did not toggle off");mana(95);}
             case 22 -> {shot("board-wide");Gdx.graphics.setWindowedMode(1000,650);}
-            case 23 -> {mana(115);shot("compact-resized");require("slimes-tab");require("flowers-tab");cell(1,0);}
+            case 23 -> {mana(95);shot("compact-resized");require("slimes-tab");require("flowers-tab");cell(1,0);}
             case 24 -> {text("feedback","Цветок природы");shot("flower-inspect-compact");click("remove");}
-            case 25 -> {mana(140);shot("compact-empty");click("fire");}
+            case 25 -> {mana(107);restart();game.render();click("Начать");game.render();mana(140);shot("compact-empty");click("fire");}
             case 26 -> cell(2,0);
             case 27 -> click("fire");
             case 28 -> cell(3,3);
@@ -129,7 +129,7 @@ final class FoundationSmoke extends ApplicationAdapter {
 
             // ---------------------------------------------------------- test garden: cards, reset, wide layout
             case 52 -> {
-                mana(500);shot("garden-compact");
+                mana(540);shot("garden-compact");
                 for(var t:DefenderType.values())if(!t.flower())require(t.id());
                 click("flowers-tab");game.render();
                 for(var t:DefenderType.values())if(t.flower())require(t.id());
@@ -137,102 +137,83 @@ final class FoundationSmoke extends ApplicationAdapter {
             }
             case 53 -> {text("feedback","Тестовый сад сброшен");Gdx.graphics.setWindowedMode(1280,720);}
             case 54 -> {
-                mana(500);require("reset");require("slow");shot("garden-wide");
+                mana(540);require("reset");require("slow");shot("garden-wide");
                 for(var t:DefenderType.values())require(t.id());
                 if(stage().getRoot().findActor("slimes-tab")!=null)throw new IllegalStateException("Wide layout should not need category tabs");
             }
 
             // ---------------------------------------------------------- hold preview, cancel, instant place
             case 55 -> {
-                click("fire_slime");game.render();text("selected","Огонь");text("selected","40 маны");mana(500);shot("01-card-selected");
+                click("fire_slime");game.render();text("selected","Огонь");text("selected","40 маны");mana(540);shot("01-card-selected");
                 holdDown(2,0);
             }
             case 56 -> {
                 if(!holdElapsed()){step--;return;}
-                mana(500);text("feedback","40 маны (остаток 460)");text("feedback","Урон: 24,00");text("feedback","Связи без изменений");
+                mana(540);text("feedback","40 маны (остаток 500)");text("feedback","Урон: 24,00");text("feedback","Связи без изменений");
                 if(board().at(new Cell(2,0))!=null)throw new IllegalStateException("Hold preview committed a defender");
                 shot("02-hold-preview");dragPointerOutside();releasePointer();
             }
             case 57 -> {
-                mana(500);require("selected");
+                mana(540);require("selected");
                 if(board().at(new Cell(2,0))!=null)throw new IllegalStateException("Release outside still placed a defender");
                 shot("03-hold-cancelled");back();
             }
             case 58 -> {
                 if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("stay")!=null)throw new IllegalStateException("Back did not cancel held selection");
-                text("feedback","Выбери карточку");mana(500);
+                text("feedback","Выбери карточку");mana(540);
                 click("fire_slime");game.render();cell(2,0);
             }
             case 59 -> {
-                mana(460);text("feedback","Защитник размещён");
+                mana(500);text("feedback","Защитник размещён");
                 if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("confirm")!=null)throw new IllegalStateException("Placement left selection or confirm behind");
                 if(board().at(new Cell(2,0))==null)throw new IllegalStateException("Two-tap placement did not place");
                 shot("04-instant-placement");click("nature_flower");game.render();holdDown(3,0);
             }
             case 60 -> {
                 if(!holdElapsed()){step--;return;}
-                mana(460);text("feedback","получено");text("feedback","Поджог");text("feedback","остаток 435");shot("05-first-aura-preview");releasePointer();
+                mana(500);text("feedback","получено");text("feedback","Поджог");text("feedback","остаток 475");shot("05-first-aura-preview");releasePointer();
             }
             case 61 -> {
-                mana(435);text("feedback","Поджог");
+                mana(475);text("feedback","Поджог");
                 if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Release after hold did not commit");
                 shot("06-first-aura-placed");cell(2,0);
             }
             case 62 -> {
                 require("inspect");text("inspect","Огонь · Ур. 1");text("inspect","24,00");text("inspect","1,00/с");text("inspect","2,50");
-                text("feedback","Поджог");require("move");shot("07-first-aura-inspect");
+                text("feedback","Поджог");require("locked");shot("07-first-aura-inspect");
                 click("fire_slime");game.render();holdDown(2,0);
             }
             case 63 -> {
                 if(!holdElapsed()){step--;return;}
-                text("feedback","Огонь Ур. 1 > 2");text("feedback","Урон: 24,00 > 39,60");text("feedback","40 маны (остаток 395)");mana(435);
+                text("feedback","Огонь Ур. 1 > 2");text("feedback","Урон: 24,00 > 39,60");text("feedback","40 маны (остаток 435)");mana(475);
                 shot("08-upgrade-hold-preview");releasePointer();
             }
             case 64 -> {
-                mana(395);text("feedback","Улучшено");text("feedback","Ур. 2");text("feedback","39,60");text("feedback","Поджог");
+                mana(435);text("feedback","Улучшено");text("feedback","Ур. 2");text("feedback","39,60");text("feedback","Поджог");
                 shot("09-instant-upgrade-level2");click("fire_slime");game.render();holdDown(2,0);
             }
             case 65 -> {
                 if(!holdElapsed()){step--;return;}
-                text("feedback","Огонь Ур. 2 > 3");text("feedback","Урон: 39,60 > 54,00");text("feedback","40 маны (остаток 355)");
-                shot("10-upgrade-to3-hold-preview");releasePointer();
+                text("feedback","две одинаковые формы");releasePointer();game.render();mana(435);
+                click("cancel");game.render();placeNow("fire_slime",4,0);placeNow("fire_slime",4,0);
             }
-            case 66 -> {
-                mana(355);text("feedback","Улучшено");text("feedback","Ур. 3");text("feedback","54,00");
-                shot("11-level3-placed");click("fire_slime");game.render();holdDown(2,0);
-            }
+            case 66 -> {mana(355);cell(2,0);cell(4,0);}
             case 67 -> {
-                if(!holdElapsed()){step--;return;}
-                text("feedback","Достигнут максимальный уровень 3.");mana(355);shot("12-max-level-hold-preview");releasePointer();
+                mana(355);text("feedback","Слияние выполнено");
+                if(board().at(new Cell(2,0))!=null||board().at(new Cell(4,0)).battleLevel()!=3)
+                    throw new IllegalStateException("II + II failed");
+                shot("11-level3-placed");click("fire_slime");game.render();holdDown(4,0);
             }
             case 68 -> {
-                text("feedback","Достигнут максимальный уровень 3.");mana(355);require("selected");shot("13-max-level-rejected");back();
-            }
-            case 69 -> {
-                if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("stay")!=null)throw new IllegalStateException("Back after max-level rejection did not cancel selection");
-                mana(355);cell(2,0);
-            }
-
-            // ---------------------------------------------------------- inspect, move, lost link, drag forecast
-            case 70 -> {
-                require("inspect");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");text("feedback","Поджог");require("move");
-                shot("14-inspect-level3");click("move");
-            }
-            case 71 -> {text("selected","Пересадка");text("selected","Ур. 3");require("cancel");holdDown(2,3);}
-            case 72 -> {
                 if(!holdElapsed()){step--;return;}
-                text("feedback","Пересадка бесплатно");text("feedback","Ур. 3");text("feedback","потеряно");text("feedback","Поджог > нет");mana(355);
-                shot("15-lost-link-hold-preview");dragPointerTo(4,0);
+                text("feedback","Достигнут максимальный уровень 3.");releasePointer();
             }
-            case 73 -> {
-                text("feedback","Пересадка бесплатно");text("feedback","Урон без изменений");text("feedback","Связи без изменений");
-                shot("16-move-drag-forecast");releasePointer();
-            }
-            case 74 -> {
-                mana(355);text("feedback","Пересажено");text("feedback","Ур. 3");text("feedback","Поджог");
-                if(board().at(new Cell(2,0))!=null||board().at(new Cell(4,0))==null)throw new IllegalStateException("Move did not relocate the slime");
-                shot("17-moved");click("electric_flower");game.render();holdDown(5,0);
-            }
+            case 69 -> {mana(355);require("selected");shot("13-max-level-rejected");back();}
+            case 70 -> {cell(4,0);require("inspect");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");text("feedback","Поджог");}
+            case 71 -> {require("locked");shot("14-inspect-level3");cell(4,0);}
+            case 72 -> {dragBefore=board().snapshot();drag(4,0,2,3);}
+            case 73 -> {if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Max form moved");}
+            case 74 -> {mana(355);click("electric_flower");game.render();holdDown(5,0);}
             case 75 -> {
                 if(!holdElapsed()){step--;return;}
                 text("feedback","дополнено");text("feedback","Поджог + Цепь");text("feedback","остаток 330");mana(355);shot("18-two-links-preview");releasePointer();
@@ -302,10 +283,10 @@ final class FoundationSmoke extends ApplicationAdapter {
                 cell(7,0);
             }
             case 92 -> {text("inspect","Свет · Ур. 1");click("remove");}
-            case 93 -> {mana(280);text("feedback","Возвращено маны: 45");cell(7,1);}
+            case 93 -> {mana(257);text("feedback","Возвращено маны: 22");cell(7,1);}
             case 94 -> {text("feedback","Цветок света");click("remove");}
             case 95 -> {
-                mana(305);if(stage().getRoot().findActor("move")!=null||board().at(new Cell(7,0))!=null||board().at(new Cell(7,1))!=null)
+                mana(269);if(stage().getRoot().findActor("move")!=null||board().at(new Cell(7,0))!=null||board().at(new Cell(7,1))!=null)
                     throw new IllegalStateException("Weak-defense garden sell failed");
                 shot("27-weak-defense-ready");click("start");
             }
@@ -320,13 +301,13 @@ final class FoundationSmoke extends ApplicationAdapter {
                 if(s.heart()!=17||s.leaks()!=1||s.kills()!=13)throw new IllegalStateException("Unexpected weak wave result heart="+s.heart()+" leaks="+s.leaks()+" kills="+s.kills());
                 if(!s.projectiles().isEmpty())throw new IllegalStateException("Hung projectiles after wave end: "+s.projectiles().size());
                 if(s.shotsFired()!=s.impacts()||s.lostProjectiles()!=0)throw new IllegalStateException("Unexpected projectile accounting shots="+s.shotsFired()+" impacts="+s.impacts()+" lost="+s.lostProjectiles());
-                text("mana","Мана: 340   Сердце: 17");text("feedback","Волна пройдена");
+                text("mana","Мана: 304   Сердце: 17");text("feedback","Волна пройдена");
                 if(fx(s,Synergies.Effect.IGNITE)==0||fx(s,Synergies.Effect.CHAIN)==0||fx(s,Synergies.Effect.EXPLOSION)!=0)
                     throw new IllegalStateException("Unexpected effects for the two-link fire slime: "+s.effects());
                 shot("29-wave-cleared-leaked-heart");click("reset");
             }
             case 101 -> {
-                mana(500);text("feedback","Тестовый сад сброшен");
+                mana(540);text("feedback","Тестовый сад сброшен");
                 if(!battle().snapshot().projectiles().isEmpty()||!board().snapshot().units().isEmpty())throw new IllegalStateException("Garden reset left state behind");
                 shot("38-reset");
             }
@@ -343,7 +324,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 placeNow("light_slime",3,0);placeNow("dark_flower",2,0);
             }
             case 104 -> {
-                placeNow("fire_slime",0,0);placeNow("fire_slime",0,0);
+                placeNow("fire_slime",0,0);placeNow("fire_slime",4,0);placeNow("fire_slime",4,0);cell(4,0);cell(0,0);
                 mana(5);
                 var units=board().snapshot().units();
                 long slimes=units.stream().filter(u->!u.type().flower()).count();
@@ -493,30 +474,30 @@ final class FoundationSmoke extends ApplicationAdapter {
 
             // ---------------------------------------------------------- LK-07A.3a.1 visuals, inspection, direct drag
             case 201 -> {
-                mana(500);require("asset-status");text("asset-status","PNG 57 / 131");text("asset-status","fallback");
+                mana(540);require("asset-status");text("asset-status","PNG 57 / 131");text("asset-status","fallback");
                 require("fire_slime");require("nature_flower");require("hud-panel");require("feedback-panel");
                 if(!board().snapshot().units().isEmpty())throw new IllegalStateException("Fresh test garden is not empty");
                 shot("lk31-wide-layout");click("fire_slime");game.render();
             }
             case 202 -> {
-                card("fire_slime","Выбрано");text("selected","Огонь");text("selected","40 маны");mana(500);
+                card("fire_slime","Выбрано");text("selected","Огонь");text("selected","40 маны");mana(540);
                 shot("lk31-selected-slime");click("nature_flower");game.render();
             }
             case 203 -> {
                 card("nature_flower","Выбрано");card("fire_slime","40");
                 if(cardText("fire_slime").contains("Выбрано"))throw new IllegalStateException("Previous card stayed highlighted");
-                text("selected","Цветок природы");text("selected","25 маны");mana(500);
+                text("selected","Цветок природы");text("selected","25 маны");mana(540);
                 shot("lk31-selected-flower");cell(3,0);
             }
             case 204 -> {
-                mana(475);require("asset-status");
+                mana(515);require("asset-status");
                 if(board().at(new Cell(3,0))==null||board().at(new Cell(3,0)).paidMana()!=25)
                     throw new IllegalStateException("Flower was not placed for 25 mana");
                 if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Selection left after tap placement");
                 click("fire_slime");game.render();cell(2,0);
             }
             case 205 -> {
-                mana(435);text("feedback","Защитник размещён");text("feedback","Поджог");
+                mana(475);text("feedback","Защитник размещён");text("feedback","Поджог");
                 if(board().at(new Cell(2,0))==null||board().at(new Cell(2,0)).type()!=FIRE_SLIME)
                     throw new IllegalStateException("Slime was not placed at 2,0");
                 if(!linksAt(2,0).equals("fire_nature"))throw new IllegalStateException("Expected fire_nature link, got "+linksAt(2,0));
@@ -525,172 +506,72 @@ final class FoundationSmoke extends ApplicationAdapter {
             }
             case 206 -> {
                 require("inspect");text("inspect","Огонь · Ур. 1");text("inspect","24,00");text("inspect","Радиус");
-                text("feedback","Поджог");require("move");require("remove");require("cancel");mana(435);
+                text("feedback","Поджог");require("locked");require("remove");require("cancel");mana(475);
                 if(board().at(new Cell(2,0))==null)throw new IllegalStateException("Inspection moved the slime");
                 shot("lk31-inspect-slime");click("cancel");
             }
             case 207 -> {
                 if(stage().getRoot().findActor("inspect")!=null||stage().getRoot().findActor("bottom-panel")!=null)
                     throw new IllegalStateException("Cancel did not close inspection");
-                mana(435);cell(3,0);
+                mana(475);cell(3,0);
             }
             case 208 -> {
-                require("inspect");text("inspect","Цветок природы");text("feedback","Поджог");require("move");require("remove");require("cancel");
-                if(stage().getRoot().findActor("move")==null)throw new IllegalStateException("Flower inspection has no Move button before the first wave");
+                require("inspect");text("inspect","Цветок природы");text("feedback","Поджог");require("locked");require("remove");require("cancel");
+                if(stage().getRoot().findActor("move")!=null)throw new IllegalStateException("Unexpected move command");
                 shot("lk31-inspect-flower");click("cancel");
             }
             case 209 -> {
-                if(stage().getRoot().findActor("inspect")!=null||stage().getRoot().findActor("selected")!=null)
-                    throw new IllegalStateException("Expected IDLE before starting a direct drag");
-                dragBefore=board().snapshot();dragId=board().at(new Cell(2,0)).id();dragMana=board().mana();
+                placeNow("fire_slime",4,0);mana(435);
+                dragBefore=board().snapshot();dragId=board().at(new Cell(4,0)).id();
                 holdDown(2,0);
             }
-            case 210 -> dragPointerBy(48f,0f);
-            case 211 -> {
-                require("selected");text("selected","Перетаскивание");text("selected","Огонь Ур. 1");require("bottom-panel");
-                text("feedback","Пересадка бесплатно");text("feedback","Связи без изменений");mana(435);
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Drag start mutated the board");
-                if(stage().getRoot().findActor("inspect")!=null)throw new IllegalStateException("Stale inspect panel during drag");
-                shot("lk31-drag-start");dragPointerTo(4,0);
-            }
+            case 210 -> dragPointerTo(5,0);
+            case 211 -> {text("feedback","Перенос закрыт");shot("v4-empty-drop");releasePointer();}
             case 212 -> {
-                text("selected","Перетаскивание");text("selected","Огонь Ур. 1");
-                text("feedback","Пересадка бесплатно");text("feedback","Связи без изменений");text("feedback","Ур. 1");
-                mana(435);
-                if(board().at(new Cell(2,0))==null||board().at(new Cell(4,0))!=null)throw new IllegalStateException("Drag preview mutated unit positions");
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Valid hover preview mutated the board");
-                shot("lk31-drag-valid-cell");dragPointerTo(5,0);
+                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Relocated unit");
+                holdDown(2,0);dragPointerTo(2,1);
             }
-            case 213 -> {
-                text("feedback","Пересадка бесплатно");text("feedback","Урон без изменений");text("feedback","потеряно");
-                text("feedback","Поджог > нет");mana(435);
-                if(board().at(new Cell(2,0))==null||board().at(new Cell(5,0))!=null)throw new IllegalStateException("Synergy forecast committed early");
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Forecast mutated the board");
-                shot("lk31-drag-synergy-forecast");dragPointerTo(2,1);
-            }
+            case 213 -> {text("feedback","На дороге");releasePointer();}
             case 214 -> {
-                text("selected","Перетаскивание");text("feedback","На дороге нельзя строить.");mana(435);
-                if(board().at(new Cell(2,0))==null||board().at(new Cell(2,0)).id()!=dragId||board().at(new Cell(2,1))!=null)
-                    throw new IllegalStateException("Invalid hover changed unit positions");
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Invalid hover mutated the board");
-                shot("lk31-drag-invalid-cell");dragPointerTo(2,0);
+                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Road drop");
+                holdDown(2,0);dragPointerTo(4,0);
             }
-            case 215 -> {
-                text("selected","Перетаскивание");text("feedback","Связи без изменений");mana(435);
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Origin hover mutated the board");
-                releasePointer(); // release on the origin cell cancels
-            }
+            case 215 -> {text("feedback","Без доплаты");mana(435);shot("v4-preview");dragPointerTo(2,0);releasePointer();}
             case 216 -> {
-                if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("bottom-panel")!=null||stage().getRoot().findActor("inspect")!=null)
-                    throw new IllegalStateException("Origin-release cancel left drag UI behind");
-                text("feedback","Пересадка отменена.");mana(435);
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Origin-release cancel mutated the board");
-                if(board().at(new Cell(2,0)).id()!=dragId)throw new IllegalStateException("Unit id changed after cancel");
-                shot("lk31-drag-cancelled");holdDown(2,0);
+                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Cancel mutated board");
+                holdDown(2,0);dragPointerTo(4,0);back();
             }
-            case 217 -> dragPointerTo(2,1);
-            case 218 -> {
-                require("selected");text("selected","Перетаскивание");text("feedback","На дороге нельзя строить.");
-                if(board().at(new Cell(2,0))==null||board().at(new Cell(2,0)).id()!=dragId)throw new IllegalStateException("Invalid drop target moved the unit");
+            case 217 -> {
                 releasePointer();
+                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Back committed drag");
+                holdDown(2,0);dragPointerTo(4,0);
             }
+            case 218 -> {text("feedback","Слияние");releasePointer();}
             case 219 -> {
-                if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("bottom-panel")!=null)
-                    throw new IllegalStateException("Rejected drop left drag UI behind");
-                text("feedback","На дороге нельзя строить.");mana(435);
-                if(board().at(new Cell(2,1))!=null||!dragBefore.equals(board().snapshot()))
-                    throw new IllegalStateException("Rejected drop mutated the board");
-                if(board().at(new Cell(2,0)).id()!=dragId)throw new IllegalStateException("Rejected drop changed the unit");
-                holdDown(3,0);
+                mana(435);var result=board().at(new Cell(4,0));
+                if(result.id()!=dragId||result.battleLevel()!=2||result.paidMana()!=80||board().at(new Cell(2,0))!=null)
+                    throw new IllegalStateException("Drag merge failed");
+                text("feedback","Поджог");shot("v4-drag-merge");
+                Gdx.graphics.setWindowedMode(1000,650);
             }
-            case 220 -> dragPointerTo(4,0);
-            case 221 -> {
-                require("selected");text("selected","Перетаскивание");text("selected","Цветок природы");
-                text("feedback","Пересадка бесплатно");text("feedback","потеряно");mana(435);
-                if(board().at(new Cell(3,0))==null||board().at(new Cell(4,0))!=null)throw new IllegalStateException("Flower drag preview mutated the board");
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Flower drag preview mutated state");
-                back(); // Back/Escape during a direct drag cancels atomically
+            case 220 -> {require("slimes-tab");placeNow("fire_slime",2,0);placeNow("fire_slime",2,0);mana(355);}
+            case 221 -> {Motion.setReduced(true);holdDown(2,0);dragPointerTo(4,0);}
+            case 222 -> {text("feedback","Без доплаты");shot("v4-compact-merge");releasePointer();}
+            case 223 -> {
+                mana(355);var result=board().at(new Cell(4,0));
+                if(result.id()!=dragId||result.battleLevel()!=3||result.paidMana()!=160||board().at(new Cell(2,0))!=null)
+                    throw new IllegalStateException("Compact merge failed");
+                if(!Motion.reduced())throw new IllegalStateException("Reduced motion reset");
+                Motion.setReduced(false);Gdx.graphics.setWindowedMode(1280,720);
             }
-            case 222 -> {
-                if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("bottom-panel")!=null)
-                    throw new IllegalStateException("Back-during-drag left drag UI behind");
-                text("feedback","Пересадка отменена.");mana(435);
-                if(!dragBefore.equals(board().snapshot())||board().at(new Cell(3,0))==null||board().at(new Cell(4,0))!=null)
-                    throw new IllegalStateException("Back-during-drag mutated the board");
-                holdDown(2,0);
-            }
-            case 223 -> dragPointerTo(4,0);
-            case 224 -> {
-                require("selected");text("selected","Перетаскивание");text("selected","Огонь Ур. 1");
-                text("feedback","Пересадка бесплатно");text("feedback","Связи без изменений");mana(435);
-                if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Valid drag hover committed before release");
-                releasePointer();
-            }
+            case 224 -> {require("asset-status");click("reset");}
             case 225 -> {
-                if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("bottom-panel")!=null)
-                    throw new IllegalStateException("Committed drag left drag UI behind");
-                text("feedback","Пересажено бесплатно.");text("feedback","Ур. 1");text("feedback","Поджог");mana(435);
-                var moved=board().at(new Cell(4,0));
-                if(board().at(new Cell(2,0))!=null||moved==null||moved.id()!=dragId||moved.type()!=FIRE_SLIME||moved.battleLevel()!=1||moved.paidMana()!=40)
-                    throw new IllegalStateException("Direct drag did not move the same slime atomically");
-                if(board().snapshot().units().size()!=2||board().mana()!=dragMana)throw new IllegalStateException("Direct drag changed unit count or mana");
-                if(!linksAt(4,0).equals("fire_nature"))throw new IllegalStateException("Expected fire_nature after drag, got "+linksAt(4,0));
-                if(!dragBefore.equals(new PreparationBoard.Snapshot(dragMana,PreparationBoard.Phase.PREP,false,board().snapshot().units().stream().map(u->u.id()==dragId?new PreparationBoard.Unit(u.id(),u.type(),new Cell(2,0),u.paidMana(),u.battleLevel()):u).toList())))
-                    throw new IllegalStateException("Only the dragged unit position may differ after a successful move");
-                shot("lk31-drag-moved");Gdx.graphics.setWindowedMode(1000,650);
-            }
-            case 226 -> {
-                mana(435);require("slimes-tab");require("flowers-tab");
-                if(stage().getRoot().findActor("asset-status")!=null)throw new IllegalStateException("asset-status must be hidden in compact layout");
-                if(board().at(new Cell(4,0))==null||board().at(new Cell(3,0))==null)throw new IllegalStateException("Compact layout lost placed defenders");
-                shot("lk31-compact-layout");holdDown(4,0);
-            }
-            case 227 -> dragPointerTo(4,1);
-            case 228 -> {
-                require("selected");text("selected","Перетаскивание");text("selected","Огонь Ур. 1");
-                text("feedback","Пересадка бесплатно");text("feedback","Связи без изменений");mana(435);
-                if(board().at(new Cell(4,0))==null||board().at(new Cell(4,1))!=null)throw new IllegalStateException("Compact drag preview mutated the board");
-                shot("lk31-compact-drag-valid");releasePointer();
-            }
-            case 229 -> {
-                if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Compact drag left selection behind");
-                text("feedback","Пересажено бесплатно.");text("feedback","Поджог");mana(435);require("slimes-tab");
-                var moved=board().at(new Cell(4,1));
-                if(board().at(new Cell(4,0))!=null||moved==null||moved.id()!=dragId||board().snapshot().units().size()!=2)
-                    throw new IllegalStateException("Compact direct drag did not move the slime atomically");
-                if(!linksAt(4,1).equals("fire_nature"))throw new IllegalStateException("Compact drag lost the aura: "+linksAt(4,1));
-                Gdx.graphics.setWindowedMode(1280,720);
-            }
-            case 230 -> {
-                mana(435);require("asset-status");text("asset-status","fallback");
-                if(stage().getRoot().findActor("slimes-tab")!=null)throw new IllegalStateException("Wide layout restored with compact tabs");
-                Motion.setReduced(true);
-                if(!Motion.reduced())throw new IllegalStateException("Reduced motion flag did not apply");
-                holdDown(3,0);
-            }
-            case 231 -> dragPointerBy(48f,0f);
-            case 232 -> {
-                require("selected");text("selected","Перетаскивание");text("selected","Цветок природы");
-                if(board().at(new Cell(3,0))==null||board().at(new Cell(4,1))==null)throw new IllegalStateException("Reduced-motion drag preview mutated the board");
-                if(!Motion.reduced())throw new IllegalStateException("Reduced motion was reset during the gesture");
-                shot("lk31-reduced-motion-battle");releasePointer();
-            }
-            case 233 -> {
-                if(stage().getRoot().findActor("selected")!=null||stage().getRoot().findActor("bottom-panel")!=null)
-                    throw new IllegalStateException("Reduced-motion cancel left drag UI behind");
-                text("feedback","Пересадка отменена.");mana(435);
-                if(board().at(new Cell(3,0))==null||board().at(new Cell(4,1))==null)throw new IllegalStateException("Reduced-motion cancel mutated the board");
-                Motion.setReduced(false);
-                if(Motion.reduced())throw new IllegalStateException("Reduced motion flag did not reset");
-                click("reset");
-            }
-            case 234 -> {
-                mana(500);text("feedback","Тестовый сад сброшен.");
+                mana(540);text("feedback","Тестовый сад сброшен.");
                 if(!board().snapshot().units().isEmpty())throw new IllegalStateException("Final garden reset left defenders behind");
                 require("asset-status");text("asset-status","PNG 57 / 131");text("asset-status","fallback");
                 require("fire_slime");require("nature_flower");require("hud-panel");
                 shot("lk31-asset-fallback");
-                Gdx.app.log("LK-07","Smoke PASS: LK-07A.3a.1 Storybook Fantasy tokens/panels/cards, inspection panels, asset-status fallback (PNG 57/131, registry v1, LK-ART-01.2 art with procedural fallback), direct drag & drop of placed slime/flower with lifted piece, valid/invalid/synergy forecasts, atomic cancel (origin release, Back, rejected drop), free successful moves in wide and compact layouts, reduced-motion battle frame; LK-07A.3a two-tap placement, hold forecast, cancellation, instant upgrade to max level, move forecast with lost links, dual-aura conflict, pure resonance, projectile start/mid/pre-impact/impact/death/chain/explosion/HP-change evidence, test-garden reset and three-wave victory; LK-07/LK-06 regression; Endless and generated challenge.");
+                Gdx.app.log("V4-03B","Smoke PASS: campaign, modes, profile, tap/drag field merges, locked forms, rejected moves, reduced motion, synergies, projectile impacts and test garden.");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));

@@ -115,21 +115,21 @@ final class ArtSmoke extends ApplicationAdapter {
         switch (step++) {
             // ------------------------------------------------------------------ home -> test garden
             case 0 -> {
-                shot("00-home"); record("home");
+                shot("00-home"); // Board metrics exist only after the garden opens.
                 click("Тест синергий");
             }
             case 1 -> {
                 verify(screenClass().equals("PreparationScreen"), "Expected the synergy garden screen, got " + screenClass());
                 verify(renderer().legacy() == legacy, "Renderer legacy flag " + renderer().legacy() + " != expected " + legacy);
                 text("asset-status", "PNG 57 / 131"); text("asset-status", "fallback");
-                require("reset"); require("slow"); mana(500);
+                require("reset"); require("slow"); mana(540);
                 verify(board().snapshot().units().isEmpty(), "Fresh garden must be empty");
                 shot("01-garden-empty"); record("garden-empty");
             }
 
             // ------------------------------------------------------------------ three fire slime levels, no synergy
             case 2 -> {
-                placeNow("fire_slime", 0, 0); placeNow("fire_slime", 0, 0); placeNow("fire_slime", 0, 0); // lv 3
+                placeNow("fire_slime", 0, 0); placeNow("fire_slime", 0, 0); placeNow("fire_slime", 4, 0); placeNow("fire_slime", 4, 0); cell(4, 0); cell(0, 0); // lv 3
                 placeNow("fire_slime", 3, 0); placeNow("fire_slime", 3, 0);                                     // lv 2
                 placeNow("fire_slime", 0, 3);                                                                   // lv 1, no flower
                 verify(board().at(new Cell(0, 0)).battleLevel() == 3, "Expected lv3 fire slime at (0,0)");
@@ -229,8 +229,8 @@ final class ArtSmoke extends ApplicationAdapter {
 
             // ------------------------------------------------------------------ compact and small layouts (real resize)
             case 10 -> {
-                require("slimes-tab"); require("flowers-tab"); mana(40);
-                verify(board().snapshot().units().size() == 7, "Compact resize must keep all 7 units");
+                require("slimes-tab"); require("flowers-tab"); mana(52);
+                verify(board().snapshot().units().size() == 9, "Compact resize must keep all 9 units");
                 // State must survive compact layout: the fireworks/tabs do not touch links or flashes.
                 verifyLinks(2, 2); verifyLinks(6, 1, "fire_nature,fire_light"); verifyLinks(6, 3, "fire_nature");
                 verify(renderer().activeActivationFlashes() == 0, "Old flashes must not replay after resize");
@@ -239,32 +239,32 @@ final class ArtSmoke extends ApplicationAdapter {
             }
             case 11 -> {
                 require("slimes-tab"); require("flowers-tab");
-                verify(board().snapshot().units().size() == 7, "Small resize must keep all 7 units");
+                verify(board().snapshot().units().size() == 9, "Small resize must keep all 9 units");
                 shot("11-small-800x520"); record("small-800x520");
                 Gdx.graphics.setWindowedMode(1024, 576);
             }
             case 12 -> {
-                verify(board().snapshot().units().size() == 7, "Resize must keep all 7 units");
+                verify(board().snapshot().units().size() == 9, "Resize must keep all 9 units");
                 shot("12-medium-1024x576"); record("medium-1024x576");
                 Gdx.graphics.setWindowedMode(1280, 720);
             }
             case 13 -> {
-                require("asset-status"); mana(40);
+                require("asset-status"); mana(52);
                 verify(stage().getRoot().findActor("slimes-tab") == null, "1280x720 must be the wide layout again");
                 record("pre-wave-1280x720");
                 waveSeen.clear(); waveLog.clear(); firstHp.clear(); waveTicks = 0; waveVerdict = "";
-                require("remaining"); click("start");
+                click("slow"); game.render(); click("start");
             }
 
             // ------------------------------------------------------------------ wave: attack -> flight -> impact (HP + number)
             case 14 -> {
-                if (!watchWave()) { step--; return; }
+                require("remaining"); if (!watchWave()) { step--; return; }
                 completeWave();
             }
             case 15 -> {
                 click("reset"); game.render();
                 verify(board().snapshot().units().isEmpty(), "Reset must clear the board");
-                verify(board().mana() == 500, "Reset must restore 500 mana, got " + board().mana());
+                verify(board().mana() == 540, "Reset must restore 540 mana, got " + board().mana());
                 buildDenseField();
                 verify(board().snapshot().units().size() == 12, "Dense field must hold 12 units, got " + board().snapshot().units().size());
                 mana(5);
@@ -313,9 +313,9 @@ final class ArtSmoke extends ApplicationAdapter {
     // Scenario building blocks
     // =========================================================================================
     private void buildDenseField() {
-        // 12 units, 495 of 500 mana: three combined pairs, one mixed IGNITE+CHAIN fallback, one active
+        // 12 units, 535 of 540 mana: three combined pairs, one mixed IGNITE+CHAIN fallback, one active
         // IGNITE and a water slime with an approved CRITICAL ring; non-fire units keep procedural art.
-        placeNow("fire_slime", 1, 0); placeNow("fire_slime", 1, 0); placeNow("fire_slime", 1, 0); // lv3
+        placeNow("fire_slime", 1, 0); placeNow("fire_slime", 1, 0); placeNow("fire_slime", 4, 0); placeNow("fire_slime", 4, 0); cell(4, 0); cell(1, 0); // lv3
         placeNow("nature_flower", 2, 0); placeNow("light_flower", 0, 0);                           // combined on (1,0)
         placeNow("fire_slime", 5, 0); placeNow("fire_slime", 5, 0);                                // lv2
         placeNow("nature_flower", 6, 0); placeNow("electric_flower", 4, 1);                        // ignite + chain fallback on (5,0)
@@ -507,7 +507,7 @@ final class ArtSmoke extends ApplicationAdapter {
     private void check(String text) { checks.add(text); }
 
     private void placeNow(String card, int col, int row) {
-        click(card); game.render(); cell(col, row); game.render();
+        click(card); game.render(); cell(col, row);
     }
 
     private Stage stage() { return (Stage) ((InputMultiplexer) Gdx.input.getInputProcessor()).getProcessors().get(1); }

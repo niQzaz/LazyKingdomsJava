@@ -127,7 +127,12 @@ public final class PreparationScreen extends ScreenAdapter {
     private boolean challenge(){return !lab&&run.mode()==Profile.Mode.CHALLENGE;}
     private void reset() {
         Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):profiles.snapshot().progress().unlocked();
-        board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.consumableUsed()?DevelopmentRules.ELIXIR_MANA:0),unlocked);
+        // The reward-free test garden exposes all forms without boosting base damage.
+        var formRanks=new java.util.EnumMap<DefenderType,Integer>(DefenderType.class);
+        if(lab){
+            for(var type:unlocked)if(!type.flower())formRanks.put(type,DevelopmentRules.MAX_RANK);
+        }else formRanks.putAll(profiles.snapshot().progress().slimeLevels());
+        board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.consumableUsed()?DevelopmentRules.ELIXIR_MANA:0),unlocked,formRanks);
         auraCache=new Synergies.RevisionCache(synergies);
         previewKey="";previewCache="";
         selection=new PlacementSelection(board);
@@ -224,8 +229,8 @@ public final class PreparationScreen extends ScreenAdapter {
     /** Reacts to a non-committing gesture transition without touching the authoritative board. */
     private void handleGestureEvent(PlacementGesture.Event event){
         switch(event){
-            case DRAG_STARTED -> {clearFlash();dirty=true;feedback="Пересадка: веди защитника к новой клетке и отпусти.";}
-            case DRAG_CANCELLED -> {clearFlash();dirty=true;feedback="Пересадка отменена.";}
+            case DRAG_STARTED -> {clearFlash();dirty=true;feedback="Совмести двух одинаковых слаймов одной формы.";}
+            case DRAG_CANCELLED -> {clearFlash();dirty=true;feedback="Слияние отменено.";}
             default -> {}
         }
     }
@@ -259,7 +264,7 @@ public final class PreparationScreen extends ScreenAdapter {
                 feedback=release.outcome()==PreparationBoard.Outcome.NOT_FOUND?"Прогноз устарел. Повтори действие.":message(release.outcome());
                 dirty=true;
             }
-            case DRAG_CANCELLED -> {feedback="Пересадка отменена.";dirty=true;}
+            case DRAG_CANCELLED -> {feedback="Слияние отменено.";dirty=true;}
             default -> {}
         }
     }
@@ -267,16 +272,21 @@ public final class PreparationScreen extends ScreenAdapter {
         var previous=selection.mode();
         boolean moving=previous==PlacementSelection.Mode.MOVING||previous==PlacementSelection.Mode.DRAGGING;
         var preQuote=previous==PlacementSelection.Mode.SELECTED?board.quote(selection.type(),cell):null;
+        long layoutBefore=board.layoutRevision();
         var result=selection.tap(cell);
         if(result!=PreparationBoard.Outcome.OK){
             showFlash(cell,false);
             feedback=message(result);
             if(result==PreparationBoard.Outcome.NOT_ENOUGH_MANA&&previous==PlacementSelection.Mode.SELECTED&&selection.type()!=null)
                 feedback+=" Нужно "+selection.type().cost()+".";
+        } else if(previous==PlacementSelection.Mode.INSPECT&&board.layoutRevision()!=layoutBefore){
+            showFlash(cell,true);
+            afterPlacement(cell,true,null);
         } else if(previous==PlacementSelection.Mode.SELECTED||previous==PlacementSelection.Mode.MOVING||previous==PlacementSelection.Mode.DRAGGING){
             showFlash(cell,true);
             afterPlacement(cell,moving,preQuote);
         } else if(selection.mode()==PlacementSelection.Mode.INSPECT){
+            if(flashCell!=null&&!flashValid)return feedback;
             var unit=board.byId(selection.unitId());
             feedback=unit.type().title()+(unit.type().flower()?"":" Ур. "+unit.battleLevel())+"  "+effectText(unit.id());
         } else feedback="Выбери карточку или защитника.";
@@ -284,7 +294,7 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void afterPlacement(Cell cell,boolean moving,PreparationBoard.Quote quote){
         var placed=board.at(cell);
-        if(moving)feedback="Пересажено бесплатно."+(placed!=null?" Ур. "+placed.battleLevel()+".":"");
+        if(moving)feedback="Слияние выполнено."+(placed!=null?" Ур. "+placed.battleLevel()+".":"");
         else if(quote!=null&&quote.merge())feedback="Улучшено: "+quote.type().title()+" до Ур. "+quote.toLevel()+", урон "+formatDamage(battle.damage(quote.type(),quote.toLevel()))+".";
         else feedback="Защитник размещён.";
         if(placed!=null)feedback+=" "+effectText(placed.id());
@@ -324,6 +334,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private String previewText(Cell cell) {
         if(cell==null)return feedback;
         if(selection.mode()==PlacementSelection.Mode.INSPECT){
+            if(flashCell!=null&&!flashValid)return feedback;
             var unit=board.byId(selection.unitId());
             return unit==null?feedback:unit.type().title()+(unit.type().flower()?"":" Ур. "+unit.battleLevel())+"  "+effectText(unit.id());
         }
@@ -332,15 +343,12 @@ public final class PreparationScreen extends ScreenAdapter {
         var units=board.snapshot().units();
         var beforeAuras=auraCache.resolve(board);
         if(moving){
-            var guard=board.canMove(selection.unitId(),cell);
+            var guard=board.canDrop(selection.unitId(),cell);
             if(guard!=PreparationBoard.Outcome.OK)return message(guard);
-            var unit=board.byId(selection.unitId());
-            var changes=synergies.changes(units,selection.type(),cell,selection.unitId());
-            double beforeDmg=unit==null?0:battle.damage(unit.type(),unit.battleLevel())*Synergies.damageMultiplier(beforeAuras.get(unit.id()));
-            var afterAuras=synergies.hypothetical(units,selection.type(),cell,selection.unitId()).get(selection.unitId());
-            double afterDmg=unit==null?0:battle.damage(unit.type(),unit.battleLevel())*Synergies.damageMultiplier(afterAuras);
-            String dmg=Math.abs(beforeDmg-afterDmg)<1e-9?"Урон без изменений":"Урон: "+formatDamage(beforeDmg)+" > "+formatDamage(afterDmg);
-            return "Пересадка бесплатно"+(unit!=null?" · Ур. "+unit.battleLevel():"")+"  |  "+dmg+"  |  "+changesText(changes);
+            var to=board.at(cell);
+            double damage=battle.damage(to.type(),to.battleLevel()+1)*Synergies.damageMultiplier(beforeAuras.get(to.id()));
+            return "Слияние: "+to.type().title()+" Ур. "+to.battleLevel()+" > "+(to.battleLevel()+1)
+                    +"  |  Урон: "+formatDamage(damage)+"  |  Без доплаты";
         }
         var type=selection.type();
         var quote=board.quote(type,cell);
@@ -405,13 +413,15 @@ public final class PreparationScreen extends ScreenAdapter {
             case ROAD -> "На дороге нельзя строить.";
             case OCCUPIED -> "Клетка уже занята.";
             case DIFFERENT_TYPE -> "Здесь другой защитник: слияние невозможно.";
+            case DIFFERENT_FORM -> "Для слияния нужны две одинаковые формы.";
+            case FORM_LOCKED -> "Улучши вид в коллекции. Форма II с ур. "+DevelopmentRules.rankForForm(2)+", III с ур. "+DevelopmentRules.rankForForm(3)+".";
             case MAX_LEVEL -> "Достигнут максимальный уровень 3.";
             case NOT_ENOUGH_MANA -> "Не хватает маны.";
             case OUTSIDE -> "Клетка вне поля.";
             case BLOCKED -> "Здесь препятствие.";
             case LOCKED -> "Этот вид пока закрыт.";
             case NOT_PREP -> "Редактирование недоступно.";
-            case MOVE_LOCKED -> "После первой волны только продажа и покупка.";
+            case MOVE_LOCKED -> "Перенос закрыт. Выбери слайма того же вида и формы.";
             case NOT_FOUND -> "Защитник не найден.";
             case OK -> "";
         };
@@ -432,7 +442,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private void back() {
         if (leaving) return;
         if(selection.mode()==PlacementSelection.Mode.DRAGGING){
-            cancelGesture();selection.cancel();clearFlash();feedback="Пересадка отменена.";dirty=true;return;
+            cancelGesture();selection.cancel();clearFlash();feedback="Слияние отменено.";dirty=true;return;
         }
         cancelPointer();
         if (leaveConfirm) {leaveConfirm=false;feedback="Продолжай игру.";dirty=true;return;}
@@ -634,11 +644,9 @@ public final class PreparationScreen extends ScreenAdapter {
                             ?head+"\nУрон: "+formatDamage(inspectDamage)+" · "+formatDamage(inspectRate)+"/с · Радиус: "+formatDamage(battle.effectiveRadius(unit))
                             :head+"\nУрон: "+formatDamage(inspectDamage)+" · "+formatDamage(inspectRate)+"/с\nРадиус: "+formatDamage(battle.effectiveRadius(unit)));
                     label("inspect",insp,unit.type().flower()?.50f:wide?.46f:.42f,unit.type().flower()||!wide?left:24,8,unit.type().flower()||!wide?214:400,100);
-                    if(!board.snapshot().firstWaveStarted()) {
-                        button("move","Пересадить",true,left+222,8,222,100,()->{
-                            if(selection.moveSelected()){feedback="Выбери новую клетку.";dirty=true;}
-                        });
-                    } else label("locked","Пересадка\nзакрыта",.51f,left+222,8,222,100);
+                    String hint=unit.type().flower()?"Цветок":unit.battleLevel()==DevelopmentRules.MAX_BATTLE_LEVEL?"Макс. форма":
+                            board.canMerge(unit.id())?"Выбери пару\nтой же формы":"Откроется с\nур. "+DevelopmentRules.rankForForm(unit.battleLevel()+1);
+                    label("locked",hint,.48f,left+222,8,222,100);
                     button("remove","Продать +"+board.refund(unit.id()),false,left+452,8,222,100,()->{
                         int refund=board.refund(unit.id());var result=selection.removeSelected();
                         feedback=result==PreparationBoard.Outcome.OK?"Возвращено маны: "+refund:message(result);dirty=true;
@@ -651,7 +659,7 @@ public final class PreparationScreen extends ScreenAdapter {
                     String caption;
                     if(dragging){
                         var dragUnit=board.byId(selection.unitId());
-                        caption="Перетаскивание"+(dragUnit!=null?" · "+selection.type().title()+" Ур. "+dragUnit.battleLevel():"")+"  |  Веди к клетке или отпусти для отмены";
+                        caption="Перетаскивание"+(dragUnit!=null?" · "+selection.type().title()+" Ур. "+dragUnit.battleLevel():"")+"  |  Совмести с такой же формой";
                     }else if(moving){
                         var movingUnit=board.byId(selection.unitId());
                         caption="Пересадка"+(movingUnit!=null?" · "+selection.type().title()+" Ур. "+movingUnit.battleLevel():"")+"  |  Тапни клетку или удерживай";
@@ -684,7 +692,7 @@ public final class PreparationScreen extends ScreenAdapter {
         if(!leaveConfirm)battle.advance(delta*(slow?0.5f:1f),speed);
         if(previous!=battle.phase()) {
             dirty=true;cancelGesture();selection.cancel();clearFlash();
-            if(battle.phase()==Phase.PREP)feedback=battle.canFinishEndless()?"Волна пройдена. +35 маны. Финиш или следующая волна.":"Волна пройдена. +35 маны. Пересадка закрыта.";
+            if(battle.phase()==Phase.PREP)feedback=battle.canFinishEndless()?"Волна пройдена. +35 маны. Финиш или следующая волна.":"Волна пройдена. +35 маны. Можно объединять слаймов.";
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
         if(dirty) rebuild();
@@ -696,7 +704,7 @@ public final class PreparationScreen extends ScreenAdapter {
         }
         if(feedbackLabel!=null){
             String key=preview==null?"-:"+feedback:preview.col()+","+preview.row()+"|"+selection.mode()+"|"+selection.type()+"|"+selection.unitId()
-                    +"|"+board.boardRevision()+"|"+board.layoutRevision()+"|"+(selection.target()!=null)+"|"+battle.phase();
+                    +"|"+board.boardRevision()+"|"+board.layoutRevision()+"|"+(selection.target()!=null)+"|"+battle.phase()+"|"+(flashCell!=null)+"|"+feedback;
             if(!key.equals(previewKey)){previewKey=key;previewCache=previewText(preview);}
             if(!feedbackLabel.getText().toString().equals(previewCache))feedbackLabel.setText(previewCache);
         }
