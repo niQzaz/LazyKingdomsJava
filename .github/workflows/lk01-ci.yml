@@ -1,7 +1,7 @@
 name: LazyKingdoms CI
 on:
   push:
-    branches: [feature/lk-01-foundation, feature/lk-02-grid, feature/lk-03-battle, feature/lk-04-synergies, feature/lk-05-profile, feature/lk-06-progression, feature/lk-07-modes, feature/lk-07a-combat]
+    branches: [feature/lk-01-foundation, feature/lk-02-grid, feature/lk-03-battle, feature/lk-04-synergies, feature/lk-05-profile, feature/lk-06-progression, feature/lk-07-modes, feature/lk-07a-combat, feature/lk-07a-elemental-evolution, "feature/v4-**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -32,6 +32,8 @@ jobs:
           fi
       - name: Desktop rendering and touch smoke
         run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"
+      - name: Art integration smoke
+        run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--art-smoke"
       - name: APK verification
         run: |
           APK=android/build/outputs/apk/debug/android-debug.apk
@@ -43,10 +45,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lazykingdoms-lk07a1-debug
+          name: lazykingdoms-debug-${{ github.sha }}
           path: |
             android/build/outputs/apk/debug/*.apk
             core/build/test-results/test/*.xml
             lwjgl3/build/lk07-smoke/*.png
+            evidence/lk_art_01_2/*.png
+            evidence/lk_art_01_2/metrics.json
           if-no-files-found: warn
 
