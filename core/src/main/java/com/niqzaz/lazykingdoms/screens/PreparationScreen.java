@@ -71,7 +71,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private final FitViewport ui=new FitViewport(1280,720);
     private final FitViewport world;
     private final Stage stage=new Stage(ui);
-    private final BoardRenderer renderer=new BoardRenderer();
+    private final BoardRenderer renderer;
     private final InputMultiplexer input;
     private final Vector2 cursor=new Vector2();
     private SafeBounds safe;
@@ -88,6 +88,8 @@ public final class PreparationScreen extends ScreenAdapter {
 
     public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback) {
         this.style=style; this.home=home; this.level=level;lab=level.id().equals("synergy_garden");this.profiles=profiles;this.run=run;
+        // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
+        renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies-v2.json").readString("UTF-8"));
         this.waves=waves;this.fallback=fallback;
         reset();
@@ -136,6 +138,7 @@ public final class PreparationScreen extends ScreenAdapter {
         speed=1;slow=false;leaveConfirm=false;dirty=true;
         feedback=lab?"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
+        if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
     }
     @Override public void show() {
@@ -697,7 +700,9 @@ public final class PreparationScreen extends ScreenAdapter {
             if(!key.equals(previewKey)){previewKey=key;previewCache=previewText(preview);}
             if(!feedbackLabel.getText().toString().equals(previewCache))feedbackLabel.setText(previewCache);
         }
-        renderer.draw(world,board,selection,preview,battle.snapshot(),synergies,flashCell,flashValid);
+        // Visual time (idle loops, attack one-shots, 360 ms activation flash) freezes with pause/overlays.
+        float visualDelta=!leaveConfirm&&(battle.phase()==Phase.RUNNING||battle.phase()==Phase.PREP)?Math.min(delta,0.1f):0f;
+        renderer.draw(world,board,selection,preview,battle.snapshot(),synergies,flashCell,flashValid,visualDelta);
         ui.apply();stage.act(Math.min(delta,1f/15f));stage.draw();
     }
     @Override public void dispose() { renderer.dispose();stage.dispose(); }

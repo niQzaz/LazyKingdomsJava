@@ -85,6 +85,8 @@ public final class MenuStyle implements Disposable {
     }
 
     public AssetRegistry registry() { return registry; }
+    /** Shared font owned by the AssetManager; used by the board renderer for floating damage numbers. */
+    public BitmapFont font() { return font; }
     private static boolean internalExists(String path) {
         try { return Gdx.files.internal(path).exists(); } catch (RuntimeException ignored) { return false; }
     }

@@ -493,7 +493,7 @@ final class FoundationSmoke extends ApplicationAdapter {
 
             // ---------------------------------------------------------- LK-07A.3a.1 visuals, inspection, direct drag
             case 201 -> {
-                mana(500);require("asset-status");text("asset-status","PNG: 0 / 83");text("asset-status","fallback");
+                mana(500);require("asset-status");text("asset-status","PNG 57 / 131");text("asset-status","fallback");
                 require("fire_slime");require("nature_flower");require("hud-panel");require("feedback-panel");
                 if(!board().snapshot().units().isEmpty())throw new IllegalStateException("Fresh test garden is not empty");
                 shot("lk31-wide-layout");click("fire_slime");game.render();
@@ -687,10 +687,10 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 234 -> {
                 mana(500);text("feedback","Тестовый сад сброшен.");
                 if(!board().snapshot().units().isEmpty())throw new IllegalStateException("Final garden reset left defenders behind");
-                require("asset-status");text("asset-status","PNG: 0 / 83");text("asset-status","fallback");
+                require("asset-status");text("asset-status","PNG 57 / 131");text("asset-status","fallback");
                 require("fire_slime");require("nature_flower");require("hud-panel");
                 shot("lk31-asset-fallback");
-                Gdx.app.log("LK-07","Smoke PASS: LK-07A.3a.1 Storybook Fantasy tokens/panels/cards, inspection panels, asset-status fallback (PNG 0/83, registry v1), direct drag & drop of placed slime/flower with lifted piece, valid/invalid/synergy forecasts, atomic cancel (origin release, Back, rejected drop), free successful moves in wide and compact layouts, reduced-motion battle frame; LK-07A.3a two-tap placement, hold forecast, cancellation, instant upgrade to max level, move forecast with lost links, dual-aura conflict, pure resonance, projectile start/mid/pre-impact/impact/death/chain/explosion/HP-change evidence, test-garden reset and three-wave victory; LK-07/LK-06 regression; Endless and generated challenge.");
+                Gdx.app.log("LK-07","Smoke PASS: LK-07A.3a.1 Storybook Fantasy tokens/panels/cards, inspection panels, asset-status fallback (PNG 57/131, registry v1, LK-ART-01.2 art with procedural fallback), direct drag & drop of placed slime/flower with lifted piece, valid/invalid/synergy forecasts, atomic cancel (origin release, Back, rejected drop), free successful moves in wide and compact layouts, reduced-motion battle frame; LK-07A.3a two-tap placement, hold forecast, cancellation, instant upgrade to max level, move forecast with lost links, dual-aura conflict, pure resonance, projectile start/mid/pre-impact/impact/death/chain/explosion/HP-change evidence, test-garden reset and three-wave victory; LK-07/LK-06 regression; Endless and generated challenge.");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));

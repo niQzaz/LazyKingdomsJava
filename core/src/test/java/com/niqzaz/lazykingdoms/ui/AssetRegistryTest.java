@@ -9,17 +9,19 @@ import java.util.Set;
 import static org.junit.Assert.*;
 
 /**
- * LK-07A.3a.1 asset foundation: registry schema, the committed registry content and honest
- * present-vs-fallback resolution. Figma PNGs are absent in this stage, so every committed entry
- * must resolve to its procedural fallback and must not claim an available/integrated status.
+ * Asset registry: schema, committed registry content and honest present-vs-fallback resolution.
+ * LK-ART-01.2 integrated 57 approved manner-B PNGs (status INTEGRATED, never ACCEPTED before the
+ * owner's manual check); every other entry is still awaiting export and must stay on fallback.
  */
 public class AssetRegistryTest {
     private static final Path REGISTRY=Path.of("../assets/content/asset-registry.json");
+    private static final Path ASSETS=Path.of("../assets");
+    private static final java.util.function.Predicate<String> ON_DISK=file->Files.exists(ASSETS.resolve(file));
 
     @Test public void committedRegistryParsesAndCoversAllCategories() throws Exception {
         var registry=AssetRegistry.parse(Files.readString(REGISTRY));
         assertEquals(AssetRegistry.SCHEMA_VERSION,1);
-        assertEquals(83,registry.size());
+        assertEquals(131,registry.size());
         var categories=EnumSet.noneOf(Category.class);
         for(var entry:registry.entries())categories.add(Category.of(entry.category()));
         assertEquals(EnumSet.allOf(Category.class),categories);
@@ -32,37 +34,93 @@ public class AssetRegistryTest {
                 "enemy_ordinary_idle","enemy_crow_idle","heart_kingdom_idle","terrain_grass","terrain_path",
                 "deco_lantern_post","projectile_fire","vfx_impact_fire","vfx_chain","ui_button_primary_default",
                 "ui_card_slime_default","ui_cell_drag_valid","ui_cell_drag_invalid","icon_element_fire",
-                "font_heading_cormorant","font_body_inter"}){
+                "font_heading_cormorant","font_body_inter",
+                // LK-ART-01.2 additions: 8 main IDs + frames, rings, badges, flower states, background.
+                "ring_aura_ignite","ring_aura_critical","ring_combined_ignite_critical",
+                "badge_ignite","badge_critical","badge_chain","badge_explosion","badge_vampirism","badge_gold_vein","badge_pure_resonance",
+                "flower_nature_active_ignite","flower_nature_combined_ignite_critical","terrain_board_quiet_path",
+                "slime_fire_lv01_idle_01","slime_fire_lv01_attack_07","projectile_fire_04","vfx_impact_fire_06",
+                "synergy_activation_ignite_06","synergy_activation_combined_ignite_critical_06"}){
             assertTrue("missing registry id "+id,registry.find(id).isPresent());
         }
-        assertEquals(18,registry.entries().stream().filter(e->e.category().equals("slimes")).count());
-        assertEquals(6,registry.entries().stream().filter(e->e.category().equals("flowers")).count());
+        assertEquals(31,registry.entries().stream().filter(e->e.category().equals("slimes")).count());
+        assertEquals(8,registry.entries().stream().filter(e->e.category().equals("flowers")).count());
+        // Animation frame groups are complete and in registration order.
+        assertEquals(6,frames(registry,"idle_loop6"));assertEquals(7,frames(registry,"attack_once7"));
+        assertEquals(4,frames(registry,"projectile_loop4"));assertEquals(6,frames(registry,"impact_once6"));
+        assertEquals(6,frames(registry,"activation_ignite_once6"));assertEquals(6,frames(registry,"activation_combined_once6"));
+    }
+    private static long frames(AssetRegistry registry,String animation){
+        return registry.entries().stream().filter(e->animation.equals(e.animation())&&e.status().equals("INTEGRATED")).count();
     }
 
-    @Test public void absentFigmaArtworkIsNeverMarkedAvailableAndAlwaysFallsBack() throws Exception {
+    /** Every registered file that exists on disk is an approved LK-ART-01.2 PNG with matching dimensions. */
+    @Test public void integratedArtworkExistsMatchesPngSizeAndNeverClaimsAcceptance() throws Exception {
         var registry=AssetRegistry.parse(Files.readString(REGISTRY));
-        Set<String> claimed=Set.of("AVAILABLE","INTEGRATED","VERIFIED","ACCEPTED");
+        long present=registry.presentCount(ON_DISK);
+        assertEquals(57,present);
         for(var entry:registry.entries()){
-            assertFalse("Figma PNG/TTF is absent, status must not claim "+entry.status()+" for "+entry.id(),
-                    claimed.contains(entry.status()));
-            assertTrue(Set.of("AWAITING_EXPORT","PLACEHOLDER","PROPOSED").contains(entry.status()));
+            Path file=ASSETS.resolve(entry.file());
             assertTrue(entry.file().startsWith("art/"));
             assertFalse(entry.fallback().isBlank());
-            assertFalse("no committed art file should exist yet: "+entry.file(),
-                    Files.exists(Path.of("../assets").resolve(entry.file())));
+            assertTrue(entry.scale()>0f);
+            if(ON_DISK.test(entry.file())){
+                assertEquals("present file must be INTEGRATED: "+entry.id(),"INTEGRATED",entry.status());
+                assertTrue("file dimensions must be declared: "+entry.id(),Files.size(file)>100);
+                var image=javax.imageio.ImageIO.read(file.toFile());
+                assertNotNull("unreadable PNG: "+entry.file(),image);
+                assertEquals("width of "+entry.file(),entry.width(),image.getWidth());
+                assertEquals("height of "+entry.file(),entry.height(),image.getHeight());
+                assertTrue("RGBA expected: "+entry.file(),image.getColorModel().hasAlpha());
+                var resolved=registry.resolve(entry.id(),ON_DISK).orElseThrow();
+                assertTrue(resolved.present());assertEquals(AssetRegistry.State.PRESENT,resolved.state());
+                assertEquals(entry.file(),resolved.source());
+            }else{
+                assertTrue("missing file must not claim "+entry.status()+": "+entry.id(),
+                        Set.of("AWAITING_EXPORT","PLACEHOLDER","PROPOSED").contains(entry.status()));
+                var resolved=registry.resolve(entry.id(),ON_DISK).orElseThrow();
+                assertFalse(resolved.present());assertEquals(AssetRegistry.State.FALLBACK,resolved.state());
+                assertEquals(entry.fallback(),resolved.source());
+            }
         }
-        // Resolution checks the real filesystem: nothing exists, so every lookup is FALLBACK.
-        var resolved=registry.resolveAll(file->Files.exists(Path.of("../assets").resolve(file)));
+        // The 8 principal approved IDs (slimes I/II/III, nature flower, ordinary enemy, heart, fire icon, fire projectile/impact).
+        for(String id:new String[]{"slime_fire_lv01_idle","slime_fire_lv02_idle","slime_fire_lv03_idle",
+                "flower_nature_idle","enemy_ordinary_idle","heart_kingdom_idle","icon_element_fire",
+                "projectile_fire","vfx_impact_fire"}){
+            var entry=registry.find(id).orElseThrow();
+            assertEquals(id,"INTEGRATED",entry.status());
+            assertTrue(id+" file must exist",ON_DISK.test(entry.file()));
+        }
+        // Anchors used by BoardRenderer: standing sprites on the ground pivot [128,218], centred effects on [128,128].
+        for(String id:new String[]{"slime_fire_lv01_idle","slime_fire_lv01_idle_01","slime_fire_lv01_attack_01",
+                "flower_nature_idle","flower_nature_active_ignite","enemy_ordinary_idle","ring_aura_ignite",
+                "ring_combined_ignite_critical","synergy_activation_ignite_01"})
+            assertEquals(id,218f,registry.find(id).orElseThrow().anchorY(),0f);
+        for(String id:new String[]{"projectile_fire","projectile_fire_01","vfx_impact_fire","vfx_impact_fire_01",
+                "badge_ignite","badge_critical","icon_element_fire"})
+            assertEquals(id,128f,registry.find(id).orElseThrow().anchorY(),0f);
+        assertEquals(820,registry.find("terrain_board_quiet_path").orElseThrow().width());
+        assertEquals(410,registry.find("terrain_board_quiet_path").orElseThrow().height());
+    }
+
+    /** With no files on disk (or a broken predicate) every lookup resolves to its declared fallback. */
+    @Test public void everyLookupFallsBackWhenArtworkIsUnavailable() throws Exception {
+        var registry=AssetRegistry.parse(Files.readString(REGISTRY));
+        var resolved=registry.resolveAll(file->false);
         assertEquals(registry.size(),resolved.size());
-        assertTrue(resolved.stream().noneMatch(AssetRegistry.Resolved::present));
-        assertEquals(0,registry.presentCount(file->Files.exists(Path.of("../assets").resolve(file))));
+        assertEquals(0,registry.presentCount(file->false));
         for(var r:resolved){
             assertEquals(AssetRegistry.State.FALLBACK,r.state());
             assertEquals(r.entry().fallback(),r.source());
         }
         var fire=registry.resolve("slime_fire_lv01_idle",file->false).orElseThrow();
         assertEquals("procedural:slime:fire:lv01",fire.source());
+        var ring=registry.resolve("ring_aura_ignite",file->false).orElseThrow();
+        assertEquals("procedural:synergy:ring:ignite:outer",ring.source());
         assertTrue(registry.resolve("unknown_asset",file->true).isEmpty());
+        // A missing file for an INTEGRATED entry still degrades to FALLBACK (status is not proof).
+        var absent=registry.resolve("slime_fire_lv01_idle",file->false).orElseThrow();
+        assertFalse(absent.present());
     }
 
     @Test public void presentVsFallbackIsDrivenByExistenceNotByStatus() {

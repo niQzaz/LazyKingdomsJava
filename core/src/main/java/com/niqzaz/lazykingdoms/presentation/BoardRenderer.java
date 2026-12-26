@@ -3,309 +3,1051 @@ package com.niqzaz.lazykingdoms.presentation;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.niqzaz.lazykingdoms.battle.PreparationBoard;
 import com.niqzaz.lazykingdoms.battle.BattleSimulation;
-import com.niqzaz.lazykingdoms.battle.Synergies;
 import com.niqzaz.lazykingdoms.battle.PlacementSelection;
+import com.niqzaz.lazykingdoms.battle.PreparationBoard;
+import com.niqzaz.lazykingdoms.battle.Synergies;
 import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.content.EnemyType;
+import com.niqzaz.lazykingdoms.ui.AssetRegistry;
 import com.niqzaz.lazykingdoms.ui.DesignTokens;
+import com.niqzaz.lazykingdoms.ui.Motion;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
 import com.niqzaz.lazykingdoms.world.Cell;
 import com.niqzaz.lazykingdoms.world.Grid;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import static com.niqzaz.lazykingdoms.battle.PreparationBoard.Outcome.OK;
 
 /**
- * Stylised Storybook garden primitives drawn with ShapeRenderer; independent of simulation
- * timing. All colours come from {@link DesignTokens}. Direct drag feedback: the dragged piece is
- * lifted with a soft shadow, the drop candidate gets a valid/invalid tint and the ghost preview
- * is drawn semi-transparent at the candidate cell while the original stays authoritative until
- * the gesture commits.
+ * Board renderer for the battle screen (LK-ART-01.2).
+ *
+ * <p>The default path draws the owner-approved manner-B artwork through {@link BoardArt}
+ * (SpriteBatch) and falls back to the original procedural Storybook garden shapes (ShapeRenderer)
+ * for every sprite that is missing or broken. Layers are strictly ordered: background, cells/road,
+ * synergy indicators under units, flowers and slimes, enemies, projectiles, hit effects, badges and
+ * combat indicators, then the Stage HUD above. Synergy visuals follow LK-ART-01.1: normal units
+ * carry no ring or badge, an active link draws one ground ring, one compact badge and a 360 ms
+ * one-shot activation flash, a combined pair draws two rings and two badges. Forecast-only previews
+ * never start a flash because {@link SynergyVisualTracker} consumes only the resolved board links.</p>
+ *
+ * <p>All animation timing is derived from the authoritative snapshot ticks (projectile age, pulse
+ * and hit ticks) or from visual time supplied by the screen (frozen on pause/overlay), never from
+ * the frame rate. The legacy diagnostic renderer ({@code artEnabled=false}, used by
+ * {@code -Dlk.legacyRender=true}) keeps the pre-LK-ART-01.2 procedural look, including link lines,
+ * for side-by-side comparison.</p>
  */
 public final class BoardRenderer implements Disposable {
-    private final ShapeRenderer shapes=new ShapeRenderer();
-    private static final Color GRASS=DesignTokens.GRASS, GRASS_ALT=DesignTokens.GRASS_ALT,
-            EDGE=DesignTokens.GRASS_EDGE, PATH=DesignTokens.PATH, PATH_EDGE=DesignTokens.PATH_EDGE,
-            AVAILABLE=DesignTokens.AVAILABLE, SELECT=DesignTokens.SELECTED, INVALID=DesignTokens.INVALID,
-            FIRE=DesignTokens.FIRE, FIRE_LIGHT=DesignTokens.FIRE_LIGHT,
-            FLOWER=DesignTokens.FLOWER, STEM=DesignTokens.STEM, CORE=DesignTokens.CORE,
-            INK=DesignTokens.INK, CREAM=DesignTokens.PARCHMENT, NATURE=DesignTokens.NATURE,
-            ELECTRIC=DesignTokens.ELECTRIC, DARK=DesignTokens.DARK, GOLD=DesignTokens.GOLD;
-    public static final Color FLASH_INVALID=INVALID, FLASH_VALID=NATURE;
+    // ---- Geometry shared with the art preview (art/tools/review_preview.py, 256 px canvases) ----
+    public static final float SPRITE_SIZE = 1.25f;            // standing sprite canvas in cells (128 px @ 102.5 px cell)
+    public static final float GROUND_OFFSET = 0.16f;          // ground pivot (128, 218) sits 0.16 cell below the cell centre
+    public static final float PIVOT_X = 128f / 256f;
+    public static final float PIVOT_Y = (256f - 218f) / 256f; // libGDX y-up: 38 / 256 of the canvas height
+    public static final float RING_OUTER_RX = 102f / 256f * SPRITE_SIZE, RING_OUTER_RY = 27f / 256f * SPRITE_SIZE;
+    public static final float RING_INNER_RX = 66f / 256f * SPRITE_SIZE, RING_INNER_RY = 17f / 256f * SPRITE_SIZE;
+    public static final float HEART_SIZE = 0.82f, HEART_DY = -0.06f;
+    public static final float PROJECTILE_SIZE = 0.45f, IMPACT_SIZE = 1.15f, BURN_ICON_SIZE = 0.19f;
+    public static final float BAR_CENTER = 0.52f, BAR_WIDTH = 0.43f, BAR_HEIGHT = 0.105f;
+    private static final List<Cell> QUIET_ROUTE = List.of(new Cell(0, 1), new Cell(1, 1), new Cell(2, 1), new Cell(3, 1),
+            new Cell(3, 2), new Cell(4, 2), new Cell(5, 2), new Cell(6, 2), new Cell(7, 2));
+
+    private final ShapeRenderer shapes = new ShapeRenderer();
+    private final AssetRegistry registry;
+    private final BoardArt art;
+    private final SpriteBatch batch;
+    private final BitmapFont font;
+    private final boolean legacy;
+    private final SynergyVisualTracker tracker = new SynergyVisualTracker();
+    private final Map<Long, Float> attackStart = new HashMap<>();
+    private final Set<Long> knownProjectiles = new HashSet<>();
+    private PreparationBoard trackedBoard;
+    private int lastWave = -1, lastTick = -1;
+    private float visualTime;
+    // ---- Per-frame diagnostics (read by the desktop art smoke, never by game rules) ----
+    private int lastSpriteDraws, lastBatchPasses, lastShapePasses, lastArtTextures;
+    private long lastRenderMicros, maxRenderMicros, totalRenderNanos, renderedFrames;
+
+    private static final Color GRASS = DesignTokens.GRASS, GRASS_ALT = DesignTokens.GRASS_ALT,
+            EDGE = DesignTokens.GRASS_EDGE, PATH = DesignTokens.PATH, PATH_EDGE = DesignTokens.PATH_EDGE,
+            AVAILABLE = DesignTokens.AVAILABLE, SELECT = DesignTokens.SELECTED, INVALID = DesignTokens.INVALID,
+            FIRE = DesignTokens.FIRE, FIRE_LIGHT = DesignTokens.FIRE_LIGHT,
+            FLOWER = DesignTokens.FLOWER, STEM = DesignTokens.STEM, CORE = DesignTokens.CORE,
+            INK = DesignTokens.INK, CREAM = DesignTokens.PARCHMENT, NATURE = DesignTokens.NATURE,
+            ELECTRIC = DesignTokens.ELECTRIC, DARK = DesignTokens.DARK, GOLD = DesignTokens.GOLD;
+    public static final Color FLASH_INVALID = INVALID, FLASH_VALID = NATURE;
+
+    /** Procedural-only renderer kept for tests and for a registry that failed to load. */
+    public BoardRenderer() { this(AssetRegistry.empty(), false, null); }
+
+    /**
+     * @param registry   parsed asset registry (may be empty: every lookup then falls back)
+     * @param artEnabled false selects the legacy procedural renderer (diagnostic comparison only)
+     * @param font       shared font for floating damage numbers; {@code null} disables the numbers
+     */
+    public BoardRenderer(AssetRegistry registry, boolean artEnabled, BitmapFont font) {
+        this.registry = registry == null ? AssetRegistry.empty() : registry;
+        this.font = font;
+        this.legacy = !artEnabled || this.registry.size() == 0;
+        if (legacy) {
+            this.art = null;
+            this.batch = null;
+        } else {
+            this.art = new BoardArt(this.registry);
+            this.batch = new SpriteBatch();
+        }
+    }
+
+    // ---- Diagnostics -------------------------------------------------------------------------
+    public boolean legacy() { return legacy; }
+    public int lastSpriteDraws() { return lastSpriteDraws; }
+    public int lastBatchPasses() { return lastBatchPasses; }
+    public int lastShapePasses() { return lastShapePasses; }
+    public int artTextures() { return art == null ? 0 : art.loadedTextureCount(); }
+    public int artSprites() { return art == null ? 0 : art.loadedSpriteCount(); }
+    public int artAnimations() { return art == null ? 0 : art.loadedAnimationCount(); }
+    public long lastRenderMicros() { return lastRenderMicros; }
+    public long maxRenderMicros() { return maxRenderMicros; }
+    public double averageRenderMicros() { return renderedFrames == 0 ? 0 : totalRenderNanos / 1000.0 / renderedFrames; }
+    public void resetMetrics() {
+        lastRenderMicros = 0; maxRenderMicros = 0; totalRenderNanos = 0; renderedFrames = 0;
+        lastSpriteDraws = lastBatchPasses = lastShapePasses = 0;
+    }
+    /** Activation flash state currently tracked for a unit (0..5 while playing, -1 otherwise). */
+    int flashFrame(long unitId) { return tracker.flashFrame(unitId); }
+    /** Diagnostics for the desktop art smoke: frames of the 360 ms one-shot still playing (0..5) or -1. */
+    public int activationFlashFrame(long unitId) { return tracker.flashFrame(unitId); }
+    /** Diagnostics: {@code NONE}, {@code IGNITE} or {@code COMBINED_IGNITE_CRITICAL} currently tracked. */
+    public String activationFlashKind(long unitId) { return tracker.flash(unitId).name(); }
+    /** Diagnostics: number of units whose activation one-shot is still playing. */
+    public int activeActivationFlashes() { return tracker.activeFlashes(); }
+    /** Diagnostics: attack one-shot frame shown for a lv-1 fire slime right now, or -1 when idle. */
+    public int attackFrameOf(long unitId) {
+        if (legacy || art == null) return -1;
+        Float start = attackStart.get(unitId);
+        if (start == null) return -1;
+        int n = frames("attack_once7").length;
+        if (n == 0) return -1;
+        float elapsed = visualTime - start;
+        return elapsed >= SynergyVisual.attackSeconds(n) || elapsed < 0f ? -1 : SynergyVisual.attackFrame(elapsed, n);
+    }
+    /** Visual clock in seconds; advances only by the delta passed to {@link #draw}. */
+    float visualTime() { return visualTime; }
+    /** Forgets per-battle visual state (activation flashes, attack one-shots, projectile ids). */
+    public void clearTransientVisuals() {
+        tracker.clear(); attackStart.clear(); knownProjectiles.clear();
+        trackedBoard = null; lastWave = -1; lastTick = -1; visualTime = 0f;
+    }
+
+    // ---- Synergy resolver cache -------------------------------------------------------------
     private Synergies cachedCatalog;
     private PreparationBoard cachedBoard;
     private Synergies.RevisionCache auraCache;
     /** Per-frame reads reuse the resolver cache until the board layout or phase revision changes. */
-    private Map<Long,Synergies.ActiveAuras> resolved(Synergies synergies,PreparationBoard board){
-        if(auraCache==null||synergies!=cachedCatalog||board!=cachedBoard){
-            cachedCatalog=synergies;cachedBoard=board;auraCache=new Synergies.RevisionCache(synergies);
+    private Map<Long, Synergies.ActiveAuras> resolved(Synergies synergies, PreparationBoard board) {
+        if (auraCache == null || synergies != cachedCatalog || board != cachedBoard) {
+            cachedCatalog = synergies; cachedBoard = board; auraCache = new Synergies.RevisionCache(synergies);
         }
         return auraCache.resolve(board);
     }
+
+    /** The approved background only fits the quiet_path layout (8×4, same route, no blocked cells). */
+    public static boolean supportsArtBackground(Grid grid) {
+        return grid != null && grid.width() == 8 && grid.height() == 4 && grid.blocked().isEmpty()
+                && grid.route().equals(QUIET_ROUTE);
+    }
+
+    // ---- Public draw entry points -----------------------------------------------------------
     public void draw(Viewport viewport, PreparationBoard board, PlacementSelection selection,
                      Cell candidate, BattleSimulation.Snapshot battle, Synergies synergies) {
-        draw(viewport,board,selection,candidate,battle,synergies,null,false);
+        draw(viewport, board, selection, candidate, battle, synergies, null, false, 0f);
     }
     public void draw(Viewport viewport, PreparationBoard board, PlacementSelection selection,
                      Cell candidate, BattleSimulation.Snapshot battle, Synergies synergies,
                      Cell flashCell, boolean flashValid) {
-        Grid grid=board.grid();
-        var units=board.snapshot().units();
-        var resolved=resolved(synergies,board);
-        boolean selecting=selection.mode()==PlacementSelection.Mode.SELECTED||selection.movingSelection();
-        boolean moving=selection.movingSelection();
-        boolean dragging=selection.mode()==PlacementSelection.Mode.DRAGGING;
-        long movingId=moving?selection.unitId():-1;
-        var previewQuote=selecting&&candidate!=null&&!moving?board.quote(selection.type(),candidate):null;
-        boolean mergePreview=previewQuote!=null&&previewQuote.merge();
-        boolean validPreview=selecting&&candidate!=null&&(moving?board.canMove(movingId,candidate)==OK:previewQuote.outcome()==OK);
-        var previews=validPreview?synergies.preview(units,selection.type(),candidate,movingId):java.util.List.<Synergies.Link>of();
-        var projected=validPreview?synergies.hypothetical(units,selection.type(),candidate,movingId):null;
-        var changes=validPreview?synergies.changes(units,selection.type(),candidate,movingId):java.util.List.<Synergies.Change>of();
-        var gained=new HashSet<String>();var lostKeys=new HashSet<String>();
-        for(var change:changes){
-            var before=new HashSet<String>();for(var l:change.before())before.add(key(l));
-            var after=new HashSet<String>();for(var l:change.after())after.add(key(l));
-            for(var l:change.after())if(!before.contains(key(l)))gained.add(key(l));
-            for(var l:change.before())if(!after.contains(key(l)))lostKeys.add(key(l));
+        draw(viewport, board, selection, candidate, battle, synergies, flashCell, flashValid, 0f);
+    }
+    /**
+     * @param delta seconds of visual time since the previous frame; the screen passes 0 while the
+     *              battle is paused, finished, or covered by a confirmation overlay, so idle loops,
+     *              attack one-shots and the 360 ms activation flash freeze with the simulation.
+     */
+    public void draw(Viewport viewport, PreparationBoard board, PlacementSelection selection,
+                     Cell candidate, BattleSimulation.Snapshot battle, Synergies synergies,
+                     Cell flashCell, boolean flashValid, float delta) {
+        long start = System.nanoTime();
+        lastSpriteDraws = 0; lastBatchPasses = 0; lastShapePasses = 0;
+        if (legacy) drawLegacy(viewport, board, selection, candidate, battle, synergies, flashCell, flashValid);
+        else drawArt(viewport, board, selection, candidate, battle, synergies, flashCell, flashValid, delta);
+        long elapsed = System.nanoTime() - start;
+        lastRenderMicros = elapsed / 1000L;
+        if (lastRenderMicros > maxRenderMicros) maxRenderMicros = lastRenderMicros;
+        totalRenderNanos += elapsed; renderedFrames++;
+        lastArtTextures = art == null ? 0 : art.loadedTextureCount();
+    }
+
+    // =========================================================================================
+    // LK-ART-01.2 art path
+    // =========================================================================================
+    private void drawArt(Viewport viewport, PreparationBoard board, PlacementSelection selection,
+                         Cell candidate, BattleSimulation.Snapshot battle, Synergies synergies,
+                         Cell flashCell, boolean flashValid, float delta) {
+        boolean reduced = Motion.reduced();
+        float dt = Math.max(0f, Math.min(delta, 0.1f));
+        visualTime += dt;
+        if (trackedBoard != board) {
+            trackedBoard = board; attackStart.clear(); knownProjectiles.clear(); lastWave = -1; lastTick = -1;
+        }
+        Grid grid = board.grid();
+        int rows = grid.height();
+        var units = board.snapshot().units();
+        var resolved = resolved(synergies, board);
+        boolean prep = board.snapshot().phase() == PreparationBoard.Phase.PREP;
+        boolean selecting = selection.mode() == PlacementSelection.Mode.SELECTED || selection.movingSelection();
+        boolean moving = selection.movingSelection();
+        boolean dragging = selection.mode() == PlacementSelection.Mode.DRAGGING;
+        long movingId = moving ? selection.unitId() : -1;
+        var previewQuote = selecting && candidate != null && !moving ? board.quote(selection.type(), candidate) : null;
+        boolean mergePreview = previewQuote != null && previewQuote.merge();
+        boolean validPreview = selecting && candidate != null && (moving ? board.canMove(movingId, candidate) == OK : previewQuote.outcome() == OK);
+        var previews = validPreview ? synergies.preview(units, selection.type(), candidate, movingId) : List.<Synergies.Link>of();
+        var projected = validPreview ? synergies.hypothetical(units, selection.type(), candidate, movingId) : null;
+        long ghostId = validPreview ? ghostId(units, selection.type(), candidate, movingId) : -1;
+        List<Synergies.Link> ghostLinks = validPreview && projected != null && projected.get(ghostId) != null
+                ? projected.get(ghostId).links() : List.of();
+        boolean ghostRingVisible = validPreview && !selection.type().flower() && !ghostLinks.isEmpty();
+        float ghostX = validPreview ? BoardCoordinates.centerX(candidate) : 0f;
+        float ghostY = validPreview ? BoardCoordinates.centerY(candidate, grid) : 0f;
+        var movingNow = moving ? board.byId(movingId) : null;
+        boolean ghostOnOrigin = movingNow != null && candidate != null && movingNow.cell().equals(candidate);
+        boolean ghostVisible = validPreview && !mergePreview && !ghostOnOrigin;
+        float ghostAlpha = moving ? 0.78f : 1f;
+
+        tracker.update(resolved, dt);
+        updateAttacks(board, battle, reduced);
+
+        viewport.apply();
+        shapes.setProjectionMatrix(viewport.getCamera().combined);
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        // ---------------------------------------------------------------- Layer 1: background
+        TextureRegion background = sprite("terrain_board_quiet_path");
+        boolean artBackground = background != null && supportsArtBackground(grid);
+        if (artBackground) {
+            batch.begin(); lastBatchPasses++;
+            batch.setColor(1f, 1f, 1f, 1f);
+            batch.draw(background, 0f, 0f, grid.width(), grid.height());
+            lastSpriteDraws++;
+            batch.end();
+            beginShapes(ShapeRenderer.ShapeType.Filled);
+            if (selection.mode() == PlacementSelection.Mode.SELECTED || selection.movingSelection()) {
+                for (int row = 0; row < rows; row++) for (int col = 0; col < grid.width(); col++) {
+                    Cell cell = new Cell(col, row);
+                    boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
+                            ? board.canPlace(selection.type(), cell) == OK
+                            : selection.movingSelection() && board.canMove(selection.unitId(), cell) == OK;
+                    if (!allowed) continue;
+                    float y = rows - 1 - row;
+                    shapes.setColor(AVAILABLE.r, AVAILABLE.g, AVAILABLE.b, 0.32f);
+                    shapes.rect(col + 0.04f, y + 0.04f, 0.92f, 0.92f);
+                }
+            }
+            if (selecting && candidate != null && grid.contains(candidate)) {
+                float cy = rows - 1 - candidate.row();
+                shapes.setColor(validPreview ? DesignTokens.VALID_TINT : DesignTokens.INVALID_TINT);
+                shapes.rect(candidate.col() + 0.05f, cy + 0.05f, 0.90f, 0.90f);
+            }
+            endShapes();
+        } else {
+            beginShapes(ShapeRenderer.ShapeType.Filled);
+            shapes.setColor(EDGE); shapes.rect(0, 0, grid.width(), grid.height());
+            for (int row = 0; row < rows; row++) for (int col = 0; col < grid.width(); col++) {
+                Cell cell = new Cell(col, row);
+                float y = rows - 1 - row;
+                boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
+                        ? board.canPlace(selection.type(), cell) == OK
+                        : selection.movingSelection() && board.canMove(selection.unitId(), cell) == OK;
+                shapes.setColor(allowed ? AVAILABLE : ((row + col) % 2 == 0 ? GRASS : GRASS_ALT));
+                shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
+                if (grid.blocked().contains(cell)) { shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f); }
+            }
+            if (selecting && candidate != null && grid.contains(candidate)) {
+                float cy = rows - 1 - candidate.row();
+                shapes.setColor(validPreview ? DesignTokens.VALID_TINT : DesignTokens.INVALID_TINT);
+                shapes.rect(candidate.col() + 0.05f, cy + 0.05f, 0.90f, 0.90f);
+            }
+            road(grid, PATH_EDGE, .82f);
+            road(grid, PATH, .69f);
+            for (int i = 0; i < grid.route().size() - 1; i++) {
+                Cell a = grid.route().get(i), b = grid.route().get(i + 1);
+                float x = BoardCoordinates.centerX(a), y = BoardCoordinates.centerY(a, grid);
+                float dx = b.col() - a.col(), dy = a.row() - b.row();
+                shapes.setColor(PATH_EDGE);
+                shapes.triangle(x + dx * .22f, y + dy * .22f,
+                        x - dx * .08f - dy * .13f, y - dy * .08f + dx * .13f,
+                        x - dx * .08f + dy * .13f, y - dy * .08f - dx * .13f);
+            }
+            endShapes();
+        }
+        // Kingdom heart in the finish cell.
+        Cell finish = grid.route().get(grid.route().size() - 1);
+        float fx = BoardCoordinates.centerX(finish), fy = BoardCoordinates.centerY(finish, grid);
+        TextureRegion heart = sprite("heart_kingdom_idle");
+        if (heart != null) {
+            batch.begin(); lastBatchPasses++;
+            drawCentered(heart, fx, fy + HEART_DY, HEART_SIZE, 1f);
+            batch.end();
+        } else {
+            beginShapes(ShapeRenderer.ShapeType.Filled);
+            shapes.setColor(INK); shapes.circle(fx, fy, .35f, 28);
+            shapes.setColor(CORE);
+            shapes.circle(fx - .1f, fy + .08f, .16f, 20);
+            shapes.circle(fx + .1f, fy + .08f, .16f, 20);
+            shapes.triangle(fx - .25f, fy + .08f, fx + .25f, fy + .08f, fx, fy - .24f);
+            endShapes();
+        }
+
+        // ------------------------------------------- Layer 2: synergy indicators under units
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        if (prep) drawFlowerFootprints(grid, units);
+        for (var unit : units) {
+            if (unit.type().flower() || unit.id() == movingId) continue;
+            var auras = resolved.get(unit.id());
+            if (auras == null || auras.links().isEmpty()) continue;
+            var links = auras.links();
+            String ringId = SynergyVisual.ringSpriteId(links);
+            if (ringId != null && sprite(ringId) != null) continue; // approved ring sprite, drawn in the batch pass
+            drawProceduralRings(BoardCoordinates.centerX(unit.cell()), BoardCoordinates.centerY(unit.cell(), grid) - GROUND_OFFSET, links);
+        }
+        if (ghostRingVisible) {
+            String ringId = SynergyVisual.ringSpriteId(ghostLinks);
+            if (ringId == null || sprite(ringId) == null) drawProceduralRings(ghostX, ghostY - GROUND_OFFSET, ghostLinks);
+        }
+        endShapes();
+        batch.begin(); lastBatchPasses++;
+        for (var unit : units) {
+            if (unit.type().flower() || unit.id() == movingId) continue;
+            var auras = resolved.get(unit.id());
+            if (auras == null || auras.links().isEmpty()) continue;
+            String ringId = SynergyVisual.ringSpriteId(auras.links());
+            TextureRegion ring = ringId == null ? null : sprite(ringId);
+            if (ring != null) drawGrounded(ring, BoardCoordinates.centerX(unit.cell()), BoardCoordinates.centerY(unit.cell(), grid) - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
+        }
+        if (ghostRingVisible) {
+            String ringId = SynergyVisual.ringSpriteId(ghostLinks);
+            TextureRegion ring = ringId == null ? null : sprite(ringId);
+            if (ring != null) drawGrounded(ring, ghostX, ghostY - GROUND_OFFSET, SPRITE_SIZE, ghostAlpha, 1f);
+        }
+        if (!reduced) {
+            for (var unit : units) {
+                if (unit.type().flower() || unit.id() == movingId) continue;
+                int frame = tracker.flashFrame(unit.id());
+                if (frame < 0) continue;
+                String animation = tracker.flash(unit.id()) == SynergyVisualTracker.Flash.IGNITE
+                        ? "activation_ignite_once6" : "activation_combined_once6";
+                TextureRegion[] flash = frames(animation);
+                if (flash.length == 0) continue; // no approved activation art: permanent ring/badge remain
+                drawGrounded(flash[Math.min(frame, flash.length - 1)], BoardCoordinates.centerX(unit.cell()),
+                        BoardCoordinates.centerY(unit.cell(), grid) - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
+            }
+        }
+        batch.end();
+
+        // ------------------------------------------------------- Layer 3: flowers and slimes
+        boolean liftedAny = false;
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        for (var unit : units) {
+            float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
+            boolean focused = selection.unitId() == unit.id() && (selection.mode() == PlacementSelection.Mode.INSPECT || selection.movingSelection());
+            boolean lifted = unit.id() == movingId;
+            if (lifted) {
+                liftedAny = true;
+                shapes.setColor(DesignTokens.SHADOW); shapes.circle(x, y - .12f, .34f, 26);
+                shapes.setColor(dragging ? DesignTokens.CARD_SELECTED : SELECT); shapes.circle(x, y + .06f, .385f, 30);
+                continue;
+            }
+            int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+            TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
+            if (region == null) {
+                shapes.setColor(focused ? SELECT : INK); shapes.circle(x, y, .37f, 30);
+                drawUnitBody(x, y, unit.type(), shownLevel, 1f, 1f);
+            } else if (focused) {
+                shapes.setColor(SELECT); shapes.circle(x, y, .40f, 30);
+            }
+        }
+        if (ghostVisible) {
+            if (moving) { shapes.setColor(DesignTokens.SHADOW); shapes.circle(ghostX, ghostY - .12f, .33f, 24); }
+            shapes.setColor(previews.isEmpty() ? INK : effectColor(previews.get(0).rule().effect())); shapes.circle(ghostX, ghostY, .40f, 30);
+            int ghostLevel = moving && board.byId(movingId) != null ? board.byId(movingId).battleLevel() : 1;
+            if (ghostRegion(selection.type(), ghostLevel, reduced) == null) {
+                drawUnitBody(ghostX, ghostY, selection.type(), ghostLevel, ghostAlpha, 1f);
+            }
+        }
+        endShapes();
+        batch.begin(); lastBatchPasses++;
+        for (var unit : units) {
+            if (unit.id() == movingId) continue;
+            float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
+            int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+            TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
+            if (region != null) drawGrounded(region, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
+        }
+        if (liftedAny) {
+            var liftedUnit = board.byId(movingId);
+            if (liftedUnit != null) {
+                float x = BoardCoordinates.centerX(liftedUnit.cell()), y = BoardCoordinates.centerY(liftedUnit.cell(), grid);
+                TextureRegion region = unitRegion(liftedUnit, liftedUnit.battleLevel(), resolved, reduced);
+                if (region != null) drawGrounded(region, x, y + .07f - GROUND_OFFSET, SPRITE_SIZE, 1f, 1.06f);
+            }
+        }
+        if (ghostVisible) {
+            int ghostLevel = moving && board.byId(movingId) != null ? board.byId(movingId).battleLevel() : 1;
+            TextureRegion region = ghostRegion(selection.type(), ghostLevel, reduced);
+            if (region != null) drawGrounded(region, ghostX, ghostY - GROUND_OFFSET, SPRITE_SIZE, ghostAlpha, 1f);
+        }
+        batch.end();
+
+        // --------------------------------------------------------------- Layer 4: enemies
+        TextureRegion enemyArt = sprite("enemy_ordinary_idle");
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        for (var e : battle.enemies()) {
+            Grid.RoutePoint point = grid.positionAt(e.distance());
+            if (e.type() == EnemyType.ORDINARY && enemyArt != null) continue;
+            drawProceduralEnemy(e, (float) point.col(), rows - (float) point.row());
+        }
+        endShapes();
+        if (enemyArt != null) {
+            batch.begin(); lastBatchPasses++;
+            for (var e : battle.enemies()) {
+                Grid.RoutePoint point = grid.positionAt(e.distance());
+                float x = (float) point.col(), y = rows - (float) point.row();
+                if (e.type() == EnemyType.ORDINARY) drawGrounded(enemyArt, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
+            }
+            batch.end();
+        }
+
+        // ----------------------------------------------------------- Layer 5: projectiles
+        TextureRegion[] projectileFrames = frames("projectile_loop4");
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        for (var p : battle.projectiles()) {
+            if (p.type() == DefenderType.FIRE_SLIME && projectileFrames.length > 0) continue;
+            drawProceduralProjectile(p.type(), (float) p.x(), rows - (float) p.y());
+        }
+        endShapes();
+        if (projectileFrames.length > 0) {
+            batch.begin(); lastBatchPasses++;
+            for (var p : battle.projectiles()) {
+                if (p.type() != DefenderType.FIRE_SLIME) continue;
+                int age = Math.max(0, BattleSimulation.PROJECTILE_LIFETIME_TICKS - p.ticksLeft());
+                int frame = reduced ? 0 : SynergyVisual.projectileFrame(age, projectileFrames.length);
+                drawCentered(projectileFrames[frame], (float) p.x(), rows - (float) p.y(), PROJECTILE_SIZE, 1f);
+            }
+            batch.end();
+        }
+
+        // ------------------------------------------------- Layer 6: hit effects and pulses
+        TextureRegion[] impactFrames = frames("impact_once6");
+        if (impactFrames.length > 0) {
+            batch.begin(); lastBatchPasses++;
+            for (var h : battle.hits()) {
+                if (h.source() != DefenderType.FIRE_SLIME) continue;
+                int frame = reduced ? 0 : SynergyVisual.impactFrame(h.ticks(), impactFrames.length);
+                drawCentered(impactFrames[frame], (float) h.col(), rows - (float) h.row() - 0.05f, IMPACT_SIZE, 1f);
+            }
+            for (var p : battle.pulses()) {
+                if (p.effect() != Synergies.Effect.IGNITE || pairedWithFireHit(battle, p)) continue;
+                int frame = reduced ? 0 : SynergyVisual.impactFrame(p.ticks(), impactFrames.length);
+                drawCentered(impactFrames[frame], (float) p.col(), rows - (float) p.row() - 0.05f, IMPACT_SIZE, 1f);
+            }
+            batch.end();
+        }
+        beginShapes(ShapeRenderer.ShapeType.Line);
+        for (var p : battle.pulses()) {
+            if (p.effect() == Synergies.Effect.IGNITE && impactFrames.length > 0) continue; // approved impact art covers it
+            float x = (float) p.col(), y = rows - (float) p.row();
+            float radius = .23f + (12 - p.ticks()) * .035f;
+            shapes.setColor(effectColor(p.effect()));
+            shapes.circle(x, y, radius, 24); shapes.circle(x, y, radius + .03f, 24);
+        }
+        endShapes();
+
+        // ------------------------------------- Layer 7: badges, HP bars and combat numbers
+        float badgeSize = SPRITE_SIZE * SynergyVisual.BADGE_TO_SPRITE;
+        TextureRegion burnIcon = sprite("icon_element_fire");
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        // Level pips under the base of every slime (art and procedural alike) and of a ghost slime.
+        for (var unit : units) {
+            if (unit.type().flower()) continue;
+            float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
+            int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+            if (unit.id() == movingId) { y += .07f; }
+            drawLevelPips(x, y, shownLevel, 1f);
+        }
+        if (ghostVisible && !selection.type().flower()) drawLevelPips(ghostX, ghostY, 1, ghostAlpha);
+        // HP bars and burning markers for every enemy.
+        for (var e : battle.enemies()) {
+            Grid.RoutePoint point = grid.positionAt(e.distance());
+            float x = (float) point.col(), y = rows - (float) point.row();
+            float frac = e.maxHp() <= 0 ? 0 : (float) Math.max(0, Math.min(1, e.hp() / e.maxHp()));
+            shapes.setColor(INK); shapes.rect(x - BAR_WIDTH / 2f, y + BAR_CENTER - BAR_HEIGHT / 2f, BAR_WIDTH, BAR_HEIGHT);
+            if (frac > 0.004f) {
+                shapes.setColor(CORE); shapes.rect(x - BAR_WIDTH / 2f + .024f, y + BAR_CENTER - .025f, (BAR_WIDTH - .05f) * frac, .05f);
+            }
+            if (e.burning() && burnIcon == null) { shapes.setColor(FIRE_LIGHT); shapes.circle(x + 0.335f, y + BAR_CENTER, .06f, 14); }
+        }
+        // Procedural fallback badges (effect colour disc) only when the approved badge file is absent.
+        for (var unit : units) {
+            if (unit.type().flower() || unit.id() == movingId) continue;
+            var auras = resolved.get(unit.id());
+            if (auras == null || auras.links().isEmpty()) continue;
+            float gx = BoardCoordinates.centerX(unit.cell()), gy = BoardCoordinates.centerY(unit.cell(), grid) - GROUND_OFFSET;
+            drawMissingBadges(gx, gy, auras.links(), badgeSize, 1f);
+        }
+        if (ghostRingVisible) drawMissingBadges(ghostX, ghostY - GROUND_OFFSET, ghostLinks, badgeSize, ghostAlpha);
+        endShapes();
+        batch.begin(); lastBatchPasses++;
+        // Compact badges flanking the front of the ground ring; combined pairs show one per link.
+        for (var unit : units) {
+            if (unit.type().flower() || unit.id() == movingId) continue;
+            var auras = resolved.get(unit.id());
+            if (auras == null || auras.links().isEmpty()) continue;
+            float gx = BoardCoordinates.centerX(unit.cell()), gy = BoardCoordinates.centerY(unit.cell(), grid) - GROUND_OFFSET;
+            drawBadges(gx, gy, auras.links(), badgeSize, 1f);
+        }
+        if (ghostRingVisible) drawBadges(ghostX, ghostY - GROUND_OFFSET, ghostLinks, badgeSize, ghostAlpha);
+        if (burnIcon != null) {
+            for (var e : battle.enemies()) {
+                if (!e.burning()) continue;
+                Grid.RoutePoint point = grid.positionAt(e.distance());
+                drawCentered(burnIcon, (float) point.col() + 0.335f, rows - (float) point.row() + BAR_CENTER, BURN_ICON_SIZE, 1f);
+            }
+        }
+        drawDamageNumbers(battle, rows);
+        batch.end();
+
+        // ------------------------------------------- Placement overlay (range, candidate, flash)
+        if (candidate != null && grid.contains(candidate) && selection.mode() != PlacementSelection.Mode.IDLE
+                && selection.type() != null) {
+            beginShapes(ShapeRenderer.ShapeType.Line);
+            shapes.setColor(validPreview || !selecting ? SELECT : INVALID);
+            float x = BoardCoordinates.centerX(candidate), y = BoardCoordinates.centerY(candidate, grid);
+            for (int i = 0; i < 2; i++) shapes.rect(x - .47f + i * .015f, y - .47f + i * .015f, .94f - i * .03f, .94f - i * .03f);
+            if (selection.mode() == PlacementSelection.Mode.SELECTED || selection.movingSelection()) {
+                double radius = selection.type().flower() ? 1.5 : selection.type().radius();
+                if (!selection.type().flower() && validPreview) {
+                    var auras = projected == null ? null : projected.get(ghostId);
+                    radius *= Synergies.radiusMultiplier(auras);
+                }
+                range(x, y, selection.type(), (float) radius);
+            }
+            endShapes();
+        }
+        if (flashCell != null && grid.contains(flashCell)) {
+            beginShapes(ShapeRenderer.ShapeType.Line);
+            shapes.setColor(flashValid ? FLASH_VALID : FLASH_INVALID);
+            float x = BoardCoordinates.centerX(flashCell), y = BoardCoordinates.centerY(flashCell, grid);
+            for (int i = 0; i < 3; i++) shapes.rect(x - .45f - i * .02f, y - .45f - i * .02f, .90f + i * .04f, .90f + i * .04f);
+            endShapes();
+        }
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+    // ---- Art helpers ------------------------------------------------------------------------
+    private void beginShapes(ShapeRenderer.ShapeType type) { shapes.begin(type); lastShapePasses++; }
+    private void endShapes() { shapes.end(); }
+    private TextureRegion sprite(String id) { return art == null ? null : art.sprite(id); }
+    private TextureRegion[] frames(String animation) {
+        if (art == null || animation == null) return new TextureRegion[0];
+        return art.animation(animation);
+    }
+    private void drawGrounded(TextureRegion region, float groundX, float groundY, float sizeCells, float alpha, float scale) {
+        float w = sizeCells * scale;
+        batch.setColor(1f, 1f, 1f, alpha);
+        batch.draw(region, groundX - PIVOT_X * w, groundY - PIVOT_Y * w, w, w);
+        lastSpriteDraws++;
+    }
+    private void drawCentered(TextureRegion region, float cx, float cy, float sizeCells, float alpha) {
+        batch.setColor(1f, 1f, 1f, alpha);
+        batch.draw(region, cx - sizeCells / 2f, cy - sizeCells / 2f, sizeCells, sizeCells);
+        lastSpriteDraws++;
+    }
+
+    private TextureRegion unitRegion(PreparationBoard.Unit unit, int shownLevel, Map<Long, Synergies.ActiveAuras> resolved, boolean reduced) {
+        if (unit.type().flower()) {
+            if (unit.type() != DefenderType.NATURE_FLOWER) return null;
+            boolean combined = false, active = false;
+            for (var auras : resolved.values()) {
+                if (auras == null) continue;
+                var links = auras.links();
+                boolean mine = false;
+                for (var l : links) if (l.flower().id() == unit.id()) { mine = true; break; }
+                if (!mine) continue;
+                if (SynergyVisual.stateOf(links) == SynergyVisual.State.COMBINED_IGNITE_CRITICAL) combined = true;
+                else if (auras.has(Synergies.Effect.IGNITE)) active = true;
+            }
+            if (combined) {
+                TextureRegion accent = sprite("flower_nature_combined_ignite_critical");
+                if (accent != null) return accent;
+            }
+            if (combined || active) {
+                TextureRegion accent = sprite("flower_nature_active_ignite");
+                if (accent != null) return accent;
+            }
+            return sprite("flower_nature_idle");
+        }
+        return slimeRegion(unit.type(), unit.id(), shownLevel, reduced);
+    }
+
+    private TextureRegion ghostRegion(DefenderType type, int level, boolean reduced) {
+        if (type == null) return null;
+        if (type.flower()) return type == DefenderType.NATURE_FLOWER ? sprite("flower_nature_idle") : null;
+        return slimeRegion(type, -1, level, reduced);
+    }
+
+    private TextureRegion slimeRegion(DefenderType type, long unitId, int level, boolean reduced) {
+        if (type != DefenderType.FIRE_SLIME) return null;
+        if (level <= 1) {
+            TextureRegion[] attack = frames("attack_once7");
+            Float start = unitId > 0 ? attackStart.get(unitId) : null;
+            if (start != null) {
+                if (reduced || attack.length == 0 || visualTime - start >= SynergyVisual.attackSeconds(attack.length)) {
+                    attackStart.remove(unitId);
+                } else {
+                    return attack[Math.min(attack.length - 1, SynergyVisual.attackFrame(visualTime - start, attack.length))];
+                }
+            }
+            TextureRegion[] idle = frames("idle_loop6");
+            if (idle.length > 0) return idle[reduced ? 0 : SynergyVisual.idleFrame(visualTime, idle.length)];
+            return sprite("slime_fire_lv01_idle");
+        }
+        return sprite(level == 2 ? "slime_fire_lv02_idle" : "slime_fire_lv03_idle");
+    }
+
+    /** Starts the fire-slime attack one-shot exactly once per new projectile fired by that unit. */
+    private void updateAttacks(PreparationBoard board, BattleSimulation.Snapshot battle, boolean reduced) {
+        int wave = battle.wave(), tick = battle.tick();
+        boolean reset = wave != lastWave || tick < lastTick;
+        if (reset) {
+            knownProjectiles.clear(); attackStart.clear();
+            lastWave = wave; lastTick = tick;
+            for (var p : battle.projectiles()) knownProjectiles.add(p.id());
+            return;
+        }
+        if (!reduced && frames("attack_once7").length > 0) {
+            for (var p : battle.projectiles()) {
+                if (!knownProjectiles.add(p.id())) continue;
+                if (p.type() != DefenderType.FIRE_SLIME || p.sourceId() <= 0) continue;
+                var unit = board.byId(p.sourceId());
+                if (unit != null && unit.type() == DefenderType.FIRE_SLIME && unit.battleLevel() == 1) {
+                    attackStart.put(unit.id(), visualTime);
+                }
+            }
+        } else {
+            for (var p : battle.projectiles()) knownProjectiles.add(p.id());
+        }
+        lastTick = tick;
+        attackStart.keySet().removeIf(id -> board.byId(id) == null);
+    }
+
+    private static boolean pairedWithFireHit(BattleSimulation.Snapshot battle, BattleSimulation.Pulse pulse) {
+        for (var h : battle.hits()) {
+            if (h.source() == DefenderType.FIRE_SLIME && h.ticks() == pulse.ticks()
+                    && Math.abs(h.col() - pulse.col()) < 0.02 && Math.abs(h.row() - pulse.row()) < 0.02) return true;
+        }
+        return false;
+    }
+
+    private void drawFlowerFootprints(Grid grid, List<PreparationBoard.Unit> units) {
+        for (var unit : units) if (unit.type().flower()) {
+            shapes.setColor(element(unit.type()));
+            for (int row = unit.cell().row() - 1; row <= unit.cell().row() + 1; row++) for (int col = unit.cell().col() - 1; col <= unit.cell().col() + 1; col++) {
+                Cell c = new Cell(col, row);
+                if (!grid.buildable(c) || c.equals(unit.cell())) continue;
+                float y = grid.height() - 1 - row;
+                shapes.rect(col + .10f, y + .10f, .10f, .035f); shapes.rect(col + .10f, y + .10f, .035f, .10f);
+            }
+        }
+    }
+
+    /**
+     * Temporary procedural ring fallback for effects without approved ring art (chain, explosion,
+     * vampirism, gold_vein, pure_resonance and non ignite+critical combined pairs). It follows the
+     * approved contour: outer 102×27 px, inner 66×17 px on the 256 px canvas; one ring per link.
+     */
+    private void drawProceduralRings(float gx, float gyGround, List<Synergies.Link> links) {
+        int count = Math.min(2, links.size());
+        for (int i = 0; i < count; i++) {
+            Color color = effectColor(links.get(i).rule().effect());
+            shapes.setColor(color.r, color.g, color.b, 0.92f);
+            if (count == 1) {
+                ellipseRing(gx, gyGround, RING_OUTER_RX, RING_OUTER_RY, 0.030f);
+            } else if (i == 0) {
+                ellipseRing(gx, gyGround, RING_OUTER_RX, RING_OUTER_RY, 0.032f);
+            } else {
+                ellipseRing(gx, gyGround, RING_INNER_RX, RING_INNER_RY, 0.024f);
+            }
+        }
+    }
+
+    private void ellipseRing(float cx, float cy, float rx, float ry, float thickness) {
+        int segments = 44;
+        float innerX = rx - thickness, innerY = ry - thickness * (ry / rx);
+        for (int i = 0; i < segments; i++) {
+            double a0 = i * Math.PI * 2 / segments, a1 = (i + 1) * Math.PI * 2 / segments;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            float ox0 = cx + rx * c0, oy0 = cy + ry * s0, ox1 = cx + rx * c1, oy1 = cy + ry * s1;
+            float ix0 = cx + innerX * c0, iy0 = cy + innerY * s0, ix1 = cx + innerX * c1, iy1 = cy + innerY * s1;
+            shapes.triangle(ix0, iy0, ox0, oy0, ox1, oy1);
+            shapes.triangle(ix0, iy0, ox1, oy1, ix1, iy1);
+        }
+    }
+
+    /** Centre of badge {@code index} for {@code count} links (LK-ART-01.1: 58° flanking the front). */
+    public static float[] badgeCentre(float gx, float gyGround, int index, int count, float badgeSize) {
+        float angle = (float) Math.toRadians(SynergyVisual.BADGE_ANGLE_DEGREES);
+        float side = (count == 1 || index == 0) ? 1f : -1f;
+        float cx = gx + side * (RING_OUTER_RX * (float) Math.cos(angle) + badgeSize * SynergyVisual.BADGE_GAP);
+        float cy = gyGround - (RING_OUTER_RY * (float) Math.sin(angle) + badgeSize * SynergyVisual.BADGE_GAP);
+        return new float[]{cx, cy};
+    }
+
+    private void drawMissingBadges(float gx, float gyGround, List<Synergies.Link> links, float badgeSize, float alpha) {
+        int count = Math.min(2, links.size());
+        for (int i = 0; i < count; i++) {
+            Synergies.Effect effect = links.get(i).rule().effect();
+            if (SynergyVisual.badgeSpriteId(effect) != null && sprite(SynergyVisual.badgeSpriteId(effect)) != null) continue;
+            float[] c = badgeCentre(gx, gyGround, i, count, badgeSize);
+            Color color = effectColor(effect);
+            shapes.setColor(INK.r, INK.g, INK.b, INK.a * alpha); shapes.circle(c[0], c[1], badgeSize * .44f, 18);
+            shapes.setColor(color.r, color.g, color.b, color.a * alpha); shapes.circle(c[0], c[1], badgeSize * .32f, 18);
+        }
+    }
+
+    private void drawBadges(float gx, float gyGround, List<Synergies.Link> links, float badgeSize, float alpha) {
+        int count = Math.min(2, links.size());
+        for (int i = 0; i < count; i++) {
+            String id = SynergyVisual.badgeSpriteId(links.get(i).rule().effect());
+            TextureRegion region = id == null ? null : sprite(id);
+            if (region == null) continue;
+            float[] c = badgeCentre(gx, gyGround, i, count, badgeSize);
+            drawCentered(region, c[0], c[1], badgeSize, alpha);
+        }
+    }
+
+    private void drawLevelPips(float x, float y, int level, float alpha) {
+        int count = Math.max(1, Math.min(level, 3));
+        float step = .095f, start = x - (count - 1) * step / 2f, py = y - .395f;
+        for (int i = 0; i < count; i++) {
+            float px = start + i * step;
+            shade(INK, alpha); shapes.circle(px, py, .078f, 16);
+            shade(GOLD, alpha); shapes.circle(px, py, .050f, 16);
+        }
+    }
+
+    private void drawDamageNumbers(BattleSimulation.Snapshot battle, int rows) {
+        if (font == null) return;
+        try {
+            for (var h : battle.hits()) {
+                if (h.damage() <= 0.5) continue;
+                String text = Long.toString(Math.round(h.damage())) + (h.crit() ? "!" : "");
+                float alpha = SynergyVisual.damageAlpha(h.ticks());
+                float scale = h.crit() ? 0.60f : 0.48f;
+                float x = (float) h.col() + 0.10f, y = rows - (float) h.row() + SynergyVisual.damageRise(h.ticks());
+                font.getData().setScale(scale);
+                font.setColor(INK.r, INK.g, INK.b, alpha);
+                font.draw(batch, text, x + 0.02f, y - 0.02f);
+                if (h.crit()) font.setColor(1f, 0.78f, 0.30f, alpha); else font.setColor(1f, 0.953f, 0.769f, alpha);
+                font.draw(batch, text, x, y);
+                lastSpriteDraws++;
+            }
+        } finally {
+            font.getData().setScale(1f);
+            font.setColor(Color.WHITE);
+        }
+    }
+
+    private void drawProceduralEnemy(BattleSimulation.EnemyView e, float x, float y) {
+        float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
+        shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
+        shapes.setColor(switch (e.type()) {
+            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK;
+        });
+        shapes.circle(x, y, radius, 20);
+        shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);
+    }
+
+    private void drawProceduralProjectile(DefenderType type, float x, float y) {
+        shapes.setColor(element(type)); shapes.circle(x, y, .085f, 16);
+        shapes.setColor(INK); shapes.circle(x, y, .045f, 12);
+        shapes.setColor(element(type)); shapes.circle(x, y, .030f, 10);
+    }
+
+    // =========================================================================================
+    // Legacy procedural renderer (pre-LK-ART-01.2 look, diagnostic comparison only)
+    // =========================================================================================
+    private void drawLegacy(Viewport viewport, PreparationBoard board, PlacementSelection selection,
+                            Cell candidate, BattleSimulation.Snapshot battle, Synergies synergies,
+                            Cell flashCell, boolean flashValid) {
+        Grid grid = board.grid();
+        var units = board.snapshot().units();
+        var resolved = resolved(synergies, board);
+        boolean selecting = selection.mode() == PlacementSelection.Mode.SELECTED || selection.movingSelection();
+        boolean moving = selection.movingSelection();
+        boolean dragging = selection.mode() == PlacementSelection.Mode.DRAGGING;
+        long movingId = moving ? selection.unitId() : -1;
+        var previewQuote = selecting && candidate != null && !moving ? board.quote(selection.type(), candidate) : null;
+        boolean mergePreview = previewQuote != null && previewQuote.merge();
+        boolean validPreview = selecting && candidate != null && (moving ? board.canMove(movingId, candidate) == OK : previewQuote.outcome() == OK);
+        var previews = validPreview ? synergies.preview(units, selection.type(), candidate, movingId) : java.util.List.<Synergies.Link>of();
+        var projected = validPreview ? synergies.hypothetical(units, selection.type(), candidate, movingId) : null;
+        var changes = validPreview ? synergies.changes(units, selection.type(), candidate, movingId) : java.util.List.<Synergies.Change>of();
+        var gained = new HashSet<String>(); var lostKeys = new HashSet<String>();
+        for (var change : changes) {
+            var before = new HashSet<String>(); for (var l : change.before()) before.add(key(l));
+            var after = new HashSet<String>(); for (var l : change.after()) after.add(key(l));
+            for (var l : change.after()) if (!before.contains(key(l))) gained.add(key(l));
+            for (var l : change.before()) if (!after.contains(key(l))) lostKeys.add(key(l));
         }
         viewport.apply();
         shapes.setProjectionMatrix(viewport.getCamera().combined);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(EDGE); shapes.rect(0,0,grid.width(),grid.height());
-        for (int row=0;row<grid.height();row++) for (int col=0;col<grid.width();col++) {
-            Cell cell=new Cell(col,row);
-            float y=grid.height()-1-row;
-            boolean allowed=selection.mode()==PlacementSelection.Mode.SELECTED
-                    ? board.canPlace(selection.type(),cell)==OK
-                    : selection.movingSelection() && board.canMove(selection.unitId(),cell)==OK;
-            shapes.setColor(allowed?AVAILABLE:((row+col)%2==0?GRASS:GRASS_ALT));
-            shapes.rect(col+0.025f,y+0.025f,0.95f,0.95f);
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(EDGE); shapes.rect(0, 0, grid.width(), grid.height());
+        for (int row = 0; row < grid.height(); row++) for (int col = 0; col < grid.width(); col++) {
+            Cell cell = new Cell(col, row);
+            float y = grid.height() - 1 - row;
+            boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
+                    ? board.canPlace(selection.type(), cell) == OK
+                    : selection.movingSelection() && board.canMove(selection.unitId(), cell) == OK;
+            shapes.setColor(allowed ? AVAILABLE : ((row + col) % 2 == 0 ? GRASS : GRASS_ALT));
+            shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
             if (grid.blocked().contains(cell)) {
-                shapes.setColor(INK); shapes.rect(col+.21f,y+.21f,.58f,.58f);
+                shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f);
             }
         }
-        // Valid/invalid drop candidate: translucent tint under the road and units (never colour alone:
-        // the outline below turns red/green as well and the caption states the reason).
-        if(selecting&&candidate!=null&&grid.contains(candidate)){
-            float cy=grid.height()-1-candidate.row();
-            shapes.setColor(validPreview?DesignTokens.VALID_TINT:DesignTokens.INVALID_TINT);
-            shapes.rect(candidate.col()+0.05f,cy+0.05f,0.90f,0.90f);
+        if (selecting && candidate != null && grid.contains(candidate)) {
+            float cy = grid.height() - 1 - candidate.row();
+            shapes.setColor(validPreview ? DesignTokens.VALID_TINT : DesignTokens.INVALID_TINT);
+            shapes.rect(candidate.col() + 0.05f, cy + 0.05f, 0.90f, 0.90f);
         }
-        road(grid,PATH_EDGE,.82f);
-        road(grid,PATH,.69f);
-        for (int i=0;i<grid.route().size()-1;i++) {
-            Cell a=grid.route().get(i),b=grid.route().get(i+1);
-            float x=BoardCoordinates.centerX(a), y=BoardCoordinates.centerY(a,grid);
-            float dx=b.col()-a.col(), dy=a.row()-b.row();
+        road(grid, PATH_EDGE, .82f);
+        road(grid, PATH, .69f);
+        for (int i = 0; i < grid.route().size() - 1; i++) {
+            Cell a = grid.route().get(i), b = grid.route().get(i + 1);
+            float x = BoardCoordinates.centerX(a), y = BoardCoordinates.centerY(a, grid);
+            float dx = b.col() - a.col(), dy = a.row() - b.row();
             shapes.setColor(PATH_EDGE);
-            shapes.triangle(x+dx*.22f,y+dy*.22f,
-                    x-dx*.08f-dy*.13f,y-dy*.08f+dx*.13f,
-                    x-dx*.08f+dy*.13f,y-dy*.08f-dx*.13f);
+            shapes.triangle(x + dx * .22f, y + dy * .22f,
+                    x - dx * .08f - dy * .13f, y - dy * .08f + dx * .13f,
+                    x - dx * .08f + dy * .13f, y - dy * .08f - dx * .13f);
         }
-        Cell finish=grid.route().get(grid.route().size()-1);
-        float fx=BoardCoordinates.centerX(finish),fy=BoardCoordinates.centerY(finish,grid);
-        shapes.setColor(INK); shapes.circle(fx,fy,.35f,28);
+        Cell finish = grid.route().get(grid.route().size() - 1);
+        float fx = BoardCoordinates.centerX(finish), fy = BoardCoordinates.centerY(finish, grid);
+        shapes.setColor(INK); shapes.circle(fx, fy, .35f, 28);
         shapes.setColor(CORE);
-        shapes.circle(fx-.1f,fy+.08f,.16f,20);
-        shapes.circle(fx+.1f,fy+.08f,.16f,20);
-        shapes.triangle(fx-.25f,fy+.08f,fx+.25f,fy+.08f,fx,fy-.24f);
-        // Aura links beneath defenders; outline for the actual eight-neighbour footprint.
-        if(board.snapshot().phase()==PreparationBoard.Phase.PREP){
-            for(var unit:units)if(unit.type().flower()){
+        shapes.circle(fx - .1f, fy + .08f, .16f, 20);
+        shapes.circle(fx + .1f, fy + .08f, .16f, 20);
+        shapes.triangle(fx - .25f, fy + .08f, fx + .25f, fy + .08f, fx, fy - .24f);
+        if (board.snapshot().phase() == PreparationBoard.Phase.PREP) {
+            for (var unit : units) if (unit.type().flower()) {
                 shapes.setColor(element(unit.type()));
-                for(int row=unit.cell().row()-1;row<=unit.cell().row()+1;row++)for(int col=unit.cell().col()-1;col<=unit.cell().col()+1;col++){
-                    Cell c=new Cell(col,row);if(!grid.buildable(c)||c.equals(unit.cell()))continue;
-                    float y=grid.height()-1-row;
-                    shapes.rect(col+.10f,y+.10f,.10f,.035f);shapes.rect(col+.10f,y+.10f,.035f,.10f);
+                for (int row = unit.cell().row() - 1; row <= unit.cell().row() + 1; row++) for (int col = unit.cell().col() - 1; col <= unit.cell().col() + 1; col++) {
+                    Cell c = new Cell(col, row); if (!grid.buildable(c) || c.equals(unit.cell())) continue;
+                    float y = grid.height() - 1 - row;
+                    shapes.rect(col + .10f, y + .10f, .10f, .035f); shapes.rect(col + .10f, y + .10f, .035f, .10f);
                 }
             }
         }
-        // Render the projected link set, not the union with links that would disappear.
-        if(validPreview){
-            for(var auras:projected.values())for(var link:auras.links())drawLink(grid,link,gained.contains(key(link)),false);
-            // Lost links are shown as a dim red ghost so the player sees what is about to disappear.
-            var before=resolved;
-            for(var auras:before.values())for(var link:auras.links())if(lostKeys.contains(key(link)))drawLostLink(grid,link);
-        }else for(var auras:resolved.values())for(var link:auras.links())drawLink(grid,link,false,false);
-        for (var unit:units) {
-            float x=BoardCoordinates.centerX(unit.cell()),y=BoardCoordinates.centerY(unit.cell(),grid);
-            boolean focused=selection.unitId()==unit.id()&&(selection.mode()==PlacementSelection.Mode.INSPECT||selection.movingSelection());
-            boolean lifted=unit.id()==movingId;
-            var auras=resolved.get(unit.id());
-            if(auras!=null&&!auras.links().isEmpty()){
-                for(int i=auras.links().size()-1;i>=0;i--){
+        if (validPreview) {
+            for (var auras : projected.values()) for (var link : auras.links()) drawLink(grid, link, gained.contains(key(link)));
+            for (var auras : resolved.values()) for (var link : auras.links()) if (lostKeys.contains(key(link))) drawLostLink(grid, link);
+        } else for (var auras : resolved.values()) for (var link : auras.links()) drawLink(grid, link, false);
+        for (var unit : units) {
+            float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
+            boolean focused = selection.unitId() == unit.id() && (selection.mode() == PlacementSelection.Mode.INSPECT || selection.movingSelection());
+            boolean lifted = unit.id() == movingId;
+            var auras = resolved.get(unit.id());
+            if (auras != null && !auras.links().isEmpty()) {
+                for (int i = auras.links().size() - 1; i >= 0; i--) {
                     shapes.setColor(effectColor(auras.links().get(i).rule().effect()));
-                    shapes.circle(x,y,i==0?.445f:.475f,30);
+                    shapes.circle(x, y, i == 0 ? .445f : .475f, 30);
                 }
             }
-            if(lifted){
-                // Soft cast shadow + modest lift: the piece reads as picked up, not teleported.
-                shapes.setColor(DesignTokens.SHADOW);shapes.circle(x,y-.12f,.34f,26);
-                shapes.setColor(dragging?DesignTokens.CARD_SELECTED:SELECT);shapes.circle(x,y+.06f,.385f,30);
-                drawUnit(x,y+.07f,unit.type(),unit.battleLevel(),1f,1.06f);
-            }else{
-                shapes.setColor(focused?SELECT:INK); shapes.circle(x,y,.37f,30);
-                int shownLevel=mergePreview&&unit.cell().equals(candidate)?previewQuote.toLevel():unit.battleLevel();
-                drawUnit(x,y,unit.type(),shownLevel);
+            if (lifted) {
+                shapes.setColor(DesignTokens.SHADOW); shapes.circle(x, y - .12f, .34f, 26);
+                shapes.setColor(dragging ? DesignTokens.CARD_SELECTED : SELECT); shapes.circle(x, y + .06f, .385f, 30);
+                drawUnit(x, y + .07f, unit.type(), unit.battleLevel(), 1f, 1.06f);
+            } else {
+                shapes.setColor(focused ? SELECT : INK); shapes.circle(x, y, .37f, 30);
+                int shownLevel = mergePreview && unit.cell().equals(candidate) ? previewQuote.toLevel() : unit.battleLevel();
+                drawUnit(x, y, unit.type(), shownLevel);
             }
         }
-        // The translucent ghost sits on the drop candidate. For a direct drag still hovering the origin
-        // cell the lifted piece above already represents that spot, so no doubled sprite is drawn.
-        var movingNow=moving?board.byId(movingId):null;
-        boolean ghostOnOrigin=movingNow!=null&&candidate!=null&&movingNow.cell().equals(candidate);
-        if(validPreview&&!mergePreview&&!ghostOnOrigin) {
-            float x=BoardCoordinates.centerX(candidate),y=BoardCoordinates.centerY(candidate,grid);
-            if(moving){shapes.setColor(DesignTokens.SHADOW);shapes.circle(x,y-.12f,.33f,24);}
-            shapes.setColor(previews.isEmpty()?INK:effectColor(previews.get(0).rule().effect()));shapes.circle(x,y,.40f,30);
-            float alpha=moving?.78f:1f;
-            drawUnit(x,y,selection.type(),moving&&board.byId(selection.unitId())!=null?board.byId(selection.unitId()).battleLevel():1,alpha,1f);
+        var movingNow = moving ? board.byId(movingId) : null;
+        boolean ghostOnOrigin = movingNow != null && candidate != null && movingNow.cell().equals(candidate);
+        if (validPreview && !mergePreview && !ghostOnOrigin) {
+            float x = BoardCoordinates.centerX(candidate), y = BoardCoordinates.centerY(candidate, grid);
+            if (moving) { shapes.setColor(DesignTokens.SHADOW); shapes.circle(x, y - .12f, .33f, 24); }
+            shapes.setColor(previews.isEmpty() ? INK : effectColor(previews.get(0).rule().effect())); shapes.circle(x, y, .40f, 30);
+            float alpha = moving ? .78f : 1f;
+            drawUnit(x, y, selection.type(), moving && board.byId(selection.unitId()) != null ? board.byId(selection.unitId()).battleLevel() : 1, alpha, 1f);
         }
-        for(var e:battle.enemies()) {
-            Grid.RoutePoint point=grid.positionAt(e.distance());
-            float x=(float)point.col(),y=grid.height()-(float)point.row();
-            float radius=e.type()==com.niqzaz.lazykingdoms.content.EnemyType.HEAVY?.27f:.19f;
-            shapes.setColor(INK);shapes.circle(x,y,radius+.035f,20);
-            shapes.setColor(switch(e.type()) {
-                case ORDINARY -> CREAM;case FAST -> GOLD;case HEAVY -> DesignTokens.MUTED_VIOLET;case SPECIALIST -> DARK;
+        for (var e : battle.enemies()) {
+            Grid.RoutePoint point = grid.positionAt(e.distance());
+            float x = (float) point.col(), y = grid.height() - (float) point.row();
+            float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
+            shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
+            shapes.setColor(switch (e.type()) {
+                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK;
             });
-            shapes.circle(x,y,radius,20);
-            shapes.setColor(INK);shapes.circle(x-.065f,y+.035f,.028f,10);shapes.circle(x+.065f,y+.035f,.028f,10);
-            if(e.burning()){shapes.setColor(FIRE_LIGHT);shapes.circle(x,y-radius,.075f,14);}
-            shapes.setColor(INK);shapes.rect(x-.22f,y+radius+.07f,.44f,.055f);
-            shapes.setColor(CORE);shapes.rect(x-.21f,y+radius+.08f,.42f*(float)(e.hp()/e.maxHp()),.035f);
+            shapes.circle(x, y, radius, 20);
+            shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);
+            if (e.burning()) { shapes.setColor(FIRE_LIGHT); shapes.circle(x, y - radius, .075f, 14); }
+            shapes.setColor(INK); shapes.rect(x - .22f, y + radius + .07f, .44f, .055f);
+            shapes.setColor(CORE); shapes.rect(x - .21f, y + radius + .08f, .42f * (float) (e.hp() / e.maxHp()), .035f);
         }
-        // Homing projectiles carry their own authoritative positions; the renderer only draws them.
-        for(var p:battle.projectiles()){
-            float x=(float)p.x(),y=grid.height()-(float)p.y();
-            shapes.setColor(element(p.type()));
-            shapes.circle(x,y,.085f,16);
-            shapes.setColor(INK);
-            shapes.circle(x,y,.045f,12);
-            shapes.setColor(element(p.type()));
-            shapes.circle(x,y,.030f,10);
-        }
-        shapes.end();
-        if(!battle.pulses().isEmpty()){
-            shapes.begin(ShapeRenderer.ShapeType.Line);
-            for(var p:battle.pulses()){
-                float x=(float)p.col(),y=grid.height()-(float)p.row();
-                float radius=.23f+(12-p.ticks())*.035f;
+        for (var p : battle.projectiles()) drawProceduralProjectile(p.type(), (float) p.x(), grid.height() - (float) p.y());
+        endShapes();
+        if (!battle.pulses().isEmpty()) {
+            beginShapes(ShapeRenderer.ShapeType.Line);
+            for (var p : battle.pulses()) {
+                float x = (float) p.col(), y = grid.height() - (float) p.row();
+                float radius = .23f + (12 - p.ticks()) * .035f;
                 shapes.setColor(effectColor(p.effect()));
-                shapes.circle(x,y,radius,24);shapes.circle(x,y,radius+.03f,24);
+                shapes.circle(x, y, radius, 24); shapes.circle(x, y, radius + .03f, 24);
             }
-            shapes.end();
+            endShapes();
         }
-        if (candidate!=null && grid.contains(candidate) && selection.mode()!=PlacementSelection.Mode.IDLE
-                && selection.type()!=null) {
-            shapes.begin(ShapeRenderer.ShapeType.Line);
-            shapes.setColor(validPreview||!selecting?SELECT:INVALID);
-            float x=BoardCoordinates.centerX(candidate), y=BoardCoordinates.centerY(candidate,grid);
-            for(int i=0;i<2;i++)shapes.rect(x-.47f+i*.015f,y-.47f+i*.015f,.94f-i*.03f,.94f-i*.03f);
-            if (selection.mode()==PlacementSelection.Mode.SELECTED || selection.movingSelection()) {
-                double radius=selection.type().flower()?1.5:selection.type().radius();
-                if(!selection.type().flower()&&validPreview){
-                    var auras=projected==null?null:projected.get(ghostId(units,selection.type(),candidate,movingId));
-                    radius*=Synergies.radiusMultiplier(auras);
+        if (candidate != null && grid.contains(candidate) && selection.mode() != PlacementSelection.Mode.IDLE
+                && selection.type() != null) {
+            beginShapes(ShapeRenderer.ShapeType.Line);
+            shapes.setColor(validPreview || !selecting ? SELECT : INVALID);
+            float x = BoardCoordinates.centerX(candidate), y = BoardCoordinates.centerY(candidate, grid);
+            for (int i = 0; i < 2; i++) shapes.rect(x - .47f + i * .015f, y - .47f + i * .015f, .94f - i * .03f, .94f - i * .03f);
+            if (selection.mode() == PlacementSelection.Mode.SELECTED || selection.movingSelection()) {
+                double radius = selection.type().flower() ? 1.5 : selection.type().radius();
+                if (!selection.type().flower() && validPreview) {
+                    var auras = projected == null ? null : projected.get(ghostId(units, selection.type(), candidate, movingId));
+                    radius *= Synergies.radiusMultiplier(auras);
                 }
-                range(x,y,selection.type(),(float)radius);
+                range(x, y, selection.type(), (float) radius);
             }
-            shapes.end();
+            endShapes();
         }
-        if(flashCell!=null&&grid.contains(flashCell)){
-            shapes.begin(ShapeRenderer.ShapeType.Line);
-            shapes.setColor(flashValid?FLASH_VALID:FLASH_INVALID);
-            float x=BoardCoordinates.centerX(flashCell),y=BoardCoordinates.centerY(flashCell,grid);
-            for(int i=0;i<3;i++)shapes.rect(x-.45f-i*.02f,y-.45f-i*.02f,.90f+i*.04f,.90f+i*.04f);
-            shapes.end();
+        if (flashCell != null && grid.contains(flashCell)) {
+            beginShapes(ShapeRenderer.ShapeType.Line);
+            shapes.setColor(flashValid ? FLASH_VALID : FLASH_INVALID);
+            float x = BoardCoordinates.centerX(flashCell), y = BoardCoordinates.centerY(flashCell, grid);
+            for (int i = 0; i < 3; i++) shapes.rect(x - .45f - i * .02f, y - .45f - i * .02f, .90f + i * .04f, .90f + i * .04f);
+            endShapes();
         }
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
-    private static String key(Synergies.Link l){return l.slime().id()+":"+l.flower().id()+":"+l.flower().cell()+":"+l.rule().id();}
-    private static long ghostId(java.util.List<PreparationBoard.Unit> units,DefenderType type,Cell cell,long movingId){
-        if(movingId>0)return movingId;
-        if(type==null||type.flower())return -1;
-        for(var u:units)if(u.cell().equals(cell)&&u.type()==type)return u.id();
+
+    private static String key(Synergies.Link l) { return l.slime().id() + ":" + l.flower().id() + ":" + l.flower().cell() + ":" + l.rule().id(); }
+    private static long ghostId(List<PreparationBoard.Unit> units, DefenderType type, Cell cell, long movingId) {
+        if (movingId > 0) return movingId;
+        if (type == null || type.flower()) return -1;
+        for (var u : units) if (u.cell().equals(cell) && u.type() == type) return u.id();
         return -2;
     }
-    private void drawLink(Grid grid,Synergies.Link link,boolean ghost,boolean lost){
-        float x=BoardCoordinates.centerX(link.slime().cell()),y=BoardCoordinates.centerY(link.slime().cell(),grid);
-        float fx=BoardCoordinates.centerX(link.flower().cell()),fy=BoardCoordinates.centerY(link.flower().cell(),grid);
-        shapes.setColor(INK);shapes.rectLine(x,y,fx,fy,ghost?.105f:.074f);
-        shapes.setColor(lost?INVALID:effectColor(link.rule().effect()));shapes.rectLine(x,y,fx,fy,ghost?.075f:.041f);
-        shapes.circle((x+fx)/2,(y+fy)/2,ghost?.1f:.065f,18);
+    private void drawLink(Grid grid, Synergies.Link link, boolean ghost) {
+        float x = BoardCoordinates.centerX(link.slime().cell()), y = BoardCoordinates.centerY(link.slime().cell(), grid);
+        float fx = BoardCoordinates.centerX(link.flower().cell()), fy = BoardCoordinates.centerY(link.flower().cell(), grid);
+        shapes.setColor(INK); shapes.rectLine(x, y, fx, fy, ghost ? .105f : .074f);
+        shapes.setColor(effectColor(link.rule().effect())); shapes.rectLine(x, y, fx, fy, ghost ? .075f : .041f);
+        shapes.circle((x + fx) / 2, (y + fy) / 2, ghost ? .1f : .065f, 18);
     }
-    private void drawLostLink(Grid grid,Synergies.Link link){
-        float x=BoardCoordinates.centerX(link.slime().cell()),y=BoardCoordinates.centerY(link.slime().cell(),grid);
-        float fx=BoardCoordinates.centerX(link.flower().cell()),fy=BoardCoordinates.centerY(link.flower().cell(),grid);
-        shapes.setColor(INVALID);shapes.rectLine(x,y,fx,fy,.055f);
-        shapes.setColor(CREAM);shapes.circle((x+fx)/2,(y+fy)/2,.07f,14);
+    private void drawLostLink(Grid grid, Synergies.Link link) {
+        float x = BoardCoordinates.centerX(link.slime().cell()), y = BoardCoordinates.centerY(link.slime().cell(), grid);
+        float fx = BoardCoordinates.centerX(link.flower().cell()), fy = BoardCoordinates.centerY(link.flower().cell(), grid);
+        shapes.setColor(INVALID); shapes.rectLine(x, y, fx, fy, .055f);
+        shapes.setColor(CREAM); shapes.circle((x + fx) / 2, (y + fy) / 2, .07f, 14);
     }
-    private static Color element(DefenderType type){
-        return switch(type){
-            case FIRE_SLIME,FIRE_FLOWER->FIRE_LIGHT;
-            case WATER_SLIME,WATER_FLOWER->SELECT;
-            case NATURE_SLIME,NATURE_FLOWER->NATURE;
-            case ELECTRIC_SLIME,ELECTRIC_FLOWER->ELECTRIC;
-            case LIGHT_SLIME,LIGHT_FLOWER->CREAM;
-            case DARK_SLIME,DARK_FLOWER->DARK;
+    private static Color element(DefenderType type) {
+        return switch (type) {
+            case FIRE_SLIME, FIRE_FLOWER -> FIRE_LIGHT;
+            case WATER_SLIME, WATER_FLOWER -> SELECT;
+            case NATURE_SLIME, NATURE_FLOWER -> NATURE;
+            case ELECTRIC_SLIME, ELECTRIC_FLOWER -> ELECTRIC;
+            case LIGHT_SLIME, LIGHT_FLOWER -> CREAM;
+            case DARK_SLIME, DARK_FLOWER -> DARK;
         };
     }
-    private static Color effectColor(Synergies.Effect e){
-        return switch(e){
-            case IGNITE->FIRE_LIGHT;case CHAIN->Color.SKY;case CRITICAL->GOLD;case EXPLOSION->FIRE;
-            case VAMPIRISM->Color.LIME;case GOLD_VEIN->GOLD;case PURE_RESONANCE->Color.WHITE;
-            case STEAM->Color.CYAN;case ASH->Color.GRAY;case PRISM->Color.VIOLET;case WHIRLPOOL->Color.TEAL;
-            case WILDFIRE->Color.ORANGE;case GROVE->Color.LIME;case SPORE->Color.OLIVE;case STORM->Color.ROYAL;
-            case PLASMA->Color.MAGENTA;case SOLAR_FLARE->Color.YELLOW;case WITHER->Color.BROWN;case SHADOW_BIND->Color.PURPLE;
+    private static Color effectColor(Synergies.Effect e) {
+        return switch (e) {
+            case IGNITE -> FIRE_LIGHT; case CHAIN -> Color.SKY; case CRITICAL -> GOLD; case EXPLOSION -> FIRE;
+            case VAMPIRISM -> Color.LIME; case GOLD_VEIN -> GOLD; case PURE_RESONANCE -> Color.WHITE;
+            case STEAM -> Color.CYAN; case ASH -> Color.GRAY; case PRISM -> Color.VIOLET; case WHIRLPOOL -> Color.TEAL;
+            case WILDFIRE -> Color.ORANGE; case GROVE -> Color.LIME; case SPORE -> Color.OLIVE; case STORM -> Color.ROYAL;
+            case PLASMA -> Color.MAGENTA; case SOLAR_FLARE -> Color.YELLOW; case WITHER -> Color.BROWN; case SHADOW_BIND -> Color.PURPLE;
         };
     }
-    private void road(Grid grid,Color color,float width) {
+    private void road(Grid grid, Color color, float width) {
         shapes.setColor(color);
-        for (int i=0;i<grid.route().size();i++) {
-            Cell a=grid.route().get(i);
-            float x=BoardCoordinates.centerX(a),y=BoardCoordinates.centerY(a,grid);
-            shapes.circle(x,y,width/2,24);
-            if (i+1<grid.route().size()) {
-                Cell b=grid.route().get(i+1);
-                shapes.rectLine(x,y,BoardCoordinates.centerX(b),BoardCoordinates.centerY(b,grid),width);
+        for (int i = 0; i < grid.route().size(); i++) {
+            Cell a = grid.route().get(i);
+            float x = BoardCoordinates.centerX(a), y = BoardCoordinates.centerY(a, grid);
+            shapes.circle(x, y, width / 2, 24);
+            if (i + 1 < grid.route().size()) {
+                Cell b = grid.route().get(i + 1);
+                shapes.rectLine(x, y, BoardCoordinates.centerX(b), BoardCoordinates.centerY(b, grid), width);
             }
         }
     }
-    private void drawUnit(float x,float y,DefenderType type,int level){drawUnit(x,y,type,level,1f,1f);}
-    private void drawUnit(float x,float y,DefenderType type,int level,float alpha,float s) {
+    private void drawUnit(float x, float y, DefenderType type, int level) { drawUnit(x, y, type, level, 1f, 1f); }
+    /** Legacy unit drawing including level pips (procedural look only). */
+    private void drawUnit(float x, float y, DefenderType type, int level, float alpha, float s) {
+        drawUnitWithPips(x, y, type, level, alpha, s);
+    }
+    /** Procedural Storybook unit body (flowers, slimes); pips are drawn separately in the art path. */
+    private void drawUnitBody(float x, float y, DefenderType type, int level, float alpha, float s) {
         if (type.flower()) {
-            shade(STEM,alpha); shapes.rect(x-.055f*s,y-.30f*s,.11f*s,.45f*s);
-            shade(type==DefenderType.NATURE_FLOWER?FLOWER:element(type),alpha);
-            for (int i=0;i<6;i++) {
-                double a=i*Math.PI/3;
-                shapes.circle(x+(float)Math.cos(a)*.18f*s,y+(.03f+(float)Math.sin(a)*.18f)*s,.13f*s,16);
+            shade(STEM, alpha); shapes.rect(x - .055f * s, y - .30f * s, .11f * s, .45f * s);
+            shade(type == DefenderType.NATURE_FLOWER ? FLOWER : element(type), alpha);
+            for (int i = 0; i < 6; i++) {
+                double a = i * Math.PI / 3;
+                shapes.circle(x + (float) Math.cos(a) * .18f * s, y + (.03f + (float) Math.sin(a) * .18f) * s, .13f * s, 16);
             }
-            shade(FIRE_LIGHT,alpha); shapes.circle(x,y+.03f*s,.13f*s,20);
+            shade(FIRE_LIGHT, alpha); shapes.circle(x, y + .03f * s, .13f * s, 20);
         } else {
-            shade(type==DefenderType.FIRE_SLIME?FIRE:element(type),alpha); shapes.circle(x,y-.06f*s,.31f*s,28);
-            shapes.triangle(x-.25f*s,y+.08f*s,x+.25f*s,y+.08f*s,x,y+.35f*s);
-            shade(FIRE_LIGHT,alpha); shapes.circle(x,y+.10f*s,.13f*s,20);
-            shade(INK,alpha); shapes.circle(x-.10f*s,y-.10f*s,.035f*s,12); shapes.circle(x+.10f*s,y-.10f*s,.035f*s,12);
-            // Local battle-level pips: one, two or three gold dots under the slime.
-            int count=Math.max(1,Math.min(level,3));float step=.095f*s,start=x-(count-1)*step/2f;
-            for(int i=0;i<count;i++){
-                float px=start+i*step,py=y-.395f*s;
-                shade(INK,alpha);shapes.circle(px,py,.078f*s,16);
-                shade(GOLD,alpha);shapes.circle(px,py,.050f*s,16);
+            shade(type == DefenderType.FIRE_SLIME ? FIRE : element(type), alpha); shapes.circle(x, y - .06f * s, .31f * s, 28);
+            shapes.triangle(x - .25f * s, y + .08f * s, x + .25f * s, y + .08f * s, x, y + .35f * s);
+            shade(FIRE_LIGHT, alpha); shapes.circle(x, y + .10f * s, .13f * s, 20);
+            shade(INK, alpha); shapes.circle(x - .10f * s, y - .10f * s, .035f * s, 12); shapes.circle(x + .10f * s, y - .10f * s, .035f * s, 12);
+        }
+    }
+    /** Legacy procedural body: adds the level pips under slimes (the art path draws pips separately). */
+    private void drawUnitWithPips(float x, float y, DefenderType type, int level, float alpha, float s) {
+        drawUnitBody(x, y, type, level, alpha, s);
+        if (!type.flower()) {
+            int count = Math.max(1, Math.min(level, 3)); float step = .095f * s, start = x - (count - 1) * step / 2f;
+            for (int i = 0; i < count; i++) {
+                float px = start + i * step, py = y - .395f * s;
+                shade(INK, alpha); shapes.circle(px, py, .078f * s, 16);
+                shade(GOLD, alpha); shapes.circle(px, py, .050f * s, 16);
             }
         }
     }
-    private void shade(Color color,float alpha){shapes.setColor(color.r,color.g,color.b,color.a*alpha);}
-    private void range(float x,float y,DefenderType type,float radius) {
-        if (type.flower()) shapes.rect(x-1.5f,y-1.5f,3,3);
-        else shapes.circle(x,y,radius,64);
+    private void shade(Color color, float alpha) { shapes.setColor(color.r, color.g, color.b, color.a * alpha); }
+    private void range(float x, float y, DefenderType type, float radius) {
+        if (type.flower()) shapes.rect(x - 1.5f, y - 1.5f, 3, 3);
+        else shapes.circle(x, y, radius, 64);
     }
-    @Override public void dispose() { shapes.dispose(); }
+    @Override public void dispose() {
+        shapes.dispose();
+        if (batch != null) batch.dispose();
+        if (art != null) art.dispose();
+    }
 }
