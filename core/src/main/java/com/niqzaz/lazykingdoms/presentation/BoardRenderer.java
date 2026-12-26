@@ -65,6 +65,7 @@ public final class BoardRenderer implements Disposable {
     private final BoardArt art;
     private final SpriteBatch batch;
     private final BitmapFont font;
+    private final Color savedFontColor = new Color();
     private final boolean legacy;
     private final SynergyVisualTracker tracker = new SynergyVisualTracker();
     private final Map<Long, Float> attackStart = new HashMap<>();
@@ -756,14 +757,21 @@ public final class BoardRenderer implements Disposable {
     }
 
     private void drawDamageNumbers(BattleSimulation.Snapshot battle, int rows) {
-        if (font == null) return;
+        if (font == null || battle.hits().isEmpty()) return;
+        // The batch uses cells, while the shared UI font is measured in pixels.
+        float oldX = font.getScaleX(), oldY = font.getScaleY();
+        float capHeight = font.getCapHeight() / oldY;
+        if (capHeight <= 0f) return;
+        boolean integerPositions = font.usesIntegerPositions();
+        savedFontColor.set(font.getColor());
         try {
+            font.setUseIntegerPositions(false);
             for (var h : battle.hits()) {
                 if (h.damage() <= 0.5) continue;
                 String text = Long.toString(Math.round(h.damage())) + (h.crit() ? "!" : "");
                 float alpha = SynergyVisual.damageAlpha(h.ticks());
-                float scale = h.crit() ? 0.60f : 0.48f;
-                float x = (float) h.col() + 0.10f, y = rows - (float) h.row() + SynergyVisual.damageRise(h.ticks());
+                float scale = (h.crit() ? 0.32f : 0.25f) / capHeight;
+                float x = (float) h.col() + 0.10f, y = rows - (float) h.row() + 0.39f + SynergyVisual.damageRise(h.ticks());
                 font.getData().setScale(scale);
                 font.setColor(INK.r, INK.g, INK.b, alpha);
                 font.draw(batch, text, x + 0.02f, y - 0.02f);
@@ -772,8 +780,9 @@ public final class BoardRenderer implements Disposable {
                 lastSpriteDraws++;
             }
         } finally {
-            font.getData().setScale(1f);
-            font.setColor(Color.WHITE);
+            font.getData().setScale(oldX, oldY);
+            font.setUseIntegerPositions(integerPositions);
+            font.setColor(savedFontColor);
         }
     }
 
