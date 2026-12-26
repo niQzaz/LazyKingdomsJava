@@ -68,6 +68,14 @@ public class FieldMergeTest {
         g.down(0,A,0,0,90,4);g.drag(0,40,0,B);g.touchCancelled(0);assertEquals(before,b.snapshot());
         assertEquals(a,b.at(A).id());
     }
+    @Test public void replacedTargetOnFinalPointerMoveCannotConsumeSource(){
+        var b=board(10);fire(b,A);var target=fire(b,B);
+        var g=new PlacementGesture(b,new PlacementSelection(b));
+        g.down(0,A,0,0,0,4);g.drag(0,40,0,C);
+        b.remove(target);fire(b,B);var before=b.snapshot();
+        assertEquals(NOT_FOUND,g.up(0,B,20,0,80).outcome());
+        assertEquals(before,b.snapshot());
+    }
     @Test public void rejectFlowersWrongTypeSelfAndRunning(){
         var b=board(10);long a=fire(b,A);
         b.place(WATER_SLIME,B);b.place(NATURE_FLOWER,C);b.place(NATURE_FLOWER,D);

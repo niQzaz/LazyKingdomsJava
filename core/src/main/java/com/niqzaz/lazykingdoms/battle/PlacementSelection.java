@@ -27,7 +27,7 @@ public final class PlacementSelection {
     // Selection context captured when a direct drag starts so cancelling it is atomic.
     private Mode dragReturnMode=Mode.IDLE;
     private DefenderType dragReturnType;
-    private long dragReturnId=-1;
+    private long dragReturnId=-1,dragRevision=-1;
     public PlacementSelection(PreparationBoard board) { this.board=board; }
     public Mode mode() { return mode; }
     public DefenderType type() { return type; }
@@ -65,6 +65,7 @@ public final class PlacementSelection {
         clearPreview();
         dragReturnMode=mode==Mode.INSPECT?Mode.INSPECT:Mode.IDLE;
         dragReturnType=type;dragReturnId=id;
+        dragRevision=board.boardRevision();
         mode=Mode.DRAGGING;type=unit.type();id=unit.id();
         return PreparationBoard.Outcome.OK;
     }
@@ -131,7 +132,12 @@ public final class PlacementSelection {
     public PreparationBoard.Outcome commitPreview() {
         if(target==null)return PreparationBoard.Outcome.NOT_FOUND;
         boolean fresh=board.snapshot().equals(forecast)&&board.boardRevision()==forecastBoard&&board.layoutRevision()==forecastLayout;
-        if(!fresh){clearPreview();return PreparationBoard.Outcome.NOT_FOUND;}
+        if(!fresh||(mode==Mode.DRAGGING&&dragRevision!=board.boardRevision())){
+            // Report the current rejection reason, but never re-target a stale successful drop.
+            var reason=mode==Mode.DRAGGING?board.canDrop(id,target):PreparationBoard.Outcome.NOT_FOUND;
+            clearPreview();
+            return reason==PreparationBoard.Outcome.OK?PreparationBoard.Outcome.NOT_FOUND:reason;
+        }
         if(mode==Mode.SELECTED){
             var current=board.quote(type,target);
             // A previewed upgrade/placement must not silently turn into another intent or price.
