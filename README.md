@@ -46,6 +46,11 @@ adb install -r android/build/outputs/apk/debug/android-debug.apk
 | [COMBAT-BALANCE-REPORT](docs/COMBAT-BALANCE-REPORT.md) | Детерминированные замеры A/B/C/D и анализ баланса .3a |
 | [ELEMENTAL-IMPLEMENTATION-REPORT](ELEMENTAL-IMPLEMENTATION-REPORT.md) | Реализация .3a, происхождение 24 правил, ограничения |
 | [ELEMENTAL-MATRIX](ELEMENTAL-MATRIX.md) | Матрица 6×6: статусы клеток и реализация tier 0 |
+| [ART_BIBLE](docs/ART_BIBLE.md) | Художественная система Storybook Fantasy и контракт спрайтов (LK-ART) |
+| [ASSET_INVENTORY](docs/ASSET_INVENTORY.md) | Инвентаризация 83 записей реестра и staging-набора LK-ART-01 / LK-ART-01.1 |
+| [VISUAL_QA_CHECKLIST](docs/VISUAL_QA_CHECKLIST.md) | Машинные проверки и визуальная приёмка арта (включая язык синергий LK-ART-01.1) |
+| [ART_ROADMAP](docs/ART_ROADMAP.md) | Этапы производства и интеграции арта |
+| [LK_ART_01_REPORT](docs/LK_ART_01_REPORT.md) | Отчёт по эталонному набору LK-ART-01 / LK-ART-01.1 (на утверждении) |
 
 Не считать запланированные функции реализованными. После ручной приёмки LK-07A.3a владельцем следующий срез — LK-07A.3b (12 форм ступени 1 → все 36 клеток), затем LK-07A.3c/.3d и LK-07A.4, далее LK-08.
 

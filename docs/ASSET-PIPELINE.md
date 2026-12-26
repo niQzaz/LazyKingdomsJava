@@ -103,3 +103,24 @@ AssetRegistry.Resolved r = registry.resolve("slime_fire_lv01_idle", path -> Gdx.
 - Анимации (`animation`) и атласы не реализованы: поле `animation` зарезервировано.
 - `BoardRenderer` использует PNG только для иконок карточек; спрайты врагов/снарядов/VFX/тайлов/decorations ожидают `.3a.2`.
 - Проверка на Android-устройстве не выполнялась.
+
+## 9. Staging-конвейер иллюстраций (LK-ART-01 и далее)
+
+Иллюстрации направления Storybook Fantasy готовятся **вне `assets/`**, в каталоге `art/`, и попадают в игру только после утверждения владельцем. Это защищает механику и реестр от случайного изменения: `AssetRegistry.resolve` считает запись `PRESENT` по факту существования файла по пути `assets/<file>`.
+
+| Шаг | Что происходит | Команда / путь | Кто утверждает |
+|---|---|---|---|
+| 1. Генерация и сборка | SVG-исходники пишутся в `art/LK-ART-01/src/`, рендер Inkscape 2× → Lanczos → постобработка NumPy/Pillow → PNG в `art/LK-ART-01/export/`; манифест в `art/LK-ART-01/qa/build_manifest.json` | `python art\tools\build_lk_art_01.py` | — |
+| 2. Машинный QA | Проверка размеров/RGBA, RGB=0 под alpha=0, полей, пивота и земли, `defaults` реестра, кадров анимаций; язык синергий LK-ART-01.1 (нет `halo_*`/`ring_socket_idle*`, кольца не поднимаются выше `y=128`, у combined есть внутреннее кольцо, активация затухает за 360 мс, бейджи ≤ 190 px); прокси силуэтов/контраста/детализации | `python art\tools\qa_lk_art_01.py` → `art/LK-ART-01/qa/qa_report.{md,json}` | — (0 замечаний обязательно) |
+| 3. Доски и превью | Контактные листы, силуэты, масштаб, анимации, синергии (06) и сравнение «было → стало» (14), иконки, статический мок боя 1280×720/640×360, GIF, `review/index.html` | `python art\tools\make_review_boards.py`; `python art\tools\review_preview.py` | — |
+| 4. Визуальная приёмка | Владелец смотрит `art/LK-ART-01/review/` по `docs/VISUAL_QA_CHECKLIST.md`; агент изображения не просматривает | `docs/VISUAL_QA_CHECKLIST.md` | **владелец** |
+| 5. Продвижение | Только после утверждения: PNG копируется в `assets/art/<category>/<id>.png` строго по `file` из реестра (рабочие имена вроде `icon_ability_ignite.png` переименовываются в `icon_element_fire.png`), статус записи поднимается `AWAITING_EXPORT → AVAILABLE → INTEGRATED → VERIFIED → ACCEPTED` по одному шагу при выполнении условия | §4, §6; `docs/ART_ROADMAP.md` этап 2 | владелец + тесты/smoke |
+| 6. Интеграция | Подключение в `BoardRenderer`/`MenuStyle` (отдельная задача), `:core:test`, `:lwjgl3:run --args="--smoke"`, smoke-кадр, проверка на Android | `docs/PROGRESS.md`, `docs/ASSET-REGISTRY.md` | — |
+
+Правила:
+- `art/LK-ART-01/export/` — staging, а не игровые ресурсы; в `assets/` до утверждения не копируется ничего.
+- Статусы реестра в ходе LK-ART-01 не менялись: 81 `AWAITING_EXPORT`, 2 `PROPOSED`.
+- Новые ассеты вне 83 записей (бейджи синергий, кольца, активация синергии, состояния цветка, кадры анимаций) требуют отдельного решения о записях в реестре и, для анимаций, расширения схемы (поле `animation`).
+- Повторная сборка `build_lk_art_01.py` удаляет из `src/` и `export/` файлы, которых нет в манифесте (так в LK-ART-01.1 убраны `halo_*` и `ring_socket_idle*`); архивные копии лежат в `art/LK-ART-01/review/legacy/` и сборкой не затрагиваются.
+- Воспроизводимость: фиксированные seed и версии инструментов (Inkscape 1.4.4, Pillow 13.0.0, NumPy 2.4.6); sha256 файлов — в `qa_report.json`.
+- Подробности эталона и рекомендация манеры — `docs/LK_ART_01_REPORT.md`, `docs/ART_BIBLE.md`.
