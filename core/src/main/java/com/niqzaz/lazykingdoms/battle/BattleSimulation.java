@@ -108,7 +108,7 @@ public final class BattleSimulation {
         if(elixir==Recipe.COMPOST)throw new IllegalArgumentException("Not an elixir");
         strength=elixir==Recipe.POWER?1.10:1;
         aura=elixir==Recipe.RESONANCE?1.25:1;
-        if(elixir==Recipe.HEART)heart+=2;
+        heart+=Recipe.heartBonus(elixir);
         this.ranks=Map.copyOf(ranks);
         this.instantDamage=instantDamage;
         for(var e:ranks.entrySet())if(e.getKey().flower()||e.getValue()<1||e.getValue()>10)throw new IllegalArgumentException("Invalid battle ranks");

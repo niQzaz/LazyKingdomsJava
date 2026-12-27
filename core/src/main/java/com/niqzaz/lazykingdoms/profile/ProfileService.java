@@ -99,7 +99,7 @@ public final class ProfileService {
         if(p.lastSettlement()!=null&&p.lastSettlement().run().equals(run))return p.lastSettlement();
         if(!run.equals(p.activeRun())||run.epoch()!=p.epoch()||run.mode()==Profile.Mode.CAMPAIGN)
             throw new SaveFailure("Устаревший или неизвестный бой.");
-        if(cleared<0||cleared>EndlessWaves.MAX_WAVES||heart<0||heart>20||bonus<0||bonus>50||
+        if(cleared<0||cleared>EndlessWaves.MAX_WAVES||heart<0||heart>20+Recipe.heartBonus(run.elixir())||bonus<0||bonus>50||
                 status!=Profile.Status.VICTORY&&bonus!=0||status==Profile.Status.ABANDONED&&(cleared!=0||heart!=0))
             throw new IllegalArgumentException("Invalid result");
         long gold=0;var meta=p.meta();

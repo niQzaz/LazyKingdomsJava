@@ -15,5 +15,6 @@ public enum Recipe {
     }
     public long duration(){return minutes*60000L;}
     public String price(){return cost+(this==COMPOST?" биомассы":" эссенции");}
+    public static int heartBonus(Recipe active){return active==HEART?2:0;}
     public static Recipe legacy(boolean used){return used?ABUNDANCE:null;}
 }

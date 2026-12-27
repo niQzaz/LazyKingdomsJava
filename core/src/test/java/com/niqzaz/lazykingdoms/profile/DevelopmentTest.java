@@ -219,6 +219,19 @@ public class DevelopmentTest {
         assertEquals(1,p().laboratory().count(Recipe.ABUNDANCE));assertEquals(0,p().laboratory().essence());
         assertTrue(s.beginCampaign("quiet_path",true).consumableUsed());
     }
+    @Test public void fullBoostedHeartCanSettleChallengeAndEndless()throws Exception{
+        winThrough(6);fund(0,40);timed();
+        for(int i=0;i<2;i++){produce(Recipe.COMPOST);produce(Recipe.HEART);}
+        var challenge=s.beginChallenge(42,Recipe.HEART);
+        assertThrows(IllegalArgumentException.class,()->s.settleSpecial(challenge,VICTORY,ChallengeGenerator.WAVE_COUNT,23,0));
+        assertEquals(45,s.settleSpecial(challenge,VICTORY,ChallengeGenerator.WAVE_COUNT,22,0).credited().gold());
+        timed();assertEquals(Integer.valueOf(22),p().meta().challengeBest().get(ChallengeGenerator.key(42)));
+        var endless=s.beginEndless("quiet_path",Recipe.HEART);
+        assertEquals(VICTORY,s.settleSpecial(endless,VICTORY,EndlessWaves.MIN_FINISH,22,0).status());
+        var plain=s.beginChallenge(42,false);
+        assertThrows(IllegalArgumentException.class,()->s.settleSpecial(plain,VICTORY,ChallengeGenerator.WAVE_COUNT,21,0));
+        s.abandon(plain);
+    }
     @Test public void powerHeartAndResonanceInCombat()throws Exception{
         var layout=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
         var synergies=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));

@@ -583,9 +583,10 @@ public final class FoundationScreen extends ScreenAdapter {
         detail.add(named("recipe-title",r.title+"   /   "+r.minutes+" мин",.76f,false)).width(660).height(57).row();
         detail.add(named("recipe-cost","Нужно: "+r.price(),.61f,true)).width(660).height(42).row();
         detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
+        boolean ready=job!=null&&job.secondsLeft(System.currentTimeMillis())==0;
         if(job!=null){
-            detail.add(named("lab-current","В работе: "+job.recipe().title,.62f,true)).width(660).height(50).row();
-            if(job.secondsLeft(System.currentTimeMillis())==0){
+            detail.add(named("lab-current",(ready?"Готово: ":"В работе: ")+job.recipe().title,.62f,true)).width(660).height(50).row();
+            if(ready){
                 detail.add(compact("lab-claim","Забрать: "+job.recipe().title,true,()->perform(
                         ()->profiles.claimRecipe(p.revision(),job.id()),job.recipe()==Recipe.COMPOST?
                             "Получено 5 эссенции. Выберите рецепт эликсира.":
@@ -598,7 +599,7 @@ public final class FoundationScreen extends ScreenAdapter {
         String reason="";
         if(!DevelopmentRules.elixir(p))reason="Откроется после уровня 3.";
         else if(r==Recipe.RESONANCE&&!DevelopmentRules.alchemy(p))reason="Нужен узел Наследия «Алхимия».";
-        else if(job!=null)reason="Заказ завершится и при закрытой игре.";
+        else if(job!=null)reason=ready?"Заберите результат, чтобы освободить ячейку.":"Заказ завершится и при закрытой игре.";
         else if(lab.full(r))reason="Запас заполнен. Используйте эликсир в бою.";
         else if(r==Recipe.COMPOST&&p.wallet().biomass()<r.cost)reason="Биомассу дают победы и повторы из коконов.";
         else if(r!=Recipe.COMPOST&&lab.essence()<r.cost)reason="Сначала приготовьте компост.";
