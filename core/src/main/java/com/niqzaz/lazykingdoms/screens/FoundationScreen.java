@@ -504,7 +504,7 @@ public final class FoundationScreen extends ScreenAdapter {
             line.add(named("tier-"+tier,tier.title+" "+chance+"%",.5f,false)).width(255).left();
             line.add(named("duplicate-"+tier,"+"+Cocoon.biomass(tier),.5f,false)).width(90).left();
             line.add(named("pool-"+tier,names+each,.45f,true)).width(430).left();
-            details.add(line).height(55).row();
+            details.add(line).height(tier==DefenderType.Rarity.COMMON?94:49).row();
         }
         panel.add(list).top().padRight(25);panel.add(details).top().row();
         Table actions=new Table();var kind=offer;
