@@ -1,0 +1,6 @@
+SOURCE S039 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:08Z
+TITLE: Brotato
+PAGE: https://en.wikipedia.org/wiki/Brotato
+REVISION: 1389794600
+
+Brotato is a 2023 top-down shoot 'em up roguelike video game developed by French independent developer Thomas Gervraud under the studio name Blobfish Games. Later development was taken over by Evil Empire under Blobfish's oversight.

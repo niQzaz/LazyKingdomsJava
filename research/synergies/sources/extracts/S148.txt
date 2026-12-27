@@ -1,0 +1,20 @@
+SOURCE S148 | web page | evidence A | fetched 2026-12-21T20:29:57Z
+TITLE: Save 75% on Slay the Spire on Steam
+URL: https://store.steampowered.com/app/646570/Slay_the_Spire/
+META: We fused card games and roguelikes together to make the best single player deckbuilder we could. Craft a unique deck, encounter bizarre creatures, discover relics of immense power, and Slay the Spire!
+
+KEYWORD PASSAGES:
+- We fused card games and roguelikes together to make the best single player deckbuilder we could. Craft a unique deck, encounter bizarre creatures, discover relics of immense power, and Slay the Spire!
+- Single-player Steam Achievements Steam Trading Cards Steam Workshop Steam Cloud Stats Steam Leaderboards Remote Play on Phone Remote Play on Tablet Remote Play on TV Family Sharing
+- “The devs have taken the best of the deckbuilding and roguelike genres to craft an immensely deep, frustrating, and gratifying experience.
+- Slay the Spire is a perfect example of “easy to learn, hard to master”.” 10/10 – Goomba Stomp “Slay The Spire made me fall in love with deck-building” Rock Paper Shotgun “Slay the Spire is the Roguelike Card Game I Never Knew I Wanted” Waypoint
+- We fused card games and roguelikes together to make the best single player deckbuilder we could.
+- Craft a unique deck, encounter bizarre creatures, discover relics of immense power, and Slay the Spire!
+- Features Dynamic Deck Building : Choose your cards wisely!
+- Discover hundreds of cards to add to your deck with each attempt at climbing the Spire.
+- Select cards that work together to efficiently dispatch foes and reach the top.
+- Choose a risky or safe path, face different enemies, choose different cards, discover different relics, and even fight different bosses!
+- Powerful Relics to Discover : Powerful items known as relics can be found throughout the Spire.
+- The effects of these relics can greatly enhance your deck through powerful interactions.
+- But beware, obtaining a relic may cost you more than just gold...
+- Slay the Spire left Early Access and comes with: Four characters that each have their own unique set of cards.

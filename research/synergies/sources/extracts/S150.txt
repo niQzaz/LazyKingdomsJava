@@ -1,0 +1,12 @@
+SOURCE S150 | web page | evidence A | fetched 2026-12-21T20:29:59Z
+TITLE: Save 25% on Vampire Survivors on Steam
+URL: https://store.steampowered.com/app/1794680/Vampire_Survivors/
+META: Mow down thousands of night creatures and survive until dawn! Vampire Survivors is a gothic horror casual game with rogue-lite elements, where your choices can allow you to quickly snowball against the hundreds of monsters that get thrown at you. Be the bullet hell!
+
+KEYWORD PASSAGES:
+- Mow down thousands of night creatures and survive until dawn! Vampire Survivors is a gothic horror casual game with rogue-lite elements, where your choices can allow you to quickly snowball against the hundreds of monsters that get thrown at you. Be the bullet hell!
+- Vampire Survivors is a time survival game with minimalistic gameplay and roguelite elements.
+- Gather gold in each run to buy upgrades and help the next survivor.
+- The supernatural indie phenomenon that lets you be the bullet hell!
+- Get two or three offensive weapons at first, but focus on leveling them up one at a time.
+- Refund power-ups often, it's free, and try new upgrade paths.

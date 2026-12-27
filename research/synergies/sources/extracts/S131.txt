@@ -1,0 +1,16 @@
+SOURCE S131 | web page | evidence A | fetched 2026-12-21T20:29:46Z
+TITLE: Save 20% on Backpack Battles on Steam
+URL: https://store.steampowered.com/app/2427700/Backpack_Battles/
+META: A PvP inventory management auto battler! Buy and craft powerful items, then carefully arrange them in your backpack.
+
+KEYWORD PASSAGES:
+- A PvP inventory management auto battler! Buy and craft powerful items, then carefully arrange them in your backpack.
+- Sign in to add this item to your wishlist, follow it, or mark it as ignored
+- Buy Probably Stolen x Backpack Battles
+- Buy Backpack Battles + Slay the Spire
+- Buy rare and legendary items and organize them to make powerful builds.
+- In Backpack Battles, you fight with your backpack full of items.
+- The smarter you place your items, the stronger you will be!
+- Items come in different shapes, sizes, prices, and rarities.
+- Combine them into even stronger equipment.
+- There are over 500 different items to choose from!

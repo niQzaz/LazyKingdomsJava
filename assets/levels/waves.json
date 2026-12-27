@@ -1,0 +1,1317 @@
+{
+  "schemaVersion": 2,
+  "waves": [
+    {
+      "id": "quiet_1",
+      "groups": [
+        {
+          "count": 5,
+          "intervalTicks": 60,
+          "enemyId": "ordinary",
+          "startTick": 0,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "quiet_2",
+      "groups": [
+        {
+          "count": 6,
+          "intervalTicks": 54,
+          "enemyId": "ordinary",
+          "startTick": 0,
+          "routeIndex": 0
+        },
+        {
+          "count": 3,
+          "intervalTicks": 54,
+          "enemyId": "fast",
+          "startTick": 271,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "quiet_3",
+      "groups": [
+        {
+          "count": 8,
+          "intervalTicks": 45,
+          "enemyId": "ordinary",
+          "startTick": 0,
+          "routeIndex": 0
+        },
+        {
+          "count": 4,
+          "intervalTicks": 45,
+          "enemyId": "fast",
+          "startTick": 316,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "synergy_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 10,
+          "intervalTicks": 15,
+          "startTick": 0,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "intervalTicks": 30,
+          "startTick": 136,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "synergy_2",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 10,
+          "intervalTicks": 12,
+          "startTick": 0,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 5,
+          "intervalTicks": 24,
+          "startTick": 109,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "synergy_3",
+      "groups": [
+        {
+          "enemyId": "heavy",
+          "count": 8,
+          "intervalTicks": 24,
+          "startTick": 0,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 8,
+          "intervalTicks": 18,
+          "startTick": 169,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "two_turns_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 45,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "two_turns_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 42,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 25,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "two_turns_3",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 36,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "fast",
+          "count": 4,
+          "startTick": 253,
+          "intervalTicks": 22,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "hill_roots_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 40,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "fast",
+          "count": 2,
+          "startTick": 201,
+          "intervalTicks": 30,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "hill_roots_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 40,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 2,
+          "startTick": 201,
+          "intervalTicks": 55,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "hill_roots_3",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 25,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 2,
+          "startTick": 176,
+          "intervalTicks": 50,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "hill_roots_4",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 211,
+          "intervalTicks": 48,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "stone_stream_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "fast",
+          "count": 2,
+          "startTick": 246,
+          "intervalTicks": 30,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "stone_stream_2",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 155,
+          "intervalTicks": 50,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "stone_stream_3",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 48,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "stone_stream_4",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 20,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 141,
+          "intervalTicks": 45,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "twilight_garden_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 32,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 225,
+          "intervalTicks": 25,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 42,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_3",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 42,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_4",
+      "groups": [
+        {
+          "enemyId": "heavy",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 42,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 169,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "twilight_garden_5",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 261,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "grove_depths_1",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 246,
+          "intervalTicks": 26,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_2",
+      "groups": [
+        {
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 30,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 211,
+          "intervalTicks": 42,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_3",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 42,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_4",
+      "groups": [
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 40,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 121,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_depths_5",
+      "groups": [
+        {
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 22,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 155,
+          "intervalTicks": 35,
+          "routeIndex": 0
+        },
+        {
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 261,
+          "intervalTicks": 38,
+          "routeIndex": 0
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "ancient_gate_1",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 39
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 1,
+          "startTick": 312,
+          "intervalTicks": 40
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "ancient_gate_2",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 56
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 168,
+          "intervalTicks": 28
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "ancient_gate_3",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 43
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 2,
+          "startTick": 215,
+          "intervalTicks": 54
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "ancient_gate_4",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 53
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 9,
+          "startTick": 159,
+          "intervalTicks": 27
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "ancient_gate_5",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 39
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 4,
+          "startTick": 156,
+          "intervalTicks": 49
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 9,
+          "startTick": 352,
+          "intervalTicks": 23
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "grove_heart_1",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 58
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 62
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_heart_2",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 67
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 7,
+          "startTick": 0,
+          "intervalTicks": 36
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_heart_3",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 70
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 42
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_heart_4",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 2,
+          "startTick": 0,
+          "intervalTicks": 85
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 69
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_heart_5",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 9,
+          "startTick": 0,
+          "intervalTicks": 29
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "specialist",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 47
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "grove_heart_6",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "boss",
+          "count": 1,
+          "startTick": 0,
+          "intervalTicks": 80
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 5,
+          "startTick": 80,
+          "intervalTicks": 44
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 40
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "forest_post_1",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 48
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 49
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "forest_post_2",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 72
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 57
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "forest_post_3",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 9,
+          "startTick": 0,
+          "intervalTicks": 31
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 39
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "forest_post_4",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 42
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "elite",
+          "count": 2,
+          "startTick": 0,
+          "intervalTicks": 86
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "forest_post_5",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 52
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "elite",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 62
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 4,
+          "startTick": 186,
+          "intervalTicks": 28
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "three_brooks_1",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 59
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 63
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "fast",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 70
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "three_brooks_2",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 2,
+          "startTick": 0,
+          "intervalTicks": 96
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 41
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "fast",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 51
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "three_brooks_3",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 7,
+          "startTick": 0,
+          "intervalTicks": 34
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 75
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "specialist",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 76
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "three_brooks_4",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 46
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "elite",
+          "count": 2,
+          "startTick": 0,
+          "intervalTicks": 90
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 44
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "three_brooks_5",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 74
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 9,
+          "startTick": 0,
+          "intervalTicks": 33
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 78
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "mist_glade_1",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 57
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 7,
+          "startTick": 0,
+          "intervalTicks": 40
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "mist_glade_2",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 2,
+          "startTick": 0,
+          "intervalTicks": 88
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 37
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "mist_glade_3",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 54
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "specialist",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 46
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "mist_glade_4",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 10,
+          "startTick": 0,
+          "intervalTicks": 23
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "elite",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 74
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "mist_glade_5",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 7,
+          "startTick": 0,
+          "intervalTicks": 40
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 53
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "mist_glade_6",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 58
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 43
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 6,
+          "startTick": 215,
+          "intervalTicks": 30
+        }
+      ],
+      "manaReward": 0
+    },
+    {
+      "id": "thorn_front_1",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 43
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 46
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 59
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "thorn_front_2",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 56
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 78
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "fast",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 48
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "thorn_front_3",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 69
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 47
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 39
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "thorn_front_4",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "elite",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 77
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 9,
+          "startTick": 0,
+          "intervalTicks": 30
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "specialist",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 65
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "thorn_front_5",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 58
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "elite",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 73
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "fast",
+          "count": 7,
+          "startTick": 0,
+          "intervalTicks": 40
+        }
+      ],
+      "manaReward": 35
+    },
+    {
+      "id": "thorn_front_6",
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "golem",
+          "count": 1,
+          "startTick": 0,
+          "intervalTicks": 90
+        },
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 6,
+          "startTick": 90,
+          "intervalTicks": 30
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 76
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "specialist",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 60
+        }
+      ],
+      "manaReward": 0
+    }
+  ]
+}

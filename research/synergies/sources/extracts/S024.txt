@@ -1,0 +1,10 @@
+SOURCE S024 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:55Z
+TITLE: Balatro
+PAGE: https://en.wikipedia.org/wiki/Balatro
+REVISION: 1392433936
+
+Balatro is a 2024 poker-themed roguelike deck-building game developed by solo developer LocalThunk and published by Playstack. It was released for Nintendo Switch, PlayStation 4, PlayStation 5, Windows, Xbox One, and Xbox Series X/S on February 20, 2024, with a port to macOS on March 1. Ports for Android and iOS were released on September 26, 2024. A dedicated Nintendo Switch 2 version was released on February 25, 2026. In the game, the player must score points by playing poker hands from a starting 52-card deck, with a limited number of hands and discards each round.
+
+KEYWORD SENTENCES (curated keywords):
+- Balatro is a 2024 poker-themed roguelike deck-building game developed by solo developer LocalThunk and published by Playstack.
+- In the game, the player must score points by playing poker hands from a starting 52-card deck, with a limited number of hands and discards each round.

@@ -1,0 +1,14 @@
+SOURCE S146 | web page | evidence A | fetched 2026-12-21T20:29:56Z
+TITLE: Save 50% on Element TD on Steam
+URL: https://store.steampowered.com/app/578350/Element_TD/
+META: Light, Darkness, Water, Fire, Nature, and Earth elements come together in this tower defense focused on combinations.
+
+KEYWORD PASSAGES:
+- Light, Darkness, Water, Fire, Nature, and Earth elements come together in this tower defense focused on combinations.
+- Element TD returns in this tower defense game based on elemental combinations. The elements you choose determine the towers that you can build. Countless combinations offer more strategies to discover.
+- Element TD provides hours of challenging gameplay to fans and new players alike. The level of depth and replayability are unparalleled among tower defense games;
+- - 44 different towers with unique abilities and multiple upgrade paths
+- - 56 different creep types to challenge your defenses
+- - 6 different elements (Light, Darkness, Water, Fire, Nature, Earth)
+- - Family-friendly theme so everyone can play this defense game
+- We are continually working to improve our tower defense. Please share your ideas and report bugs to our community. Your contributions are invaluable to making this the best tower defense game.

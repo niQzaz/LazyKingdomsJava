@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:49.175Z" hostname="DESKTOP-12BTR6J" time="0.432">
+  <properties/>
+  <testcase name="codecRoundtripLongSeedAndImmutableSets" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.007"/>
+  <testcase name="conflictRejectsStaleWriter" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.019"/>
+  <testcase name="coldRestartAbandonsUnfinishedRunEvenBeforeWave" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.027"/>
+  <testcase name="failedSettlementThenRestartCannotFarmTemp" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.022"/>
+  <testcase name="bothCorruptBlockUntilExplicitReset" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.039"/>
+  <testcase name="cannotBeginTwiceOrSettleWrongToken" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.014"/>
+  <testcase name="futureSchemaProtectedEvenWithBackupAndResetRequest" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.015"/>
+  <testcase name="truncatedPrimaryRestoresBackupPreservesOriginalAndAbandons" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.029"/>
+  <testcase name="goldOverflowRecordedNotHidden" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.025"/>
+  <testcase name="faultBeforePrimaryReplaceRetryExactlyOnce" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.048"/>
+  <testcase name="invalidChecksumRestoresBackup" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.02"/>
+  <testcase name="staleTempNeverBecomesUncommittedReward" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.008"/>
+  <testcase name="abandonedAndDefeatedNeverPay" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.031"/>
+  <testcase name="walletLimitsNoPartialDebit" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.002"/>
+  <testcase name="missingPrimaryWithValidBackupRecovers" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.016"/>
+  <testcase name="faultAfterRenameIsVerifiedSuccessNotRepeated" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.019"/>
+  <testcase name="firstAndRepeatRewardUnlockAtomicAndIdempotent" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.028"/>
+  <testcase name="freshAndPreferencesPersist" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.015"/>
+  <testcase name="v0FixtureMigratesAndPreservesWalletAndProgress" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.012"/>
+  <testcase name="reducedMotionCodecIsBackwardCompatibleWithV1Saves" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.008"/>
+  <testcase name="reducedMotionPersistsIndependentlyOfLargeText" classname="com.niqzaz.lazykingdoms.profile.ProfilePersistenceTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

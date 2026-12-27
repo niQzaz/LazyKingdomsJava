@@ -1,0 +1,6 @@
+SOURCE S035 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:04Z
+TITLE: Minecraft
+PAGE: https://en.wikipedia.org/wiki/Minecraft
+REVISION: 1391271613
+
+Minecraft is a sandbox video game developed and published by the Swedish company Mojang Studios. Following its initial public alpha release as an early access title on 17 May 2009, it was formally released on 18 November 2011 for personal computers. The game has since been ported to numerous platforms, including mobile devices and various video game consoles. Having sold over 425 million copies worldwide, Minecraft is the best-selling video game of all time.

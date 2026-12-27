@@ -1,0 +1,11 @@
+SOURCE S044 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:12Z
+TITLE: Kingdom Rush
+PAGE: https://en.wikipedia.org/wiki/Kingdom_Rush
+REVISION: 1392277864
+
+Kingdom Rush is a 2011 tower defense game developed by Ironhide Game Studio and published by Armor Games. In the game's medieval fantasy setting, players take control of a general serving under King Denas of Linirea, who must defend the land from an onslaught of evil monsters. Each level is composed of a number of pre-set roads, which the player can place defensive towers around to fight off the approaching monsters. Slaying enemies gives the player gold, which they can use to buy new towers or upgrade existing ones to improve their capabilities.
+
+KEYWORD SENTENCES (curated keywords):
+- Kingdom Rush is a 2011 tower defense game developed by Ironhide Game Studio and published by Armor Games.
+- Each level is composed of a number of pre-set roads, which the player can place defensive towers around to fight off the approaching monsters.
+- Slaying enemies gives the player gold, which they can use to buy new towers or upgrade existing ones to improve their capabilities.

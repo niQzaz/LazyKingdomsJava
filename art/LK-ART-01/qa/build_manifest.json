@@ -1,0 +1,135 @@
+{
+  "tools": {
+    "inkscape": "1.4.4",
+    "pillow": "13.0.0",
+    "numpy": "2.4.6"
+  },
+  "sprite_per_cell": 1.25,
+  "ground_offset": 0.16,
+  "animations": {
+    "idle": {
+      "frames": 6,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        128,
+        218
+      ]
+    },
+    "attack": {
+      "frames": 7,
+      "fps": 12.5,
+      "loop": false,
+      "pivot": [
+        128,
+        218
+      ]
+    },
+    "impact": {
+      "frames": 6,
+      "fps": 16.67,
+      "loop": false,
+      "pivot": [
+        128,
+        128
+      ],
+      "hero_frame": 2
+    },
+    "projectile": {
+      "frames": 4,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        128,
+        128
+      ]
+    },
+    "synergy_activation": {
+      "frames": 6,
+      "fps": 16.67,
+      "loop": false,
+      "ms": 360,
+      "anchor": [
+        128,
+        216
+      ]
+    }
+  },
+  "files": [
+    "export/variant_A/enemies/enemy_ordinary_idle.png",
+    "export/variant_A/flowers/flower_nature_idle.png",
+    "export/variant_A/slimes/slime_fire_lv01_idle.png",
+    "export/variant_A/terrain/board_fragment_quiet_path_A.png",
+    "export/variant_A/terrain/board_fragment_quiet_path_A_bg.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_01.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_02.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_03.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_04.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_05.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_06.png",
+    "export/variant_B/anim/attack_frames/slime_fire_lv01_attack_07.png",
+    "export/variant_B/anim/idle_frames/slime_fire_lv01_idle_01.png",
+    "export/variant_B/anim/idle_frames/slime_fire_lv01_idle_02.png",
+    "export/variant_B/anim/idle_frames/slime_fire_lv01_idle_03.png",
+    "export/variant_B/anim/idle_frames/slime_fire_lv01_idle_04.png",
+    "export/variant_B/anim/idle_frames/slime_fire_lv01_idle_05.png",
+    "export/variant_B/anim/idle_frames/slime_fire_lv01_idle_06.png",
+    "export/variant_B/anim/impact_frames/vfx_impact_fire_01.png",
+    "export/variant_B/anim/impact_frames/vfx_impact_fire_02.png",
+    "export/variant_B/anim/impact_frames/vfx_impact_fire_03.png",
+    "export/variant_B/anim/impact_frames/vfx_impact_fire_04.png",
+    "export/variant_B/anim/impact_frames/vfx_impact_fire_05.png",
+    "export/variant_B/anim/impact_frames/vfx_impact_fire_06.png",
+    "export/variant_B/anim/projectile_frames/projectile_fire_01.png",
+    "export/variant_B/anim/projectile_frames/projectile_fire_02.png",
+    "export/variant_B/anim/projectile_frames/projectile_fire_03.png",
+    "export/variant_B/anim/projectile_frames/projectile_fire_04.png",
+    "export/variant_B/anim/slime_fire_lv01_attack_sheet.png",
+    "export/variant_B/anim/slime_fire_lv01_idle_sheet.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_01.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_02.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_03.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_04.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_05.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_06.png",
+    "export/variant_B/anim/synergy_activation_combined_ignite_critical_sheet.png",
+    "export/variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_01.png",
+    "export/variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_02.png",
+    "export/variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_03.png",
+    "export/variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_04.png",
+    "export/variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_05.png",
+    "export/variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_06.png",
+    "export/variant_B/anim/synergy_activation_ignite_sheet.png",
+    "export/variant_B/enemies/enemy_ordinary_idle.png",
+    "export/variant_B/flowers/flower_nature_idle.png",
+    "export/variant_B/heart/heart_kingdom_idle.png",
+    "export/variant_B/icons/icon_ability_ignite.png",
+    "export/variant_B/projectiles/projectile_fire.png",
+    "export/variant_B/projectiles/projectile_fire_sheet.png",
+    "export/variant_B/slimes/slime_fire_lv01_idle.png",
+    "export/variant_B/slimes/slime_fire_lv02_idle.png",
+    "export/variant_B/slimes/slime_fire_lv03_idle.png",
+    "export/variant_B/synergy/badge_chain.png",
+    "export/variant_B/synergy/badge_critical.png",
+    "export/variant_B/synergy/badge_explosion.png",
+    "export/variant_B/synergy/badge_gold_vein.png",
+    "export/variant_B/synergy/badge_ignite.png",
+    "export/variant_B/synergy/badge_pure_resonance.png",
+    "export/variant_B/synergy/badge_vampirism.png",
+    "export/variant_B/synergy/flower_nature_active_ignite.png",
+    "export/variant_B/synergy/flower_nature_combined_ignite_critical.png",
+    "export/variant_B/synergy/ring_aura_critical.png",
+    "export/variant_B/synergy/ring_aura_ignite.png",
+    "export/variant_B/synergy/ring_combined_ignite_critical.png",
+    "export/variant_B/terrain/board_fragment_quiet_path_B.png",
+    "export/variant_B/terrain/board_fragment_quiet_path_B_bg.png",
+    "export/variant_B/terrain/board_quiet_path_B_bg.png",
+    "export/variant_B/vfx/vfx_impact_fire.png",
+    "export/variant_B/vfx/vfx_impact_fire_sheet.png",
+    "export/variant_C/enemies/enemy_ordinary_idle.png",
+    "export/variant_C/flowers/flower_nature_idle.png",
+    "export/variant_C/slimes/slime_fire_lv01_idle.png",
+    "export/variant_C/terrain/board_fragment_quiet_path_C.png",
+    "export/variant_C/terrain/board_fragment_quiet_path_C_bg.png"
+  ]
+}

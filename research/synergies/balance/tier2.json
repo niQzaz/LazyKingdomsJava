@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "status": "D_HYPOTHESIS_ANALYTIC",
+  "model": "tier-2 replaces both active tier-1 effects",
+  "k": 2,
+  "conclusion": "Under fusion-replacement at k=2 all DPS-bearing candidates are weaker than the sum of their parents; tier-2 must be re-balanced or redefined (e.g. evolution overlay) before implementation.",
+  "rows": [
+    {
+      "candidate": "thundercloud",
+      "slime": "fire",
+      "flowers": "water+electric",
+      "parents": "fire_water_steam+fire_electric",
+      "tier2_added_dps_k2": 28.8,
+      "parents_added_dps_k2": 48.0,
+      "delta_added_dps": -19.2,
+      "tier2_vs_parents": 0.6,
+      "unlock_supply_note": "fire_water_steam + fire_electric",
+      "assumptions": "ASSUMPTION splashTargets=2 (param missing in recipes.json)"
+    },
+    {
+      "candidate": "tree_of_life",
+      "slime": "nature",
+      "flowers": "light+water",
+      "parents": "nature_light_grove+nature_water",
+      "tier2_added_dps_k2": 0.0,
+      "parents_added_dps_k2": 0.0,
+      "delta_added_dps": 0.0,
+      "tier2_vs_parents": null,
+      "unlock_supply_note": "nature_light_grove + nature_water",
+      "assumptions": "utility/control only; not monetised"
+    },
+    {
+      "candidate": "aurora",
+      "slime": "water",
+      "flowers": "light+electric",
+      "parents": "water_light_prism+water_electric",
+      "tier2_added_dps_k2": 17.1,
+      "parents_added_dps_k2": 38.7,
+      "delta_added_dps": -21.6,
+      "tier2_vs_parents": 0.442,
+      "unlock_supply_note": "water_light_prism + water_electric",
+      "assumptions": "ASSUMPTION bounce i uses bounceRatios[i]; no return hit"
+    },
+    {
+      "candidate": "supernova",
+      "slime": "light",
+      "flowers": "fire+electric",
+      "parents": "light_fire_solar_flare+light_electric_plasma",
+      "tier2_added_dps_k2": 6.632,
+      "parents_added_dps_k2": 22.895,
+      "delta_added_dps": -16.263,
+      "tier2_vs_parents": 0.29,
+      "unlock_supply_note": "light_fire_solar_flare + light_electric_plasma",
+      "assumptions": ""
+    },
+    {
+      "candidate": "smog",
+      "slime": "fire",
+      "flowers": "dark+water",
+      "parents": "fire_dark_ash+fire_water_steam",
+      "tier2_added_dps_k2": 20.4,
+      "parents_added_dps_k2": 26.88,
+      "delta_added_dps": -6.48,
+      "tier2_vs_parents": 0.759,
+      "unlock_supply_note": "fire_dark_ash + fire_water_steam",
+      "assumptions": "ASSUMPTION splashTargets=2 (param missing in recipes.json)"
+    },
+    {
+      "candidate": "mire",
+      "slime": "water",
+      "flowers": "dark+nature",
+      "parents": "water_dark_whirlpool+water_nature",
+      "tier2_added_dps_k2": 0.0,
+      "parents_added_dps_k2": 5.4,
+      "delta_added_dps": -5.4,
+      "tier2_vs_parents": 0.0,
+      "unlock_supply_note": "water_dark_whirlpool + water_nature",
+      "assumptions": "utility/control only; not monetised"
+    }
+  ]
+}

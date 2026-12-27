@@ -1,0 +1,884 @@
+{
+  "schemaVersion": 2,
+  "ruleSetId": "elemental-evolution-lk07a3a",
+  "status": "IMPLEMENTED_LK07A_3A",
+  "note": "24 directed tier-0 combinations for LK-07A.3a: 6 legacy + 12 grafts + 6 pure resonances. Derived from research/synergies/data/synergies-v2.proposal.json; 12 forms remain PROPOSED for LK-07A.3b.",
+  "maxActive": 2,
+  "groups": {
+    "burn": [
+      "ignite"
+    ],
+    "secondary": [
+      "chain",
+      "explosion"
+    ],
+    "crit": [
+      "critical"
+    ],
+    "heal": [
+      "vampirism"
+    ],
+    "gold": [
+      "gold_vein"
+    ],
+    "affinity": [
+      "pure_resonance"
+    ]
+  },
+  "effects": [
+    {
+      "id": "ignite",
+      "group": "burn",
+      "kind": "primitive",
+      "params": {
+        "ratio": 0.35,
+        "tickInterval": 30,
+        "durationTicks": 90
+      }
+    },
+    {
+      "id": "chain",
+      "group": "secondary",
+      "kind": "primitive",
+      "params": {
+        "ratio": 0.5,
+        "radius": 2.0,
+        "maxTargets": 2
+      }
+    },
+    {
+      "id": "explosion",
+      "group": "secondary",
+      "kind": "primitive",
+      "params": {
+        "ratio": 0.4,
+        "radius": 1.5,
+        "maxTargets": 4
+      }
+    },
+    {
+      "id": "critical",
+      "group": "crit",
+      "kind": "primitive",
+      "params": {
+        "chance": 0.3,
+        "multiplier": 2.0
+      }
+    },
+    {
+      "id": "vampirism",
+      "group": "heal",
+      "kind": "primitive",
+      "params": {
+        "ratio": 0.2,
+        "intervalTicks": 90,
+        "cap": 3
+      }
+    },
+    {
+      "id": "gold_vein",
+      "group": "gold",
+      "kind": "primitive",
+      "params": {
+        "ratio": 0.5,
+        "cap": 50
+      }
+    },
+    {
+      "id": "pure_resonance",
+      "group": "affinity",
+      "kind": "affinity",
+      "params": {
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "fire_nature",
+      "slime": "fire_slime",
+      "flower": "nature_flower",
+      "effectId": "ignite",
+      "group": "burn",
+      "priority": 10,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": true,
+      "params": {
+        "ratio": 0.35,
+        "tickInterval": 30,
+        "durationTicks": 90
+      }
+    },
+    {
+      "id": "fire_electric",
+      "slime": "fire_slime",
+      "flower": "electric_flower",
+      "effectId": "chain",
+      "group": "secondary",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.5,
+        "radius": 2.0,
+        "maxTargets": 2
+      }
+    },
+    {
+      "id": "fire_light",
+      "slime": "fire_slime",
+      "flower": "light_flower",
+      "effectId": "critical",
+      "group": "crit",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "chance": 0.3,
+        "multiplier": 2.0
+      }
+    },
+    {
+      "id": "water_nature",
+      "slime": "water_slime",
+      "flower": "nature_flower",
+      "effectId": "critical",
+      "group": "crit",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "chance": 0.3,
+        "multiplier": 2.0
+      }
+    },
+    {
+      "id": "water_electric",
+      "slime": "water_slime",
+      "flower": "electric_flower",
+      "effectId": "chain",
+      "group": "secondary",
+      "priority": 10,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": true,
+      "params": {
+        "ratio": 0.5,
+        "radius": 2.0,
+        "maxTargets": 2
+      }
+    },
+    {
+      "id": "water_fire",
+      "slime": "water_slime",
+      "flower": "fire_flower",
+      "effectId": "ignite",
+      "group": "burn",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.35,
+        "tickInterval": 30,
+        "durationTicks": 90
+      }
+    },
+    {
+      "id": "nature_electric",
+      "slime": "nature_slime",
+      "flower": "electric_flower",
+      "effectId": "explosion",
+      "group": "secondary",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.4,
+        "radius": 1.5,
+        "maxTargets": 4
+      }
+    },
+    {
+      "id": "nature_water",
+      "slime": "nature_slime",
+      "flower": "water_flower",
+      "effectId": "vampirism",
+      "group": "heal",
+      "priority": 10,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": true,
+      "params": {
+        "ratio": 0.2,
+        "intervalTicks": 90,
+        "cap": 3
+      }
+    },
+    {
+      "id": "nature_dark",
+      "slime": "nature_slime",
+      "flower": "dark_flower",
+      "effectId": "critical",
+      "group": "crit",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "chance": 0.3,
+        "multiplier": 2.0
+      }
+    },
+    {
+      "id": "electric_light",
+      "slime": "electric_slime",
+      "flower": "light_flower",
+      "effectId": "critical",
+      "group": "crit",
+      "priority": 10,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": true,
+      "params": {
+        "chance": 0.3,
+        "multiplier": 2.0
+      }
+    },
+    {
+      "id": "electric_fire",
+      "slime": "electric_slime",
+      "flower": "fire_flower",
+      "effectId": "explosion",
+      "group": "secondary",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.4,
+        "radius": 1.5,
+        "maxTargets": 4
+      }
+    },
+    {
+      "id": "electric_dark",
+      "slime": "electric_slime",
+      "flower": "dark_flower",
+      "effectId": "gold_vein",
+      "group": "gold",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.5,
+        "cap": 50
+      }
+    },
+    {
+      "id": "dark_light",
+      "slime": "dark_slime",
+      "flower": "light_flower",
+      "effectId": "ignite",
+      "group": "burn",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.35,
+        "tickInterval": 30,
+        "durationTicks": 90
+      }
+    },
+    {
+      "id": "dark_water",
+      "slime": "dark_slime",
+      "flower": "water_flower",
+      "effectId": "vampirism",
+      "group": "heal",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.2,
+        "intervalTicks": 90,
+        "cap": 3
+      }
+    },
+    {
+      "id": "dark_fire",
+      "slime": "dark_slime",
+      "flower": "fire_flower",
+      "effectId": "explosion",
+      "group": "secondary",
+      "priority": 10,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": true,
+      "params": {
+        "ratio": 0.4,
+        "radius": 1.5,
+        "maxTargets": 4
+      }
+    },
+    {
+      "id": "light_nature",
+      "slime": "light_slime",
+      "flower": "nature_flower",
+      "effectId": "vampirism",
+      "group": "heal",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "ratio": 0.2,
+        "intervalTicks": 90,
+        "cap": 3
+      }
+    },
+    {
+      "id": "light_water",
+      "slime": "light_slime",
+      "flower": "water_flower",
+      "effectId": "critical",
+      "group": "crit",
+      "priority": 5,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": false,
+      "params": {
+        "chance": 0.3,
+        "multiplier": 2.0
+      }
+    },
+    {
+      "id": "light_dark",
+      "slime": "light_slime",
+      "flower": "dark_flower",
+      "effectId": "gold_vein",
+      "group": "gold",
+      "priority": 10,
+      "kind": "graft",
+      "tier": 0,
+      "legacy": true,
+      "params": {
+        "ratio": 0.5,
+        "cap": 50
+      }
+    },
+    {
+      "id": "fire_fire_resonance",
+      "slime": "fire_slime",
+      "flower": "fire_flower",
+      "effectId": "pure_resonance",
+      "group": "affinity",
+      "priority": 0,
+      "kind": "affinity",
+      "tier": 0,
+      "legacy": false,
+      "nameRu": "Чистое пламя",
+      "nameEn": "Pure Flame",
+      "params": {
+        "element": "fire",
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    },
+    {
+      "id": "water_water_resonance",
+      "slime": "water_slime",
+      "flower": "water_flower",
+      "effectId": "pure_resonance",
+      "group": "affinity",
+      "priority": 0,
+      "kind": "affinity",
+      "tier": 0,
+      "legacy": false,
+      "nameRu": "Чистый поток",
+      "nameEn": "Pure Stream",
+      "params": {
+        "element": "water",
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    },
+    {
+      "id": "nature_nature_resonance",
+      "slime": "nature_slime",
+      "flower": "nature_flower",
+      "effectId": "pure_resonance",
+      "group": "affinity",
+      "priority": 0,
+      "kind": "affinity",
+      "tier": 0,
+      "legacy": false,
+      "nameRu": "Чистая природа",
+      "nameEn": "Pure Nature",
+      "params": {
+        "element": "nature",
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    },
+    {
+      "id": "electric_electric_resonance",
+      "slime": "electric_slime",
+      "flower": "electric_flower",
+      "effectId": "pure_resonance",
+      "group": "affinity",
+      "priority": 0,
+      "kind": "affinity",
+      "tier": 0,
+      "legacy": false,
+      "nameRu": "Чистая молния",
+      "nameEn": "Pure Lightning",
+      "params": {
+        "element": "electric",
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    },
+    {
+      "id": "light_light_resonance",
+      "slime": "light_slime",
+      "flower": "light_flower",
+      "effectId": "pure_resonance",
+      "group": "affinity",
+      "priority": 0,
+      "kind": "affinity",
+      "tier": 0,
+      "legacy": false,
+      "nameRu": "Чистый свет",
+      "nameEn": "Pure Light",
+      "params": {
+        "element": "light",
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    },
+    {
+      "id": "dark_dark_resonance",
+      "slime": "dark_slime",
+      "flower": "dark_flower",
+      "effectId": "pure_resonance",
+      "group": "affinity",
+      "priority": 0,
+      "kind": "affinity",
+      "tier": 0,
+      "legacy": false,
+      "nameRu": "Чистая тьма",
+      "nameEn": "Pure Dark",
+      "params": {
+        "element": "dark",
+        "damageBonus": 0.25,
+        "radiusBonus": 0.1
+      }
+    }
+  ],
+  "researchSource": "research/synergies/data/synergies-v2.proposal.json",
+  "provenance": "tier-0 subset of elemental-evolution-v1; see docs/ELEMENTAL-FORMS.md for the nine semantic reworks deferred with forms",
+  "deferredForms": {
+    "status": "PROPOSED",
+    "note": "12 tier-1 forms from the 36-cell v2 proposal remain inactive in LK-07A.3a (planned for LK-07A.3b). Nine combinations carry owner-directed semantic reworks; only metadata is recorded here, none are active in the runtime resolver.",
+    "forms": [
+      {
+        "id": "fire_water_steam",
+        "slime": "fire_slime",
+        "flower": "water_flower",
+        "effectId": "steam",
+        "group": "form_steam",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Пар",
+        "nameEn": "Steam",
+        "proposalNameRu": "Пар",
+        "ingredients": [
+          "fire",
+          "water"
+        ],
+        "tags": [
+          "heat",
+          "mist",
+          "area",
+          "slow"
+        ]
+      },
+      {
+        "id": "fire_dark_ash",
+        "slime": "fire_slime",
+        "flower": "dark_flower",
+        "effectId": "ash",
+        "group": "form_ash",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Пепел",
+        "nameEn": "Ash",
+        "proposalNameRu": "Пепел",
+        "ingredients": [
+          "fire",
+          "dark"
+        ],
+        "tags": [
+          "mark",
+          "debuff",
+          "spread"
+        ]
+      },
+      {
+        "id": "water_light_prism",
+        "slime": "water_slime",
+        "flower": "light_flower",
+        "effectId": "prism",
+        "group": "form_prism",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Призма",
+        "nameEn": "Prism",
+        "proposalNameRu": "Призма",
+        "ingredients": [
+          "water",
+          "light"
+        ],
+        "tags": [
+          "bounce",
+          "geometry"
+        ]
+      },
+      {
+        "id": "water_dark_whirlpool",
+        "slime": "water_slime",
+        "flower": "dark_flower",
+        "effectId": "whirlpool",
+        "group": "form_whirlpool",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Омут",
+        "nameEn": "Whirlpool",
+        "proposalNameRu": "Омут",
+        "ingredients": [
+          "water",
+          "dark"
+        ],
+        "tags": [
+          "pull",
+          "slow",
+          "control"
+        ]
+      },
+      {
+        "id": "nature_fire_wildfire",
+        "slime": "nature_slime",
+        "flower": "fire_flower",
+        "effectId": "wildfire",
+        "group": "form_wildfire",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Пожар",
+        "nameEn": "Wildfire",
+        "proposalNameRu": "Пожар",
+        "ingredients": [
+          "nature",
+          "fire"
+        ],
+        "tags": [
+          "burn",
+          "spread",
+          "area"
+        ]
+      },
+      {
+        "id": "nature_light_grove",
+        "slime": "nature_slime",
+        "flower": "light_flower",
+        "effectId": "grove",
+        "group": "form_grove",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Роща",
+        "nameEn": "Grove",
+        "proposalNameRu": "Роща",
+        "ingredients": [
+          "nature",
+          "light"
+        ],
+        "tags": [
+          "shield",
+          "heart",
+          "defense"
+        ]
+      },
+      {
+        "id": "electric_nature_spore",
+        "slime": "electric_slime",
+        "flower": "nature_flower",
+        "effectId": "spore",
+        "group": "form_spore",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Спора",
+        "nameEn": "Spore",
+        "proposalNameRu": "Спора",
+        "ingredients": [
+          "electric",
+          "nature"
+        ],
+        "tags": [
+          "stacks",
+          "detonate",
+          "stun"
+        ]
+      },
+      {
+        "id": "electric_water_storm",
+        "slime": "electric_slime",
+        "flower": "water_flower",
+        "effectId": "storm",
+        "group": "form_storm",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Гроза",
+        "nameEn": "Storm",
+        "proposalNameRu": "Гроза",
+        "ingredients": [
+          "electric",
+          "water"
+        ],
+        "tags": [
+          "area",
+          "burst",
+          "shock"
+        ]
+      },
+      {
+        "id": "light_electric_plasma",
+        "slime": "light_slime",
+        "flower": "electric_flower",
+        "effectId": "plasma",
+        "group": "form_plasma",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Плазма",
+        "nameEn": "Plasma",
+        "proposalNameRu": "Плазма",
+        "ingredients": [
+          "light",
+          "electric"
+        ],
+        "tags": [
+          "line",
+          "pierce",
+          "geometry"
+        ]
+      },
+      {
+        "id": "light_fire_solar_flare",
+        "slime": "light_slime",
+        "flower": "fire_flower",
+        "effectId": "solar_flare",
+        "group": "form_solar_flare",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Солнечный залп",
+        "nameEn": "Solar Flare",
+        "proposalNameRu": "Солнечный залп",
+        "ingredients": [
+          "light",
+          "fire"
+        ],
+        "tags": [
+          "charge",
+          "burst",
+          "area"
+        ]
+      },
+      {
+        "id": "dark_nature_wither",
+        "slime": "dark_slime",
+        "flower": "nature_flower",
+        "effectId": "wither",
+        "group": "form_wither",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Увядание",
+        "nameEn": "Wither",
+        "proposalNameRu": "Увядание",
+        "ingredients": [
+          "dark",
+          "nature"
+        ],
+        "tags": [
+          "stacks",
+          "single-target"
+        ]
+      },
+      {
+        "id": "dark_electric_shadow_bind",
+        "slime": "dark_slime",
+        "flower": "electric_flower",
+        "effectId": "shadow_bind",
+        "group": "form_shadow_bind",
+        "priority": 20,
+        "tier": 1,
+        "legacy": false,
+        "kind": "form",
+        "status": "PROPOSED",
+        "nameRu": "Теневые оковы",
+        "nameEn": "Shadow Bind",
+        "proposalNameRu": "Теневые оковы",
+        "ingredients": [
+          "dark",
+          "electric"
+        ],
+        "tags": [
+          "root",
+          "control",
+          "cooldown"
+        ]
+      }
+    ],
+    "semanticReworks": [
+      {
+        "id": "water_fire",
+        "ruleId": "water_fire",
+        "tier": 0,
+        "combinationRu": "Вода + Огонь",
+        "proposalEffectId": "ignite",
+        "proposedEffectId": "boiling",
+        "proposedNameRu": "Кипение",
+        "status": "PROPOSED",
+        "direction": "Нагрев с накоплением до потолка или короткий частый DoT, отличный от ignite; тот же компонент DoT с другими длительностью/тиком/продлением."
+      },
+      {
+        "id": "water_nature",
+        "ruleId": "water_nature",
+        "tier": 0,
+        "combinationRu": "Вода + Природа",
+        "proposalEffectId": "critical",
+        "proposedEffectId": "blossoming",
+        "proposedNameRu": "Цветение",
+        "status": "PROPOSED",
+        "direction": "Заряды/всплеск поддержки по условию; не копия Исцеления или Крита (иначе оставить Крит)."
+      },
+      {
+        "id": "nature_electric",
+        "ruleId": "nature_electric",
+        "tier": 0,
+        "combinationRu": "Природа + Молния",
+        "proposalEffectId": "explosion",
+        "proposedEffectId": "storm_roots",
+        "proposedNameRu": "Грозовые корни",
+        "status": "PROPOSED",
+        "direction": "Корень/замедление в точке попадания и ограниченная дуга; новый статус."
+      },
+      {
+        "id": "nature_dark",
+        "ruleId": "nature_dark",
+        "tier": 0,
+        "combinationRu": "Природа + Тьма",
+        "proposalEffectId": "critical",
+        "proposedEffectId": "venom_thorns",
+        "proposedNameRu": "Ядовитые тернии",
+        "status": "PROPOSED",
+        "direction": "Стакающийся DoT с потолком стаков и замедлением, не простое обновление."
+      },
+      {
+        "id": "electric_nature_spore",
+        "ruleId": "electric_nature_spore",
+        "tier": 1,
+        "combinationRu": "Молния + Природа",
+        "proposalEffectId": "spore",
+        "proposedEffectId": "electric_web",
+        "proposedNameRu": "Электрическая сеть",
+        "status": "PROPOSED",
+        "direction": "Переработка формы: зона/связи с замедлением и разрядом между целями."
+      },
+      {
+        "id": "electric_dark",
+        "ruleId": "electric_dark",
+        "tier": 0,
+        "combinationRu": "Молния + Тьма",
+        "proposalEffectId": "gold_vein",
+        "proposedEffectId": "shadow_lightning",
+        "proposedNameRu": "Теневая молния",
+        "status": "PROPOSED",
+        "direction": "Тяжёлый разряд с затуханием по 2–3 целям или меткой, отличный от Цепи Воды условием/геометрией."
+      },
+      {
+        "id": "light_water",
+        "ruleId": "light_water",
+        "tier": 0,
+        "combinationRu": "Свет + Вода",
+        "proposalEffectId": "critical",
+        "proposedEffectId": "refraction",
+        "proposedNameRu": "Преломление",
+        "status": "PROPOSED",
+        "direction": "Расщепление луча на боковые цели, не цепочка отскоков; проверить отличие от prism."
+      },
+      {
+        "id": "dark_water",
+        "ruleId": "dark_water",
+        "tier": 0,
+        "combinationRu": "Тьма + Вода",
+        "proposalEffectId": "vampirism",
+        "proposedEffectId": "absorption",
+        "proposedNameRu": "Поглощение",
+        "status": "PROPOSED",
+        "direction": "Щит/заряд, поглощающий следующий урон Сердцу, с лимитом на волну; не лечение."
+      },
+      {
+        "id": "dark_light",
+        "ruleId": "dark_light",
+        "tier": 0,
+        "combinationRu": "Тьма + Свет",
+        "proposalEffectId": "ignite",
+        "proposedEffectId": "eclipse",
+        "proposedNameRu": "Затмение",
+        "status": "PROPOSED",
+        "direction": "Метка уязвимости/замедления в области на N тиков; повышает урон всех источников."
+      }
+    ]
+  }
+}

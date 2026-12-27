@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.383Z" hostname="DESKTOP-12BTR6J" time="0.165">
+  <properties/>
+  <testcase name="multipleProjectilesSameTargetDealNoDoubleDamageOrReward" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.006"/>
+  <testcase name="igniteStartsAtImpact" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.005"/>
+  <testcase name="nearMidAndMaxRangeFlightsMatchSpeedHypothesis" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.021"/>
+  <testcase name="lowAndHighFpsAdvanceToTheSameTickState" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.005"/>
+  <testcase name="fixedSeedReplaysIdenticalTicksIncludingCrits" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.029"/>
+  <testcase name="goldVeinTriggersOnlyOnActualKillAndRespectsCap" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.013"/>
+  <testcase name="fixedTickPauseAndDoubleSpeedParityWithProjectiles" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.004"/>
+  <testcase name="vampirismChargesFromActualDamageNotNominal" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.002"/>
+  <testcase name="homingProjectileMovesTowardTargetAndImpactsAtItsPosition" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.005"/>
+  <testcase name="projectileSpeedsMatchDocumentedHypotheses" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.0"/>
+  <testcase name="targetKilledMidFlightLosesOtherProjectilesAndNeverRetargets" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.002"/>
+  <testcase name="launchPositionAndTargetSelectionAreDeterministic" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.003"/>
+  <testcase name="snapshotsAreReadOnlyAndNeverDealDamage" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.008"/>
+  <testcase name="criticalRollHappensAtImpactAndLostProjectileDoesNotConsumeRng" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.008"/>
+  <testcase name="damageKillAndRewardHappenOnlyAtImpact" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.002"/>
+  <testcase name="explosionIsCentredAtImpactPositionAndUsesPrimaryDamage" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.005"/>
+  <testcase name="flightLifetimeGuardAndTicksLeftMonotonicity" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.005"/>
+  <testcase name="chainTriggersAfterPrimaryImpactAtImpactPosition" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.005"/>
+  <testcase name="defeatByLeakClearsAllInFlightProjectiles" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.002"/>
+  <testcase name="projectilesPulsesAndEnemiesAreBounded" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.029"/>
+  <testcase name="heartArrivalInTheSameTickPrecedesProjectileImpact" classname="com.niqzaz.lazykingdoms.battle.ProjectileCombatTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

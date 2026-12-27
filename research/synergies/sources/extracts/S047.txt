@@ -1,0 +1,6 @@
+SOURCE S047 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:14Z
+TITLE: Dungeon Warfare 2
+PAGE: https://en.wikipedia.org/wiki/Dungeon_Warfare_2
+REVISION: 1346899110
+
+Dungeon Warfare 2 is a tower defense video game developed and published by Valsar. It is the sequel to Dungeon Warfare. The game was released for Windows in 2018, followed by Android and iOS versions in 2019.

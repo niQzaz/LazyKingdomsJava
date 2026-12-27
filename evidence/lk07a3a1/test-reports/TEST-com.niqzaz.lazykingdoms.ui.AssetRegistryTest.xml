@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:49.609Z" hostname="DESKTOP-12BTR6J" time="0.034">
+  <properties/>
+  <testcase name="presentVsFallbackIsDrivenByExistenceNotByStatus" classname="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" time="0.005"/>
+  <testcase name="committedRegistryParsesAndCoversAllCategories" classname="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" time="0.008"/>
+  <testcase name="anchorAndOriginPositioningMathMatchesLibGdxYAxis" classname="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" time="0.0"/>
+  <testcase name="malformedRegistriesAreRejectedWithUsefulErrors" classname="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" time="0.004"/>
+  <testcase name="registrySupportsFontsAndOptionalMetadata" classname="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" time="0.0"/>
+  <testcase name="absentFigmaArtworkIsNeverMarkedAvailableAndAlwaysFallsBack" classname="com.niqzaz.lazykingdoms.ui.AssetRegistryTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+SOURCE S023 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:55Z
+TITLE: Slay the Spire
+PAGE: https://en.wikipedia.org/wiki/Slay_the_Spire
+REVISION: 1390930165
+
+Slay the Spire is a 2019 roguelike deck-building game developed by the indie studio Mega Crit. It was published by Mega Crit for its initial PC release and by Humble Bundle for home consoles and mobile platforms. The game was released in early access for Microsoft Windows, macOS, and Linux in late 2017, with an official release in January 2019. It was released for PlayStation 4 in May 2019, for Nintendo Switch in June 2019 and for Xbox One in August 2019. An iOS version was released in June 2020, with an Android version released in February 2021.
+
+KEYWORD SENTENCES (curated keywords):
+- Slay the Spire is a 2019 roguelike deck-building game developed by the indie studio Mega Crit.

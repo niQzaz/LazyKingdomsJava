@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.364Z" hostname="DESKTOP-12BTR6J" time="0.014">
+  <properties/>
+  <testcase name="snapshotImmutableAndIndependent" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.002"/>
+  <testcase name="phasesRejectEditsAndRefundHalfAfterWave" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="chargesOnceOnlyAndPreservesPaidPrice" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="cancellingMergePreviewNeverCharges" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="staleMergeForecastCannotChargeOrOverwrite" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.004"/>
+  <testcase name="exactPriceVersusOneShort" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="canMergeReflectsTypeLevelAndPhase" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="legacyUnitConstructorDefaultsToLevelOne" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="refundFullBeforeFirstWaveAndDuplicateRemoveRejected" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="flowersStayLevelOneAndCannotMerge" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="moveIsAtomicAndFree" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="mergePreviewIsSideEffectFreeUntilCommitAndTapIsImmediate" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="invalidAndLockedAndOutsideDoNotMutate" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="capsManaAndRefundAt999" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="mergeNeedsFullCopyPriceAndDoesNotMutateOnFailure" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.001"/>
+  <testcase name="selectionCanSwitchCancelAndRejectWithoutDebit" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="occupiedCellOnlyAcceptsSameTypeSlimeBelowMax" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="quoteDoesNotAllocateIdOrMutateBoard" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="mergeChargesEachCopyOnceAndPreservesIdentity" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="previewsMoveWithoutChangingBoardUntilConfirmed" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.001"/>
+  <testcase name="moveKeepsLevelPaidManaAndId" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="movePreviewPreservesLocalLevelAndInvestment" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.002"/>
+  <testcase name="previewCancellationAndChangedStateCannotSpend" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.001"/>
+  <testcase name="cumulativeRefundIsFullBeforeWaveAndFlooredHalfAfter" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.0"/>
+  <testcase name="mergePreviewReusesExistingSlimeAndKeepsSynergyLink" classname="com.niqzaz.lazykingdoms.battle.PreparationBoardTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

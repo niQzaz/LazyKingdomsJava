@@ -1,0 +1,59 @@
+name: LazyKingdoms CI
+on:
+  push:
+    branches: [feature/lk-01-foundation, feature/lk-02-grid, feature/lk-03-battle, feature/lk-04-synergies, feature/lk-05-profile, feature/lk-06-progression, feature/lk-07-modes, feature/lk-07a-combat, feature/lk-07a-elemental-evolution, "feature/v4-**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - name: Android SDK 36
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Build and JVM tests
+        id: build
+        run: ./gradlew --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug
+      - name: Install virtual display if missing
+        run: |
+          if ! command -v xvfb-run >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          fi
+      - name: Desktop rendering and touch smoke
+        run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--smoke"
+      - name: Art integration smoke
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: xvfb-run -a ./gradlew --no-daemon :lwjgl3:run --args="--art-smoke"
+      - name: APK verification
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          APK=android/build/outputs/apk/debug/android-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK"
+          sha256sum "$APK"
+      - name: Debug APK and evidence (not a signed release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lazykingdoms-debug-${{ github.sha }}
+          path: |
+            android/build/outputs/apk/debug/*.apk
+            core/build/test-results/test/*.xml
+            lwjgl3/build/lk07-smoke/*.png
+            evidence/lk_art_01_2/*.png
+            evidence/lk_art_01_2/metrics.json
+          if-no-files-found: warn
+

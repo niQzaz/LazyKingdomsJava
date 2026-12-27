@@ -1,0 +1,9 @@
+SOURCE S129 | web page | evidence C | fetched 2026-12-21T20:29:45Z
+TITLE: The Oxygen Not Included Wiki
+URL: https://oxygennotincluded.wiki.gg/wiki/Oxygen_Not_Included_Wiki
+META: The #1 wiki source of information on the space colony simulation game, Oxygen Not Included, from Klei Entertainment! Oxygen Not Included Wiki covers duplicants, downloadable content, resources, biomes, buildings, and more written by and for the players.
+
+KEYWORD PASSAGES:
+- Guides Duplicants Buildings Critters Disease Skills Elements Equipment Food Geysers Plants Research Biomes Resources Asteroid Types Planetoid Clusters
+- Oxygen Not Included allows players to manage their Duplicants and help them dig , build and
+- maintain a subterranean asteroid base. Your Duplicants will need water, warmth, food, and oxygen to keep

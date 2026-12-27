@@ -1,0 +1,10 @@
+SOURCE S137 | web page | evidence A | fetched 2026-12-21T20:29:50Z
+TITLE: Doodle God Universe
+URL: https://doodlegod.com/
+META: Doodle God is an addicting puzzle & world building game where players use logic and ingenuity to create the entire universe.
+
+KEYWORD PASSAGES:
+- (no keyword passages; page text is short or script-driven)
+
+TEXT SNIPPET:
+ Home Video Press Kit Doodle God Universe Subscribe to our newsletter now! Subscribe PRESS KIT press@joybits.games

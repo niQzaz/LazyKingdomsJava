@@ -1,0 +1,6 @@
+SOURCE S016 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:49Z
+TITLE: Doodle God
+PAGE: https://en.wikipedia.org/wiki/Doodle_God
+REVISION: 1388734584
+
+Doodle God is a puzzle video game developed by JoyBits and released for iOS and Adobe Flash. It released around the same time as another similar browser game Little Alchemy, both of which share gameplay with the 1997 MS-DOS game Alchemy.

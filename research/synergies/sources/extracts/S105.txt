@@ -1,0 +1,10 @@
+SOURCE S105 | web page | evidence C | fetched 2026-12-21T20:29:31Z
+TITLE: Evolution | Vampire Survivors Wiki | Fandom
+URL: https://vampire-survivors.fandom.com/wiki/Evolution
+META: The passive item will be consumed while evolving, and can be obtained again through leveling, or pick-ups.
+
+KEYWORD PASSAGES:
+- 1 List of evolutions, unions, and gifts
+- List of evolutions, unions, and gifts [ ]
+- Max level: Metaglio Left Metaglio Right
+- The passive item will be consumed while evolving, and can be obtained again through leveling, or pick-ups.

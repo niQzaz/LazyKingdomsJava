@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {"id":"fire_nature","slime":"fire_slime","flower":"nature_flower","effectId":"ignite","priority":10,"params":{"ratio":0.35,"durationTicks":90}},
+    {"id":"water_electric","slime":"water_slime","flower":"electric_flower","effectId":"chain","priority":10,"params":{"ratio":0.5,"radius":2,"maxTargets":2}},
+    {"id":"electric_light","slime":"electric_slime","flower":"light_flower","effectId":"critical","priority":10,"params":{"chance":0.3,"multiplier":2}},
+    {"id":"dark_fire","slime":"dark_slime","flower":"fire_flower","effectId":"explosion","priority":10,"params":{"ratio":0.4,"radius":1.5}},
+    {"id":"nature_water","slime":"nature_slime","flower":"water_flower","effectId":"vampirism","priority":10,"params":{"ratio":0.2,"intervalTicks":90,"cap":3}},
+    {"id":"light_dark","slime":"light_slime","flower":"dark_flower","effectId":"gold_vein","priority":10,"params":{"ratio":0.5,"cap":50}}
+  ]
+}

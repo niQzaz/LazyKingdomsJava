@@ -1,0 +1,246 @@
+package com.niqzaz.lazykingdoms.ui;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
+import com.niqzaz.lazykingdoms.content.DefenderType;
+import java.util.EnumMap;
+
+/**
+ * Owns only the generated UI textures and optional illustrated icons. The shared font belongs to
+ * AssetManager. Colours, radii and borders come from {@link DesignTokens}; when a Storybook
+ * Fantasy PNG from the {@link AssetRegistry} exists it is used for the defender card icon,
+ * otherwise the original procedural icon is drawn (never failing on missing art).
+ */
+public final class MenuStyle implements Disposable {
+    public static final Color BACKGROUND = DesignTokens.BACKGROUND;
+    private static final int PATCH_SIZE = 64, PATCH_RADIUS = 16;
+    private final Array<Texture> textures = new Array<>();
+    private final BitmapFont font;
+    private final EnumMap<DefenderType,TextureRegionDrawable> icons=new EnumMap<>(DefenderType.class);
+    private final TextButton.TextButtonStyle primary;
+    private final TextButton.TextButtonStyle secondary;
+    private final TextButton.TextButtonStyle selected;
+    private final TextButton.TextButtonStyle disabled;
+    private final AssetRegistry registry;
+    private final int artworkTotal;
+
+    public MenuStyle(BitmapFont font) {
+        this.font = font;
+        primary = button(DesignTokens.CTA, DesignTokens.CTA_PRESSED, DesignTokens.CTA_HOVER, DesignTokens.CTA_EDGE, DesignTokens.INK);
+        secondary = button(DesignTokens.SECONDARY, DesignTokens.SECONDARY_PRESSED, DesignTokens.SECONDARY_HOVER, DesignTokens.SECONDARY_EDGE, DesignTokens.PARCHMENT);
+        selected = button(DesignTokens.CARD_SELECTED, DesignTokens.CARD_SELECTED_PRESSED, DesignTokens.CARD_SELECTED_HOVER, DesignTokens.CARD_SELECTED_EDGE, DesignTokens.INK);
+        disabled = button(DesignTokens.DISABLED, DesignTokens.DISABLED, DesignTokens.DISABLED, DesignTokens.DISABLED_EDGE, DesignTokens.DISABLED_TEXT);
+        registry = loadRegistry();
+        artworkTotal = registry.size();
+    }
+
+    private static AssetRegistry loadRegistry() {
+        try {
+            FileHandle file = Gdx.files.internal("content/asset-registry.json");
+            if (!file.exists()) return AssetRegistry.empty();
+            return AssetRegistry.parse(file.readString("UTF-8"));
+        } catch (RuntimeException broken) {
+            // A corrupt or missing registry must never prevent the game from starting.
+            return AssetRegistry.empty();
+        }
+    }
+
+    public Label label(String value, float scale, boolean muted) {
+        Label label = new Label(value, new Label.LabelStyle(font,
+                muted ? DesignTokens.MUTED_TEXT : DesignTokens.PARCHMENT));
+        label.setFontScale(scale);
+        return label;
+    }
+    public TextButton button(String value, boolean main) {
+        return styled(value, main ? primary : secondary, DesignTokens.FONT_BUTTON);
+    }
+    /** Card button: selected = teal fill + cream edge + caption; locked/unaffordable = muted wood. */
+    public TextButton card(String value, boolean isSelected, boolean enabled, float fontScale) {
+        TextButton.TextButtonStyle style = isSelected ? selected : enabled ? primary : disabled;
+        return styled(value, style, fontScale);
+    }
+    private TextButton styled(String value, TextButton.TextButtonStyle style, float scale) {
+        TextButton button = new TextButton(value, style);
+        button.getLabel().setFontScale(scale);
+        return button;
+    }
+    /** Rounded dark-wood panel drawn behind HUD and bottom action bars. */
+    public Image panel() {
+        Image image = new Image(panelDrawable());
+        image.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        return image;
+    }
+
+    public AssetRegistry registry() { return registry; }
+    /** Shared font owned by the AssetManager; used by the board renderer for floating damage numbers. */
+    public BitmapFont font() { return font; }
+    private static boolean internalExists(String path) {
+        try { return Gdx.files.internal(path).exists(); } catch (RuntimeException ignored) { return false; }
+    }
+    /** Human-readable status for the lab screen: how many registered PNG/TTF files actually exist. */
+    public String assetStatus() {
+        if (artworkTotal == 0) return "Арт: процедурный fallback\nРеестр ассетов недоступен";
+        long present = registry.presentCount(MenuStyle::internalExists);
+        if (present == 0) return "Арт: процедурный fallback\nPNG: 0 / " + artworkTotal + " (реестр v" + AssetRegistry.SCHEMA_VERSION + ")";
+        return "Арт: PNG " + present + " / " + artworkTotal + " + fallback\nРеестр v" + AssetRegistry.SCHEMA_VERSION;
+    }
+    public static String defenderAssetId(DefenderType type) {
+        if(type.specialist())return "slime_"+type.id()+"_lv01_idle";
+        return switch (type) {
+            case FIRE_SLIME -> "slime_fire_lv01_idle"; case FIRE_FLOWER -> "flower_fire_idle";
+            case WATER_SLIME -> "slime_water_lv01_idle"; case WATER_FLOWER -> "flower_water_idle";
+            case NATURE_SLIME -> "slime_nature_lv01_idle"; case NATURE_FLOWER -> "flower_nature_idle";
+            case ELECTRIC_SLIME -> "slime_electric_lv01_idle"; case ELECTRIC_FLOWER -> "flower_lightning_idle";
+            case DARK_SLIME -> "slime_dark_lv01_idle"; case DARK_FLOWER -> "flower_dark_idle";
+            default -> throw new IllegalArgumentException("Unmapped defender "+type);
+            case LIGHT_SLIME -> "slime_light_lv01_idle"; case LIGHT_FLOWER -> "flower_light_idle";
+        };
+    }
+
+    public Image defenderIcon(DefenderType type){
+        var drawable=icons.computeIfAbsent(type,t->{
+            String assetId = defenderAssetId(t);
+            var resolved = registry.resolve(assetId, MenuStyle::internalExists);
+            if (resolved.isPresent() && resolved.get().present()) {
+                try {
+                    Texture texture = new Texture(Gdx.files.internal(resolved.get().source()));
+                    texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+                    textures.add(texture);
+                    return new TextureRegionDrawable(new TextureRegion(texture));
+                } catch (RuntimeException unreadable) {
+                    // Fall through to the procedural icon: a broken PNG must not crash the menu.
+                }
+            }
+            return new TextureRegionDrawable(new TextureRegion(proceduralIcon(t)));
+        });
+        return new Image(drawable);
+    }
+
+    /** Procedural fallback icon: matte element disc with a dark-wood rim, flower or slime face. */
+    private Texture proceduralIcon(DefenderType t) {
+        Color color = elementColor(t);
+        Pixmap pixels = new Pixmap(48, 48, Pixmap.Format.RGBA8888);
+        try {
+            pixels.setBlending(Pixmap.Blending.None);
+            pixels.setColor(0, 0, 0, 0);
+            pixels.fill();
+            pixels.setColor(DesignTokens.INK);
+            pixels.fillCircle(24, 24, 23);
+            pixels.setColor(color);
+            pixels.fillCircle(24, 24, 19);
+            pixels.setColor(color.cpy().lerp(Color.WHITE, 0.25f));
+            pixels.fillCircle(18, 17, 7);
+            if (t.flower()) {
+                for (int i = 0; i < 5; i++) {
+                    double a = i * Math.PI * 2 / 5 - Math.PI / 2;
+                    pixels.setColor(DesignTokens.INK);
+                    pixels.fillCircle(24 + (int) (11 * Math.cos(a)), 24 + (int) (11 * Math.sin(a)), 8);
+                    pixels.setColor(color);
+                    pixels.fillCircle(24 + (int) (11 * Math.cos(a)), 24 + (int) (11 * Math.sin(a)), 6);
+                }
+                pixels.setColor(DesignTokens.INK);
+                pixels.fillCircle(24, 24, 7);
+                pixels.setColor(DesignTokens.FIRE_LIGHT);
+                pixels.fillCircle(24, 24, 5);
+            } else {
+                pixels.setColor(DesignTokens.INK);
+                pixels.fillCircle(18, 24, 3);
+                pixels.fillCircle(30, 24, 3);
+                pixels.setColor(DesignTokens.FIRE_LIGHT);
+                pixels.fillCircle(17, 23, 1);
+                pixels.fillCircle(29, 23, 1);
+                pixels.setColor(DesignTokens.INK);
+                pixels.fillRectangle(20, 31, 8, 2);
+                if(t.specialist()){
+                    pixels.setColor(DesignTokens.INK);pixels.fillCircle(24,11,7);
+                    pixels.setColor(DesignTokens.GOLD);pixels.fillTriangle(19,11,24,5,29,11);
+                    pixels.fillTriangle(19,11,24,16,29,11);
+                }
+            }
+            Texture texture = new Texture(pixels);
+            texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            textures.add(texture);
+            return texture;
+        } finally { pixels.dispose(); }
+    }
+    private static Color elementColor(DefenderType t) {
+        return switch (t.element()) {
+            case FIRE_SLIME, FIRE_FLOWER -> DesignTokens.FIRE_LIGHT;
+            case WATER_SLIME, WATER_FLOWER -> DesignTokens.SOFT_TEAL;
+            case NATURE_SLIME, NATURE_FLOWER -> DesignTokens.NATURE;
+            case ELECTRIC_SLIME, ELECTRIC_FLOWER -> DesignTokens.ELECTRIC;
+            case DARK_SLIME, DARK_FLOWER -> DesignTokens.MUTED_VIOLET;
+            default -> throw new IllegalArgumentException("Unknown element "+t);
+            case LIGHT_SLIME, LIGHT_FLOWER -> DesignTokens.PARCHMENT;
+        };
+    }
+
+    private TextButton.TextButtonStyle button(Color normal, Color down, Color hover, Color edge, Color textColor) {
+        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
+        style.font = font;
+        style.fontColor = textColor;
+        style.up = rounded(normal, edge);
+        style.down = rounded(down, edge);
+        style.over = rounded(hover, edge);
+        style.disabled = rounded(normal, edge);
+        style.disabledFontColor = textColor;
+        return style;
+    }
+
+    private NinePatchDrawable rounded(Color fill, Color edge) {
+        return patch(fill, edge, PATCH_RADIUS, 2);
+    }
+
+    private NinePatchDrawable patch(Color fill, Color edge, int radius, int border) {
+        int size = PATCH_SIZE;
+        Pixmap pixels = new Pixmap(size, size, Pixmap.Format.RGBA8888);
+        try {
+            pixels.setBlending(Pixmap.Blending.None);
+            pixels.setColor(0, 0, 0, 0);
+            pixels.fill();
+            fillRoundRect(pixels, 0, 0, size, size, radius, edge);
+            fillRoundRect(pixels, border, border, size - 2 * border, size - 2 * border, Math.max(1, radius - border), fill);
+            Texture texture = new Texture(pixels);
+            texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            textures.add(texture);
+            int split = radius + border + 1;
+            NinePatch nine = new NinePatch(new TextureRegion(texture), split, split, split, split);
+            return new NinePatchDrawable(nine);
+        } finally { pixels.dispose(); }
+    }
+
+    private NinePatchDrawable panelDrawable() {
+        return patch(DesignTokens.PANEL, DesignTokens.PANEL_EDGE, 22, 2);
+    }
+
+    private static void fillRoundRect(Pixmap pixels, int x, int y, int w, int h, int radius, Color color) {
+        pixels.setColor(color);
+        int r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
+        pixels.fillRectangle(x + r, y, w - 2 * r, h);
+        pixels.fillRectangle(x, y + r, w, h - 2 * r);
+        if (r > 0) {
+            pixels.fillCircle(x + r, y + r, r);
+            pixels.fillCircle(x + w - r - 1, y + r, r);
+            pixels.fillCircle(x + r, y + h - r - 1, r);
+            pixels.fillCircle(x + w - r - 1, y + h - r - 1, r);
+        }
+    }
+
+    @Override public void dispose() {
+        for (Texture texture : textures) texture.dispose();
+        textures.clear();
+    }
+}

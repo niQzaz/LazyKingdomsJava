@@ -1,0 +1,28 @@
+SOURCE S117 | web page | evidence C | fetched 2026-12-21T20:29:38Z
+TITLE: Weapons | Brotato Wiki | Fandom
+URL: https://brotato.fandom.com/wiki/Weapons
+META: Every weapon in Brotato, with its stats at each tier: Common, Uncommon, Rare and Legendary.
+
+KEYWORD PASSAGES:
+- Every weapon in Brotato , with its stats at each tier: Common , Uncommon , Rare and Legendary .
+- 45 (+100% Melee Damage, +75% Curse) 70 (+125% Melee Damage, +100% Curse) 110 (+150% Melee Damage, +125% Curse)
+- 23.4 (+52.1% Melee Damage, +39.1% Curse)/s 37.6 (+67.2% Melee Damage, +53.8% Curse)/s 60.8 (+82.9% Melee Damage, + ** .1% Curse)/s
+- 10 (+50% Melee Damage, +50% Engineering) 15 (+50% Melee Damage, +60% Engineering) 20 (+50% Melee Damage, +70% Engineering) 25 (+50% Melee Damage, +80% Engineering)
+- 9.4 (+47.2% Melee Damage, +47.2% Engineering)/s 14.9 (+49.5% Melee Damage, +59.4% Engineering)/s 20.4 (+51% Melee Damage, +71.4% Engineering)/s 28.4 (+56.8% Melee Damage, +90.9% Engineering)/s
+- A dart trap spawns every 12 / 9 / 6 / 3 seconds, firing 6 darts dealing 8 ( +100% Engineering ) damage
+- 30 (+50% Melee Damage, +50% Engineering) 60 (+65% Melee Damage, +65% Engineering) 90 (+80% Melee Damage, +80% Engineering) 120 (+100% Melee Damage, +100% Engineering)
+- 21.6 (+36% Melee Damage, +36% Engineering)/s 43.2 (+46.8% Melee Damage, +46.8% Engineering)/s 64.7 (+57.6% Melee Damage, +57.6% Engineering)/s 86.3 (+71.9% Melee Damage, +71.9% Engineering)/s
+- 15 (+80% Melee Damage) 20 (+85% Melee Damage) 35 (+90% Melee Damage) 60 (+100% Melee Damage)
+- 9 (+48.2% Melee Damage)/s 12.7 (+53.8% Melee Damage)/s 23.2 (+59.6% Melee Damage)/s 44.1 (+73.5% Melee Damage)/s
+- Hitting an enemy spawns 3 / 4 / 5 / 6 projectiles dealing 1 / 2 / 3 / 4 ( +60% Ranged Damage / +70% Ranged Damage / +80% Ranged Damage / +100% Ranged Damage ) damage
+- 50 (+100% Melee Damage, +100% Curse) 80 (+125% Melee Damage, +125% Curse)
+- 48.5 (+97.1% Melee Damage, +97.1% Curse)/s 84.2 (+131.6% Melee Damage, +131.6% Curse)/s
+- Alternates between thrusting and sweeping attacks Deals +25 / +50 Damage for every free weapon slot you have
+- 25 (+100% Melee Damage) 50 (+100% Melee Damage) 100 (+100% Melee Damage)
+- 19.4 (+77.5% Melee Damage)/s 41.7 (+83.3% Melee Damage)/s 90.9 (+90.9% Melee Damage)/s
+- If your Knockback is + 10 or higher, this weapon's base damage is doubled
+- 10 (+75% Melee Damage, +75% Engineering, +75% Life Steal) 20 (+100% Melee Damage, +100% Engineering, +100% Life Steal)
+- 17.4 (+130.8% Melee Damage, +130.8% Engineering, +130.8% Life Steal)/s 34.2 (+171.2% Melee Damage, +171.2% Engineering, +171.2% Life Steal)/s
+- Cooldown is 1.83s / 1.52s every 30 / 40 shots Deals 10% / 20% of an enemy’s current health as bonus damage ( 1% / 2% for bosses and elites)
+- 6 (+50% Melee Damage, +15% Max HP) 12 (+50% Melee Damage, +20% Max HP) 18 (+50% Melee Damage, +25% Max HP) 30 (+50% Melee Damage, +30% Max HP)
+- 6.1 (+50.5% Melee Damage, +15.2% Max HP)/s 12.2 (+51% Melee Damage, +20.4% Max HP)/s 18.8 (+52.1% Melee Damage, +26% Max HP)/s 33.7 (+56.2% Melee Damage, +33.7% Max HP)/s

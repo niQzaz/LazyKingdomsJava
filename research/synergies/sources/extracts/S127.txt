@@ -1,0 +1,29 @@
+SOURCE S127 | web page | evidence C | fetched 2026-12-21T20:29:43Z
+TITLE: Recipes - Official Terraria Wiki
+URL: https://terraria.wiki.gg/wiki/Crafting
+META: Crafting is the process of combining materials ("ingredients") into new items. It is one of the primary means of creating new weapons and tools and is thus generally indispensable for game progress. The entirety of an item's ingredients is called its recipe.
+Crafting is done through the Crafting Window...
+
+KEYWORD PASSAGES:
+- Getting started Walkthrough Class setups Crafting trees Practical tips Enemy farming World purity Glossary more…
+- This is the main page whose information applies to the Desktop , Console , and Mobile versions of Terraria . For the differences of this information on Old-gen console and 3DS , see Legacy:Recipes .
+- Crafting is the process of combining materials ("ingredients") into new items. It is one of the primary means of creating new weapons and tools and is thus generally indispensable for game progress. The entirety of an item's ingredients is called its recipe .
+- Crafting is done through the Crafting Window , visible on the left side of the interface below the player's inventory , which presents all currently craftable items available to the player.
+- Items will only be shown in the Crafting Window if the player has all ingredients to craft it.
+- To browse recipes when only insufficient ingredients are available, the player has to use the Guide 's “ Help ” option.
+- By default, the Crafting Window lists items in scroll mode: the player can use the mouse wheel to scroll through crafting recipes.
+- Pressing ⚒ Use / Attack on the Crafting Window button opens a recipe window containing all available recipes, with filter tabs and a search bar similar to the Journey Mode 's duplication menu.
+- When using this Crafting Window mode, recipes with enough ingredients will still stay in the Crafting Window after the ingredients run out or are no longer available (e.g.
+- chest containing the ingredient becomes out of range), with the recipe dimmed out and display “ Not enough materials ” in the tooltip.
+- However, this is only saved for the current crafting session; re-opening the Crafting Window removes recipes with insufficient ingredients.
+- Pressing ⚷ Open / Activate on the Crafting Window button toggles the Classic Crafting Window (which is the Crafting Window feature before 1.4.5.0 ): pressing ⚒ Use / Attack on the Crafting Window button opens a recipe grid containing all available recipes, and selecting one will center it in the scroll mode menu.
+- There is also a crafting feature called Craft from nearby chests .
+- When it is toggled off, items can only be crafted from ingredients placed in the player's inventory, an opened storage item , or an opened Void Bag .
+- When it is toggled on, crafting will also use ingredients inside placed storage items that is no more than 37.5 tiles away from the player (or inside portable storage within a 79×79-tile square area centered on the player's center [ 1 ] ; portable storage projectiles in this area are also counted, e.g.
+- Pressing the ⚒ Use / Attack / ⚷ Open / Activate button on an item in the Crafting Window will consume its required ingredients and place the item on the cursor, from which it can be placed in the inventory.
+- Holding the ⚒ Use / Attack / ⚷ Open / Activate button to craft a stackable item will begin to repeatedly produce the item until the stack is filled.
+- Crafting takes no time, though there is a very small delay between the creation of items in a stack.
+- It caps out at the game's framerate, which means 60 items can be crafted per second at most, unless Frame Skip is disabled on a high refresh rate monitor, in which case crafting can become faster.
+- Holding the ⇧ Left Shift at the same time will craft items in batches of 10.
+- While many items can be crafted using only the materials in their recipes, most will require a crafting station to make their recipe available.
+- Items that require a station will appear in the Crafting Window while the player stands near the required item, requiring no interaction with the station.

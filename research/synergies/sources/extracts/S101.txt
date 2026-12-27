@@ -1,0 +1,28 @@
+SOURCE S101 | web page | evidence C | fetched 2026-12-21T20:29:28Z
+TITLE: Elemental Reaction | Genshin Impact Wiki | Fandom
+URL: https://genshin-impact.fandom.com/wiki/Elemental_Reaction
+META: Elemental Reactions are triggered by applying certain combinations of elemental effects on a target (enemies, players, or objects). When an element is applied to a target, it will create an elemental aura that decays over time. Elemental Reactions will occur when a second element is applied onto...
+
+KEYWORD PASSAGES:
+- For Elemental Reactions in Genius Invokation TCG , see Genius Invokation TCG/Rules § Elemental Reactions .
+- Elemental Reactions are triggered by applying certain combinations of elemental effects on a target (enemies, players, or objects).
+- When an element is applied to a target, it will create an elemental aura that decays over time. Elemental Reactions will occur when a second element is applied onto a target with an existing elemental aura.
+- Triggering elemental reactions will consume the existing aura by varying amounts depending on the type of reaction triggered and the gauge units of the triggering element. This will shorten the existing aura's duration or completely remove it.
+- Note that many sources of elemental damage have Internal Cooldown before being able to reapply their element and therefore may not be able to trigger Elemental Reactions on every hit.
+- Certain more complex mechanics of elemental reactions are explained in-depth in Elemental Gauge Theory , a framework for understanding interaction of elements.
+- Elemental Reactions have the following effects:
+- Vaporize (‍ 1.5× Damage Multiplier ‍)
+- Vaporize (‍ 2× Damage Multiplier ‍)
+- Elemental Reaction damage can be increased by the Elemental Mastery of the character causing the reaction. The in-game interface shows the damage bonus provided by the character's current elemental mastery. This bonus will be applied in different ways, depending on the type of reaction.
+- See also: Damage § Transformative Reaction Damage , and Elemental Reaction/Level Scaling
+- Transformative Reactions include Overloaded , Shattered , Electro-Charged , Superconduct , Swirl , Burning , Bloom , Hyperbloom , and Burgeon .
+- These reactions deal their own instances of damage, which is separate from the attacks triggering them.
+- These reactions have a Base Damage determined by the type of reaction and the level of the character triggering the reaction.
+- Transformative Reaction DMG cannot CRIT and is only based on level, meaning ATK, CRIT Rate and CRIT DMG have no impact.
+- Transformative Reaction DMG ignores the target's DEF , [ Note 3 ] but is affected by Resistance .
+- See also: Damage § Amplifying Reaction Damage
+- Amplifying Reactions include Vaporize and Melt .
+- Unlike Transformative Reactions, Melt and Vaporize do not deal damage of their own. Instead, they multiply the damage of the attacks that trigger them by either 2× or 1.5× depending on which element triggers the reaction. 2× and 1.5× amplifying reactions are sometimes described as "forward" and "reverse" respectively.
+- 1.5× reactions will consume less of the initial element, often preserving the aura, while 2× reactions consume more and tend to immediately remove the initial element. This is elaborated further in Elemental Gauge Theory .
+- Damage considers additional multiplier of 2 along with additional multiplier from elemental mastery.
+- Damage considers additional multiplier of 1.5 along with additional multiplier from elemental mastery.

@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elemental Lab — исследовательский стенд LazyKingdoms</title>
+<style>
+  :root{
+    --bg:#0f141b; --panel:#161d27; --panel2:#1c2532; --line:#2a3646; --line2:#3a4a60;
+    --txt:#e8edf3; --muted:#93a1b3; --accent:#63d6c4; --warn:#f0b35a; --bad:#f07178; --good:#7ee081;
+    --graft:#6fb2ff; --form:#d9a3ff; --aff:#63d6c4;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,-apple-system,"Noto Sans",Arial,sans-serif;
+    background:radial-gradient(1100px 520px at 8% -12%,#1b2b3a 0,transparent 62%),var(--bg);}
+  h1,h2,h3{margin:0;line-height:1.25}
+  h2{font-size:20px;margin-bottom:8px}
+  h3{font-size:15px;margin:14px 0 6px;color:#dbe6f2}
+  p{margin:6px 0}
+  code{font:12px/1.4 Consolas,"Cascadia Mono",monospace;background:#0c1118;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfe3f5}
+  small{font-size:12px}
+  .muted{color:var(--muted)}
+  .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 22px 10px;max-width:1320px;margin:0 auto}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;
+    background:linear-gradient(140deg,#63d6c4,#6fb2ff 55%,#d9a3ff);color:#0d1219}
+  .sub{color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.3px;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);text-transform:uppercase}
+  .badge.warn{color:#1a1205;background:var(--warn);border-color:var(--warn)}
+  .disclaimer{max-width:1320px;margin:0 auto 10px;padding:10px 14px;border:1px solid #4b3a1d;background:rgba(240,179,90,.09);border-radius:12px;font-size:13px}
+  .disclaimer b{color:var(--warn)}
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 22px 10px;max-width:1320px;margin:0 auto}
+  nav.tabs button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer}
+  nav.tabs button:hover{color:var(--txt);border-color:var(--line2)}
+  nav.tabs button.on{color:#0d1219;background:var(--accent);border-color:var(--accent)}
+  main{max-width:1320px;margin:0 auto;padding:0 22px 26px}
+  footer{max-width:1320px;margin:0 auto;padding:14px 22px 28px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card + .card{margin-top:14px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:14px;align-items:start}
+  .grid2.wide-right{grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr)}
+  @media (max-width:960px){.grid2,.grid2.wide-right{grid-template-columns:1fr}}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font:inherit;cursor:pointer}
+  .btn:hover{border-color:#6d84a1}
+  .btn.mini{padding:3px 8px;font-size:12px;border-radius:7px}
+  .btn.on{outline:2px solid var(--accent);border-color:var(--accent)}
+  .btn.ghost{background:transparent}
+  .scroll{overflow-x:auto}
+  table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+  table.tbl th,table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  table.tbl th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+  table.tbl tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;border:1px solid var(--line2);color:var(--muted);margin-right:4px}
+  .tag.legacy{color:var(--accent);border-color:rgba(99,214,196,.5)}
+  .tag.k-graft{color:var(--graft);border-color:rgba(111,178,255,.45)}
+  .tag.k-form{color:var(--form);border-color:rgba(217,163,255,.45)}
+  .tag.k-affinity{color:var(--aff);border-color:rgba(99,214,196,.45)}
+  /* matrix */
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table.matrix{border-collapse:separate;border-spacing:4px;width:100%;min-width:680px}
+  table.matrix th{font-size:12px;color:var(--muted);font-weight:600;padding:2px 4px;text-align:center}
+  table.matrix th.rowh{text-align:right;padding-right:8px;white-space:nowrap}
+  table.matrix th.corner{text-align:left;color:var(--muted);font-weight:500;line-height:1.25;padding-right:10px}
+  button.mx{display:block;width:100%;min-height:52px;border-radius:10px;border:1px solid var(--line);background:#121924;color:var(--txt);
+    font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:4px 5px;border-left:3px solid var(--line2);line-height:1.2}
+  button.mx:hover{filter:brightness(1.18)}
+  button.mx.graft{border-left-color:var(--graft)}
+  button.mx.form{border-left-color:var(--form);background:linear-gradient(160deg,rgba(217,163,255,.09),#121924 70%)}
+  button.mx.affinity{border-left-color:var(--aff);background:linear-gradient(160deg,rgba(99,214,196,.10),#121924 70%);color:#cdeee8}
+  button.mx.legacy{box-shadow:inset 0 0 0 1px rgba(99,214,196,.55)}
+  button.mx.sel{outline:2px solid #fff;outline-offset:1px}
+  .kv{display:inline-block;background:#0c1118;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:2px 3px 2px 0;font:12px Consolas,monospace}
+  .kv b{color:var(--muted);font-weight:600}
+  .t2{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#121924}
+  .t2 + .t2{margin-top:8px}
+  .t2 .stat{font-size:11px;font-weight:700;color:var(--warn);border:1px solid #4b3a1d;border-radius:99px;padding:1px 7px}
+  /* garden */
+  .bar{height:10px;background:#0c1118;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#3fa7a0,var(--accent))}
+  .mana{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+  .mana b{font-variant-numeric:tabular-nums}
+  .palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  @media (max-width:760px){.palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pbtn{display:flex;align-items:center;gap:7px;background:#121924;border:1px solid var(--line);border-radius:9px;color:var(--txt);font:inherit;font-size:12px;padding:5px 7px;cursor:pointer;text-align:left}
+  .pbtn:hover{border-color:var(--line2)}
+  .pbtn.on{outline:2px solid var(--accent);border-color:var(--accent)}
+  .pbtn.poor{opacity:.5}
+  .pbtn .g{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:var(--c);border:1px solid var(--c);background:var(--cb);flex:none;font-size:12px}
+  .pbtn .g.fl{border-style:dashed;border-radius:50%}
+  .pbtn .pc{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .presets .btn{font-size:12px;padding:5px 9px}
+  .garden{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;min-width:620px}
+  .gcell{height:76px;padding:3px;border-radius:12px;border:1px solid var(--line);background:#0c1119;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:inherit;position:relative;width:100%}
+  .gcell:hover{border-color:var(--line2)}
+  .gcell.empty::after{content:"+";color:#2b394a;font-size:18px;font-weight:600}
+  .gcell.empty:hover::after{color:#4a5f78}
+  .gcell.linked{box-shadow:0 0 0 2px var(--good)}
+  .gcell.focus{box-shadow:0 0 0 2px #fff}
+  .token{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;border-radius:9px;line-height:1.1;overflow:hidden;position:relative}
+  .token.slime{background:linear-gradient(165deg,var(--cb),#111823 85%);border:1px solid var(--c)}
+  .token.flower{background:#101722;border:1px dashed var(--c)}
+  .token .glyph{font-size:16px;font-weight:800;color:var(--c)}
+  .token .nm{font-size:11px;font-weight:600;color:#e8edf3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+  .fxdots{position:absolute;top:4px;right:4px;display:flex;gap:2px}
+  .fxdot{width:8px;height:8px;border-radius:50%;background:var(--c);border:1px solid #0c1119}
+  .fxdot.off{opacity:.25}
+  .msg{min-height:20px;font-size:12px;color:var(--warn);margin-top:6px}
+  .slime-item{border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#121924}
+  .slime-item + .slime-item{margin-top:8px}
+  .slime-item.focus{border-color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+  .chip{font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;border:1px solid var(--line2);background:#0c1118}
+  .chip.k-graft{border-color:rgba(111,178,255,.55);color:#bcd8ff}
+  .chip.k-form{border-color:rgba(217,163,255,.55);color:#ecd2ff}
+  .chip.k-affinity{border-color:rgba(99,214,196,.55);color:#c9f1ea}
+  .chip small{opacity:.7;font-weight:500}
+  .rej{margin:3px 0 0;padding-left:16px;color:var(--muted);font-size:12px}
+  .hint{margin-top:5px;font-size:12px;border:1px dashed #6a4f1f;border-radius:8px;padding:5px 7px;background:rgba(240,179,90,.07);color:#f3d7a2}
+  .est{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .callout{border-left:3px solid var(--accent);background:rgba(99,214,196,.07);border-radius:0 10px 10px 0;padding:9px 12px;margin:10px 0}
+  .callout.warn{border-left-color:var(--warn);background:rgba(240,179,90,.08)}
+  .callout.bad{border-left-color:var(--bad);background:rgba(240,113,120,.08)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}
+  .stat{background:#121924;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat b{display:block;font-size:20px;line-height:1.2}
+  .stat span{font-size:11px;color:var(--muted)}
+  details{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#121924;margin-top:7px}
+  details summary{cursor:pointer;font-weight:600;font-size:13px}
+  details p{font-size:13px;color:#cfdae7}
+  .barcell{min-width:110px}
+  .barcell i{display:block;height:7px;border-radius:99px;background:linear-gradient(90deg,#3fa7a0,#d9a3ff);margin-top:2px}
+  ol.steps{padding-left:20px;margin:6px 0}
+  ol.steps li{margin:3px 0}
+  ul.tight{margin:4px 0;padding-left:18px}
+  ul.tight li{margin:2px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">EL</div>
+    <div>
+      <h1>Elemental Lab</h1>
+      <div class="sub">Матрица стихий LazyKingdoms: 6×6, две ауры, ступени 1–2 · исследовательский стенд</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge warn">не входит в игру</span>
+    <span class="badge">D-гипотеза</span>
+    <span class="badge">работает офлайн</span>
+  </div>
+</header>
+<div class="disclaimer">
+  <b>Это не игровой ассет и не готовая механика.</b> Прототип показывает предложенную матрицу и проверяет правило разрешения соседства на игрушечном поле. Числа баланса —
+  аналитические оценки уровня D (не из боевой симуляции). Боевой код, <code>assets/</code> и сохранения LazyKingdoms не изменялись.
+</div>
+<nav class="tabs" id="tabs" aria-label="Разделы стенда">
+  <button data-tab="matrix" class="on">Матрица 6×6</button>
+  <button data-tab="garden">Сад 8×4</button>
+  <button data-tab="balance">Баланс</button>
+  <button data-tab="models">Модели</button>
+  <button data-tab="about">О стенде</button>
+</nav>
+<main id="view" aria-live="polite"></main>
+<footer>
+  LazyKingdoms · ветка <code>research/elemental-evolution</code> · 21.12.2026 · файл собран из <code>research/synergies/</code>; подробности — в <code>README.md</code>, <code>BALANCE.md</code>, <code>MODELS-COMPARISON.md</code>.
+</footer>
+<script>
+const LAB_DATA = {"base":[{"id":"fire","slime":"fire_slime","flower":"fire_flower","nameKey":"element.fire","nameRu":"Огонь","cost":40,"damage":24,"rate":1.0,"radius":2.5,"periodTicks":30,"role":"burn"},{"id":"water","slime":"water_slime","flower":"water_flower","nameKey":"element.water","nameRu":"Вода","cost":40,"damage":15,"rate":1.2,"radius":2.7,"periodTicks":25,"role":"stream"},{"id":"nature","slime":"nature_slime","flower":"nature_flower","nameKey":"element.nature","nameRu":"Природа","cost":40,"damage":18,"rate":0.9,"radius":2.4,"periodTicks":33,"role":"sustain"},{"id":"electric","slime":"electric_slime","flower":"electric_flower","nameKey":"element.electric","nameRu":"Молния","cost":45,"damage":12,"rate":1.8,"radius":2.0,"periodTicks":17,"role":"tempo"},{"id":"light","slime":"light_slime","flower":"light_flower","nameKey":"element.light","nameRu":"Свет","cost":45,"damage":20,"rate":0.8,"radius":3.0,"periodTicks":38,"role":"precision"},{"id":"dark","slime":"dark_slime","flower":"dark_flower","nameKey":"element.dark","nameRu":"Тьма","cost":55,"damage":38,"rate":0.55,"radius":2.3,"periodTicks":55,"role":"heavy"}],"forms":[{"id":"steam","tier":1,"slime":"fire","flower":"water","nameRu":"Пар","nameEn":"Steam","ingredients":["fire","water"],"tags":["heat","mist","area","slow"]},{"id":"ash","tier":1,"slime":"fire","flower":"dark","nameRu":"Пепел","nameEn":"Ash","ingredients":["fire","dark"],"tags":["mark","debuff","spread"]},{"id":"prism","tier":1,"slime":"water","flower":"light","nameRu":"Призма","nameEn":"Prism","ingredients":["water","light"],"tags":["bounce","geometry"]},{"id":"whirlpool","tier":1,"slime":"water","flower":"dark","nameRu":"Омут","nameEn":"Whirlpool","ingredients":["water","dark"],"tags":["pull","slow","control"]},{"id":"wildfire","tier":1,"slime":"nature","flower":"fire","nameRu":"Пожар","nameEn":"Wildfire","ingredients":["nature","fire"],"tags":["burn","spread","area"]},{"id":"grove","tier":1,"slime":"nature","flower":"light","nameRu":"Роща","nameEn":"Grove","ingredients":["nature","light"],"tags":["shield","heart","defense"]},{"id":"spore","tier":1,"slime":"electric","flower":"nature","nameRu":"Спора","nameEn":"Spore","ingredients":["electric","nature"],"tags":["stacks","detonate","stun"]},{"id":"storm","tier":1,"slime":"electric","flower":"water","nameRu":"Гроза","nameEn":"Storm","ingredients":["electric","water"],"tags":["area","burst","shock"]},{"id":"plasma","tier":1,"slime":"light","flower":"electric","nameRu":"Плазма","nameEn":"Plasma","ingredients":["light","electric"],"tags":["line","pierce","geometry"]},{"id":"solar_flare","tier":1,"slime":"light","flower":"fire","nameRu":"Солнечный залп","nameEn":"Solar Flare","ingredients":["light","fire"],"tags":["charge","burst","area"]},{"id":"wither","tier":1,"slime":"dark","flower":"nature","nameRu":"Увядание","nameEn":"Wither","ingredients":["dark","nature"],"tags":["stacks","single-target"]},{"id":"shadow_bind","tier":1,"slime":"dark","flower":"electric","nameRu":"Теневые оковы","nameEn":"Shadow Bind","ingredients":["dark","electric"],"tags":["root","control","cooldown"]}],"affinities":[{"id":"pure_flame","element":"fire","nameRu":"Чистое пламя","nameEn":"Pure Flame","damageBonus":0.25,"radiusBonus":0.1},{"id":"pure_stream","element":"water","nameRu":"Чистый поток","nameEn":"Pure Stream","damageBonus":0.25,"radiusBonus":0.1},{"id":"pure_nature","element":"nature","nameRu":"Чистая природа","nameEn":"Pure Nature","damageBonus":0.25,"radiusBonus":0.1},{"id":"pure_lightning","element":"electric","nameRu":"Чистая молния","nameEn":"Pure Lightning","damageBonus":0.25,"radiusBonus":0.1},{"id":"pure_light","element":"light","nameRu":"Чистый свет","nameEn":"Pure Light","damageBonus":0.25,"radiusBonus":0.1},{"id":"pure_dark","element":"dark","nameRu":"Чистая тьма","nameEn":"Pure Dark","damageBonus":0.25,"radiusBonus":0.1}],"tier2":[{"id":"thundercloud","tier":2,"slime":"fire","flowers":["water","electric"],"nameRu":"Грозовая туча","nameEn":"Thundercloud","parents":["fire_water_steam","fire_electric"]},{"id":"tree_of_life","tier":2,"slime":"nature","flowers":["light","water"],"nameRu":"Древо жизни","nameEn":"Tree of Life","parents":["nature_light_grove","nature_water"]},{"id":"aurora","tier":2,"slime":"water","flowers":["light","electric"],"nameRu":"Аврора","nameEn":"Aurora","parents":["water_light_prism","water_electric"]},{"id":"supernova","tier":2,"slime":"light","flowers":["fire","electric"],"nameRu":"Сверхновая","nameEn":"Supernova","parents":["light_fire_solar_flare","light_electric_plasma"]},{"id":"smog","tier":2,"slime":"fire","flowers":["dark","water"],"nameRu":"Смог","nameEn":"Smog","parents":["fire_dark_ash","fire_water_steam"]},{"id":"mire","tier":2,"slime":"water","flowers":["dark","nature"],"nameRu":"Трясина","nameEn":"Mire","parents":["water_dark_whirlpool","water_nature"]}],"tier3":[{"id":"wrath_of_heaven","tier":3,"parent":"thundercloud","nameRu":"Гнев небес","nameEn":"Wrath of Heaven","status":"EXTENDED_ONLY"},{"id":"world_tree","tier":3,"parent":"tree_of_life","nameRu":"Мировое древо","nameEn":"World Tree","status":"EXTENDED_ONLY"},{"id":"hypernova","tier":3,"parent":"supernova","nameRu":"Гиперновая","nameEn":"Hypernova","status":"EXTENDED_ONLY"},{"id":"bottomless_mire","tier":3,"parent":"mire","nameRu":"Топь без дна","nameEn":"Bottomless Mire","status":"EXTENDED_ONLY"}],"effects":[{"id":"ignite","group":"burn","kind":"primitive","params":{"ratio":0.35,"tickInterval":30,"durationTicks":90}},{"id":"chain","group":"secondary","kind":"primitive","params":{"ratio":0.5,"radius":2.0,"maxTargets":2}},{"id":"explosion","group":"secondary","kind":"primitive","params":{"ratio":0.4,"radius":1.5,"maxTargets":4}},{"id":"critical","group":"crit","kind":"primitive","params":{"chance":0.3,"multiplier":2.0}},{"id":"vampirism","group":"heal","kind":"primitive","params":{"ratio":0.2,"intervalTicks":90,"cap":3}},{"id":"gold_vein","group":"gold","kind":"primitive","params":{"ratio":0.5,"cap":50}},{"id":"pure_resonance","group":"affinity","kind":"affinity","params":{"damageBonus":0.25,"radiusBonus":0.1}},{"id":"steam","group":"form_steam","kind":"form","nameRu":"Пар","nameEn":"Steam","ingredients":["fire","water"],"tags":["heat","mist","area","slow"]},{"id":"ash","group":"form_ash","kind":"form","nameRu":"Пепел","nameEn":"Ash","ingredients":["fire","dark"],"tags":["mark","debuff","spread"]},{"id":"prism","group":"form_prism","kind":"form","nameRu":"Призма","nameEn":"Prism","ingredients":["water","light"],"tags":["bounce","geometry"]},{"id":"whirlpool","group":"form_whirlpool","kind":"form","nameRu":"Омут","nameEn":"Whirlpool","ingredients":["water","dark"],"tags":["pull","slow","control"]},{"id":"wildfire","group":"form_wildfire","kind":"form","nameRu":"Пожар","nameEn":"Wildfire","ingredients":["nature","fire"],"tags":["burn","spread","area"]},{"id":"grove","group":"form_grove","kind":"form","nameRu":"Роща","nameEn":"Grove","ingredients":["nature","light"],"tags":["shield","heart","defense"]},{"id":"spore","group":"form_spore","kind":"form","nameRu":"Спора","nameEn":"Spore","ingredients":["electric","nature"],"tags":["stacks","detonate","stun"]},{"id":"storm","group":"form_storm","kind":"form","nameRu":"Гроза","nameEn":"Storm","ingredients":["electric","water"],"tags":["area","burst","shock"]},{"id":"plasma","group":"form_plasma","kind":"form","nameRu":"Плазма","nameEn":"Plasma","ingredients":["light","electric"],"tags":["line","pierce","geometry"]},{"id":"solar_flare","group":"form_solar_flare","kind":"form","nameRu":"Солнечный залп","nameEn":"Solar Flare","ingredients":["light","fire"],"tags":["charge","burst","area"]},{"id":"wither","group":"form_wither","kind":"form","nameRu":"Увядание","nameEn":"Wither","ingredients":["dark","nature"],"tags":["stacks","single-target"]},{"id":"shadow_bind","group":"form_shadow_bind","kind":"form","nameRu":"Теневые оковы","nameEn":"Shadow Bind","ingredients":["dark","electric"],"tags":["root","control","cooldown"]}],"rules":[{"id":"fire_nature","slime":"fire_slime","flower":"nature_flower","effectId":"ignite","group":"burn","priority":10,"kind":"graft","tier":0,"legacy":true,"params":{"ratio":0.35,"tickInterval":30,"durationTicks":90}},{"id":"fire_electric","slime":"fire_slime","flower":"electric_flower","effectId":"chain","group":"secondary","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.5,"radius":2.0,"maxTargets":2}},{"id":"fire_light","slime":"fire_slime","flower":"light_flower","effectId":"critical","group":"crit","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"chance":0.3,"multiplier":2.0}},{"id":"water_nature","slime":"water_slime","flower":"nature_flower","effectId":"critical","group":"crit","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"chance":0.3,"multiplier":2.0}},{"id":"water_electric","slime":"water_slime","flower":"electric_flower","effectId":"chain","group":"secondary","priority":10,"kind":"graft","tier":0,"legacy":true,"params":{"ratio":0.5,"radius":2.0,"maxTargets":2}},{"id":"water_fire","slime":"water_slime","flower":"fire_flower","effectId":"ignite","group":"burn","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.35,"tickInterval":30,"durationTicks":90}},{"id":"nature_electric","slime":"nature_slime","flower":"electric_flower","effectId":"explosion","group":"secondary","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.4,"radius":1.5,"maxTargets":4}},{"id":"nature_water","slime":"nature_slime","flower":"water_flower","effectId":"vampirism","group":"heal","priority":10,"kind":"graft","tier":0,"legacy":true,"params":{"ratio":0.2,"intervalTicks":90,"cap":3}},{"id":"nature_dark","slime":"nature_slime","flower":"dark_flower","effectId":"critical","group":"crit","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"chance":0.3,"multiplier":2.0}},{"id":"electric_light","slime":"electric_slime","flower":"light_flower","effectId":"critical","group":"crit","priority":10,"kind":"graft","tier":0,"legacy":true,"params":{"chance":0.3,"multiplier":2.0}},{"id":"electric_fire","slime":"electric_slime","flower":"fire_flower","effectId":"explosion","group":"secondary","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.4,"radius":1.5,"maxTargets":4}},{"id":"electric_dark","slime":"electric_slime","flower":"dark_flower","effectId":"gold_vein","group":"gold","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.5,"cap":50}},{"id":"dark_light","slime":"dark_slime","flower":"light_flower","effectId":"ignite","group":"burn","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.35,"tickInterval":30,"durationTicks":90}},{"id":"dark_water","slime":"dark_slime","flower":"water_flower","effectId":"vampirism","group":"heal","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.2,"intervalTicks":90,"cap":3}},{"id":"dark_fire","slime":"dark_slime","flower":"fire_flower","effectId":"explosion","group":"secondary","priority":10,"kind":"graft","tier":0,"legacy":true,"params":{"ratio":0.4,"radius":1.5,"maxTargets":4}},{"id":"light_nature","slime":"light_slime","flower":"nature_flower","effectId":"vampirism","group":"heal","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"ratio":0.2,"intervalTicks":90,"cap":3}},{"id":"light_water","slime":"light_slime","flower":"water_flower","effectId":"critical","group":"crit","priority":5,"kind":"graft","tier":0,"legacy":false,"params":{"chance":0.3,"multiplier":2.0}},{"id":"light_dark","slime":"light_slime","flower":"dark_flower","effectId":"gold_vein","group":"gold","priority":10,"kind":"graft","tier":0,"legacy":true,"params":{"ratio":0.5,"cap":50}},{"id":"fire_water_steam","slime":"fire_slime","flower":"water_flower","effectId":"steam","group":"form_steam","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Пар","nameEn":"Steam","params":{"splashRatio":0.5,"splashRadius":0.9,"maxTargets":2,"slowRatio":0.2,"slowTicks":30}},{"id":"fire_dark_ash","slime":"fire_slime","flower":"dark_flower","effectId":"ash","group":"form_ash","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Пепел","nameEn":"Ash","params":{"markBonus":0.12,"markTicks":60,"spreadRadius":1.2,"spreadTargets":1}},{"id":"water_light_prism","slime":"water_slime","flower":"light_flower","effectId":"prism","group":"form_prism","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Призма","nameEn":"Prism","params":{"bounceRatio":0.45,"bounceRange":1.8,"returnRatio":0.25,"maxBounces":2}},{"id":"water_dark_whirlpool","slime":"water_slime","flower":"dark_flower","effectId":"whirlpool","group":"form_whirlpool","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Омут","nameEn":"Whirlpool","params":{"everyNth":4,"pullBack":0.35,"radius":1.2,"slowRatio":0.25,"slowTicks":45,"icdTicks":45}},{"id":"nature_fire_wildfire","slime":"nature_slime","flower":"fire_flower","effectId":"wildfire","group":"form_wildfire","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Пожар","nameEn":"Wildfire","params":{"burnRatio":0.3,"burnTicks":60,"spreadRatio":0.3,"spreadTicks":45,"spreadRadius":1.5,"spreadTargets":2,"maxGeneration":2}},{"id":"nature_light_grove","slime":"nature_slime","flower":"light_flower","effectId":"grove","group":"form_grove","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Роща","nameEn":"Grove","params":{"shieldEveryTicks":60,"maxShield":2,"absorbPerShield":1}},{"id":"electric_nature_spore","slime":"electric_slime","flower":"nature_flower","effectId":"spore","group":"form_spore","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Спора","nameEn":"Spore","params":{"maxStacks":3,"stackTicks":90,"burstRatio":0.6,"splashRatio":0.3,"splashRadius":1.0,"maxSplashTargets":2,"stunTicks":15}},{"id":"electric_water_storm","slime":"electric_slime","flower":"water_flower","effectId":"storm","group":"form_storm","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Гроза","nameEn":"Storm","params":{"everyNth":3,"strikeRadius":1.0,"strikeRatio":0.7,"maxTargets":4,"slowRatio":0.15,"slowTicks":30}},{"id":"light_electric_plasma","slime":"light_slime","flower":"electric_flower","effectId":"plasma","group":"form_plasma","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Плазма","nameEn":"Plasma","params":{"lineLength":2.5,"lineWidth":0.4,"pierceRatio":0.55,"maxTargets":3}},{"id":"light_fire_solar_flare","slime":"light_slime","flower":"fire_flower","effectId":"solar_flare","group":"form_solar_flare","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Солнечный залп","nameEn":"Solar Flare","params":{"maxCharges":3,"burstRadius":1.5,"primaryRatio":1.2,"splashRatio":0.6,"maxSecondary":4}},{"id":"dark_nature_wither","slime":"dark_slime","flower":"nature_flower","effectId":"wither","group":"form_wither","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Увядание","nameEn":"Wither","params":{"maxStacks":5,"perStackBonus":0.08,"stackTicks":90}},{"id":"dark_electric_shadow_bind","slime":"dark_slime","flower":"electric_flower","effectId":"shadow_bind","group":"form_shadow_bind","priority":20,"kind":"form","tier":1,"legacy":false,"nameRu":"Теневые оковы","nameEn":"Shadow Bind","params":{"everyNth":4,"rootTicks":21,"icdTicks":60}},{"id":"fire_fire_resonance","slime":"fire_slime","flower":"fire_flower","effectId":"pure_resonance","group":"affinity","priority":0,"kind":"affinity","tier":0,"legacy":false,"nameRu":"Чистое пламя","nameEn":"Pure Flame","params":{"element":"fire","damageBonus":0.25,"radiusBonus":0.1}},{"id":"water_water_resonance","slime":"water_slime","flower":"water_flower","effectId":"pure_resonance","group":"affinity","priority":0,"kind":"affinity","tier":0,"legacy":false,"nameRu":"Чистый поток","nameEn":"Pure Stream","params":{"element":"water","damageBonus":0.25,"radiusBonus":0.1}},{"id":"nature_nature_resonance","slime":"nature_slime","flower":"nature_flower","effectId":"pure_resonance","group":"affinity","priority":0,"kind":"affinity","tier":0,"legacy":false,"nameRu":"Чистая природа","nameEn":"Pure Nature","params":{"element":"nature","damageBonus":0.25,"radiusBonus":0.1}},{"id":"electric_electric_resonance","slime":"electric_slime","flower":"electric_flower","effectId":"pure_resonance","group":"affinity","priority":0,"kind":"affinity","tier":0,"legacy":false,"nameRu":"Чистая молния","nameEn":"Pure Lightning","params":{"element":"electric","damageBonus":0.25,"radiusBonus":0.1}},{"id":"light_light_resonance","slime":"light_slime","flower":"light_flower","effectId":"pure_resonance","group":"affinity","priority":0,"kind":"affinity","tier":0,"legacy":false,"nameRu":"Чистый свет","nameEn":"Pure Light","params":{"element":"light","damageBonus":0.25,"radiusBonus":0.1}},{"id":"dark_dark_resonance","slime":"dark_slime","flower":"dark_flower","effectId":"pure_resonance","group":"affinity","priority":0,"kind":"affinity","tier":0,"legacy":false,"nameRu":"Чистая тьма","nameEn":"Pure Dark","params":{"element":"dark","damageBonus":0.25,"radiusBonus":0.1}}],"grid":{"cols":8,"rows":4},"maxMana":140,"flowerCost":25,"addedDps":{"fire_electric":24.0,"water_electric":18.0,"electric_fire":16.941,"dark_fire":16.582,"dark_light":13.3,"nature_electric":13.091,"fire_nature":8.4,"fire_light":7.2,"electric_light":6.353,"water_nature":5.4,"water_fire":5.25,"nature_dark":4.909,"light_water":4.737,"dark_water":0.0,"electric_dark":0.0,"light_dark":0.0,"light_nature":0.0,"nature_water":0.0,"fire_water_steam":24.0,"water_light_prism":20.7,"light_electric_plasma":17.368,"nature_fire_wildfire":16.2,"electric_water_storm":14.824,"electric_nature_spore":8.471,"dark_nature_wither":8.291,"light_fire_solar_flare":5.526,"fire_dark_ash":2.88,"dark_electric_shadow_bind":0.0,"nature_light_grove":0.0,"water_dark_whirlpool":0.0},"balance":{"scenario":{"k_default":2,"k_values":[0,1,2,4],"damping_variant":0.7,"D":"rank 1, level 1, before crit; slime always has a target in range; sustained fire; dense cluster with k secondary targets in each effect radius","quantity":"steady-state ADDED DPS (refreshed DoT, proc averages); utility not monetised","not_monetised":"slow, stun, root, pull, shields, healing, gold, ally damage on marked targets, overkill, target loss"},"stats":{"grafts":{"count":18,"zero":5,"max":24.0,"min":0.0,"mean":8.009},"forms":{"count":12,"zero":3,"max":24.0,"min":0.0,"mean":9.855},"pairs":{"count":60,"zero":3,"max":48.0,"min":0.0,"mean":17.495}},"grafts":[{"id":"fire_electric","slime":"fire","flower":"electric","effect":"chain","added_dps_k2":24.0,"ratio":1.0,"per100":36.92},{"id":"water_electric","slime":"water","flower":"electric","effect":"chain","added_dps_k2":18.0,"ratio":1.0,"per100":27.69},{"id":"electric_fire","slime":"electric","flower":"fire","effect":"explosion","added_dps_k2":16.941,"ratio":0.8,"per100":24.2},{"id":"dark_fire","slime":"dark","flower":"fire","effect":"explosion","added_dps_k2":16.582,"ratio":0.8,"per100":20.73},{"id":"dark_light","slime":"dark","flower":"light","effect":"ignite","added_dps_k2":13.3,"ratio":0.642,"per100":16.62},{"id":"nature_electric","slime":"nature","flower":"electric","effect":"explosion","added_dps_k2":13.091,"ratio":0.8,"per100":20.14},{"id":"fire_nature","slime":"fire","flower":"nature","effect":"ignite","added_dps_k2":8.4,"ratio":0.35,"per100":12.92},{"id":"fire_light","slime":"fire","flower":"light","effect":"critical","added_dps_k2":7.2,"ratio":0.3,"per100":11.08},{"id":"electric_light","slime":"electric","flower":"light","effect":"critical","added_dps_k2":6.353,"ratio":0.3,"per100":9.08},{"id":"water_nature","slime":"water","flower":"nature","effect":"critical","added_dps_k2":5.4,"ratio":0.3,"per100":8.31},{"id":"water_fire","slime":"water","flower":"fire","effect":"ignite","added_dps_k2":5.25,"ratio":0.292,"per100":8.08},{"id":"nature_dark","slime":"nature","flower":"dark","effect":"critical","added_dps_k2":4.909,"ratio":0.3,"per100":7.55},{"id":"light_water","slime":"light","flower":"water","effect":"critical","added_dps_k2":4.737,"ratio":0.3,"per100":6.77},{"id":"dark_water","slime":"dark","flower":"water","effect":"vampirism","added_dps_k2":0.0,"ratio":0.0,"per100":0.0},{"id":"electric_dark","slime":"electric","flower":"dark","effect":"gold_vein","added_dps_k2":0.0,"ratio":0.0,"per100":0.0},{"id":"light_dark","slime":"light","flower":"dark","effect":"gold_vein","added_dps_k2":0.0,"ratio":0.0,"per100":0.0},{"id":"light_nature","slime":"light","flower":"nature","effect":"vampirism","added_dps_k2":0.0,"ratio":0.0,"per100":0.0},{"id":"nature_water","slime":"nature","flower":"water","effect":"vampirism","added_dps_k2":0.0,"ratio":0.0,"per100":0.0}],"forms":[{"id":"fire_water_steam","slime":"fire","flower":"water","form":"steam","name_ru":"Пар","added_dps_k2":24.0,"ratio":1.0,"per100":36.92},{"id":"water_light_prism","slime":"water","flower":"light","form":"prism","name_ru":"Призма","added_dps_k2":20.7,"ratio":1.15,"per100":31.85},{"id":"light_electric_plasma","slime":"light","flower":"electric","form":"plasma","name_ru":"Плазма","added_dps_k2":17.368,"ratio":1.1,"per100":24.81},{"id":"nature_fire_wildfire","slime":"nature","flower":"fire","form":"wildfire","name_ru":"Пожар","added_dps_k2":16.2,"ratio":0.99,"per100":24.92},{"id":"electric_water_storm","slime":"electric","flower":"water","form":"storm","name_ru":"Гроза","added_dps_k2":14.824,"ratio":0.7,"per100":21.18},{"id":"electric_nature_spore","slime":"electric","flower":"nature","form":"spore","name_ru":"Спора","added_dps_k2":8.471,"ratio":0.4,"per100":12.1},{"id":"dark_nature_wither","slime":"dark","flower":"nature","form":"wither","name_ru":"Увядание","added_dps_k2":8.291,"ratio":0.4,"per100":10.36},{"id":"light_fire_solar_flare","slime":"light","flower":"fire","form":"solar_flare","name_ru":"Солнечный залп","added_dps_k2":5.526,"ratio":0.35,"per100":7.89},{"id":"fire_dark_ash","slime":"fire","flower":"dark","form":"ash","name_ru":"Пепел","added_dps_k2":2.88,"ratio":0.12,"per100":4.43},{"id":"dark_electric_shadow_bind","slime":"dark","flower":"electric","form":"shadow_bind","name_ru":"Теневые оковы","added_dps_k2":0.0,"ratio":0.0,"per100":0.0},{"id":"nature_light_grove","slime":"nature","flower":"light","form":"grove","name_ru":"Роща","added_dps_k2":0.0,"ratio":0.0,"per100":0.0},{"id":"water_dark_whirlpool","slime":"water","flower":"dark","form":"whirlpool","name_ru":"Омут","added_dps_k2":0.0,"ratio":0.0,"per100":0.0}],"pairsTop":[{"slime":"fire","flowers":["electric","water"],"results":["chain","steam"],"added_dps_k2":48.0,"effective_dps_k2":72.0,"ratio_to_base":2.0,"damped_added_k2":40.8,"damped_effective_k2":64.8,"combo_cost":90,"per100":53.33},{"slime":"water","flowers":["electric","light"],"results":["chain","prism"],"added_dps_k2":38.7,"effective_dps_k2":56.7,"ratio_to_base":2.15,"damped_added_k2":33.3,"damped_effective_k2":51.3,"combo_cost":90,"per100":43.0},{"slime":"fire","flowers":["nature","electric"],"results":["ignite","chain"],"added_dps_k2":32.4,"effective_dps_k2":56.4,"ratio_to_base":1.35,"damped_added_k2":29.88,"damped_effective_k2":53.88,"combo_cost":90,"per100":36.0},{"slime":"fire","flowers":["nature","water"],"results":["ignite","steam"],"added_dps_k2":32.4,"effective_dps_k2":56.4,"ratio_to_base":1.35,"damped_added_k2":29.88,"damped_effective_k2":53.88,"combo_cost":90,"per100":36.0},{"slime":"electric","flowers":["fire","water"],"results":["explosion","storm"],"added_dps_k2":31.765,"effective_dps_k2":52.941,"ratio_to_base":1.5,"damped_added_k2":27.318,"damped_effective_k2":48.494,"combo_cost":95,"per100":33.44},{"slime":"fire","flowers":["electric","light"],"results":["chain","critical"],"added_dps_k2":31.2,"effective_dps_k2":55.2,"ratio_to_base":1.3,"damped_added_k2":29.04,"damped_effective_k2":53.04,"combo_cost":90,"per100":34.67},{"slime":"fire","flowers":["light","water"],"results":["critical","steam"],"added_dps_k2":31.2,"effective_dps_k2":55.2,"ratio_to_base":1.3,"damped_added_k2":29.04,"damped_effective_k2":53.04,"combo_cost":90,"per100":34.67},{"slime":"dark","flowers":["light","fire"],"results":["ignite","explosion"],"added_dps_k2":29.882,"effective_dps_k2":50.609,"ratio_to_base":1.442,"damped_added_k2":25.892,"damped_effective_k2":46.619,"combo_cost":105,"per100":28.46},{"slime":"nature","flowers":["electric","fire"],"results":["explosion","wildfire"],"added_dps_k2":29.291,"effective_dps_k2":45.655,"ratio_to_base":1.79,"damped_added_k2":25.364,"damped_effective_k2":41.727,"combo_cost":90,"per100":32.55},{"slime":"fire","flowers":["electric","dark"],"results":["chain","ash"],"added_dps_k2":26.88,"effective_dps_k2":50.88,"ratio_to_base":1.12,"damped_added_k2":26.016,"damped_effective_k2":50.016,"combo_cost":90,"per100":29.87},{"slime":"fire","flowers":["water","dark"],"results":["steam","ash"],"added_dps_k2":26.88,"effective_dps_k2":50.88,"ratio_to_base":1.12,"damped_added_k2":26.016,"damped_effective_k2":50.016,"combo_cost":90,"per100":29.87},{"slime":"water","flowers":["nature","light"],"results":["critical","prism"],"added_dps_k2":26.1,"effective_dps_k2":44.1,"ratio_to_base":1.45,"damped_added_k2":24.48,"damped_effective_k2":42.48,"combo_cost":90,"per100":29.0}],"pairsDamped":[{"slime":"fire","flowers":["electric","water"],"results":["chain","steam"],"added_dps_k2":48.0,"effective_dps_k2":72.0,"ratio_to_base":2.0,"damped_added_k2":40.8,"damped_effective_k2":64.8,"combo_cost":90,"per100":53.33},{"slime":"water","flowers":["electric","light"],"results":["chain","prism"],"added_dps_k2":38.7,"effective_dps_k2":56.7,"ratio_to_base":2.15,"damped_added_k2":33.3,"damped_effective_k2":51.3,"combo_cost":90,"per100":43.0},{"slime":"fire","flowers":["nature","electric"],"results":["ignite","chain"],"added_dps_k2":32.4,"effective_dps_k2":56.4,"ratio_to_base":1.35,"damped_added_k2":29.88,"damped_effective_k2":53.88,"combo_cost":90,"per100":36.0},{"slime":"fire","flowers":["nature","water"],"results":["ignite","steam"],"added_dps_k2":32.4,"effective_dps_k2":56.4,"ratio_to_base":1.35,"damped_added_k2":29.88,"damped_effective_k2":53.88,"combo_cost":90,"per100":36.0},{"slime":"fire","flowers":["electric","light"],"results":["chain","critical"],"added_dps_k2":31.2,"effective_dps_k2":55.2,"ratio_to_base":1.3,"damped_added_k2":29.04,"damped_effective_k2":53.04,"combo_cost":90,"per100":34.67},{"slime":"fire","flowers":["light","water"],"results":["critical","steam"],"added_dps_k2":31.2,"effective_dps_k2":55.2,"ratio_to_base":1.3,"damped_added_k2":29.04,"damped_effective_k2":53.04,"combo_cost":90,"per100":34.67},{"slime":"electric","flowers":["fire","water"],"results":["explosion","storm"],"added_dps_k2":31.765,"effective_dps_k2":52.941,"ratio_to_base":1.5,"damped_added_k2":27.318,"damped_effective_k2":48.494,"combo_cost":95,"per100":33.44},{"slime":"fire","flowers":["electric","dark"],"results":["chain","ash"],"added_dps_k2":26.88,"effective_dps_k2":50.88,"ratio_to_base":1.12,"damped_added_k2":26.016,"damped_effective_k2":50.016,"combo_cost":90,"per100":29.87},{"slime":"fire","flowers":["water","dark"],"results":["steam","ash"],"added_dps_k2":26.88,"effective_dps_k2":50.88,"ratio_to_base":1.12,"damped_added_k2":26.016,"damped_effective_k2":50.016,"combo_cost":90,"per100":29.87},{"slime":"dark","flowers":["light","fire"],"results":["ignite","explosion"],"added_dps_k2":29.882,"effective_dps_k2":50.609,"ratio_to_base":1.442,"damped_added_k2":25.892,"damped_effective_k2":46.619,"combo_cost":105,"per100":28.46},{"slime":"nature","flowers":["electric","fire"],"results":["explosion","wildfire"],"added_dps_k2":29.291,"effective_dps_k2":45.655,"ratio_to_base":1.79,"damped_added_k2":25.364,"damped_effective_k2":41.727,"combo_cost":90,"per100":32.55},{"slime":"water","flowers":["nature","light"],"results":["critical","prism"],"added_dps_k2":26.1,"effective_dps_k2":44.1,"ratio_to_base":1.45,"damped_added_k2":24.48,"damped_effective_k2":42.48,"combo_cost":90,"per100":29.0}],"pairsBottom":[{"slime":"water","flowers":["fire","dark"],"results":["ignite","whirlpool"],"added_dps_k2":5.25,"effective_dps_k2":23.25,"ratio_to_base":0.292,"damped_added_k2":5.25,"damped_effective_k2":23.25,"combo_cost":90,"per100":5.83},{"slime":"nature","flowers":["dark","light"],"results":["critical","grove"],"added_dps_k2":4.909,"effective_dps_k2":21.273,"ratio_to_base":0.3,"damped_added_k2":4.909,"damped_effective_k2":21.273,"combo_cost":90,"per100":5.45},{"slime":"nature","flowers":["water","dark"],"results":["vampirism","critical"],"added_dps_k2":4.909,"effective_dps_k2":21.273,"ratio_to_base":0.3,"damped_added_k2":4.909,"damped_effective_k2":21.273,"combo_cost":90,"per100":5.45},{"slime":"light","flowers":["nature","water"],"results":["vampirism","critical"],"added_dps_k2":4.737,"effective_dps_k2":20.526,"ratio_to_base":0.3,"damped_added_k2":4.737,"damped_effective_k2":20.526,"combo_cost":95,"per100":4.99},{"slime":"light","flowers":["water","dark"],"results":["critical","gold_vein"],"added_dps_k2":4.737,"effective_dps_k2":20.526,"ratio_to_base":0.3,"damped_added_k2":4.737,"damped_effective_k2":20.526,"combo_cost":95,"per100":4.99},{"slime":"dark","flowers":["water","electric"],"results":["vampirism","shadow_bind"],"added_dps_k2":0.0,"effective_dps_k2":20.727,"ratio_to_base":0.0,"damped_added_k2":0.0,"damped_effective_k2":20.727,"combo_cost":105,"per100":0.0},{"slime":"light","flowers":["nature","dark"],"results":["vampirism","gold_vein"],"added_dps_k2":0.0,"effective_dps_k2":15.789,"ratio_to_base":0.0,"damped_added_k2":0.0,"damped_effective_k2":15.789,"combo_cost":95,"per100":0.0},{"slime":"nature","flowers":["water","light"],"results":["vampirism","grove"],"added_dps_k2":0.0,"effective_dps_k2":16.364,"ratio_to_base":0.0,"damped_added_k2":0.0,"damped_effective_k2":16.364,"combo_cost":90,"per100":0.0}],"levelR1":[{"element":"fire","rank_R":1,"level_L":1,"damage":24.0,"period_ticks":30,"nominal_dps":24.0,"invested_slime_mana":40,"dps_per_100_mana":60.0},{"element":"fire","rank_R":1,"level_L":2,"damage":39.6,"period_ticks":30,"nominal_dps":39.6,"invested_slime_mana":80,"dps_per_100_mana":49.5},{"element":"fire","rank_R":1,"level_L":3,"damage":54.0,"period_ticks":30,"nominal_dps":54.0,"invested_slime_mana":120,"dps_per_100_mana":45.0},{"element":"water","rank_R":1,"level_L":1,"damage":15.0,"period_ticks":25,"nominal_dps":18.0,"invested_slime_mana":40,"dps_per_100_mana":45.0},{"element":"water","rank_R":1,"level_L":2,"damage":24.75,"period_ticks":25,"nominal_dps":29.7,"invested_slime_mana":80,"dps_per_100_mana":37.12},{"element":"water","rank_R":1,"level_L":3,"damage":33.75,"period_ticks":25,"nominal_dps":40.5,"invested_slime_mana":120,"dps_per_100_mana":33.75},{"element":"nature","rank_R":1,"level_L":1,"damage":18.0,"period_ticks":33,"nominal_dps":16.3636,"invested_slime_mana":40,"dps_per_100_mana":40.91},{"element":"nature","rank_R":1,"level_L":2,"damage":29.7,"period_ticks":33,"nominal_dps":27.0,"invested_slime_mana":80,"dps_per_100_mana":33.75},{"element":"nature","rank_R":1,"level_L":3,"damage":40.5,"period_ticks":33,"nominal_dps":36.8182,"invested_slime_mana":120,"dps_per_100_mana":30.68},{"element":"electric","rank_R":1,"level_L":1,"damage":12.0,"period_ticks":17,"nominal_dps":21.1765,"invested_slime_mana":45,"dps_per_100_mana":47.06},{"element":"electric","rank_R":1,"level_L":2,"damage":19.8,"period_ticks":17,"nominal_dps":34.9412,"invested_slime_mana":90,"dps_per_100_mana":38.82},{"element":"electric","rank_R":1,"level_L":3,"damage":27.0,"period_ticks":17,"nominal_dps":47.6471,"invested_slime_mana":135,"dps_per_100_mana":35.29},{"element":"light","rank_R":1,"level_L":1,"damage":20.0,"period_ticks":38,"nominal_dps":15.7895,"invested_slime_mana":45,"dps_per_100_mana":35.09},{"element":"light","rank_R":1,"level_L":2,"damage":33.0,"period_ticks":38,"nominal_dps":26.0526,"invested_slime_mana":90,"dps_per_100_mana":28.95},{"element":"light","rank_R":1,"level_L":3,"damage":45.0,"period_ticks":38,"nominal_dps":35.5263,"invested_slime_mana":135,"dps_per_100_mana":26.32},{"element":"dark","rank_R":1,"level_L":1,"damage":38.0,"period_ticks":55,"nominal_dps":20.7273,"invested_slime_mana":55,"dps_per_100_mana":37.69},{"element":"dark","rank_R":1,"level_L":2,"damage":62.7,"period_ticks":55,"nominal_dps":34.2,"invested_slime_mana":110,"dps_per_100_mana":31.09},{"element":"dark","rank_R":1,"level_L":3,"damage":85.5,"period_ticks":55,"nominal_dps":46.6364,"invested_slime_mana":165,"dps_per_100_mana":28.26}],"tier2":[{"candidate":"thundercloud","slime":"fire","flowers":"water+electric","parents":"fire_water_steam+fire_electric","tier2_added_dps_k2":28.8,"parents_added_dps_k2":48.0,"delta_added_dps":-19.2,"tier2_vs_parents":0.6,"unlock_supply_note":"fire_water_steam + fire_electric","assumptions":"ASSUMPTION splashTargets=2 (param missing in recipes.json)"},{"candidate":"tree_of_life","slime":"nature","flowers":"light+water","parents":"nature_light_grove+nature_water","tier2_added_dps_k2":0.0,"parents_added_dps_k2":0.0,"delta_added_dps":0.0,"tier2_vs_parents":null,"unlock_supply_note":"nature_light_grove + nature_water","assumptions":"utility/control only; not monetised"},{"candidate":"aurora","slime":"water","flowers":"light+electric","parents":"water_light_prism+water_electric","tier2_added_dps_k2":17.1,"parents_added_dps_k2":38.7,"delta_added_dps":-21.6,"tier2_vs_parents":0.442,"unlock_supply_note":"water_light_prism + water_electric","assumptions":"ASSUMPTION bounce i uses bounceRatios[i]; no return hit"},{"candidate":"supernova","slime":"light","flowers":"fire+electric","parents":"light_fire_solar_flare+light_electric_plasma","tier2_added_dps_k2":6.632,"parents_added_dps_k2":22.895,"delta_added_dps":-16.263,"tier2_vs_parents":0.29,"unlock_supply_note":"light_fire_solar_flare + light_electric_plasma","assumptions":""},{"candidate":"smog","slime":"fire","flowers":"dark+water","parents":"fire_dark_ash+fire_water_steam","tier2_added_dps_k2":20.4,"parents_added_dps_k2":26.88,"delta_added_dps":-6.48,"tier2_vs_parents":0.759,"unlock_supply_note":"fire_dark_ash + fire_water_steam","assumptions":"ASSUMPTION splashTargets=2 (param missing in recipes.json)"},{"candidate":"mire","slime":"water","flowers":"dark+nature","parents":"water_dark_whirlpool+water_nature","tier2_added_dps_k2":0.0,"parents_added_dps_k2":5.4,"delta_added_dps":-5.4,"tier2_vs_parents":0.0,"unlock_supply_note":"water_dark_whirlpool + water_nature","assumptions":"utility/control only; not monetised"}]}};
+/* Pure resolver for the ELEMENTAL LAB prototype (research artifact, D-level hypothesis).
+   Mirrors the proposed v2 rule: per slime, take up to two neighbour flowers ordered by
+   priority DESC -> distance^2 ASC -> flower row ASC -> flower col ASC -> ruleId ASC;
+   skip duplicate effects and already-used effect groups. No DOM, no side effects. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.LabCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  function buildRuleIndex(rules) {
+    var idx = {};
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      idx[r.slime + "|" + r.flower] = r;
+    }
+    return idx;
+  }
+
+  function compareCandidates(a, b) {
+    if (b.rule.priority !== a.rule.priority) return b.rule.priority - a.rule.priority;
+    if (a.dist2 !== b.dist2) return a.dist2 - b.dist2;
+    if (a.r !== b.r) return a.r - b.r;
+    if (a.c !== b.c) return a.c - b.c;
+    if (a.rule.id < b.rule.id) return -1;
+    if (a.rule.id > b.rule.id) return 1;
+    return 0;
+  }
+
+  function isAdjacent(a, b) {
+    var dx = Math.abs(a.c - b.c);
+    var dy = Math.abs(a.r - b.r);
+    return Math.max(dx, dy) === 1;
+  }
+
+  function resolveSlimes(units, ruleIndex, tier2Candidates) {
+    var slimes = units.filter(function (u) { return u.kind === "slime"; });
+    var flowers = units.filter(function (u) { return u.kind === "flower"; });
+    var out = [];
+    for (var i = 0; i < slimes.length; i++) {
+      var s = slimes[i];
+      var candidates = [];
+      for (var j = 0; j < flowers.length; j++) {
+        var f = flowers[j];
+        if (!isAdjacent(s, f)) continue;
+        var rule = ruleIndex[s.el + "_slime|" + f.el + "_flower"];
+        if (!rule) continue;
+        candidates.push({
+          flowerId: f.id, flowerEl: f.el, c: f.c, r: f.r,
+          dist2: (f.c - s.c) * (f.c - s.c) + (f.r - s.r) * (f.r - s.r),
+          rule: rule
+        });
+      }
+      candidates.sort(compareCandidates);
+      var active = [], rejected = [];
+      var usedEffects = {}, usedGroups = {};
+      for (var k = 0; k < candidates.length; k++) {
+        var cand = candidates[k];
+        if (active.length >= 2) {
+          rejected.push({ cand: cand, reason: "cap" });
+        } else if (usedEffects[cand.rule.effectId]) {
+          rejected.push({ cand: cand, reason: "duplicate" });
+        } else if (usedGroups[cand.rule.group]) {
+          rejected.push({ cand: cand, reason: "group" });
+        } else {
+          active.push(cand);
+          usedEffects[cand.rule.effectId] = true;
+          usedGroups[cand.rule.group] = true;
+        }
+      }
+      var hints = [];
+      if (active.length === 2 && tier2Candidates && tier2Candidates.length) {
+        var activeIds = active.map(function (a) { return a.rule.id; }).sort().join("|");
+        for (var t = 0; t < tier2Candidates.length; t++) {
+          var t2 = tier2Candidates[t];
+          if (t2.slime !== s.el) continue;
+          var parents = (t2.parents || []).slice().sort().join("|");
+          if (parents === activeIds) hints.push(t2);
+        }
+      }
+      out.push({
+        slimeId: s.id, slimeEl: s.el, c: s.c, r: s.r,
+        active: active, rejected: rejected, hints: hints
+      });
+    }
+    out.sort(function (a, b) {
+      return (a.r - b.r) || (a.c - b.c) || (a.slimeId - b.slimeId);
+    });
+    return out;
+  }
+
+  function totalAddedDps(resolved, addedByRuleId) {
+    var total = 0;
+    for (var i = 0; i < resolved.length; i++) {
+      for (var j = 0; j < resolved[i].active.length; j++) {
+        var ruleId = resolved[i].active[j].rule.id;
+        if (Object.prototype.hasOwnProperty.call(addedByRuleId, ruleId)) {
+          total += addedByRuleId[ruleId];
+        }
+      }
+    }
+    return Math.round(total * 1000) / 1000;
+  }
+
+  return {
+    buildRuleIndex: buildRuleIndex,
+    compareCandidates: compareCandidates,
+    isAdjacent: isAdjacent,
+    resolveSlimes: resolveSlimes,
+    totalAddedDps: totalAddedDps
+  };
+});
+
+
+"use strict";
+
+/* ---------- lookup tables ---------- */
+const ELEM = {
+  fire:     { name: "Огонь",   glyph: "О", c: "#ff7a45", bg: "rgba(255,122,69,.18)" },
+  water:    { name: "Вода",    glyph: "В", c: "#4aa3df", bg: "rgba(74,163,223,.18)" },
+  nature:   { name: "Природа", glyph: "П", c: "#6fbf73", bg: "rgba(111,191,115,.18)" },
+  electric: { name: "Молния",  glyph: "М", c: "#e9c84a", bg: "rgba(233,200,74,.16)" },
+  light:    { name: "Свет",    glyph: "С", c: "#f4e7b0", bg: "rgba(244,231,176,.14)" },
+  dark:     { name: "Тьма",    glyph: "Т", c: "#a988e6", bg: "rgba(169,136,230,.18)" }
+};
+const FX = {
+  ignite: { name: "Поджог", short: "Поджог", desc: "Живая цель после прямой атаки горит: 0,35·D за тик (раз в 30 тиков) до 90 тиков. Обновление сохраняет максимальную силу и продлевает длительность; два поджога не складываются." },
+  chain: { name: "Цепь", short: "Цепь", desc: "До 2 ближайших живых целей не дальше 2 клеток от точки попадания получают по 0,5·D. Порог 2 цели — как в живой LK-07." },
+  critical: { name: "Критический удар", short: "Крит", desc: "30% шанс удвоить прямой урон (×2). Один бросок на выстрел; вторичные удары не критуют." },
+  explosion: { name: "Взрыв", short: "Взрыв", desc: "По 0,4·D ближайшим другим целям в радиусе 1,5. В предложении — до 4 целей; в живой LK-07 используется MAX_ACTIVE (правило LK-07A.3)." },
+  vampirism: { name: "Исцеление", short: "Исцел.", desc: "До 3 HP сердца за волну: шкала растёт от 20% фактического первичного урона; при заполнении +1 HP, затем 90 тиков ожидания. Не выше максимума сердца." },
+  gold_vein: { name: "Золотая жила", short: "Жила", desc: "Только прямое добивание: floor(0,5 × награда за врага) золота, не более 50 за забег. Только при победе." },
+  pure_resonance: { name: "Чистый резонанс", short: "Резонанс", desc: "Слизень рядом с одноимённым цветком: +25% к базовому урону и +10% к радиусу. Приоритет 0 — резонанс занимает слот только после форм и прививок." },
+  steam: { name: "Пар", short: "Пар", desc: "Брызги 0,5·D по до 2 другим целям в радиусе 0,9 и замедление 20% на 30 тиков (замедление не входит в DPS-оценку)." },
+  ash: { name: "Пепел", short: "Пепел", desc: "Цель получает +12% урона на 60 тиков; метка распространяется на 1 цель в радиусе 1,2. В оценке учтены только собственные удары слизня." },
+  prism: { name: "Призма", short: "Призма", desc: "До 2 отскоков по 0,45·D в радиусе 1,8; если был хотя бы один отскок — возврат 0,25·D в первичную цель." },
+  whirlpool: { name: "Омут", short: "Омут", desc: "Каждый 4-й удар отбрасывает цель на 0,35 назад и замедляет на 25% на 45 тиков. Только контроль, прямого DPS нет." },
+  wildfire: { name: "Пожар", short: "Пожар", desc: "Поджог 0,3·D на 60 тиков и распространение на 2 цели по 0,3·D на 45 тиков; максимум 2 поколения. Цепочка 2-го поколения в оценку не входит." },
+  grove: { name: "Роща", short: "Роща", desc: "Каждые 60 тиков +1 заряд щита (до 2); каждый заряд поглощает 1 утечку. Только защита." },
+  spore: { name: "Спора", short: "Спора", desc: "1 стак за удар (до 3, живут 90 тиков); на 3-й удар — 0,6·D по основной цели и 0,3·D по до 2 другим, оглушение 15 тиков." },
+  storm: { name: "Гроза", short: "Гроза", desc: "Каждый 3-й удар бьёт 0,7·D по до 4 целям (основная + другие) в радиусе 1,0 и замедляет на 15% на 30 тиков." },
+  plasma: { name: "Плазма", short: "Плазма", desc: "Линия длиной 2,5 и шириной 0,4 пробивает до 3 дополнительных целей по 0,55·D. Зависит от геометрии — точное правило не утверждено." },
+  solar_flare: { name: "Солнечный залп", short: "Солн. залп", desc: "3 обычных удара копят заряды; 4-й удар — 1,2·D по основной цели и 0,6·D по до 4 другим в радиусе 1,5." },
+  wither: { name: "Увядание", short: "Увядание", desc: "Стаки до 5 (живут 90 тиков): +8% урона этому слизню за стак, на 5 стаках +40%. Разгон и обрыв стаков в оценку не входят." },
+  shadow_bind: { name: "Теневые оковы", short: "Оковы", desc: "Каждый 4-й удар удерживает цель 21 тик; внутренний кулдаун 60 тиков. Только контроль." }
+};
+const GRID = LAB_DATA.grid;
+const MAX_MANA = LAB_DATA.maxMana;
+const BASE_BY = Object.fromEntries(LAB_DATA.base.map(e => [e.id, e]));
+const RULE_INDEX = LabCore.buildRuleIndex(LAB_DATA.rules);
+const RULE_BY_ID = Object.fromEntries(LAB_DATA.rules.map(r => [r.id, r]));
+const T2_BY = Object.fromEntries(LAB_DATA.tier2.map(t => [t.id, t]));
+const T2_BAL = Object.fromEntries(LAB_DATA.balance.tier2.map(t => [t.candidate, t]));
+const KIND_RU = { graft: "прививка", form: "форма ступени 1", affinity: "чистый резонанс" };
+
+const state = {
+  tab: "matrix", matrixCell: "fire_nature",
+  pick: null, units: [], nextId: 1, mana: MAX_MANA, message: "", focusSlimeId: null
+};
+
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+function fmt(x, d) { if (x === null || x === undefined) return "—"; d = d === undefined ? 2 : d; return Number(x).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function elName(id) { return (ELEM[id] && ELEM[id].name) || id; }
+function fxName(effectId) { return (FX[effectId] && FX[effectId].name) || effectId; }
+function ruleLabel(rule) { if (rule.kind === "affinity") return rule.nameRu || "Чистый резонанс"; return fxName(rule.effectId); }
+function ruleShort(rule) { if (rule.kind === "affinity") return "Резонанс"; return (FX[rule.effectId] && FX[rule.effectId].short) || rule.effectId; }
+function kindColor(kind) { return kind === "graft" ? "#6fb2ff" : kind === "form" ? "#d9a3ff" : "#63d6c4"; }
+function paramsHtml(rule) {
+  const parts = [];
+  for (const [k, v] of Object.entries(rule.params || {})) {
+    let val = Array.isArray(v) ? "[" + v.join(", ") + "]" : (typeof v === "number" ? String(v).replace(".", ",") : String(v));
+    parts.push('<span class="kv"><b>' + esc(k) + "</b> " + esc(val) + "</span>");
+  }
+  return parts.join("");
+}
+function addedEstimate(rule) {
+  const v = LAB_DATA.addedDps[rule.id];
+  return typeof v === "number" ? v : null;
+}
+
+/* ---------- matrix tab ---------- */
+function renderMatrix() {
+  const sels = state.matrixCell;
+  let h = '<section class="card"><h2>Матрица 6 × 6</h2>' +
+    '<p class="muted">Строки — слизни, столбцы — цветы. Каждая клетка — одно направленное правило. Нажмите на клетку, чтобы увидеть формулу, параметры и приоритет.</p>' +
+    '<div class="legend">' +
+      '<span><i style="background:var(--graft)"></i>прививка (18)</span>' +
+      '<span><i style="background:var(--form)"></i>форма ступени 1 (12)</span>' +
+      '<span><i style="background:var(--aff)"></i>чистый резонанс (6)</span>' +
+      '<span><i style="background:transparent;box-shadow:inset 0 0 0 1px var(--accent)"></i>действующее правило LK-07 (6)</span>' +
+    '</div><div class="scroll"><table class="matrix"><thead><tr><th class="corner">Слизень ↓<br>Цветок →</th>';
+  for (const f of LAB_DATA.base) h += '<th style="color:' + ELEM[f.id].c + '">' + elName(f.id) + "</th>";
+  h += "</tr></thead><tbody>";
+  for (const s of LAB_DATA.base) {
+    h += '<tr><th class="rowh" style="color:' + ELEM[s.id].c + '">' + elName(s.id) + "</th>";
+    for (const f of LAB_DATA.base) {
+      const r = RULE_INDEX[s.id + "_slime|" + f.id + "_flower"];
+      if (!r) { h += "<td>—</td>"; continue; }
+      h += '<td><button class="mx ' + r.kind + (r.legacy ? " legacy" : "") + (r.id === sels ? " sel" : "") +
+        '" onclick="selectMatrixCell(\'' + r.id + '\')" title="' + esc(ruleLabel(r) + " · приоритет " + r.priority + " · " + r.id) + '">' +
+        esc(ruleShort(r)) + "</button></td>";
+    }
+    h += "</tr>";
+  }
+  h += "</tbody></table></div></section>";
+
+  const r = RULE_BY_ID[sels];
+  h += '<div class="grid2" style="margin-top:14px">';
+  h += '<section class="card"><h2>Клетка: ' + esc(ruleLabel(r)) + "</h2>" +
+    '<div class="row" style="margin:4px 0 8px"><span class="tag k-' + r.kind + '">' + KIND_RU[r.kind] + "</span>" +
+    (r.legacy ? '<span class="tag legacy">действующее правило LK-07</span>' : "") +
+    '<span class="tag">приоритет ' + r.priority + "</span>" +
+    (r.group ? '<span class="tag">группа ' + esc(r.group) + "</span>" : "") +
+    (r.tier !== undefined ? '<span class="tag">ступень ' + r.tier + "</span>" : "") + "</div>" +
+    "<p><b>" + elName(r.slime.replace("_slime", "")) + " + " + elName(r.flower.replace("_flower", "")) + "</b></p>" +
+    "<p>" + esc((FX[r.effectId] && FX[r.effectId].desc) || "") + "</p>" +
+    '<p class="muted">ID правила: <code>' + esc(r.id) + "</code> · эффект: <code>" + esc(r.effectId) + "</code>" +
+    (r.kind === "affinity" ? " · +25% урона, +10% радиуса" : "") + "</p>" +
+    "<h3>Параметры (гипотеза)</h3><div>" + paramsHtml(r) + "</div>";
+  const est = addedEstimate(r);
+  h += "<h3>Оценка вклада</h3>";
+  if (est !== null) h += '<p>Добавленный DPS при k = 2: <b>' + fmt(est) + "</b> <span class=\"muted\">(D-уровень, аналитика, не бой; база слизня " + fmt(LAB_DATA.base.find(b => b.id === r.slime.replace("_slime", "")).damage) + " урона)</span></p>";
+  else h += '<p class="muted">Прямой DPS в аналитической модели не оценивается: эффект утилитарный (контроль/защита/лечение/золото/резонанс). Польза измеряется только в симуляции боя.</p>';
+  if (r.kind === "form") {
+    h += '<div class="callout warn"><b>Новая механика.</b> Форма требует собственной реализации в <code>BattleSimulation</code>; это не действующее правило. До одобрения и плейтеста параметры — гипотеза.</div>';
+  }
+  h += "</section>";
+
+  h += '<section class="card"><h2>Гипотеза ступени 2</h2><p class="muted">Кандидат активируется, если у слизня одновременно активны оба родительских правила ступени 1 (два разных цветка-соседа). В бою <b>не действует</b>: аналитика показала, что замена родителей формой ступени 2 слабее их суммы.</p>';
+  for (const t of LAB_DATA.tier2) {
+    const b = T2_BAL[t.id];
+    const parentNames = t.parents.map(pid => ruleLabel(RULE_BY_ID[pid])).join(" + ");
+    h += '<div class="t2"><div class="row" style="justify-content:space-between"><b>' + esc(t.nameRu) + "</b> <span class=\"stat\">гипотеза · не активна</span></div>" +
+      '<div class="muted" style="font-size:12px">' + elName(t.slime) + " + " + t.flowers.map(elName).join(" + ") + " → родители: " + esc(parentNames) + "</div>";
+    if (b) {
+      if (b.tier2_vs_parents !== null) {
+        h += '<div style="font-size:12px;margin-top:4px">Замена: <b>' + fmt(b.tier2_added_dps_k2) + "</b> против суммы родителей <b>" + fmt(b.parents_added_dps_k2) + "</b> добавленного DPS при k=2 → " +
+          (b.tier2_vs_parents < 1 ? '<span style="color:var(--warn)">слабее (' + Math.round(b.tier2_vs_parents * 100) + "%)</span>" : '<span style="color:var(--good)">не слабее</span>') + "</div>";
+      } else {
+        h += '<div style="font-size:12px;margin-top:4px">Прямого DPS нет; утилита выше родительской (' + (t.id === "tree_of_life" ? "лечение до 4 HP и 3 заряда щита" : "контроль") + "), но в DPS-модели не оценена.</div>";
+      }
+      if (b.assumptions) h += '<div class="muted" style="font-size:11px;margin-top:2px">Допущения расчёта: ' + esc(b.assumptions) + "</div>";
+    }
+    h += "</div>";
+  }
+  h += '<h3>Ступень 3 — только EXTENDED</h3><p class="muted" style="font-size:12px">' +
+    LAB_DATA.tier3.map(t => esc(t.nameRu) + " (родитель: " + esc((T2_BY[t.parent] || {}).nameRu || t.parent) + ")").join(" · ") +
+    ". Параметров и формул нет; в MVP и рекомендуемый объём не входят.</p></section>";
+  h += "</div>";
+  return h;
+}
+
+/* ---------- garden tab ---------- */
+const PRESETS = {
+  chain_steam: { title: "Цепь + Пар", text: "Огонь в центре; Вода даёт Пар (форма), Молния — Цепь. Два эффекта и подсказка ступени 2.", units: [["slime", "fire", 3, 1], ["flower", "water", 4, 1], ["flower", "electric", 3, 2]] },
+  conflict: { title: "Конфликт приоритетов", text: "Огонь (4,0); Молния (3,0), Свет (5,0), Природа (4,1). Приоритет 10 у Поджога, затем Цепь выигрывает у Крита по столбцу; Крит отбрасывается лимитом.", units: [["slime", "fire", 4, 0], ["flower", "electric", 3, 0], ["flower", "light", 5, 0], ["flower", "nature", 4, 1]] },
+  doubles: { title: "Два одинаковых цветка", text: "Огонь (3,1) и две Природы (2,1) и (4,1). Одинаковые эффекты не складываются: побеждает меньший столбец; второй отбрасывается.", units: [["slime", "fire", 3, 1], ["flower", "nature", 2, 1], ["flower", "nature", 4, 1]] },
+  grove: { title: "Роща + Исцеление", text: "Природа (2,1), Свет (3,1) и Вода (1,1): две утилиты без прямого DPS и подсказка «Древо жизни».", units: [["slime", "nature", 2, 1], ["flower", "light", 3, 1], ["flower", "water", 1, 1]] },
+  two_forms: { title: "Две формы на одном слизне", text: "Свет (3,1), Огонь (2,1) и Молния (4,1): Солнечный залп + Плазма и подсказка «Сверхновая». Плазма требует линии.", units: [["slime", "light", 3, 1], ["flower", "fire", 2, 1], ["flower", "electric", 4, 1]] },
+  resonance: { title: "Резонанс на диагонали", text: "Вода (2,1), Вода-цветок (3,1) и Огонь-цветок (2,2): Поджог (приоритет 5) и Чистый резонанс (приоритет 0) занимают два слота.", units: [["slime", "water", 2, 1], ["flower", "water", 3, 1], ["flower", "fire", 2, 2]] }
+};
+
+function unitCost(u) { return u.kind === "slime" ? BASE_BY[u.el].cost : LAB_DATA.flowerCost; }
+function findUnitAt(c, r) { return state.units.find(u => u.c === c && u.r === r); }
+
+function resetGarden() {
+  state.units = []; state.nextId = 1; state.mana = MAX_MANA; state.pick = null; state.focusSlimeId = null;
+  state.message = "Поле пустое. Выберите слизня или цветок в палитре и нажмите на клетку.";
+  render();
+}
+function loadPreset(id) {
+  const p = PRESETS[id];
+  if (!p) return;
+  state.units = p.units.map((u, i) => ({ id: i + 1, kind: u[0], el: u[1], c: u[2], r: u[3] }));
+  state.nextId = p.units.length + 1;
+  state.mana = MAX_MANA - state.units.reduce((s, u) => s + unitCost(u), 0);
+  state.pick = null; state.focusSlimeId = null;
+  state.message = "Сценарий «" + p.title + "». " + p.text;
+  render();
+}
+function pickItem(kind, el) {
+  if (state.pick && state.pick.kind === kind && state.pick.el === el) state.pick = null;
+  else state.pick = { kind: kind, el: el };
+  const cost = kind === "slime" ? BASE_BY[el].cost : LAB_DATA.flowerCost;
+  state.message = state.pick ? "Выбрано: " + elName(el) + " (" + (kind === "slime" ? "слизень" : "цветок") + "), цена " + cost + ". Нажмите на пустую клетку." : "Выбор снят.";
+  render();
+}
+function cellClick(c, r) {
+  const existing = findUnitAt(c, r);
+  if (existing) {
+    const cost = unitCost(existing);
+    state.units = state.units.filter(u => u !== existing);
+    state.mana += cost;
+    if (state.focusSlimeId === existing.id) state.focusSlimeId = null;
+    state.message = "Убрано: " + elName(existing.el) + " (" + (existing.kind === "slime" ? "слизень" : "цветок") + "). Возврат " + cost + " маны: до старта волны возврат 100%.";
+    render(); return;
+  }
+  if (!state.pick) { state.message = "Сначала выберите слизня или цветок в палитре."; render(); return; }
+  const cost = state.pick.kind === "slime" ? BASE_BY[state.pick.el].cost : LAB_DATA.flowerCost;
+  if (state.mana < cost) { state.message = "Не хватает маны: нужно " + cost + ", осталось " + state.mana + ". Можно убрать другой объект."; render(); return; }
+  state.units.push({ id: state.nextId++, kind: state.pick.kind, el: state.pick.el, c: c, r: r });
+  state.mana -= cost;
+  state.message = "Поставлено: " + elName(state.pick.el) + " за " + cost + " маны.";
+  render();
+}
+function focusSlime(id) {
+  state.focusSlimeId = state.focusSlimeId === id ? null : id;
+  render();
+}
+function reasonRu(reason) { return reason === "duplicate" ? "повтор эффекта" : reason === "group" ? "группа уже занята (цепь/взрыв)" : "лимит 2 ауры"; }
+
+function renderGarden() {
+  const resolved = LabCore.resolveSlimes(state.units, RULE_INDEX, LAB_DATA.tier2);
+  const resBySlime = Object.fromEntries(resolved.map(x => [x.slimeId, x]));
+  const focusRes = state.focusSlimeId ? resBySlime[state.focusSlimeId] : null;
+  const linkedFlowerIds = new Set(focusRes ? focusRes.active.map(a => a.flowerId) : []);
+  const totalAdded = LabCore.totalAddedDps(resolved, LAB_DATA.addedDps);
+  const activeCount = resolved.reduce((s, x) => s + x.active.length, 0);
+  const rejectedCount = resolved.reduce((s, x) => s + x.rejected.length, 0);
+  const pct = Math.max(0, Math.min(100, state.mana / MAX_MANA * 100));
+
+  let h = '<section class="card"><h2>Сад 8 × 4 — примерка расстановки</h2>' +
+    '<p class="muted">Игрушечное поле: 32 клетки, старт 140 маны. Клик по пустой клетке ставит выбранный объект; клик по занятой — убирает его и возвращает ману. Координаты — с нуля, как в документации LK-07A.</p>' +
+    '<div class="mana"><b>Мана: ' + state.mana + " / " + MAX_MANA + '</b><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+    '<button class="btn mini" onclick="resetGarden()">Сбросить поле</button></div>' +
+    '<div class="presets">' + Object.entries(PRESETS).map(([id, p]) => '<button class="btn" onclick="loadPreset(\'' + id + '\')">' + esc(p.title) + "</button>").join("") + "</div>" +
+    '<div class="msg" role="status">' + esc(state.message || "Выберите объект в палитре.") + "</div></section>";
+
+  h += '<section class="card"><h3>Палитра</h3><div class="palette">';
+  for (const b of LAB_DATA.base) {
+    const on = state.pick && state.pick.kind === "slime" && state.pick.el === b.id;
+    h += '<button class="pbtn ' + (on ? "on " : "") + (state.mana < b.cost ? "poor" : "") + '" style="--c:' + ELEM[b.id].c + ';--cb:' + ELEM[b.id].bg + '" onclick="pickItem(\'slime\',\'' + b.id + '\')" title="Слизень ' + elName(b.id) + ": урон " + fmt(b.damage, 0) + ", темп " + fmt(b.rate, 2) + ", радиус " + fmt(b.radius, 1) + '">' +
+      '<span class="g">' + ELEM[b.id].glyph + '</span><span>' + elName(b.id) + '</span><span class="pc">' + b.cost + "</span></button>";
+  }
+  for (const b of LAB_DATA.base) {
+    const on = state.pick && state.pick.kind === "flower" && state.pick.el === b.id;
+    h += '<button class="pbtn ' + (on ? "on " : "") + (state.mana < LAB_DATA.flowerCost ? "poor" : "") + '" style="--c:' + ELEM[b.id].c + ';--cb:' + ELEM[b.id].bg + '" onclick="pickItem(\'flower\',\'' + b.id + '\')" title="Цветок ' + elName(b.id) + ': не атакует, поддерживает слизней-соседей">' +
+      '<span class="g fl">✿</span><span>' + elName(b.id) + '</span><span class="pc">' + LAB_DATA.flowerCost + "</span></button>";
+  }
+  h += "</div></section>";
+
+  h += '<div class="grid2" style="margin-top:14px"><section class="card"><div class="scroll"><div class="garden" role="grid" aria-label="Поле 8 на 4">';
+  for (let r = 0; r < GRID.rows; r++) {
+    for (let c = 0; c < GRID.cols; c++) {
+      const u = findUnitAt(c, r);
+      if (!u) { h += '<button class="gcell empty" onclick="cellClick(' + c + ',' + r + ')" aria-label="Пустая клетка ' + c + "," + r + '"></button>'; continue; }
+      const e = ELEM[u.el];
+      let cls = "gcell";
+      if (u.kind === "flower" && linkedFlowerIds.has(u.id)) cls += " linked";
+      if (focusRes && u.kind === "slime" && focusRes.slimeId === u.id) cls += " focus";
+      let dots = "";
+      if (u.kind === "slime") {
+        const rr = resBySlime[u.id];
+        const act = rr ? rr.active : [];
+        dots = '<span class="fxdots">' + [0, 1].map(i => {
+          const a = act[i];
+          return '<i class="fxdot' + (a ? "" : " off") + '" style="--c:' + (a ? kindColor(a.rule.kind) : "#333") + '" title="' + (a ? esc(ruleLabel(a.rule) + " · " + elName(a.flowerEl)) : "слот свободен") + '"></i>';
+        }).join("") + "</span>";
+      }
+      const label = (u.kind === "slime" ? "Слизень " : "Цветок ") + elName(u.el) + " на клетке " + c + "," + r + ". Клик — убрать.";
+      h += '<button class="' + cls + '" onclick="cellClick(' + c + ',' + r + ')" aria-label="' + esc(label) + '">' +
+        '<span class="token ' + u.kind + '" style="--c:' + e.c + ';--cb:' + e.bg + '">' +
+        '<span class="glyph">' + (u.kind === "slime" ? e.glyph : "✿") + '</span><span class="nm">' + elName(u.el) + "</span>" + dots + "</span></button>";
+    }
+  }
+  h += "</div></div>" +
+    '<div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">Точка = активный эффект (синий — прививка, сиреневый — форма, бирюзовый — резонанс).</span>' +
+    '<span class="est">Оценка +DPS (k=2): ' + fmt(totalAdded, 1) + " · активно: " + activeCount + " · отклонено: " + rejectedCount + "</span></div>" +
+    '<p class="muted" style="font-size:11px">* Оценка добавленного DPS при k=2 — аналитическая (D), не из боя; резонанс и утилиты в неё не входят. Реальные цифры даст только симуляция.</p>' +
+    "</section>";
+
+  h += '<section class="card"><h2>Разбор по слизням</h2>';
+  if (!resolved.length) h += '<p class="muted">На поле нет слизней. Загрузите сценарий или поставьте слизня рядом с цветами.</p>';
+  for (const rr of resolved) {
+    const e = ELEM[rr.slimeEl];
+    const added = rr.active.reduce((s, a) => s + (addedEstimate(a.rule) || 0), 0);
+    const focused = state.focusSlimeId === rr.slimeId;
+    h += '<div class="slime-item' + (focused ? " focus" : "") + '"><div class="row" style="justify-content:space-between">' +
+      '<div><b style="color:' + e.c + '">' + elName(rr.slimeEl) + '</b> <span class="muted">клетка (' + rr.c + "," + rr.r + ')</span></div>' +
+      '<div class="row"><span class="est">+' + fmt(added) + ' DPS</span><button class="btn mini" onclick="focusSlime(' + rr.slimeId + ')">' + (focused ? "Снять подсветку" : "Показать связи") + "</button></div></div>";
+    if (!rr.active.length) h += '<div class="muted" style="font-size:12px">Нет активных эффектов от соседей.</div>';
+    if (rr.active.length) {
+      h += '<div class="chips">' + rr.active.map(a => '<span class="chip k-' + a.rule.kind + '">' + esc(ruleLabel(a.rule)) +
+        ' <small>· ' + elName(a.flowerEl) + " (" + a.c + "," + a.r + ") · приоритет " + a.rule.priority + "</small></span>").join("") + "</div>";
+    }
+    if (rr.rejected.length) {
+      h += '<div class="muted" style="font-size:12px">Отклонено:</div><ul class="rej">' + rr.rejected.map(x => "<li>" + esc(ruleLabel(x.cand.rule)) + " — " + elName(x.cand.flowerEl) +
+        " (" + x.cand.c + "," + x.cand.r + "), приоритет " + x.cand.rule.priority + ": " + reasonRu(x.reason) + "</li>").join("") + "</ul>";
+    }
+    for (const t of rr.hints) {
+      const parents = t.parents.map(pid => ruleLabel(RULE_BY_ID[pid])).join(" + ");
+      h += '<div class="hint"><b>Гипотеза ступени 2: ' + esc(t.nameRu) + ".</b> Оба родителя активны (" + esc(parents) + "). В бою не действует; аналитика показывает, что замена родителей слабее их суммы (см. «Баланс» и BALANCE.md, §8).</div>";
+    }
+    h += "</div>";
+  }
+  h += '<h3>Вопросы для самопроверки</h3>' +
+    '<details><summary>Почему в сценарии «Конфликт приоритетов» активны Поджог и Цепь, а не Крит?</summary><p>Приоритет: Природа даёт Поджог с приоритетом 10, Молния и Свет — по 5. Порядок: приоритет → расстояние² → строка → столбец → ID правила. У Молнии (столбец 3) и Света (столбец 5) равные расстояние и строка, поэтому побеждает столбец 3 — Цепь. Слоты закончились (2), Крит отклонён.</p></details>' +
+    '<details><summary>Что будет, если убрать Природу в том же сценарии?</summary><p>Лимит освободится, и резервный кандидат Крит активируется автоматически: активными станут Цепь и Крит. Порядок постановки объектов на это не влияет.</p></details>' +
+    '<details><summary>Почему два одинаковых цветка ничего не добавляют?</summary><p>Проверка идёт по эффекту: если эффект уже выбран, второй источник с тем же эффектом отклоняется. У двух Природ рядом с Огнём обе дают Поджог; остаётся одна — с меньшим столбцом. На других слизнях второй цветок по-прежнему работает.</p></details>' +
+    '<details><summary>Может ли резонанс вытеснить форму или прививку?</summary><p>Нет. У резонанса приоритет 0, у прививок 5 и 10, у форм 20. Он занимает второй слот только если после более приоритетных кандидатов слот ещё свободен.</p></details>' +
+    "</section></div>";
+  return h;
+}
+
+/* ---------- balance tab ---------- */
+function renderBalance() {
+  const B = LAB_DATA.balance;
+  let h = '<section class="card"><h2>Баланс: аналитическая оценка (D)</h2>' +
+    '<div class="callout warn"><b>Как читать.</b> Сценарий: ранг 1, уровень 1, до крита; слизень всегда имеет цель; огонь непрерывный; k = 2 вторичные цели в радиусе. Показан <b>добавленный DPS</b> в устойчивом состоянии. Не учтены: контроль, щиты, лечение, золото, урон союзников по метке, избыточный урон, потеря цели, геометрия, разгон стаков. Это не результат боя.</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + B.stats.grafts.count + '</b><span>прививок; макс. ' + fmt(B.stats.grafts.max, 1) + ' DPS</span></div>' +
+      '<div class="stat"><b>' + B.stats.forms.count + '</b><span>форм; макс. ' + fmt(B.stats.forms.max, 1) + ' DPS</span></div>' +
+      '<div class="stat"><b>' + B.stats.pairs.count + '</b><span>пар; макс. ' + fmt(B.stats.pairs.max, 1) + ' DPS</span></div>' +
+      '<div class="stat"><b>' + B.stats.pairs.mean + '</b><span>среднее добавл. DPS пары</span></div>' +
+    "</div>" +
+    '<div class="callout bad"><b>Главный риск.</b> Пара «Огонь: Цепь + Пар» удваивает базовый DPS (24 → 72 за 90 маны), «Вода: Цепь + Призма» — 2,15×. Вариант с ослаблением слабейшей ауры до 70% сжимает верх до 40,8 добавленного DPS (64,8 эффективного).</div>' +
+    "</section>";
+
+  h += '<section class="card"><h2>Базовые стихии (R1, L1)</h2><div class="scroll"><table class="tbl"><thead><tr><th>Стихия</th><th class="num">Цена</th><th class="num">Урон D</th><th class="num">Темп</th><th class="num">Период, тики</th><th class="num">Радиус</th><th class="num">DPS</th><th class="num">DPS на 100 маны</th></tr></thead><tbody>';
+  for (const b of LAB_DATA.base) {
+    const per = Math.max(1, Math.round(30 / b.rate));
+    const dps = b.damage * 30 / per;
+    h += "<tr><td><b style=\"color:" + ELEM[b.id].c + '">' + elName(b.id) + "</b></td><td class=\"num\">" + b.cost + '</td><td class="num">' + fmt(b.damage) + '</td><td class="num">' + fmt(b.rate) + '</td><td class="num">' + per + '</td><td class="num">' + fmt(b.radius) + '</td><td class="num">' + fmt(dps) + '</td><td class="num">' + fmt(100 * dps / b.cost) + "</td></tr>";
+  }
+  h += "</tbody></table></div></section>";
+
+  h += '<section class="card"><h2>Прививки: добавленный DPS при k = 2</h2><div class="scroll"><table class="tbl"><thead><tr><th>Слизень + цветок</th><th>Эффект</th><th class="num">Добавлено DPS</th><th class="num">Доля от базы</th><th class="num">На 100 маны пары</th></tr></thead><tbody>';
+  for (const r of B.grafts) {
+    const rule = RULE_BY_ID[r.id];
+    h += '<tr><td>' + elName(r.slime) + " + " + elName(r.flower) + (rule && rule.legacy ? ' <span class="tag legacy">LK-07</span>' : "") + "</td><td>" + esc(fxName(r.effect)) + '</td><td class="num">' + fmt(r.added_dps_k2) + '</td><td class="num">' + fmt(r.ratio) + '</td><td class="num">' + fmt(r.per100) + "</td></tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Нулевой прямой DPS: " +
+    B.grafts.filter(r => r.added_dps_k2 === 0).map(r => elName(r.slime) + " + " + elName(r.flower) + " (" + fxName(r.effect) + ")").join("; ") +
+    ". Это утилиты (лечение/золото) — их польза не в уроне.</p></section>";
+
+  h += '<section class="card"><h2>Формы ступени 1: добавленный DPS при k = 2</h2><div class="scroll"><table class="tbl"><thead><tr><th>Форма</th><th>Слизень + цветок</th><th class="num">Добавлено DPS</th><th class="num">Доля от базы</th><th class="num">На 100 маны пары</th></tr></thead><tbody>';
+  for (const r of B.forms) {
+    h += "<tr><td><b>" + esc(fxName(r.form)) + '</b> <span class="muted">(' + esc(r.id) + ")</span></td><td>" + elName(r.slime) + " + " + elName(r.flower) + '</td><td class="num">' + fmt(r.added_dps_k2) + '</td><td class="num">' + fmt(r.ratio) + '</td><td class="num">' + fmt(r.per100) + "</td></tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Нулевой прямой DPS (утилиты): " +
+    B.forms.filter(r => r.added_dps_k2 === 0).map(r => fxName(r.form)).join(", ") + ".</p></section>";
+
+  h += '<section class="card"><h2>Пары эффектов на одном слизне (топ-12 из 60)</h2><div class="scroll"><table class="tbl"><thead><tr><th>Слизень</th><th>Два результата</th><th class="num">Добавлено DPS</th><th class="num">Эффективный DPS</th><th class="num">Доля от базы</th><th class="num">70% слабейшего: добавлено</th></tr></thead><tbody>';
+  for (const r of B.pairsTop) {
+    h += "<tr><td>" + elName(r.slime) + "</td><td>" + r.results.map(x => esc(fxName(x))).join(" + ") + '</td><td class="num">' + fmt(r.added_dps_k2) + '</td><td class="num">' + fmt(r.effective_dps_k2) + '</td><td class="num">' + fmt(r.ratio_to_base) + '</td><td class="num">' + fmt(r.damped_added_k2) + " → " + fmt(r.damped_effective_k2) + "</td></tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Вариант «70% слабейшего» — иллюстрация резервной модели M3; в рекомендуемой модели M2 действуют обе ауры полностью, но не более двух и без дублей/конфликтов групп.</p></section>";
+
+  h += '<section class="card"><h2>Ступень 2: проверка «замена родителей» (k = 2)</h2>' +
+    '<div class="callout bad">Все кандидаты с уроном слабее суммы родителей; <code>mire</code> теряет крит, <code>tree_of_life</code> — чистая утилита. В текущем виде ступень 2 не готова к реализации: нужна надстройка с лимитом или перебалансировка.</div>' +
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Кандидат</th><th>Родители</th><th class="num">DPS кандидата</th><th class="num">Сумма родителей</th><th class="num">Отношение</th><th>Допущения / пробелы</th></tr></thead><tbody>';
+  for (const r of B.tier2) {
+    const t = T2_BY[r.candidate] || {};
+    h += "<tr><td><b>" + esc(t.nameRu || r.candidate) + '</b> <span class="muted">(' + esc(r.candidate) + ")</span></td><td>" + r.parents.split("+").map(pid => ruleLabel(RULE_BY_ID[pid] || { effectId: pid, kind: "graft" })).join(" + ") +
+      '</td><td class="num">' + fmt(r.tier2_added_dps_k2) + '</td><td class="num">' + fmt(r.parents_added_dps_k2) + '</td><td class="num">' + (r.tier2_vs_parents === null ? "—" : fmt(r.tier2_vs_parents)) + "</td><td>" + (r.assumptions ? esc(r.assumptions) : "—") + "</td></tr>";
+  }
+  h += "</tbody></table></div></section>";
+
+  h += '<section class="card"><h2>Масштаб уровня экземпляра (R1, M = 1 / 1,65 / 2,25)</h2><div class="scroll"><table class="tbl"><thead><tr><th>Стихия</th><th class="num">L1: D / DPS / на 100 маны</th><th class="num">L2: D / DPS / на 100 маны</th><th class="num">L3: D / DPS / на 100 маны</th></tr></thead><tbody>';
+  for (const b of LAB_DATA.base) {
+    const rows = B.levelR1.filter(r => r.element === b.id).sort((a, c) => a.level_L - c.level_L);
+    h += '<tr><td><b style="color:' + ELEM[b.id].c + '">' + elName(b.id) + "</b></td>" + rows.map(r => '<td class="num">' + fmt(r.damage) + " / " + fmt(r.nominal_dps) + " / " + fmt(r.dps_per_100_mana, 1) + "</td>").join("") + "</tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Формула LK-07A: D = база × (1 + 0,08·(R−1)) × M[L]. Уровень экземпляра — это модель M6 (копии на клетке), а не смешение стихий.</p></section>";
+
+  return h;
+}
+
+/* ---------- models tab ---------- */
+const WEIGHTS = [
+  ["K1", "Понятность новичку", 0.15], ["K2", "Детерминизм и проверяемость", 0.15],
+  ["K3", "Балансовый потолок", 0.15], ["K4", "Стоимость внедрения", 0.10],
+  ["K5", "Масштабируемость контента", 0.10], ["K6", "Мобильный UX", 0.10],
+  ["K7", "Глубина решений", 0.15], ["K8", "Встраиваемость в LK", 0.10]
+];
+const MODELS = [
+  { id: "M1", name: "Одна аура на слизня (текущая LK-07)", scores: [5, 5, 4, 5, 1, 5, 2, 5], note: "База совместимости; потолок 6 эффектов." },
+  { id: "M2", name: "Две полные ауры разных эффектов", scores: [4, 5, 2, 4, 5, 4, 5, 5], note: "Рекомендуется: 36 клеток и 60 двоек из 6 стихий." },
+  { id: "M3", name: "Главная + вспомогательная (50–70%)", scores: [3, 5, 4, 4, 4, 3, 4, 4], note: "Резерв, если плейтест покажет доминирование центра." },
+  { id: "M4", name: "Именованные тройки / рецептурная книга", scores: [3, 5, 4, 2, 3, 3, 4, 3], note: "Отложить: каждый рецепт — контент и тест." },
+  { id: "M5", name: "Эволюция через катализатор", scores: [4, 4, 3, 2, 4, 3, 5, 4], note: "Ступень 2; в числах пока слабее родителей." },
+  { id: "M6", name: "Слияние равных: два одинаковых → уровень+1", scores: [5, 5, 3, 4, 2, 5, 3, 4], note: "Только уровни экземпляра 1–3 (LK-07A.2)." },
+  { id: "M7", name: "Поддержка соседей радиусом", scores: [4, 5, 2, 2, 4, 3, 4, 2], note: "Отвергнута: ломает клеточную читаемость." },
+  { id: "M8", name: "Смешение цветов с платой за пестроту", scores: [2, 5, 4, 3, 4, 2, 4, 4], note: "Берём принцип цены за универсальность." },
+  { id: "M9", name: "Таблица типов и слабостей", scores: [2, 5, 3, 3, 3, 2, 3, 1], note: "Отвергнута: у LK враги не элементные, 18×18 много." },
+  { id: "M10", name: "Открытая генерация / случайность", scores: [3, 1, 1, 1, 5, 2, 4, 1], note: "Отвергнута: недетерминизм и офлайн-риск." }
+];
+
+function renderModels() {
+  const totals = MODELS.map(m => ({ id: m.id, total: m.scores.reduce((s, v, i) => s + v * WEIGHTS[i][2], 0) }));
+  const maxTotal = Math.max(...totals.map(t => t.total));
+  let h = '<section class="card"><h2>Сравнение 10 моделей смешивания</h2>' +
+    '<p class="muted">Оценки 1–5 экспертные (D-уровень), веса заданы явно; итог = Σ вес × балл. Полная аргументация — в <code>MODELS-COMPARISON.md</code>.</p>' +
+    '<div class="callout"><b>Рекомендация — M2</b> («две полные ауры разных эффектов») с предохранителями: не более 2 связей, запрет дублей эффектов и общей группы «цепь/взрыв», приоритеты 20/10/5/0, ранг и уровень — отдельно. <b>M3</b> (ослабление второй ауры) — резерв. <b>M5</b> — только как гипотеза ступени 2 после пересчёта.</div>' +
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Модель</th>' + WEIGHTS.map(w => '<th class="num" title="' + esc(w[1]) + '">' + w[0] + '</th>').join("") + '<th class="num">Итог</th><th>Вывод</th></tr></thead><tbody>';
+  for (const m of MODELS) {
+    const t = totals.find(x => x.id === m.id).total;
+    const isTop = t === maxTotal;
+    h += '<tr' + (isTop ? ' style="background:rgba(99,214,196,.07)"' : "") + '><td><b>' + m.id + "</b> · " + esc(m.name) + "</td>" +
+      m.scores.map(v => '<td class="num">' + v + "</td>").join("") +
+      '<td class="num barcell"><b>' + fmt(t, 2) + '</b><i style="width:' + Math.round(t / 5 * 100) + '%"></i></td><td>' + esc(m.note) + "</td></tr>";
+  }
+  h += "</tbody></table></div></section>";
+  h += '<section class="card"><h2>Критерии и веса</h2><div class="scroll"><table class="tbl"><thead><tr><th>Код</th><th>Критерий</th><th class="num">Вес</th></tr></thead><tbody>' +
+    WEIGHTS.map(w => "<tr><td><b>" + w[0] + "</b></td><td>" + esc(w[1]) + '</td><td class="num">' + fmt(w[2], 2) + "</td></tr>").join("") +
+    '<tr><td colspan="2"><b>Сумма</b></td><td class="num"><b>' + fmt(WEIGHTS.reduce((s, w) => s + w[2], 0), 2) + "</b></td></tr></tbody></table></div></section>";
+  return h;
+}
+
+/* ---------- about tab ---------- */
+function renderAbout() {
+  const B = LAB_DATA.balance;
+  let h = '<section class="card"><h2>О стенде и честные ограничения</h2>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>36</b><span>клеток матрицы: 18+12+6</span></div>' +
+      '<div class="stat"><b>60</b><span>игр в каталоге</span></div>' +
+      '<div class="stat"><b>24</b><span>глубоких разбора</span></div>' +
+      '<div class="stat"><b>113</b><span>источников загружено (HTTP 200)</span></div>' +
+      '<div class="stat"><b>10</b><span>моделей сравнено</span></div>' +
+    "</div>" +
+    '<h3>Что это</h3><p>Исследовательский прототип к предложению «Elemental Evolution» для LazyKingdoms: 6 стихий, матрица 6×6, две ауры на слизня, 12 форм ступени 1, 6 кандидатов ступени 2. Ни один элемент не является реализованной механикой игры.</p>' +
+    '<h3>Что проверено машинно</h3><ul class="tight">' +
+      '<li><code>data/validate_matrix.py</code> — 36/36 клеток, 18 прививок + 12 форм + 6 резонансов, 6/6 старых правил сохранены, параметры в границах.</li>' +
+      '<li><code>balance/balance_model.py</code> — 18 прививок, 12 форм, 60 пар, 180 строк масштаба; файлы CSV и <code>results.json</code>.</li>' +
+      '<li><code>balance/tier2_model.py</code> — 6 кандидатов ступени 2; вывод: слабее суммы родителей.</li>' +
+      '<li><code>prototypes/test_lab_core.js</code> — 11 тестов резолвера: приоритеты, ничьи, дубли, лимит 2, группа, порядок постановки, подсказки ступени 2.</li>' +
+      '<li><code>tools/build_runtime_proposal.py</code> — <code>data/synergies-v2.proposal.json</code>: 36 правил, 19 эффектов; файл не загружается игрой.</li>' +
+    "</ul>" +
+    '<h3>Чего здесь нет</h3><ul class="tight">' +
+      '<li>Нет запуска <code>BattleSimulation</code> с новыми правилами: все числа DPS — аналитика (D), а не плейтест.</li>' +
+      '<li>Нет проверки на реальном Android, замерах производительности и сохранениях — это следующие шаги после одобрения.</li>' +
+      '<li>Из 113 источников: 62 — вводные абзацы Wikipedia (уровень B), 40 — пригодные выгрузки, 10 — слабые, 1 — непригодная заглушка (S140). Формулы не приписываются играм, для которых выгрузка не содержит деталей.</li>' +
+      '<li>Утверждение о «дереве стихий в Magica.io» не подтверждено: см. <code>games/MAGICA_IO.md</code>.</li>' +
+    "</ul>" +
+    '<h3>Пересборка</h3><ol class="steps">' +
+      '<li><code>python data/validate_matrix.py</code></li>' +
+      '<li><code>python balance/balance_model.py</code></li>' +
+      '<li><code>python balance/tier2_model.py</code></li>' +
+      '<li><code>python tools/build_runtime_proposal.py</code></li>' +
+      '<li><code>python prototypes/build_lab.py</code> — пересобирает этот HTML из шаблона и данных.</li>' +
+      '<li><code>node prototypes/test_lab_core.js</code></li>' +
+    "</ol>" +
+    '<p class="muted" style="font-size:12px">Прототип автономен: без сети, шрифтов CDN, скриптов CDN и изображений. Все данные встроены в файл.</p></section>';
+  return h;
+}
+
+/* ---------- tab wiring ---------- */
+function selectMatrixCell(id) { state.matrixCell = id; render(); }
+
+function render() {
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === state.tab);
+  const view = document.getElementById("view");
+  if (state.tab === "matrix") view.innerHTML = renderMatrix();
+  else if (state.tab === "garden") view.innerHTML = renderGarden();
+  else if (state.tab === "balance") view.innerHTML = renderBalance();
+  else if (state.tab === "models") view.innerHTML = renderModels();
+  else view.innerHTML = renderAbout();
+}
+
+document.getElementById("tabs").addEventListener("click", function (ev) {
+  const btn = ev.target.closest("button[data-tab]");
+  if (!btn) return;
+  state.tab = btn.dataset.tab;
+  render();
+});
+state.message = "Выберите объект в палитре или загрузите сценарий.";
+render();
+</script>
+</body>
+</html>

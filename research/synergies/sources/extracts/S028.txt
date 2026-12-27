@@ -1,0 +1,6 @@
+SOURCE S028 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:59Z
+TITLE: The Legend of Zelda: Breath of the Wild
+PAGE: https://en.wikipedia.org/wiki/The_Legend_of_Zelda%3A_Breath_of_the_Wild
+REVISION: 1392406985
+
+The Legend of Zelda: Breath of the Wild is a 2017 action-adventure game developed by Nintendo EPD for the Wii U and Nintendo Switch. Set near the end of the Zelda timeline, it follows Link as he sets out to save Princess Zelda and prevent Calamity Ganon from destroying the world. The player explores the open world of Hyrule, collects items, and completes objectives such as puzzles and side quests. Breath of the Wild's world encourages exploration and experimentation; the story can be completed in a nonlinear fashion.

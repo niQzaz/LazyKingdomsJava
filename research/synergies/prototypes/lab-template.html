@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elemental Lab — исследовательский стенд LazyKingdoms</title>
+<style>
+  :root{
+    --bg:#0f141b; --panel:#161d27; --panel2:#1c2532; --line:#2a3646; --line2:#3a4a60;
+    --txt:#e8edf3; --muted:#93a1b3; --accent:#63d6c4; --warn:#f0b35a; --bad:#f07178; --good:#7ee081;
+    --graft:#6fb2ff; --form:#d9a3ff; --aff:#63d6c4;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,-apple-system,"Noto Sans",Arial,sans-serif;
+    background:radial-gradient(1100px 520px at 8% -12%,#1b2b3a 0,transparent 62%),var(--bg);}
+  h1,h2,h3{margin:0;line-height:1.25}
+  h2{font-size:20px;margin-bottom:8px}
+  h3{font-size:15px;margin:14px 0 6px;color:#dbe6f2}
+  p{margin:6px 0}
+  code{font:12px/1.4 Consolas,"Cascadia Mono",monospace;background:#0c1118;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#cfe3f5}
+  small{font-size:12px}
+  .muted{color:var(--muted)}
+  .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:18px 22px 10px;max-width:1320px;margin:0 auto}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;
+    background:linear-gradient(140deg,#63d6c4,#6fb2ff 55%,#d9a3ff);color:#0d1219}
+  .sub{color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.3px;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);text-transform:uppercase}
+  .badge.warn{color:#1a1205;background:var(--warn);border-color:var(--warn)}
+  .disclaimer{max-width:1320px;margin:0 auto 10px;padding:10px 14px;border:1px solid #4b3a1d;background:rgba(240,179,90,.09);border-radius:12px;font-size:13px}
+  .disclaimer b{color:var(--warn)}
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 22px 10px;max-width:1320px;margin:0 auto}
+  nav.tabs button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer}
+  nav.tabs button:hover{color:var(--txt);border-color:var(--line2)}
+  nav.tabs button.on{color:#0d1219;background:var(--accent);border-color:var(--accent)}
+  main{max-width:1320px;margin:0 auto;padding:0 22px 26px}
+  footer{max-width:1320px;margin:0 auto;padding:14px 22px 28px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card + .card{margin-top:14px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:14px;align-items:start}
+  .grid2.wide-right{grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr)}
+  @media (max-width:960px){.grid2,.grid2.wide-right{grid-template-columns:1fr}}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font:inherit;cursor:pointer}
+  .btn:hover{border-color:#6d84a1}
+  .btn.mini{padding:3px 8px;font-size:12px;border-radius:7px}
+  .btn.on{outline:2px solid var(--accent);border-color:var(--accent)}
+  .btn.ghost{background:transparent}
+  .scroll{overflow-x:auto}
+  table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+  table.tbl th,table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  table.tbl th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+  table.tbl tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;border:1px solid var(--line2);color:var(--muted);margin-right:4px}
+  .tag.legacy{color:var(--accent);border-color:rgba(99,214,196,.5)}
+  .tag.k-graft{color:var(--graft);border-color:rgba(111,178,255,.45)}
+  .tag.k-form{color:var(--form);border-color:rgba(217,163,255,.45)}
+  .tag.k-affinity{color:var(--aff);border-color:rgba(99,214,196,.45)}
+  /* matrix */
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table.matrix{border-collapse:separate;border-spacing:4px;width:100%;min-width:680px}
+  table.matrix th{font-size:12px;color:var(--muted);font-weight:600;padding:2px 4px;text-align:center}
+  table.matrix th.rowh{text-align:right;padding-right:8px;white-space:nowrap}
+  table.matrix th.corner{text-align:left;color:var(--muted);font-weight:500;line-height:1.25;padding-right:10px}
+  button.mx{display:block;width:100%;min-height:52px;border-radius:10px;border:1px solid var(--line);background:#121924;color:var(--txt);
+    font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:4px 5px;border-left:3px solid var(--line2);line-height:1.2}
+  button.mx:hover{filter:brightness(1.18)}
+  button.mx.graft{border-left-color:var(--graft)}
+  button.mx.form{border-left-color:var(--form);background:linear-gradient(160deg,rgba(217,163,255,.09),#121924 70%)}
+  button.mx.affinity{border-left-color:var(--aff);background:linear-gradient(160deg,rgba(99,214,196,.10),#121924 70%);color:#cdeee8}
+  button.mx.legacy{box-shadow:inset 0 0 0 1px rgba(99,214,196,.55)}
+  button.mx.sel{outline:2px solid #fff;outline-offset:1px}
+  .kv{display:inline-block;background:#0c1118;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:2px 3px 2px 0;font:12px Consolas,monospace}
+  .kv b{color:var(--muted);font-weight:600}
+  .t2{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#121924}
+  .t2 + .t2{margin-top:8px}
+  .t2 .stat{font-size:11px;font-weight:700;color:var(--warn);border:1px solid #4b3a1d;border-radius:99px;padding:1px 7px}
+  /* garden */
+  .bar{height:10px;background:#0c1118;border:1px solid var(--line);border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#3fa7a0,var(--accent))}
+  .mana{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+  .mana b{font-variant-numeric:tabular-nums}
+  .palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  @media (max-width:760px){.palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pbtn{display:flex;align-items:center;gap:7px;background:#121924;border:1px solid var(--line);border-radius:9px;color:var(--txt);font:inherit;font-size:12px;padding:5px 7px;cursor:pointer;text-align:left}
+  .pbtn:hover{border-color:var(--line2)}
+  .pbtn.on{outline:2px solid var(--accent);border-color:var(--accent)}
+  .pbtn.poor{opacity:.5}
+  .pbtn .g{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:var(--c);border:1px solid var(--c);background:var(--cb);flex:none;font-size:12px}
+  .pbtn .g.fl{border-style:dashed;border-radius:50%}
+  .pbtn .pc{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .presets .btn{font-size:12px;padding:5px 9px}
+  .garden{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;min-width:620px}
+  .gcell{height:76px;padding:3px;border-radius:12px;border:1px solid var(--line);background:#0c1119;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:inherit;position:relative;width:100%}
+  .gcell:hover{border-color:var(--line2)}
+  .gcell.empty::after{content:"+";color:#2b394a;font-size:18px;font-weight:600}
+  .gcell.empty:hover::after{color:#4a5f78}
+  .gcell.linked{box-shadow:0 0 0 2px var(--good)}
+  .gcell.focus{box-shadow:0 0 0 2px #fff}
+  .token{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:100%;border-radius:9px;line-height:1.1;overflow:hidden;position:relative}
+  .token.slime{background:linear-gradient(165deg,var(--cb),#111823 85%);border:1px solid var(--c)}
+  .token.flower{background:#101722;border:1px dashed var(--c)}
+  .token .glyph{font-size:16px;font-weight:800;color:var(--c)}
+  .token .nm{font-size:11px;font-weight:600;color:#e8edf3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+  .fxdots{position:absolute;top:4px;right:4px;display:flex;gap:2px}
+  .fxdot{width:8px;height:8px;border-radius:50%;background:var(--c);border:1px solid #0c1119}
+  .fxdot.off{opacity:.25}
+  .msg{min-height:20px;font-size:12px;color:var(--warn);margin-top:6px}
+  .slime-item{border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#121924}
+  .slime-item + .slime-item{margin-top:8px}
+  .slime-item.focus{border-color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+  .chip{font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;border:1px solid var(--line2);background:#0c1118}
+  .chip.k-graft{border-color:rgba(111,178,255,.55);color:#bcd8ff}
+  .chip.k-form{border-color:rgba(217,163,255,.55);color:#ecd2ff}
+  .chip.k-affinity{border-color:rgba(99,214,196,.55);color:#c9f1ea}
+  .chip small{opacity:.7;font-weight:500}
+  .rej{margin:3px 0 0;padding-left:16px;color:var(--muted);font-size:12px}
+  .hint{margin-top:5px;font-size:12px;border:1px dashed #6a4f1f;border-radius:8px;padding:5px 7px;background:rgba(240,179,90,.07);color:#f3d7a2}
+  .est{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .callout{border-left:3px solid var(--accent);background:rgba(99,214,196,.07);border-radius:0 10px 10px 0;padding:9px 12px;margin:10px 0}
+  .callout.warn{border-left-color:var(--warn);background:rgba(240,179,90,.08)}
+  .callout.bad{border-left-color:var(--bad);background:rgba(240,113,120,.08)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}
+  .stat{background:#121924;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .stat b{display:block;font-size:20px;line-height:1.2}
+  .stat span{font-size:11px;color:var(--muted)}
+  details{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#121924;margin-top:7px}
+  details summary{cursor:pointer;font-weight:600;font-size:13px}
+  details p{font-size:13px;color:#cfdae7}
+  .barcell{min-width:110px}
+  .barcell i{display:block;height:7px;border-radius:99px;background:linear-gradient(90deg,#3fa7a0,#d9a3ff);margin-top:2px}
+  ol.steps{padding-left:20px;margin:6px 0}
+  ol.steps li{margin:3px 0}
+  ul.tight{margin:4px 0;padding-left:18px}
+  ul.tight li{margin:2px 0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">EL</div>
+    <div>
+      <h1>Elemental Lab</h1>
+      <div class="sub">Матрица стихий LazyKingdoms: 6×6, две ауры, ступени 1–2 · исследовательский стенд</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge warn">не входит в игру</span>
+    <span class="badge">D-гипотеза</span>
+    <span class="badge">работает офлайн</span>
+  </div>
+</header>
+<div class="disclaimer">
+  <b>Это не игровой ассет и не готовая механика.</b> Прототип показывает предложенную матрицу и проверяет правило разрешения соседства на игрушечном поле. Числа баланса —
+  аналитические оценки уровня D (не из боевой симуляции). Боевой код, <code>assets/</code> и сохранения LazyKingdoms не изменялись.
+</div>
+<nav class="tabs" id="tabs" aria-label="Разделы стенда">
+  <button data-tab="matrix" class="on">Матрица 6×6</button>
+  <button data-tab="garden">Сад 8×4</button>
+  <button data-tab="balance">Баланс</button>
+  <button data-tab="models">Модели</button>
+  <button data-tab="about">О стенде</button>
+</nav>
+<main id="view" aria-live="polite"></main>
+<footer>
+  LazyKingdoms · ветка <code>research/elemental-evolution</code> · 21.12.2026 · файл собран из <code>research/synergies/</code>; подробности — в <code>README.md</code>, <code>BALANCE.md</code>, <code>MODELS-COMPARISON.md</code>.
+</footer>
+<script>
+/*__LAB_PAYLOAD__*/
+"use strict";
+
+/* ---------- lookup tables ---------- */
+const ELEM = {
+  fire:     { name: "Огонь",   glyph: "О", c: "#ff7a45", bg: "rgba(255,122,69,.18)" },
+  water:    { name: "Вода",    glyph: "В", c: "#4aa3df", bg: "rgba(74,163,223,.18)" },
+  nature:   { name: "Природа", glyph: "П", c: "#6fbf73", bg: "rgba(111,191,115,.18)" },
+  electric: { name: "Молния",  glyph: "М", c: "#e9c84a", bg: "rgba(233,200,74,.16)" },
+  light:    { name: "Свет",    glyph: "С", c: "#f4e7b0", bg: "rgba(244,231,176,.14)" },
+  dark:     { name: "Тьма",    glyph: "Т", c: "#a988e6", bg: "rgba(169,136,230,.18)" }
+};
+const FX = {
+  ignite: { name: "Поджог", short: "Поджог", desc: "Живая цель после прямой атаки горит: 0,35·D за тик (раз в 30 тиков) до 90 тиков. Обновление сохраняет максимальную силу и продлевает длительность; два поджога не складываются." },
+  chain: { name: "Цепь", short: "Цепь", desc: "До 2 ближайших живых целей не дальше 2 клеток от точки попадания получают по 0,5·D. Порог 2 цели — как в живой LK-07." },
+  critical: { name: "Критический удар", short: "Крит", desc: "30% шанс удвоить прямой урон (×2). Один бросок на выстрел; вторичные удары не критуют." },
+  explosion: { name: "Взрыв", short: "Взрыв", desc: "По 0,4·D ближайшим другим целям в радиусе 1,5. В предложении — до 4 целей; в живой LK-07 используется MAX_ACTIVE (правило LK-07A.3)." },
+  vampirism: { name: "Исцеление", short: "Исцел.", desc: "До 3 HP сердца за волну: шкала растёт от 20% фактического первичного урона; при заполнении +1 HP, затем 90 тиков ожидания. Не выше максимума сердца." },
+  gold_vein: { name: "Золотая жила", short: "Жила", desc: "Только прямое добивание: floor(0,5 × награда за врага) золота, не более 50 за забег. Только при победе." },
+  pure_resonance: { name: "Чистый резонанс", short: "Резонанс", desc: "Слизень рядом с одноимённым цветком: +25% к базовому урону и +10% к радиусу. Приоритет 0 — резонанс занимает слот только после форм и прививок." },
+  steam: { name: "Пар", short: "Пар", desc: "Брызги 0,5·D по до 2 другим целям в радиусе 0,9 и замедление 20% на 30 тиков (замедление не входит в DPS-оценку)." },
+  ash: { name: "Пепел", short: "Пепел", desc: "Цель получает +12% урона на 60 тиков; метка распространяется на 1 цель в радиусе 1,2. В оценке учтены только собственные удары слизня." },
+  prism: { name: "Призма", short: "Призма", desc: "До 2 отскоков по 0,45·D в радиусе 1,8; если был хотя бы один отскок — возврат 0,25·D в первичную цель." },
+  whirlpool: { name: "Омут", short: "Омут", desc: "Каждый 4-й удар отбрасывает цель на 0,35 назад и замедляет на 25% на 45 тиков. Только контроль, прямого DPS нет." },
+  wildfire: { name: "Пожар", short: "Пожар", desc: "Поджог 0,3·D на 60 тиков и распространение на 2 цели по 0,3·D на 45 тиков; максимум 2 поколения. Цепочка 2-го поколения в оценку не входит." },
+  grove: { name: "Роща", short: "Роща", desc: "Каждые 60 тиков +1 заряд щита (до 2); каждый заряд поглощает 1 утечку. Только защита." },
+  spore: { name: "Спора", short: "Спора", desc: "1 стак за удар (до 3, живут 90 тиков); на 3-й удар — 0,6·D по основной цели и 0,3·D по до 2 другим, оглушение 15 тиков." },
+  storm: { name: "Гроза", short: "Гроза", desc: "Каждый 3-й удар бьёт 0,7·D по до 4 целям (основная + другие) в радиусе 1,0 и замедляет на 15% на 30 тиков." },
+  plasma: { name: "Плазма", short: "Плазма", desc: "Линия длиной 2,5 и шириной 0,4 пробивает до 3 дополнительных целей по 0,55·D. Зависит от геометрии — точное правило не утверждено." },
+  solar_flare: { name: "Солнечный залп", short: "Солн. залп", desc: "3 обычных удара копят заряды; 4-й удар — 1,2·D по основной цели и 0,6·D по до 4 другим в радиусе 1,5." },
+  wither: { name: "Увядание", short: "Увядание", desc: "Стаки до 5 (живут 90 тиков): +8% урона этому слизню за стак, на 5 стаках +40%. Разгон и обрыв стаков в оценку не входят." },
+  shadow_bind: { name: "Теневые оковы", short: "Оковы", desc: "Каждый 4-й удар удерживает цель 21 тик; внутренний кулдаун 60 тиков. Только контроль." }
+};
+const GRID = LAB_DATA.grid;
+const MAX_MANA = LAB_DATA.maxMana;
+const BASE_BY = Object.fromEntries(LAB_DATA.base.map(e => [e.id, e]));
+const RULE_INDEX = LabCore.buildRuleIndex(LAB_DATA.rules);
+const RULE_BY_ID = Object.fromEntries(LAB_DATA.rules.map(r => [r.id, r]));
+const T2_BY = Object.fromEntries(LAB_DATA.tier2.map(t => [t.id, t]));
+const T2_BAL = Object.fromEntries(LAB_DATA.balance.tier2.map(t => [t.candidate, t]));
+const KIND_RU = { graft: "прививка", form: "форма ступени 1", affinity: "чистый резонанс" };
+
+const state = {
+  tab: "matrix", matrixCell: "fire_nature",
+  pick: null, units: [], nextId: 1, mana: MAX_MANA, message: "", focusSlimeId: null
+};
+
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+function fmt(x, d) { if (x === null || x === undefined) return "—"; d = d === undefined ? 2 : d; return Number(x).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function elName(id) { return (ELEM[id] && ELEM[id].name) || id; }
+function fxName(effectId) { return (FX[effectId] && FX[effectId].name) || effectId; }
+function ruleLabel(rule) { if (rule.kind === "affinity") return rule.nameRu || "Чистый резонанс"; return fxName(rule.effectId); }
+function ruleShort(rule) { if (rule.kind === "affinity") return "Резонанс"; return (FX[rule.effectId] && FX[rule.effectId].short) || rule.effectId; }
+function kindColor(kind) { return kind === "graft" ? "#6fb2ff" : kind === "form" ? "#d9a3ff" : "#63d6c4"; }
+function paramsHtml(rule) {
+  const parts = [];
+  for (const [k, v] of Object.entries(rule.params || {})) {
+    let val = Array.isArray(v) ? "[" + v.join(", ") + "]" : (typeof v === "number" ? String(v).replace(".", ",") : String(v));
+    parts.push('<span class="kv"><b>' + esc(k) + "</b> " + esc(val) + "</span>");
+  }
+  return parts.join("");
+}
+function addedEstimate(rule) {
+  const v = LAB_DATA.addedDps[rule.id];
+  return typeof v === "number" ? v : null;
+}
+
+/* ---------- matrix tab ---------- */
+function renderMatrix() {
+  const sels = state.matrixCell;
+  let h = '<section class="card"><h2>Матрица 6 × 6</h2>' +
+    '<p class="muted">Строки — слизни, столбцы — цветы. Каждая клетка — одно направленное правило. Нажмите на клетку, чтобы увидеть формулу, параметры и приоритет.</p>' +
+    '<div class="legend">' +
+      '<span><i style="background:var(--graft)"></i>прививка (18)</span>' +
+      '<span><i style="background:var(--form)"></i>форма ступени 1 (12)</span>' +
+      '<span><i style="background:var(--aff)"></i>чистый резонанс (6)</span>' +
+      '<span><i style="background:transparent;box-shadow:inset 0 0 0 1px var(--accent)"></i>действующее правило LK-07 (6)</span>' +
+    '</div><div class="scroll"><table class="matrix"><thead><tr><th class="corner">Слизень ↓<br>Цветок →</th>';
+  for (const f of LAB_DATA.base) h += '<th style="color:' + ELEM[f.id].c + '">' + elName(f.id) + "</th>";
+  h += "</tr></thead><tbody>";
+  for (const s of LAB_DATA.base) {
+    h += '<tr><th class="rowh" style="color:' + ELEM[s.id].c + '">' + elName(s.id) + "</th>";
+    for (const f of LAB_DATA.base) {
+      const r = RULE_INDEX[s.id + "_slime|" + f.id + "_flower"];
+      if (!r) { h += "<td>—</td>"; continue; }
+      h += '<td><button class="mx ' + r.kind + (r.legacy ? " legacy" : "") + (r.id === sels ? " sel" : "") +
+        '" onclick="selectMatrixCell(\'' + r.id + '\')" title="' + esc(ruleLabel(r) + " · приоритет " + r.priority + " · " + r.id) + '">' +
+        esc(ruleShort(r)) + "</button></td>";
+    }
+    h += "</tr>";
+  }
+  h += "</tbody></table></div></section>";
+
+  const r = RULE_BY_ID[sels];
+  h += '<div class="grid2" style="margin-top:14px">';
+  h += '<section class="card"><h2>Клетка: ' + esc(ruleLabel(r)) + "</h2>" +
+    '<div class="row" style="margin:4px 0 8px"><span class="tag k-' + r.kind + '">' + KIND_RU[r.kind] + "</span>" +
+    (r.legacy ? '<span class="tag legacy">действующее правило LK-07</span>' : "") +
+    '<span class="tag">приоритет ' + r.priority + "</span>" +
+    (r.group ? '<span class="tag">группа ' + esc(r.group) + "</span>" : "") +
+    (r.tier !== undefined ? '<span class="tag">ступень ' + r.tier + "</span>" : "") + "</div>" +
+    "<p><b>" + elName(r.slime.replace("_slime", "")) + " + " + elName(r.flower.replace("_flower", "")) + "</b></p>" +
+    "<p>" + esc((FX[r.effectId] && FX[r.effectId].desc) || "") + "</p>" +
+    '<p class="muted">ID правила: <code>' + esc(r.id) + "</code> · эффект: <code>" + esc(r.effectId) + "</code>" +
+    (r.kind === "affinity" ? " · +25% урона, +10% радиуса" : "") + "</p>" +
+    "<h3>Параметры (гипотеза)</h3><div>" + paramsHtml(r) + "</div>";
+  const est = addedEstimate(r);
+  h += "<h3>Оценка вклада</h3>";
+  if (est !== null) h += '<p>Добавленный DPS при k = 2: <b>' + fmt(est) + "</b> <span class=\"muted\">(D-уровень, аналитика, не бой; база слизня " + fmt(LAB_DATA.base.find(b => b.id === r.slime.replace("_slime", "")).damage) + " урона)</span></p>";
+  else h += '<p class="muted">Прямой DPS в аналитической модели не оценивается: эффект утилитарный (контроль/защита/лечение/золото/резонанс). Польза измеряется только в симуляции боя.</p>';
+  if (r.kind === "form") {
+    h += '<div class="callout warn"><b>Новая механика.</b> Форма требует собственной реализации в <code>BattleSimulation</code>; это не действующее правило. До одобрения и плейтеста параметры — гипотеза.</div>';
+  }
+  h += "</section>";
+
+  h += '<section class="card"><h2>Гипотеза ступени 2</h2><p class="muted">Кандидат активируется, если у слизня одновременно активны оба родительских правила ступени 1 (два разных цветка-соседа). В бою <b>не действует</b>: аналитика показала, что замена родителей формой ступени 2 слабее их суммы.</p>';
+  for (const t of LAB_DATA.tier2) {
+    const b = T2_BAL[t.id];
+    const parentNames = t.parents.map(pid => ruleLabel(RULE_BY_ID[pid])).join(" + ");
+    h += '<div class="t2"><div class="row" style="justify-content:space-between"><b>' + esc(t.nameRu) + "</b> <span class=\"stat\">гипотеза · не активна</span></div>" +
+      '<div class="muted" style="font-size:12px">' + elName(t.slime) + " + " + t.flowers.map(elName).join(" + ") + " → родители: " + esc(parentNames) + "</div>";
+    if (b) {
+      if (b.tier2_vs_parents !== null) {
+        h += '<div style="font-size:12px;margin-top:4px">Замена: <b>' + fmt(b.tier2_added_dps_k2) + "</b> против суммы родителей <b>" + fmt(b.parents_added_dps_k2) + "</b> добавленного DPS при k=2 → " +
+          (b.tier2_vs_parents < 1 ? '<span style="color:var(--warn)">слабее (' + Math.round(b.tier2_vs_parents * 100) + "%)</span>" : '<span style="color:var(--good)">не слабее</span>') + "</div>";
+      } else {
+        h += '<div style="font-size:12px;margin-top:4px">Прямого DPS нет; утилита выше родительской (' + (t.id === "tree_of_life" ? "лечение до 4 HP и 3 заряда щита" : "контроль") + "), но в DPS-модели не оценена.</div>";
+      }
+      if (b.assumptions) h += '<div class="muted" style="font-size:11px;margin-top:2px">Допущения расчёта: ' + esc(b.assumptions) + "</div>";
+    }
+    h += "</div>";
+  }
+  h += '<h3>Ступень 3 — только EXTENDED</h3><p class="muted" style="font-size:12px">' +
+    LAB_DATA.tier3.map(t => esc(t.nameRu) + " (родитель: " + esc((T2_BY[t.parent] || {}).nameRu || t.parent) + ")").join(" · ") +
+    ". Параметров и формул нет; в MVP и рекомендуемый объём не входят.</p></section>";
+  h += "</div>";
+  return h;
+}
+
+/* ---------- garden tab ---------- */
+const PRESETS = {
+  chain_steam: { title: "Цепь + Пар", text: "Огонь в центре; Вода даёт Пар (форма), Молния — Цепь. Два эффекта и подсказка ступени 2.", units: [["slime", "fire", 3, 1], ["flower", "water", 4, 1], ["flower", "electric", 3, 2]] },
+  conflict: { title: "Конфликт приоритетов", text: "Огонь (4,0); Молния (3,0), Свет (5,0), Природа (4,1). Приоритет 10 у Поджога, затем Цепь выигрывает у Крита по столбцу; Крит отбрасывается лимитом.", units: [["slime", "fire", 4, 0], ["flower", "electric", 3, 0], ["flower", "light", 5, 0], ["flower", "nature", 4, 1]] },
+  doubles: { title: "Два одинаковых цветка", text: "Огонь (3,1) и две Природы (2,1) и (4,1). Одинаковые эффекты не складываются: побеждает меньший столбец; второй отбрасывается.", units: [["slime", "fire", 3, 1], ["flower", "nature", 2, 1], ["flower", "nature", 4, 1]] },
+  grove: { title: "Роща + Исцеление", text: "Природа (2,1), Свет (3,1) и Вода (1,1): две утилиты без прямого DPS и подсказка «Древо жизни».", units: [["slime", "nature", 2, 1], ["flower", "light", 3, 1], ["flower", "water", 1, 1]] },
+  two_forms: { title: "Две формы на одном слизне", text: "Свет (3,1), Огонь (2,1) и Молния (4,1): Солнечный залп + Плазма и подсказка «Сверхновая». Плазма требует линии.", units: [["slime", "light", 3, 1], ["flower", "fire", 2, 1], ["flower", "electric", 4, 1]] },
+  resonance: { title: "Резонанс на диагонали", text: "Вода (2,1), Вода-цветок (3,1) и Огонь-цветок (2,2): Поджог (приоритет 5) и Чистый резонанс (приоритет 0) занимают два слота.", units: [["slime", "water", 2, 1], ["flower", "water", 3, 1], ["flower", "fire", 2, 2]] }
+};
+
+function unitCost(u) { return u.kind === "slime" ? BASE_BY[u.el].cost : LAB_DATA.flowerCost; }
+function findUnitAt(c, r) { return state.units.find(u => u.c === c && u.r === r); }
+
+function resetGarden() {
+  state.units = []; state.nextId = 1; state.mana = MAX_MANA; state.pick = null; state.focusSlimeId = null;
+  state.message = "Поле пустое. Выберите слизня или цветок в палитре и нажмите на клетку.";
+  render();
+}
+function loadPreset(id) {
+  const p = PRESETS[id];
+  if (!p) return;
+  state.units = p.units.map((u, i) => ({ id: i + 1, kind: u[0], el: u[1], c: u[2], r: u[3] }));
+  state.nextId = p.units.length + 1;
+  state.mana = MAX_MANA - state.units.reduce((s, u) => s + unitCost(u), 0);
+  state.pick = null; state.focusSlimeId = null;
+  state.message = "Сценарий «" + p.title + "». " + p.text;
+  render();
+}
+function pickItem(kind, el) {
+  if (state.pick && state.pick.kind === kind && state.pick.el === el) state.pick = null;
+  else state.pick = { kind: kind, el: el };
+  const cost = kind === "slime" ? BASE_BY[el].cost : LAB_DATA.flowerCost;
+  state.message = state.pick ? "Выбрано: " + elName(el) + " (" + (kind === "slime" ? "слизень" : "цветок") + "), цена " + cost + ". Нажмите на пустую клетку." : "Выбор снят.";
+  render();
+}
+function cellClick(c, r) {
+  const existing = findUnitAt(c, r);
+  if (existing) {
+    const cost = unitCost(existing);
+    state.units = state.units.filter(u => u !== existing);
+    state.mana += cost;
+    if (state.focusSlimeId === existing.id) state.focusSlimeId = null;
+    state.message = "Убрано: " + elName(existing.el) + " (" + (existing.kind === "slime" ? "слизень" : "цветок") + "). Возврат " + cost + " маны: до старта волны возврат 100%.";
+    render(); return;
+  }
+  if (!state.pick) { state.message = "Сначала выберите слизня или цветок в палитре."; render(); return; }
+  const cost = state.pick.kind === "slime" ? BASE_BY[state.pick.el].cost : LAB_DATA.flowerCost;
+  if (state.mana < cost) { state.message = "Не хватает маны: нужно " + cost + ", осталось " + state.mana + ". Можно убрать другой объект."; render(); return; }
+  state.units.push({ id: state.nextId++, kind: state.pick.kind, el: state.pick.el, c: c, r: r });
+  state.mana -= cost;
+  state.message = "Поставлено: " + elName(state.pick.el) + " за " + cost + " маны.";
+  render();
+}
+function focusSlime(id) {
+  state.focusSlimeId = state.focusSlimeId === id ? null : id;
+  render();
+}
+function reasonRu(reason) { return reason === "duplicate" ? "повтор эффекта" : reason === "group" ? "группа уже занята (цепь/взрыв)" : "лимит 2 ауры"; }
+
+function renderGarden() {
+  const resolved = LabCore.resolveSlimes(state.units, RULE_INDEX, LAB_DATA.tier2);
+  const resBySlime = Object.fromEntries(resolved.map(x => [x.slimeId, x]));
+  const focusRes = state.focusSlimeId ? resBySlime[state.focusSlimeId] : null;
+  const linkedFlowerIds = new Set(focusRes ? focusRes.active.map(a => a.flowerId) : []);
+  const totalAdded = LabCore.totalAddedDps(resolved, LAB_DATA.addedDps);
+  const activeCount = resolved.reduce((s, x) => s + x.active.length, 0);
+  const rejectedCount = resolved.reduce((s, x) => s + x.rejected.length, 0);
+  const pct = Math.max(0, Math.min(100, state.mana / MAX_MANA * 100));
+
+  let h = '<section class="card"><h2>Сад 8 × 4 — примерка расстановки</h2>' +
+    '<p class="muted">Игрушечное поле: 32 клетки, старт 140 маны. Клик по пустой клетке ставит выбранный объект; клик по занятой — убирает его и возвращает ману. Координаты — с нуля, как в документации LK-07A.</p>' +
+    '<div class="mana"><b>Мана: ' + state.mana + " / " + MAX_MANA + '</b><div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+    '<button class="btn mini" onclick="resetGarden()">Сбросить поле</button></div>' +
+    '<div class="presets">' + Object.entries(PRESETS).map(([id, p]) => '<button class="btn" onclick="loadPreset(\'' + id + '\')">' + esc(p.title) + "</button>").join("") + "</div>" +
+    '<div class="msg" role="status">' + esc(state.message || "Выберите объект в палитре.") + "</div></section>";
+
+  h += '<section class="card"><h3>Палитра</h3><div class="palette">';
+  for (const b of LAB_DATA.base) {
+    const on = state.pick && state.pick.kind === "slime" && state.pick.el === b.id;
+    h += '<button class="pbtn ' + (on ? "on " : "") + (state.mana < b.cost ? "poor" : "") + '" style="--c:' + ELEM[b.id].c + ';--cb:' + ELEM[b.id].bg + '" onclick="pickItem(\'slime\',\'' + b.id + '\')" title="Слизень ' + elName(b.id) + ": урон " + fmt(b.damage, 0) + ", темп " + fmt(b.rate, 2) + ", радиус " + fmt(b.radius, 1) + '">' +
+      '<span class="g">' + ELEM[b.id].glyph + '</span><span>' + elName(b.id) + '</span><span class="pc">' + b.cost + "</span></button>";
+  }
+  for (const b of LAB_DATA.base) {
+    const on = state.pick && state.pick.kind === "flower" && state.pick.el === b.id;
+    h += '<button class="pbtn ' + (on ? "on " : "") + (state.mana < LAB_DATA.flowerCost ? "poor" : "") + '" style="--c:' + ELEM[b.id].c + ';--cb:' + ELEM[b.id].bg + '" onclick="pickItem(\'flower\',\'' + b.id + '\')" title="Цветок ' + elName(b.id) + ': не атакует, поддерживает слизней-соседей">' +
+      '<span class="g fl">✿</span><span>' + elName(b.id) + '</span><span class="pc">' + LAB_DATA.flowerCost + "</span></button>";
+  }
+  h += "</div></section>";
+
+  h += '<div class="grid2" style="margin-top:14px"><section class="card"><div class="scroll"><div class="garden" role="grid" aria-label="Поле 8 на 4">';
+  for (let r = 0; r < GRID.rows; r++) {
+    for (let c = 0; c < GRID.cols; c++) {
+      const u = findUnitAt(c, r);
+      if (!u) { h += '<button class="gcell empty" onclick="cellClick(' + c + ',' + r + ')" aria-label="Пустая клетка ' + c + "," + r + '"></button>'; continue; }
+      const e = ELEM[u.el];
+      let cls = "gcell";
+      if (u.kind === "flower" && linkedFlowerIds.has(u.id)) cls += " linked";
+      if (focusRes && u.kind === "slime" && focusRes.slimeId === u.id) cls += " focus";
+      let dots = "";
+      if (u.kind === "slime") {
+        const rr = resBySlime[u.id];
+        const act = rr ? rr.active : [];
+        dots = '<span class="fxdots">' + [0, 1].map(i => {
+          const a = act[i];
+          return '<i class="fxdot' + (a ? "" : " off") + '" style="--c:' + (a ? kindColor(a.rule.kind) : "#333") + '" title="' + (a ? esc(ruleLabel(a.rule) + " · " + elName(a.flowerEl)) : "слот свободен") + '"></i>';
+        }).join("") + "</span>";
+      }
+      const label = (u.kind === "slime" ? "Слизень " : "Цветок ") + elName(u.el) + " на клетке " + c + "," + r + ". Клик — убрать.";
+      h += '<button class="' + cls + '" onclick="cellClick(' + c + ',' + r + ')" aria-label="' + esc(label) + '">' +
+        '<span class="token ' + u.kind + '" style="--c:' + e.c + ';--cb:' + e.bg + '">' +
+        '<span class="glyph">' + (u.kind === "slime" ? e.glyph : "✿") + '</span><span class="nm">' + elName(u.el) + "</span>" + dots + "</span></button>";
+    }
+  }
+  h += "</div></div>" +
+    '<div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted" style="font-size:12px">Точка = активный эффект (синий — прививка, сиреневый — форма, бирюзовый — резонанс).</span>' +
+    '<span class="est">Оценка +DPS (k=2): ' + fmt(totalAdded, 1) + " · активно: " + activeCount + " · отклонено: " + rejectedCount + "</span></div>" +
+    '<p class="muted" style="font-size:11px">* Оценка добавленного DPS при k=2 — аналитическая (D), не из боя; резонанс и утилиты в неё не входят. Реальные цифры даст только симуляция.</p>' +
+    "</section>";
+
+  h += '<section class="card"><h2>Разбор по слизням</h2>';
+  if (!resolved.length) h += '<p class="muted">На поле нет слизней. Загрузите сценарий или поставьте слизня рядом с цветами.</p>';
+  for (const rr of resolved) {
+    const e = ELEM[rr.slimeEl];
+    const added = rr.active.reduce((s, a) => s + (addedEstimate(a.rule) || 0), 0);
+    const focused = state.focusSlimeId === rr.slimeId;
+    h += '<div class="slime-item' + (focused ? " focus" : "") + '"><div class="row" style="justify-content:space-between">' +
+      '<div><b style="color:' + e.c + '">' + elName(rr.slimeEl) + '</b> <span class="muted">клетка (' + rr.c + "," + rr.r + ')</span></div>' +
+      '<div class="row"><span class="est">+' + fmt(added) + ' DPS</span><button class="btn mini" onclick="focusSlime(' + rr.slimeId + ')">' + (focused ? "Снять подсветку" : "Показать связи") + "</button></div></div>";
+    if (!rr.active.length) h += '<div class="muted" style="font-size:12px">Нет активных эффектов от соседей.</div>';
+    if (rr.active.length) {
+      h += '<div class="chips">' + rr.active.map(a => '<span class="chip k-' + a.rule.kind + '">' + esc(ruleLabel(a.rule)) +
+        ' <small>· ' + elName(a.flowerEl) + " (" + a.c + "," + a.r + ") · приоритет " + a.rule.priority + "</small></span>").join("") + "</div>";
+    }
+    if (rr.rejected.length) {
+      h += '<div class="muted" style="font-size:12px">Отклонено:</div><ul class="rej">' + rr.rejected.map(x => "<li>" + esc(ruleLabel(x.cand.rule)) + " — " + elName(x.cand.flowerEl) +
+        " (" + x.cand.c + "," + x.cand.r + "), приоритет " + x.cand.rule.priority + ": " + reasonRu(x.reason) + "</li>").join("") + "</ul>";
+    }
+    for (const t of rr.hints) {
+      const parents = t.parents.map(pid => ruleLabel(RULE_BY_ID[pid])).join(" + ");
+      h += '<div class="hint"><b>Гипотеза ступени 2: ' + esc(t.nameRu) + ".</b> Оба родителя активны (" + esc(parents) + "). В бою не действует; аналитика показывает, что замена родителей слабее их суммы (см. «Баланс» и BALANCE.md, §8).</div>";
+    }
+    h += "</div>";
+  }
+  h += '<h3>Вопросы для самопроверки</h3>' +
+    '<details><summary>Почему в сценарии «Конфликт приоритетов» активны Поджог и Цепь, а не Крит?</summary><p>Приоритет: Природа даёт Поджог с приоритетом 10, Молния и Свет — по 5. Порядок: приоритет → расстояние² → строка → столбец → ID правила. У Молнии (столбец 3) и Света (столбец 5) равные расстояние и строка, поэтому побеждает столбец 3 — Цепь. Слоты закончились (2), Крит отклонён.</p></details>' +
+    '<details><summary>Что будет, если убрать Природу в том же сценарии?</summary><p>Лимит освободится, и резервный кандидат Крит активируется автоматически: активными станут Цепь и Крит. Порядок постановки объектов на это не влияет.</p></details>' +
+    '<details><summary>Почему два одинаковых цветка ничего не добавляют?</summary><p>Проверка идёт по эффекту: если эффект уже выбран, второй источник с тем же эффектом отклоняется. У двух Природ рядом с Огнём обе дают Поджог; остаётся одна — с меньшим столбцом. На других слизнях второй цветок по-прежнему работает.</p></details>' +
+    '<details><summary>Может ли резонанс вытеснить форму или прививку?</summary><p>Нет. У резонанса приоритет 0, у прививок 5 и 10, у форм 20. Он занимает второй слот только если после более приоритетных кандидатов слот ещё свободен.</p></details>' +
+    "</section></div>";
+  return h;
+}
+
+/* ---------- balance tab ---------- */
+function renderBalance() {
+  const B = LAB_DATA.balance;
+  let h = '<section class="card"><h2>Баланс: аналитическая оценка (D)</h2>' +
+    '<div class="callout warn"><b>Как читать.</b> Сценарий: ранг 1, уровень 1, до крита; слизень всегда имеет цель; огонь непрерывный; k = 2 вторичные цели в радиусе. Показан <b>добавленный DPS</b> в устойчивом состоянии. Не учтены: контроль, щиты, лечение, золото, урон союзников по метке, избыточный урон, потеря цели, геометрия, разгон стаков. Это не результат боя.</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + B.stats.grafts.count + '</b><span>прививок; макс. ' + fmt(B.stats.grafts.max, 1) + ' DPS</span></div>' +
+      '<div class="stat"><b>' + B.stats.forms.count + '</b><span>форм; макс. ' + fmt(B.stats.forms.max, 1) + ' DPS</span></div>' +
+      '<div class="stat"><b>' + B.stats.pairs.count + '</b><span>пар; макс. ' + fmt(B.stats.pairs.max, 1) + ' DPS</span></div>' +
+      '<div class="stat"><b>' + B.stats.pairs.mean + '</b><span>среднее добавл. DPS пары</span></div>' +
+    "</div>" +
+    '<div class="callout bad"><b>Главный риск.</b> Пара «Огонь: Цепь + Пар» удваивает базовый DPS (24 → 72 за 90 маны), «Вода: Цепь + Призма» — 2,15×. Вариант с ослаблением слабейшей ауры до 70% сжимает верх до 40,8 добавленного DPS (64,8 эффективного).</div>' +
+    "</section>";
+
+  h += '<section class="card"><h2>Базовые стихии (R1, L1)</h2><div class="scroll"><table class="tbl"><thead><tr><th>Стихия</th><th class="num">Цена</th><th class="num">Урон D</th><th class="num">Темп</th><th class="num">Период, тики</th><th class="num">Радиус</th><th class="num">DPS</th><th class="num">DPS на 100 маны</th></tr></thead><tbody>';
+  for (const b of LAB_DATA.base) {
+    const per = Math.max(1, Math.round(30 / b.rate));
+    const dps = b.damage * 30 / per;
+    h += "<tr><td><b style=\"color:" + ELEM[b.id].c + '">' + elName(b.id) + "</b></td><td class=\"num\">" + b.cost + '</td><td class="num">' + fmt(b.damage) + '</td><td class="num">' + fmt(b.rate) + '</td><td class="num">' + per + '</td><td class="num">' + fmt(b.radius) + '</td><td class="num">' + fmt(dps) + '</td><td class="num">' + fmt(100 * dps / b.cost) + "</td></tr>";
+  }
+  h += "</tbody></table></div></section>";
+
+  h += '<section class="card"><h2>Прививки: добавленный DPS при k = 2</h2><div class="scroll"><table class="tbl"><thead><tr><th>Слизень + цветок</th><th>Эффект</th><th class="num">Добавлено DPS</th><th class="num">Доля от базы</th><th class="num">На 100 маны пары</th></tr></thead><tbody>';
+  for (const r of B.grafts) {
+    const rule = RULE_BY_ID[r.id];
+    h += '<tr><td>' + elName(r.slime) + " + " + elName(r.flower) + (rule && rule.legacy ? ' <span class="tag legacy">LK-07</span>' : "") + "</td><td>" + esc(fxName(r.effect)) + '</td><td class="num">' + fmt(r.added_dps_k2) + '</td><td class="num">' + fmt(r.ratio) + '</td><td class="num">' + fmt(r.per100) + "</td></tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Нулевой прямой DPS: " +
+    B.grafts.filter(r => r.added_dps_k2 === 0).map(r => elName(r.slime) + " + " + elName(r.flower) + " (" + fxName(r.effect) + ")").join("; ") +
+    ". Это утилиты (лечение/золото) — их польза не в уроне.</p></section>";
+
+  h += '<section class="card"><h2>Формы ступени 1: добавленный DPS при k = 2</h2><div class="scroll"><table class="tbl"><thead><tr><th>Форма</th><th>Слизень + цветок</th><th class="num">Добавлено DPS</th><th class="num">Доля от базы</th><th class="num">На 100 маны пары</th></tr></thead><tbody>';
+  for (const r of B.forms) {
+    h += "<tr><td><b>" + esc(fxName(r.form)) + '</b> <span class="muted">(' + esc(r.id) + ")</span></td><td>" + elName(r.slime) + " + " + elName(r.flower) + '</td><td class="num">' + fmt(r.added_dps_k2) + '</td><td class="num">' + fmt(r.ratio) + '</td><td class="num">' + fmt(r.per100) + "</td></tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Нулевой прямой DPS (утилиты): " +
+    B.forms.filter(r => r.added_dps_k2 === 0).map(r => fxName(r.form)).join(", ") + ".</p></section>";
+
+  h += '<section class="card"><h2>Пары эффектов на одном слизне (топ-12 из 60)</h2><div class="scroll"><table class="tbl"><thead><tr><th>Слизень</th><th>Два результата</th><th class="num">Добавлено DPS</th><th class="num">Эффективный DPS</th><th class="num">Доля от базы</th><th class="num">70% слабейшего: добавлено</th></tr></thead><tbody>';
+  for (const r of B.pairsTop) {
+    h += "<tr><td>" + elName(r.slime) + "</td><td>" + r.results.map(x => esc(fxName(x))).join(" + ") + '</td><td class="num">' + fmt(r.added_dps_k2) + '</td><td class="num">' + fmt(r.effective_dps_k2) + '</td><td class="num">' + fmt(r.ratio_to_base) + '</td><td class="num">' + fmt(r.damped_added_k2) + " → " + fmt(r.damped_effective_k2) + "</td></tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Вариант «70% слабейшего» — иллюстрация резервной модели M3; в рекомендуемой модели M2 действуют обе ауры полностью, но не более двух и без дублей/конфликтов групп.</p></section>";
+
+  h += '<section class="card"><h2>Ступень 2: проверка «замена родителей» (k = 2)</h2>' +
+    '<div class="callout bad">Все кандидаты с уроном слабее суммы родителей; <code>mire</code> теряет крит, <code>tree_of_life</code> — чистая утилита. В текущем виде ступень 2 не готова к реализации: нужна надстройка с лимитом или перебалансировка.</div>' +
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Кандидат</th><th>Родители</th><th class="num">DPS кандидата</th><th class="num">Сумма родителей</th><th class="num">Отношение</th><th>Допущения / пробелы</th></tr></thead><tbody>';
+  for (const r of B.tier2) {
+    const t = T2_BY[r.candidate] || {};
+    h += "<tr><td><b>" + esc(t.nameRu || r.candidate) + '</b> <span class="muted">(' + esc(r.candidate) + ")</span></td><td>" + r.parents.split("+").map(pid => ruleLabel(RULE_BY_ID[pid] || { effectId: pid, kind: "graft" })).join(" + ") +
+      '</td><td class="num">' + fmt(r.tier2_added_dps_k2) + '</td><td class="num">' + fmt(r.parents_added_dps_k2) + '</td><td class="num">' + (r.tier2_vs_parents === null ? "—" : fmt(r.tier2_vs_parents)) + "</td><td>" + (r.assumptions ? esc(r.assumptions) : "—") + "</td></tr>";
+  }
+  h += "</tbody></table></div></section>";
+
+  h += '<section class="card"><h2>Масштаб уровня экземпляра (R1, M = 1 / 1,65 / 2,25)</h2><div class="scroll"><table class="tbl"><thead><tr><th>Стихия</th><th class="num">L1: D / DPS / на 100 маны</th><th class="num">L2: D / DPS / на 100 маны</th><th class="num">L3: D / DPS / на 100 маны</th></tr></thead><tbody>';
+  for (const b of LAB_DATA.base) {
+    const rows = B.levelR1.filter(r => r.element === b.id).sort((a, c) => a.level_L - c.level_L);
+    h += '<tr><td><b style="color:' + ELEM[b.id].c + '">' + elName(b.id) + "</b></td>" + rows.map(r => '<td class="num">' + fmt(r.damage) + " / " + fmt(r.nominal_dps) + " / " + fmt(r.dps_per_100_mana, 1) + "</td>").join("") + "</tr>";
+  }
+  h += "</tbody></table></div><p class=\"muted\" style=\"font-size:12px\">Формула LK-07A: D = база × (1 + 0,08·(R−1)) × M[L]. Уровень экземпляра — это модель M6 (копии на клетке), а не смешение стихий.</p></section>";
+
+  return h;
+}
+
+/* ---------- models tab ---------- */
+const WEIGHTS = [
+  ["K1", "Понятность новичку", 0.15], ["K2", "Детерминизм и проверяемость", 0.15],
+  ["K3", "Балансовый потолок", 0.15], ["K4", "Стоимость внедрения", 0.10],
+  ["K5", "Масштабируемость контента", 0.10], ["K6", "Мобильный UX", 0.10],
+  ["K7", "Глубина решений", 0.15], ["K8", "Встраиваемость в LK", 0.10]
+];
+const MODELS = [
+  { id: "M1", name: "Одна аура на слизня (текущая LK-07)", scores: [5, 5, 4, 5, 1, 5, 2, 5], note: "База совместимости; потолок 6 эффектов." },
+  { id: "M2", name: "Две полные ауры разных эффектов", scores: [4, 5, 2, 4, 5, 4, 5, 5], note: "Рекомендуется: 36 клеток и 60 двоек из 6 стихий." },
+  { id: "M3", name: "Главная + вспомогательная (50–70%)", scores: [3, 5, 4, 4, 4, 3, 4, 4], note: "Резерв, если плейтест покажет доминирование центра." },
+  { id: "M4", name: "Именованные тройки / рецептурная книга", scores: [3, 5, 4, 2, 3, 3, 4, 3], note: "Отложить: каждый рецепт — контент и тест." },
+  { id: "M5", name: "Эволюция через катализатор", scores: [4, 4, 3, 2, 4, 3, 5, 4], note: "Ступень 2; в числах пока слабее родителей." },
+  { id: "M6", name: "Слияние равных: два одинаковых → уровень+1", scores: [5, 5, 3, 4, 2, 5, 3, 4], note: "Только уровни экземпляра 1–3 (LK-07A.2)." },
+  { id: "M7", name: "Поддержка соседей радиусом", scores: [4, 5, 2, 2, 4, 3, 4, 2], note: "Отвергнута: ломает клеточную читаемость." },
+  { id: "M8", name: "Смешение цветов с платой за пестроту", scores: [2, 5, 4, 3, 4, 2, 4, 4], note: "Берём принцип цены за универсальность." },
+  { id: "M9", name: "Таблица типов и слабостей", scores: [2, 5, 3, 3, 3, 2, 3, 1], note: "Отвергнута: у LK враги не элементные, 18×18 много." },
+  { id: "M10", name: "Открытая генерация / случайность", scores: [3, 1, 1, 1, 5, 2, 4, 1], note: "Отвергнута: недетерминизм и офлайн-риск." }
+];
+
+function renderModels() {
+  const totals = MODELS.map(m => ({ id: m.id, total: m.scores.reduce((s, v, i) => s + v * WEIGHTS[i][2], 0) }));
+  const maxTotal = Math.max(...totals.map(t => t.total));
+  let h = '<section class="card"><h2>Сравнение 10 моделей смешивания</h2>' +
+    '<p class="muted">Оценки 1–5 экспертные (D-уровень), веса заданы явно; итог = Σ вес × балл. Полная аргументация — в <code>MODELS-COMPARISON.md</code>.</p>' +
+    '<div class="callout"><b>Рекомендация — M2</b> («две полные ауры разных эффектов») с предохранителями: не более 2 связей, запрет дублей эффектов и общей группы «цепь/взрыв», приоритеты 20/10/5/0, ранг и уровень — отдельно. <b>M3</b> (ослабление второй ауры) — резерв. <b>M5</b> — только как гипотеза ступени 2 после пересчёта.</div>' +
+    '<div class="scroll"><table class="tbl"><thead><tr><th>Модель</th>' + WEIGHTS.map(w => '<th class="num" title="' + esc(w[1]) + '">' + w[0] + '</th>').join("") + '<th class="num">Итог</th><th>Вывод</th></tr></thead><tbody>';
+  for (const m of MODELS) {
+    const t = totals.find(x => x.id === m.id).total;
+    const isTop = t === maxTotal;
+    h += '<tr' + (isTop ? ' style="background:rgba(99,214,196,.07)"' : "") + '><td><b>' + m.id + "</b> · " + esc(m.name) + "</td>" +
+      m.scores.map(v => '<td class="num">' + v + "</td>").join("") +
+      '<td class="num barcell"><b>' + fmt(t, 2) + '</b><i style="width:' + Math.round(t / 5 * 100) + '%"></i></td><td>' + esc(m.note) + "</td></tr>";
+  }
+  h += "</tbody></table></div></section>";
+  h += '<section class="card"><h2>Критерии и веса</h2><div class="scroll"><table class="tbl"><thead><tr><th>Код</th><th>Критерий</th><th class="num">Вес</th></tr></thead><tbody>' +
+    WEIGHTS.map(w => "<tr><td><b>" + w[0] + "</b></td><td>" + esc(w[1]) + '</td><td class="num">' + fmt(w[2], 2) + "</td></tr>").join("") +
+    '<tr><td colspan="2"><b>Сумма</b></td><td class="num"><b>' + fmt(WEIGHTS.reduce((s, w) => s + w[2], 0), 2) + "</b></td></tr></tbody></table></div></section>";
+  return h;
+}
+
+/* ---------- about tab ---------- */
+function renderAbout() {
+  const B = LAB_DATA.balance;
+  let h = '<section class="card"><h2>О стенде и честные ограничения</h2>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>36</b><span>клеток матрицы: 18+12+6</span></div>' +
+      '<div class="stat"><b>60</b><span>игр в каталоге</span></div>' +
+      '<div class="stat"><b>24</b><span>глубоких разбора</span></div>' +
+      '<div class="stat"><b>113</b><span>источников загружено (HTTP 200)</span></div>' +
+      '<div class="stat"><b>10</b><span>моделей сравнено</span></div>' +
+    "</div>" +
+    '<h3>Что это</h3><p>Исследовательский прототип к предложению «Elemental Evolution» для LazyKingdoms: 6 стихий, матрица 6×6, две ауры на слизня, 12 форм ступени 1, 6 кандидатов ступени 2. Ни один элемент не является реализованной механикой игры.</p>' +
+    '<h3>Что проверено машинно</h3><ul class="tight">' +
+      '<li><code>data/validate_matrix.py</code> — 36/36 клеток, 18 прививок + 12 форм + 6 резонансов, 6/6 старых правил сохранены, параметры в границах.</li>' +
+      '<li><code>balance/balance_model.py</code> — 18 прививок, 12 форм, 60 пар, 180 строк масштаба; файлы CSV и <code>results.json</code>.</li>' +
+      '<li><code>balance/tier2_model.py</code> — 6 кандидатов ступени 2; вывод: слабее суммы родителей.</li>' +
+      '<li><code>prototypes/test_lab_core.js</code> — 11 тестов резолвера: приоритеты, ничьи, дубли, лимит 2, группа, порядок постановки, подсказки ступени 2.</li>' +
+      '<li><code>tools/build_runtime_proposal.py</code> — <code>data/synergies-v2.proposal.json</code>: 36 правил, 19 эффектов; файл не загружается игрой.</li>' +
+    "</ul>" +
+    '<h3>Чего здесь нет</h3><ul class="tight">' +
+      '<li>Нет запуска <code>BattleSimulation</code> с новыми правилами: все числа DPS — аналитика (D), а не плейтест.</li>' +
+      '<li>Нет проверки на реальном Android, замерах производительности и сохранениях — это следующие шаги после одобрения.</li>' +
+      '<li>Из 113 источников: 62 — вводные абзацы Wikipedia (уровень B), 40 — пригодные выгрузки, 10 — слабые, 1 — непригодная заглушка (S140). Формулы не приписываются играм, для которых выгрузка не содержит деталей.</li>' +
+      '<li>Утверждение о «дереве стихий в Magica.io» не подтверждено: см. <code>games/MAGICA_IO.md</code>.</li>' +
+    "</ul>" +
+    '<h3>Пересборка</h3><ol class="steps">' +
+      '<li><code>python data/validate_matrix.py</code></li>' +
+      '<li><code>python balance/balance_model.py</code></li>' +
+      '<li><code>python balance/tier2_model.py</code></li>' +
+      '<li><code>python tools/build_runtime_proposal.py</code></li>' +
+      '<li><code>python prototypes/build_lab.py</code> — пересобирает этот HTML из шаблона и данных.</li>' +
+      '<li><code>node prototypes/test_lab_core.js</code></li>' +
+    "</ol>" +
+    '<p class="muted" style="font-size:12px">Прототип автономен: без сети, шрифтов CDN, скриптов CDN и изображений. Все данные встроены в файл.</p></section>';
+  return h;
+}
+
+/* ---------- tab wiring ---------- */
+function selectMatrixCell(id) { state.matrixCell = id; render(); }
+
+function render() {
+  for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === state.tab);
+  const view = document.getElementById("view");
+  if (state.tab === "matrix") view.innerHTML = renderMatrix();
+  else if (state.tab === "garden") view.innerHTML = renderGarden();
+  else if (state.tab === "balance") view.innerHTML = renderBalance();
+  else if (state.tab === "models") view.innerHTML = renderModels();
+  else view.innerHTML = renderAbout();
+}
+
+document.getElementById("tabs").addEventListener("click", function (ev) {
+  const btn = ev.target.closest("button[data-tab]");
+  if (!btn) return;
+  state.tab = btn.dataset.tab;
+  render();
+});
+state.message = "Выберите объект в палитре или загрузите сценарий.";
+render();
+</script>
+</body>
+</html>

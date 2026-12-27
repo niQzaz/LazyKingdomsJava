@@ -1,0 +1,31 @@
+SOURCE S125 | web page | evidence C | fetched 2026-12-21T20:29:42Z
+TITLE: Relics | Slay the Spire 1
+URL: https://slaythespire.wiki.gg/wiki/Relics
+META: Relics are permanent items that give a passive bonus for the duration of the run. Most relics can be obtained regardless of your character with the exception of:
+11 unique relics for both The Ironclad and The Silent
+9 unique relics for both The Defect and The Watcher.
+Starter Relics are given to each...
+
+KEYWORD PASSAGES:
+- Characters Acts All Cards All Relics All Potions All Events Custom Mode Patch Notes
+- Characters Ancients Acts All Cards All Relics All Potions All Events Multiplayer Timeline Patch Notes
+- This is information about Relics in Slay the Spire. A full searchable list can be found at Relics List .
+- Relics are permanent items that give a passive bonus for the duration of the run. Most relics can be obtained regardless of your character with the exception of:
+- 11 unique relics for both The Ironclad and The Silent
+- 9 unique relics for both The Defect and The Watcher .
+- Starter Relics are given to each character when beginning a run. This starter relic can later be replaced with an alternate Boss Relic if you get it as one of your three choices after a Boss .
+- Relics can be obtained from a variety of sources including Elite encounters, chests from random encounters, the Merchant , or using the Shovel at Rest Sites .
+- Boss Relics are only obtainable by killing a Boss , after which you are given a choice of 3 boss relics.
+- Shop Relics are only obtainable from the Merchant . The third slot in the Merchant's relic offers is always stocked with a Shop Relic . There are 20 shop relics, 4 of which are unique to each character.
+- Event Relics are obtained through events (who would've thought) and cannot be obtained by any other means. These are sometimes referred to as Special relics in-game.
+- Special Relics include only the Circlet which is obtained by collecting or encountering every other relic available (relics can only be encountered once in a run).
+- The Red Circlet is supposed to be obtained when no boss relics are left to collect, however it is unobtainable due to a bug in the game's code and can only be obtained with mods.
+- Maw Bank , Old Coin , Smiling Mask and The Courier cannot be bought from a shop .
+- Calling Bell and non-combat Events (including if you get a relic by clicking the [Search] option in Dead Adventurer instead of fighting) can never drop Bottled Flame , Bottled Lightning , Bottled Tornado and Whetstone .
+- Only 2 campfire relics ( Shovel , Girya , Peace Pipe ) can be obtained at once.
+- Black Star 's extra relic can never drop a campfire relic.
+- The Colosseum 's [VICTORY] option can only drop an Uncommon relic and a Rare relic.
+- Matryoshka 's extra relic has a 75% chance to be Common and 25% chance to be Uncommon . It can never be Rare .
+- The Courier can never restock Shop relics . The Courier 's restocked relics also have pre- Ascension 16 16 prices, regardless of Ascension level.
+- The following relics can only be obtained below certain floors:
+- Below floor 53 ( Act 4 Shop , or Act 4 Rest Site due to the extra floor from the double boss 20 ): Preserved Insect

@@ -1,0 +1,7 @@
+SOURCE S136 | web page | evidence A | fetched 2026-12-21T20:29:50Z
+TITLE: Little Alchemy
+URL: https://littlealchemy.com/
+
+
+KEYWORD PASSAGES:
+- 0% Little Alchemy 2 is out! Play it now! Little Alchemy is also available on App Store and Play Store! A B C D E F G H I J K L M N O P Q R S T U V W X Y Z

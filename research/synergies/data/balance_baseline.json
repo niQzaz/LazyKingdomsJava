@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "status": "HYPOTHESIS",
+  "assumption": "no crit/secondary, rounded period, 1 target always in range",
+  "rows": [
+    {
+      "element": "fire",
+      "slime_cost": 40,
+      "flower_cost": 25,
+      "damage": 24,
+      "rate": 1.0,
+      "nominal_period": 30.0,
+      "rounded_period": 30,
+      "nominal_dps": 24.0,
+      "mana_per_dps_slime_only": 1.667,
+      "combo_cost": 65,
+      "combo_mana_per_dps": 2.708
+    },
+    {
+      "element": "water",
+      "slime_cost": 40,
+      "flower_cost": 25,
+      "damage": 15,
+      "rate": 1.2,
+      "nominal_period": 25.0,
+      "rounded_period": 25,
+      "nominal_dps": 18.0,
+      "mana_per_dps_slime_only": 2.222,
+      "combo_cost": 65,
+      "combo_mana_per_dps": 3.611
+    },
+    {
+      "element": "nature",
+      "slime_cost": 40,
+      "flower_cost": 25,
+      "damage": 18,
+      "rate": 0.9,
+      "nominal_period": 33.333,
+      "rounded_period": 33,
+      "nominal_dps": 16.364,
+      "mana_per_dps_slime_only": 2.444,
+      "combo_cost": 65,
+      "combo_mana_per_dps": 3.972
+    },
+    {
+      "element": "electric",
+      "slime_cost": 45,
+      "flower_cost": 25,
+      "damage": 12,
+      "rate": 1.8,
+      "nominal_period": 16.667,
+      "rounded_period": 17,
+      "nominal_dps": 21.176,
+      "mana_per_dps_slime_only": 2.125,
+      "combo_cost": 70,
+      "combo_mana_per_dps": 3.306
+    },
+    {
+      "element": "light",
+      "slime_cost": 45,
+      "flower_cost": 25,
+      "damage": 20,
+      "rate": 0.8,
+      "nominal_period": 37.5,
+      "rounded_period": 38,
+      "nominal_dps": 15.789,
+      "mana_per_dps_slime_only": 2.85,
+      "combo_cost": 70,
+      "combo_mana_per_dps": 4.433
+    },
+    {
+      "element": "dark",
+      "slime_cost": 55,
+      "flower_cost": 25,
+      "damage": 38,
+      "rate": 0.55,
+      "nominal_period": 54.545,
+      "rounded_period": 55,
+      "nominal_dps": 20.727,
+      "mana_per_dps_slime_only": 2.654,
+      "combo_cost": 80,
+      "combo_mana_per_dps": 3.86
+    }
+  ]
+}

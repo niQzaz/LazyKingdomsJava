@@ -1,0 +1,9 @@
+SOURCE S049 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:16Z
+TITLE: StarCraft II
+PAGE: https://en.wikipedia.org/wiki/StarCraft_II
+REVISION: 1388228436
+
+StarCraft II is a real-time strategy video game created by Blizzard Entertainment, first released in 2010. A sequel to the successful StarCraft, released in 1998, it is set in a militaristic far future. The narrative centers on a galactic struggle for dominance among various races.
+
+KEYWORD SENTENCES (curated keywords):
+- StarCraft II is a real-time strategy video game created by Blizzard Entertainment, first released in 2010.

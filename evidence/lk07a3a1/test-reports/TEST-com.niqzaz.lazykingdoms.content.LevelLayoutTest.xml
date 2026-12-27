@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.content.LevelLayoutTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.650Z" hostname="DESKTOP-12BTR6J" time="0.001">
+  <properties/>
+  <testcase name="realCatalogMatchesApprovedFirstLevel" classname="com.niqzaz.lazykingdoms.content.LevelLayoutTest" time="0.0"/>
+  <testcase name="rejectsUnknownSchema" classname="com.niqzaz.lazykingdoms.content.LevelLayoutTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

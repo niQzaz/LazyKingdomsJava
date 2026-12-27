@@ -1,0 +1,11 @@
+SOURCE S138 | web page | evidence C | fetched 2026-12-21T20:29:51Z
+TITLE: Teamfight Tactics Wiki | League of Legends Wiki | Fandom
+URL: https://teamfighttactics.fandom.com/wiki/Teamfight_Tactics
+
+
+KEYWORD PASSAGES:
+- Sets Champions Current roster Items Augments Monsters Arenas V14.19 Events
+- Faerie Items: Armor of Eternal Flight , Eternal Monarch's Crown , Faerie Queen's Crown , Queenguard's Armor
+- Active trait's Consumables: A Light Snack , Arcana Signifier
+- Artifact: Anima Visage , Blacksmith's Gloves , Blighting Jewel , Corrupt Vampiric Scepter , Death's Defiance , Deathfire Grasp , Eternal Winter , Fishbones , Forbidden Idol , Gambler's Blade , Gold Collector , Horizon Focus , Hullcrusher , Infinity Force , Innervating Locket , Lich Bane , Lightshield Crest , Luden's Tempest , Manazane , Mittens , Prowler's Claw , Rapid Firecannon , Seeker's Armguard , Silvermere Dawn , Sniper's Focus , Spectral Cutlass , Suspicious Trench Coat , Talisman of Ascension , Trickster's Glass , Unending Despair , Wit's End , Zhonya's Paradox
+- Consumables: Champion Duplicator , Golden Item Remover , Lesser Champion Duplicator , Magnetic Remover , Reforger , Target Dummy

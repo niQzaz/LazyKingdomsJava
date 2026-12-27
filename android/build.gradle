@@ -7,9 +7,21 @@ android {
         applicationId 'com.niqzaz.lazykingdoms'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '0.1.0'
+        manifestPlaceholders = [gameLabel: '@string/app_name']
+        versionCode 17
+        versionName '0.17.0-dev'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    // Hosted runners issue ephemeral debug keys. Keep these APKs separate from local saves.
+    def labCode = defaultConfig.versionCode
+    def labName = defaultConfig.versionName
+    buildTypes {
+        debug {
+            if (System.getenv('GITHUB_ACTIONS') == 'true') {
+                applicationIdSuffix ".lab.v${labCode}"
+                manifestPlaceholders = [gameLabel: "LazyKingdoms Lab ${labName}".toString()]
+            }
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -48,3 +60,4 @@ def copyNatives = tasks.register('copyGdxNatives') {
     }
 }
 tasks.named('preBuild').configure { dependsOn(copyNatives) }
+

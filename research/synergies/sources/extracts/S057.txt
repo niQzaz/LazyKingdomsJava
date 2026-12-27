@@ -1,0 +1,6 @@
+SOURCE S057 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:23Z
+TITLE: Craft
+PAGE: https://en.wikipedia.org/wiki/Craft
+REVISION: 1392089138
+
+A craft or trade is a pastime or an occupation that requires particular skills and knowledge of skilled work. In a historical sense, particularly the Middle Ages and earlier, the term is usually applied to people occupied in small scale production of goods, or their maintenance, for example by tinkers. The traditional term craftsman is nowadays often replaced by artisan and by craftsperson.

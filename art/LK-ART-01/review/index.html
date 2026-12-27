@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LK-ART-01 / 01.1 · Storybook Fantasy — обзор эталонного набора</title>
+<style>
+  :root { --ink:#2E241C; --parch:#F3E6C9; --parch2:#F7EDD8; --muted:#6E5E48; --panel:#33291F; --edge:#5B4631; --cta:#D6A36B; --grass:#A8C77B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px 64px; background: var(--parch); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 32px; margin: 0 0 6px; }
+  h2 { font-size: 23px; margin: 44px 0 6px; padding-top: 12px; border-top: 3px solid #D9C8A2; }
+  p.lead { font-size: 17px; margin: 6px 0 14px; }
+  .note { background: var(--panel); color: var(--parch); border: 3px solid var(--edge); border-radius: 14px; padding: 14px 18px; margin: 16px 0 8px; }
+  .note b { color: #FFF3D6; }
+  .note a { color: var(--cta); }
+  a { color: #7A4A1E; }
+  figure { margin: 14px 0 6px; background: var(--parch2); border: 2px solid #C9B58C; border-radius: 16px; padding: 10px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 10px; background: #E7D7B4; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .gifs { display: flex; flex-wrap: wrap; gap: 16px; }
+  .gifs figure { flex: 0 0 256px; text-align: center; }
+  .gifs img { width: 256px; height: 256px; }
+  ul.check { columns: 2; column-gap: 36px; font-size: 15px; }
+  code { background: #E7D7B4; padding: 1px 5px; border-radius: 4px; }
+  footer { margin-top: 44px; font-size: 13px; color: var(--muted); border-top: 2px solid #D9C8A2; padding-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LK-ART-01 / LK-ART-01.1 · Эталонный набор Storybook Fantasy</h1>
+  <p class="lead">Три манеры исполнения (A «Перо и заливка», B «Гуашь и перо», C «Иллюминированный пергамент») и расширенный набор рекомендуемой манеры B; раздел 5 обновлён по этапу <b>LK-ART-01.1 «Simplified Synergy Visualization»</b> (без постоянных дуг, кольцо — основной индикатор, компактные бейджи у основания). Статус: <b>на утверждении владельцу</b>, не <code>ACCEPTED</code>.</p>
+
+  <div class="note">
+    <b>Честно:</b> изображения собраны программно; агент их <b>не просматривает</b>. Числовые проверки — технические прокси, а не визуальная приёмка. Оценку даёт владелец по этим доскам и <a href="../../../docs/VISUAL_QA_CHECKLIST.md">docs/VISUAL_QA_CHECKLIST.md</a>.
+    Figma-доска из окружения недоступна; превью боя <code>07</code>/<code>08</code> — статический мок, не скриншот игры.
+    Подробности: <a href="../../../docs/LK_ART_01_REPORT.md">docs/LK_ART_01_REPORT.md</a> · <a href="../qa/qa_report.md">qa_report.md</a> · <a href="../../../docs/ART_BIBLE.md">docs/ART_BIBLE.md</a>.
+  </div>
+
+  <h2>1. Три манеры (A / B / C)</h2>
+  <figure>
+    <a href="01_variants_contact_sheet.png"><img src="01_variants_contact_sheet.png" alt="Контактный лист трёх манер: слайм Огня ур. 1, враг ORDINARY, цветок Природы, фрагмент поля 4×3"></a>
+    <figcaption><code>01_variants_contact_sheet.png</code> (1720×1210). Рекомендация — B «Гуашь и перо»: градиенты, rim-light и свечение при умеренной детализации; C добавляет золото и мелкую штриховку (риск шума на 48 px), A — плоская заливка без свечения. Обоснование — в отчёте, §4.</figcaption>
+  </figure>
+
+  <h2>2. Эталонный набор варианта B</h2>
+  <figure>
+    <a href="02_variant_B_cast.png"><img src="02_variant_B_cast.png" alt="Набор варианта B: слайм ур. 1–3, враг, цветок, фрагмент, сердце, снаряд, попадание, иконка, бейджи"></a>
+    <figcaption><code>02_variant_B_cast.png</code> (1720×1130). Уровни 1–3 различаются силуэтом, числом языков пламени (1/3/5), мантией, наплечниками, ядром и выражением, а не только размером.</figcaption>
+  </figure>
+  <figure>
+    <a href="03_silhouettes.png"><img src="03_silhouettes.png" alt="Плоские силуэты: слайм ур. 1–3, враг, цветок"></a>
+    <figcaption><code>03_silhouettes.png</code> (1600×470). Один цвет <code>#2E241C</code> по альфа-маске: слайм, враг и цветок — разные формы; уровни слайма различаются кромкой (3 / 6 / 8 изломов).</figcaption>
+  </figure>
+
+  <h2>3. Масштаб на игровых размерах</h2>
+  <figure>
+    <a href="04_scale_check.png"><img src="04_scale_check.png" alt="Восемь ассетов B в размерах 128, 96, 64, 48, 40, 32 px на траве и на тропе"></a>
+    <figcaption><code>04_scale_check.png</code> (1370×1396). Один экспорт 256×256, уменьшение Lanczos. На 1280×720 канва юнита ≈ 128 px, на 640×360 ≈ 64 px.</figcaption>
+  </figure>
+  <figure>
+    <a href="09_icons_badges.png"><img src="09_icons_badges.png" alt="Иконка способности, сердце и семь бейджей эффектов в разных размерах"></a>
+    <figcaption><code>09_icons_badges.png</code> (1720×850). Иконка способности, сердце и компактные бейджи 7 эффектов (LK-ART-01.1: медальон 184 px в канве 256, увеличенная доля глифа). Для бейджей ключевая проверка — 24–32 px (на поле у основания юнита), для иконки — 32–48 px.</figcaption>
+  </figure>
+
+  <h2>4. Анимации и VFX (вариант B)</h2>
+  <figure>
+    <a href="05_animations.png"><img src="05_animations.png" alt="Полосы кадров: idle 6, attack 7, снаряд 4, попадание 6"></a>
+    <figcaption><code>05_animations.png</code> (1720×1180). Тайминги — предложение для LK-ART-02: idle 6×125 мс (8 fps), attack 7×80 мс (12.5 fps, выстрел на кадре 3), снаряд 4×100 мс (10 fps), попадание 6×60 мс (16.67 fps), герой-кадр 2.</figcaption>
+  </figure>
+  <div class="gifs">
+    <figure><a href="10_idle_preview.gif"><img src="10_idle_preview.gif" alt="GIF idle"></a><figcaption><code>10_idle_preview.gif</code><br>idle · 6 кадров · 125 мс · loop</figcaption></figure>
+    <figure><a href="11_attack_preview.gif"><img src="11_attack_preview.gif" alt="GIF attack"></a><figcaption><code>11_attack_preview.gif</code><br>attack · 7 кадров · 80 мс · без цикла</figcaption></figure>
+    <figure><a href="12_impact_preview.gif"><img src="12_impact_preview.gif" alt="GIF impact"></a><figcaption><code>12_impact_preview.gif</code><br>impact · 6 кадров · 60 мс · на тропе</figcaption></figure>
+    <figure><a href="13_projectile_preview.gif"><img src="13_projectile_preview.gif" alt="GIF projectile"></a><figcaption><code>13_projectile_preview.gif</code><br>projectile · 4 кадра · 100 мс · loop</figcaption></figure>
+  </div>
+
+  <h2>5. Синергии LK-ART-01.1: normal / active / combined (без постоянных дуг)</h2>
+  <div class="note">
+    <b>Что изменилось после замечания владельца к LK-ART-01:</b> постоянные дуги над слизнем убраны полностью; кольцо под слизнем — основной индикатор синергии; при отсутствии активной связи кольца синергии нет; бейджи уменьшены (24–28 px на поле) и перенесены к основанию; вместо дуги — кратковременная вспышка активации (6 кадров × 60 мс).
+  </div>
+  <figure>
+    <a href="14_synergy_before_after.png"><img src="14_synergy_before_after.png" alt="Сравнение: было — дуга над слизнем и крупный бейдж; стало — кольцо под слизнем и компактный бейдж у основания"></a>
+    <figcaption><code>14_synergy_before_after.png</code> (1720×850). Слева — раскладка LK-ART-01 (архивные дуги <code>review/legacy/halo_*.png</code>, крупный бейдж 52 px у головы, кольцо и под цветком), справа — LK-ART-01.1: кольцо под слизнем, бейджи 28 px у основания, дуг нет, у цветка только акцент. Старые доски целиком: <code>review/legacy/LK-ART-01_06_synergy_board.png</code>, <code>…_07_…</code>, <code>…_08_…</code>.</figcaption>
+  </figure>
+  <figure>
+    <a href="06_synergy_board.png"><img src="06_synergy_board.png" alt="Доска синергий LK-ART-01.1: три состояния, семь бейджей, полоса кадров активации, легенда"></a>
+    <figcaption><code>06_synergy_board.png</code> (1720×1604). Состояние читается без меню и не только цветом: normal — кольца нет; active — 1 кольцо (узор эффекта) + 1 компактный бейдж у основания; combined — 2 кольца (внешнее сплошное со стрелкой + внутреннее из точек) + 2 бейджа у основания. Ниже легенды — полоса кратковременной активации (6 кадров × 60 мс) и итоговое состояние «после вспышки». Показана совместимая пара <code>ignite + critical</code>; кольца остальных эффектов — в LK-ART-02.</figcaption>
+  </figure>
+  <h2>6. Статическое превью боя 1280×720</h2>
+  <figure>
+    <a href="07_field_preview_1280x720.png"><img src="07_field_preview_1280x720.png" alt="Статический мок боевого экрана 1280×720"></a>
+    <figcaption><code>07_field_preview_1280x720.png</code>. Pillow-композиция по метрикам <code>BattleLayout</code> и маршруту <code>quiet_path</code>: клетка 102.5 px, спрайт 1.25 клетки. <b>Не скриншот игры.</b> Синергии: слайм L3 (1,0) без связи — без кольца и бейджей; слайм L1 (4,1) — combined (2 кольца, 2 бейджа 24 px у основания); слайм L2 (1,2) — active (1 кольцо, 1 бейдж); цветы — только акцент, без кольца. Карточки других стихий и цветок Света — схематичные заглушки, помеченные на экране.</figcaption>
+  </figure>
+  <figure>
+    <a href="08_field_preview_640x360.png"><img src="08_field_preview_640x360.png" alt="То же превью, уменьшенное до 640×360"></a>
+    <figcaption><code>08_field_preview_640x360.png</code>. Lanczos-уменьшение того же мока — проверка мобильного масштаба (реальный шрифт и ninepatch на устройстве могут отличаться).</figcaption>
+  </figure>
+
+  <h2>Что проверить владельцу</h2>
+  <ul class="check">
+    <li>Манера: B (рекомендуется) / A / C / правки.</li>
+    <li>Слайм L1/L2/L3 различаются без подписи и остаются одним персонажем.</li>
+    <li>Враг читается как противник не только цветом.</li>
+    <li>Цветок — самостоятельный объект.</li>
+    <li>48/40 px и 640×360: силуэт, рога, языки пламени, глифы не исчезают.</li>
+    <li>Контраст на траве <code>#A8C77B</code>, тропе <code>#D9BB85</code>, тёмном фоне <code>#263B2D</code>.</li>
+    <li>LK-ART-01.1: normal / active / combined читаются по кольцу под слизнем, его узору и числу колец и компактным бейджам у основания (доска 06, сравнение 14).</li>
+    <li>LK-ART-01.1: дуг над слизнем нет; при отсутствии связи кольца синергии нет; бейджи на 24–32 px узнаваемы и не мешают кольцу, цветку и линии связи.</li>
+    <li>LK-ART-01.1: вспышка активации (полоса кадров на доске 06) короткая и не перегружает поле; на превью 07/08 несколько слаймов и цветов читаются одновременно.</li>
+    <li>Темп и фазы анимаций (GIF 10–13).</li>
+    <li>Композиция поля и превью; ничего не перекрыто.</li>
+  </ul>
+
+  <footer>
+    LazyKingdoms · ветка <code>feature/lk-07a-elemental-evolution</code> · коммит <code>9ad1468</code> · 0.11.0-dev · staging: <code>art/LK-ART-01/export/</code> (LK-ART-01.1: 75 PNG, 64 SVG), исходники: <code>art/LK-ART-01/src/</code>, архив LK-ART-01: <code>art/LK-ART-01/review/legacy/</code>.
+    Реестр, <code>assets/</code>, Java-код и <code>synergies-v2.json</code> не изменялись; массовое производство и интеграция не начинались — до окончательной художественной приёмки LK-ART-01.
+  </footer>
+</main>
+</body>
+</html>

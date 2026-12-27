@@ -1,0 +1,24 @@
+SOURCE S110 | web page | evidence A | fetched 2026-12-21T20:29:33Z
+TITLE: Save 60% on Element TD 2 - Tower Defense on Steam
+URL: https://store.steampowered.com/app/1018830/Element_TD_2__Tower_Defense/
+META: Element TD 2 sees you combine powerful elements to create unique towers. Prove your defenses against challenging foes, and compete or cooperate with others to determine who has mastered the elements.
+
+KEYWORD PASSAGES:
+- Element TD 2 sees you combine powerful elements to create unique towers. Prove your defenses against challenging foes, and compete or cooperate with others to determine who has mastered the elements.
+- Title: Element TD 2 - Tower Defense
+- Element TD 2 , Element TD 2 - Mazing Expansion
+- Element TD 2 , Element TD 2 - Mazing Expansion , Axon TD: Uprising
+- “Element TD 2 is a deep and complex tower defense game that harkens back to the golden era when there were dozens of popular variants and odd takes on the formula.” PC Gamer
+- Element TD 2 is the culmination of 15 years of Tower Defense development, with the original mod having been downloaded over 5 million times across WarCraft 3, StarCraft 2 and Dota 2.
+- With dozens of towers, alongside an array of maps to test your defenses, this is a feature-packed standalone sequel prepared to challenge Tower Defense players.
+- Let Elements Collide With 6 elements that combine to create 59 unique towers, you will need to anticipate incoming waves, their elements, and tailor your approach to maximize your defense.
+- Each element has its own strengths and weaknesses, so choosing the right upgrade paths is crucial to winning.
+- Cooperate To Conquer Work with up to 8 players to synergize your elemental choices, tower upgrades, and plan your placements.
+- Test Your Fortitude The singleplayer campaign currently spans 28 missions to put even the most experienced Tower Defense player to the test.
+- Take on unique maps, enemies, and bosses in a challenging gauntlet that provides an experience never before seen in Element TD.
+- Features 59 Towers with unique abilities created through multiple elemental upgrade paths.
+- Co-op mode lets up to 8 players team up at once.
+- Campaign mode to hone your skills and survive against ever increasing challenges.
+- 6 Elements to empower your towers to create powerful diverse defenses.
+- 55 Waves to truly challenge your defenses, culminating in an endless boss.
+- 26 Maps with unique biomes to test your tactics on diverse layouts.

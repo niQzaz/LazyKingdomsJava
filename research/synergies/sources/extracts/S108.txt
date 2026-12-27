@@ -1,0 +1,28 @@
+SOURCE S108 | web page | evidence C | fetched 2026-12-21T20:29:32Z
+TITLE: Paragons | Bloons Wiki | Fandom
+URL: https://bloons.fandom.com/wiki/Paragon
+META: For the Engineer Monkey upgrade formerly named "Sentry Paragon", see Sentry Champion. Paragons, also known as Tier 6 or 5-5-5 Towers, are the final upgrade tiers introduced to Bloons TD 6. Debuting in Version 27.0 along with Boss Bloons, Paragons are meant to be a super powered upgrade of a...
+
+KEYWORD PASSAGES:
+- For the Engineer Monkey upgrade formerly named "Sentry Paragon", see Sentry Champion .
+- Upgrade one of your Tier 5 Monkeys into a Paragon! Paragons absorb all Monkeys of their type, including the Tier 5 Monkeys from the other two paths.
+- The Degree of the Paragon is influenced by how much power is absorbed at the moment of the upgrade.
+- ~ Info Pop-Up for First Paragon Purchase
+- Paragons , also known as Tier 6 or 5-5-5 Towers , are the final upgrade tiers introduced to Bloons TD 6 .
+- Debuting in Version 27.0 along with Boss Bloons , Paragons are meant to be a super powered upgrade of a tower akin to the Vengeful True Sun God , borrowing design elements from all three upgrade paths of a specific tower, and dealing enormous damage to all bloon types including camo (with the exception of the Tack Shooter Paragon and Bomb Shooter Paragon , which does not detect camo bloons innately) with bonus damage to boss bloons and more.
+- As such, they are among the most powerful upgrades in Bloons TD 6, even stronger than the Vengeful True Sun God in some aspects [ 1 ] .
+- By default, towers can only be upgraded to Paragons in normal game modes and Challenge Editor . Like the Vengeful True Sun God , Paragons can be obtained in sandbox mode once said Paragon has been created by the player in a regular game. They can also be created in C.H.I.M.P.S . [ 2 ]
+- The Vengeful True Sun God does not count as a paragon because it can be buffed. This is because the Vengeful True Sun God does not have a paragon itself and when it has been created it still shows Tier 5.
+- Only one Paragon of each unique type of tower may exist at a time, including in Co-Op , but the sacrificial Tier 5 towers can be rebought after creating the Paragon regardless of gamemode.
+- The number of active Paragons per save in Boss Bloon Events has a varying limit, with the default limit being four.
+- All other game modes have no limit to the numbers of active Paragons, except for daily challenges at times.
+- A related term is the 5-5-5 Tower , which collectively refers to both Paragons and the Vengeful True Sun God.
+- 4.3 Degree 22 (v39.0 Apex Plasma Master + Master Double Cross)
+- 4.4 Degree 30 (v32.0 Apex Plasma Master + Master Double Cross)
+- 4.7 Degree 76 (Old Max without Power Totems)
+- 4.9 Degree 91 (New Max without Power Totems)
+- The designs of each Paragon merge visual elements from the three contributing Tier 5 towers, while still retaining a look that is largely independent from any of the sacrificial towers.
+- In addition, the name of the Paragon usually derives from some combination of the constituent Tier 5 towers, though not necessarily.
+- Paragons appear larger in size compared to the base tower (but the footprint is unchanged) and gain more striking adornments every 20 degrees.
+- Paragons are created by placing all three Tier 5 Upgrades of a desired tower and upgrading any of the Tier 5 towers to the paragon upgrade.
+- Paragons provide the highest raw power compared to their non-Paragon counterparts.

@@ -1,0 +1,9 @@
+SOURCE S043 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:11Z
+TITLE: Arknights
+PAGE: https://en.wikipedia.org/wiki/Arknights
+REVISION: 1391140149
+
+Arknights is a free-to-play tactical RPG/tower defense mobile game with gacha game mechanics, developed and published by Chinese studio Hypergryph. It was released in China on 1 May 2019, in other countries on 16 January 2020, and in Taiwan on 29 June 2020. Arknights is available on Android, iOS platforms and Windows.
+
+KEYWORD SENTENCES (curated keywords):
+- Arknights is a free-to-play tactical RPG/tower defense mobile game with gacha game mechanics, developed and published by Chinese studio Hypergryph.

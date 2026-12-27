@@ -1,0 +1,9 @@
+SOURCE S059 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:24Z
+TITLE: Roguelike
+PAGE: https://en.wikipedia.org/wiki/Roguelike
+REVISION: 1390385735
+
+Roguelike is a style of role-playing video game traditionally characterized by a dungeon crawl through procedurally generated levels, turn-based gameplay, grid-based movement, and permanent death of the player character. Most roguelikes are based on a high fantasy narrative, reflecting the influence of tabletop role-playing games such as Dungeons & Dragons.
+
+KEYWORD SENTENCES (curated keywords):
+- Roguelike is a style of role-playing video game traditionally characterized by a dungeon crawl through procedurally generated levels, turn-based gameplay, grid-based movement, and permanent death of the player character.

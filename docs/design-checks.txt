@@ -1,0 +1,10 @@
+geometry 640x360dp cell 58.0dp >=48: True
+geometry 800x360dp cell 58.0dp >=48: True
+geometry 960x540dp cell 103.0dp >=48: True
+geometry 480x360dp cell 58.0dp >=48: True
+geometry 624x344dp cell 54.0dp >=48: True
+contrast #F5E8CA on #263B2D: 9.90:1 PASS (ordinary text criterion)
+contrast #263B2D on #D5A64D: 5.38:1 PASS (ordinary text criterion)
+contrast #FFFFFF on #B34F46: 5.09:1 PASS (ordinary text criterion)
+contrast #FFFFFF on #87352F: 8.14:1 PASS (ordinary text criterion)
+7 arithmetic assertions PASS; no gameplay/build/device tests

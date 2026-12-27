@@ -1,0 +1,28 @@
+SOURCE S113 | web page | evidence C | fetched 2026-12-21T20:29:35Z
+TITLE: Plant Food | Plants vs. Zombies Wiki | Fandom
+URL: https://plantsvszombies.fandom.com/wiki/Plant_Food
+META: Plant Food is packed with vitamins and minerals. It's an essential part of a complete breakfast.Penny Plant Food is a game mechanic in Plants vs. Zombies 2 that gives plants powerful effects. The effects are usually a stronger display of their function or at least something related to it. After...
+
+KEYWORD PASSAGES:
+- For other uses, see Plant Food (disambiguation) .
+- Plant Food is packed with vitamins and minerals. It's an essential part of a complete breakfast.
+- Plant Food is a game mechanic in Plants vs.
+- Zombies 2 that gives plants powerful effects.
+- It is obtained by killing glowing green zombies, breaking tombstones with the Plant Food icon in Dark Ages , planting on Taiji Tiles in Kongfu World , spending 1000 coins (or 8 gems in the Chinese version), or planting a Power Lily .
+- The player's current amount of Plant Food is represented by the green lights on a bar at the bottom of the screen.
+- Plant Food effects can be short-term, long-term or can even cause a plant to self-destruct.
+- Sun-shroom 's & Kiwibeast 's plant food effect is partially permanent (grows to full size).
+- Ultomato , Doom Shroom and Bzzz Button 's Plant Food effects are currently the only two in Plants vs.
+- Finally, some Plant Food effects are completely different from the abilities of the plant.
+- For example, using Plant Food on a Red Stinger will make it produce a focused laser that damages and slows down all the zombies in its lane, which is completely different from its usual function.
+- If a plant on a Power Tile is given Plant Food, other plants on the same type of tile will receive the boost too despite not being given Plant Food itself. This only occurs naturally in Far Future, Modern Day , and Steam Age , but this can be achieved in any world by using Tile Turnip .
+- In Heian Age , if Plant Food is used on a Saisen Box , it will reward the player special effects such as upgrading surrounding plants or giving the player certain plant seed packets.
+- Another function of Plant Food is its ability to speed up the recharge of seed packets .
+- When a Plant Food is dragged on top of a seed packet that is still recharging, it instantly becomes available for use.
+- This can be especially useful for obtaining essential plants in emergency situations, such as instant-kills like Cherry Bomb or Power Mints, overcoming their slow recharge.
+- The following plants do not have a Plant Food effect because they are single or instant-use plants:
+- I wonder if Plant Food works on other types of plants?
+- All zombies will be frozen for ten seconds and some Power Snow snowballs will be thrown to them.
+- Shoots a huge wave of peas across the area: the middle head always shoots straight ahead, and the side heads shoot peas in a leaf-shape pattern. Each head shoots 30 peas.
+- Its ability now repeats itself once more.
+- Its ability now ends with the front head that shoots a giant fire pea and the back head that shoots a big snow pea (600 damage).

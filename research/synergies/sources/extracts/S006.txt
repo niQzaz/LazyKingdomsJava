@@ -1,0 +1,9 @@
+SOURCE S006 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:41Z
+TITLE: Genshin Impact
+PAGE: https://en.wikipedia.org/wiki/Genshin_Impact
+REVISION: 1392460730
+
+Genshin Impact  is a 2020 action role-playing video game developed and published by miHoYo. It is distributed outside China by miHoYo's international subsidiary Cognosphere, also known as HoYoverse. At its core, the game features an anime style, open-world environment, an action-focused battle system consisting of elemental magic with character-switching, and a mythical main story. Genshin Impact is a free-to-play game monetized through gacha mechanics, which is updated regularly using the games as a service model. It was originally released for Android, iOS, PlayStation 4, and Windows, followed by the PlayStation 5 in 2021, and Xbox Series X/S in 2024. In China, a native port for HarmonyOS NEXT was released in September 2025. Support for PlayStation 4 was removed in April 2026.
+
+KEYWORD SENTENCES (curated keywords):
+- At its core, the game features an anime style, open-world environment, an action-focused battle system consisting of elemental magic with character-switching, and a mythical main story.

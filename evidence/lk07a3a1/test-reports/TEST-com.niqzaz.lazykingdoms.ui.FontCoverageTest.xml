@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.ui.FontCoverageTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:49.647Z" hostname="DESKTOP-12BTR6J" time="0.008">
+  <properties/>
+  <testcase name="russianAlphabetAndLatinAndPunctuationCovered" classname="com.niqzaz.lazykingdoms.ui.FontCoverageTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

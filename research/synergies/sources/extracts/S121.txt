@@ -1,0 +1,26 @@
+SOURCE S121 | web page | evidence C | fetched 2026-12-21T20:29:40Z
+TITLE: Operator | Arknights Wiki | Fandom
+URL: https://arknights.fandom.com/wiki/Operator
+META: This wiki site is very outdated, proceed with caution. Better look for other site. 'Operators are the playable characters in Arknights. Acting as the "towers" in Arknights tower defense setting, Operators are placed in locations around the battlefield to engage enemies and keep them from...
+
+KEYWORD PASSAGES:
+- Operator List Alternates Welfares Limited Trivia
+- ' Operators are the playable characters in Arknights . Acting as the "towers" in Arknights tower defense setting, Operators are placed in locations around the battlefield to engage enemies and keep them from reaching the objective.
+- Operators come in six rarities determining their overall performance, denoted by a number of stars from 1 to 6.
+- Operators have many functionalities, ranging from directly fighting the enemy either with melee or long-ranged weaponry, using Originium Arts to attack the enemy with destructive magic, healing other Operators, or providing some form of offensive or defensive support.
+- There are two types of Operators: melee and ranged. Melee Operators are deployed on lower ground, or "melee tiles," while ranged Operators are deployed on higher ground, or "ranged tiles."
+- Most Operators have at least one and at most three skills to use, up to two base skills , and various talents .
+- The majority of Operators are aligned with Rhodes Island , although some of them act as contacts or liaisons of their faction , mercenaries, or volunteers. This does not affect Operators' accessibility and usage during gameplay, however.
+- Specific Operators also have their own Operator Records and Paradox Simulation . Refer to the respective articles for details.
+- Operators are assigned into squads , with a player having four squads to assign their Operators into that can be renamed to their liking.
+- Outside of Integrated Strategies and Stationary Security Service , a squad is made up of 12 Operators. As Operators are unique, only one of each Operator may be in a squad at a time.
+- There are two main ways of obtaining Operators: headhunting and recruitment .
+- Certain 6★ and 5★ Operators are available for purchase in the Distinctions Store for 180 and 45 , respectively; the available Operators differ in every standard headhunting banner rotation.
+- Obtaining duplicates of Operators the player already own will give the respective Operator's Operator Token instead, which can be used to improve the Operator's Potential and traded for Commendation Certificate or Distinction Certificate once the corresponding Operator's potential is maxed out.
+- Operators' attributes are displayed on the left side of the Character Details page, above the character name.
+- As the Operator gain levels, their attributes will be increased. The attribute cap will be increased when the Operator is promoted .
+- Increasing the Operator's potential and Trust will also provide a bonus to their attributes.
+- Operators are defined by their roles or specializations that they are suited to be used as a combination of their class, attributes, trait, skills, and talents.
+- Can be easily relocated due to their shorter redeployment time than other Operators. Executor and Merchant Specialists , and Agent Vanguards innately specialize in Fast-Redeploy.
+- Can last longer on the field than other Operators, allowing them to hold back enemies on their own.
+- Alternates • Base skill • EXP • Modules • Potential • Promotion • Talent

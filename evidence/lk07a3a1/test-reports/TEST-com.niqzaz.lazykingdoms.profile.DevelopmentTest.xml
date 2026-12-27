@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.profile.DevelopmentTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.703Z" hostname="DESKTOP-12BTR6J" time="0.823">
+  <properties/>
+  <testcase name="faultBeforeCommitPreservesGoldAndRoll" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.117"/>
+  <testcase name="fullyUnlockedPoolShowsGuaranteedDuplicate" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.117"/>
+  <testcase name="upgradeSpendsGoldAndPersistsRank" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.033"/>
+  <testcase name="allSixLevelsActuallyWinnableWithNoPermanentSpending" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.13"/>
+  <testcase name="optionalPurchaseOnlyUpcomingAndGuaranteedUnlockStillFree" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.045"/>
+  <testcase name="elixirCraftConsumeOnRunAndNoRefund" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.116"/>
+  <testcase name="boostedAttackAndBurnAreRealSimulationValues" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.01"/>
+  <testcase name="sequentialAccessAndGoldRewards" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.105"/>
+  <testcase name="exactPricesCapsAndNoNegativeBalance" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.1"/>
+  <testcase name="incubatorUnlockAndStableRollWithStaleCommandGuard" classname="com.niqzaz.lazykingdoms.profile.DevelopmentTest" time="0.049"/>
+  <system-out><![CDATA[quiet_path HP 20 kills 26/26
+two_turns HP 20 kills 27/27
+hill_roots HP 20 kills 38/38
+stone_stream HP 20 kills 44/44
+twilight_garden HP 20 kills 60/60
+grove_depths HP 20 kills 59/59
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,28 @@
+SOURCE S120 | web page | evidence C | fetched 2026-12-21T20:29:39Z
+TITLE: Cards | Loop Hero Wiki | Fandom
+URL: https://loophero.fandom.com/wiki/Cards
+META: For the unplayable tiles, see also: Tiles
+
+KEYWORD PASSAGES:
+- For the unplayable tiles, see also: Tiles
+- "Manifestations of the mind made tangible and physical, these Cards are Pieces and Fragmented Memories of the Old World before it was destroyed by The Lich .
+- The Card System is the main way of interacting with loops in Loop Hero. The player uses cards to place down or remove map tiles . Certain cards have special interactions with each other, while some others can only be placed next to other cards.
+- Enabling cards add certain amount of copies (*different for every card type) to decks during expedition, 20% of all cards in fresh deck are removed before player draws from it.
+- When there are no more cards in deck a new one is generated.
+- An enabled Golden card is added to player hand instead.
+- A maximum of 13 cards can be held in hand.
+- Overflowing cards transforms the first cards in hand into Memory Fragments .
+- Road Cards ( ), that can only be placed on the Road
+- Roadside Cards ( ), that can only be placed on the side of the Road
+- Landscape Cards ( ), that can be placed everywhere else on the map, excluding Road and Roadside Tiles (the only exception being the River with the Bridge ).
+- Some cards also have a secondary type: Special or Golden . Those cards allow the placement of buildings/ tiles that have special effects or abilities, like the Arsenal which grants the Hero one extra equipment slot. Golden cards can only be placed once during an expedition.
+- A unique card is the Oblivion Card , which can be placed on any Tile on the map and allows you to cast the Lich's Oblivion spell, erasing both the tile and any enemies that stand on it.
+- Those cards can only be placed onto the Loop Road.
+- Those cards can only be placed onto the tiles directly next to a Loop Road.
+- Spider Cocoon *6 Vampire Mansion *3 Battlefield *2 Blood Grove *2 Bookery *2 Road Lantern *3 Smith's forge *3 Chrono Crystals *4 Outpost *3 Witch Hut (If unlocked, appears in your hand every 3 Swamps placed)
+- Those cards can only be placed onto free fields that are neither Loop Roads nor next to it.
+- Those cards have special effects but mostly behave as Landscape cards (except Oblivion ).
+- Before starting your expedition, you can chose to place 1 of those cards in your starting hand. They can only be placed once for the whole expedition.
+- When combining different basic cards with already placed tiles, those cards or tiles will sometimes change into something different. Please note that the transformed tiles are marked bold .
+- Transforms any Wastelands within the range of at least two Battlefields into Blood Paths that will spawn Blood Clot . Persists if another card is placed onto the Road tile.
+- Turns the Village into a hostile Ransacked Village that spawns Ghouls for three loops. Once the third loop is completed, the tile will turn into a Count's Land which is basically an upgraded version of the Village, giving quests that yield better rewards.

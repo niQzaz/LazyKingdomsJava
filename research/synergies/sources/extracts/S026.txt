@@ -1,0 +1,10 @@
+SOURCE S026 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:57Z
+TITLE: Loop Hero
+PAGE: https://en.wikipedia.org/wiki/Loop_Hero
+REVISION: 1382317796
+
+Loop Hero is a 2021 roguelike video game developed by Russian studio Four Quarters and published by Devolver Digital for Linux, macOS, and Windows. It takes place in a randomly generated world where the player changes the world by placing cards instead of directly controlling a character.
+
+KEYWORD SENTENCES (curated keywords):
+- Loop Hero is a 2021 roguelike video game developed by Russian studio Four Quarters and published by Devolver Digital for Linux, macOS, and Windows.
+- It takes place in a randomly generated world where the player changes the world by placing cards instead of directly controlling a character.

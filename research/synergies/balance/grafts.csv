@@ -1,0 +1,19 @@
+id,slime,flower,effect,legacy_rule_preserved,priority,added_dps_k0,added_dps_k1,added_dps_k2,added_dps_k4,base_dps,effective_dps_k2,added_ratio_to_base_k2,combo_cost_slime_plus_flower,added_dps_per_100_mana_k2,note
+fire_nature,fire,nature,ignite,True,10,8.4,8.4,8.4,8.4,24.0,32.4,0.35,65,12.92,"sustained burn = 0.35*D; one application totals 25.20 over 90 ticks (refresh on each hit, target must live)"
+fire_electric,fire,electric,chain,False,5,0.0,12.0,24.0,24.0,24.0,48.0,1.0,65,36.92,"up to 2 secondary targets within 2.0 cells, each 0.5*D"
+fire_light,fire,light,critical,False,5,7.2,7.2,7.2,7.2,24.0,31.2,0.3,65,11.08,30% chance x2.0 on the direct hit (expected value)
+water_nature,water,nature,critical,False,5,5.4,5.4,5.4,5.4,18.0,23.4,0.3,65,8.31,30% chance x2.0 on the direct hit (expected value)
+water_electric,water,electric,chain,True,10,0.0,9.0,18.0,18.0,18.0,36.0,1.0,65,27.69,"up to 2 secondary targets within 2.0 cells, each 0.5*D"
+water_fire,water,fire,ignite,False,5,5.25,5.25,5.25,5.25,18.0,23.25,0.292,65,8.08,"sustained burn = 0.35*D; one application totals 15.75 over 90 ticks (refresh on each hit, target must live)"
+nature_electric,nature,electric,explosion,False,5,0.0,6.545,13.091,26.182,16.364,29.455,0.8,65,20.14,0.4*D to up to 4 secondaries within 1.5 cells (design cap; live code uses MAX_ACTIVE until LK-07A.3)
+nature_water,nature,water,vampirism,True,10,0.0,0.0,0.0,0.0,16.364,16.364,0.0,65,0.0,"heal meter += 0.2*actual hit; +1 HP on full meter (cooldown 90 ticks, cap 3 HP/wave); not converted to DPS"
+nature_dark,nature,dark,critical,False,5,4.909,4.909,4.909,4.909,16.364,21.273,0.3,65,7.55,30% chance x2.0 on the direct hit (expected value)
+electric_light,electric,light,critical,True,10,6.353,6.353,6.353,6.353,21.176,27.529,0.3,70,9.08,30% chance x2.0 on the direct hit (expected value)
+electric_fire,electric,fire,explosion,False,5,0.0,8.471,16.941,33.882,21.176,38.118,0.8,70,24.2,0.4*D to up to 4 secondaries within 1.5 cells (design cap; live code uses MAX_ACTIVE until LK-07A.3)
+electric_dark,electric,dark,gold_vein,False,5,0.0,0.0,0.0,0.0,21.176,21.176,0.0,70,0.0,"+floor(0.5*rewardGold) gold on a primary kill, cap 50 gold/run; not converted to DPS"
+dark_light,dark,light,ignite,False,5,13.3,13.3,13.3,13.3,20.727,34.027,0.642,80,16.62,"sustained burn = 0.35*D; one application totals 39.90 over 90 ticks (refresh on each hit, target must live)"
+dark_water,dark,water,vampirism,False,5,0.0,0.0,0.0,0.0,20.727,20.727,0.0,80,0.0,"heal meter += 0.2*actual hit; +1 HP on full meter (cooldown 90 ticks, cap 3 HP/wave); not converted to DPS"
+dark_fire,dark,fire,explosion,True,10,0.0,8.291,16.582,33.164,20.727,37.309,0.8,80,20.73,0.4*D to up to 4 secondaries within 1.5 cells (design cap; live code uses MAX_ACTIVE until LK-07A.3)
+light_nature,light,nature,vampirism,False,5,0.0,0.0,0.0,0.0,15.789,15.789,0.0,70,0.0,"heal meter += 0.2*actual hit; +1 HP on full meter (cooldown 90 ticks, cap 3 HP/wave); not converted to DPS"
+light_water,light,water,critical,False,5,4.737,4.737,4.737,4.737,15.789,20.526,0.3,70,6.77,30% chance x2.0 on the direct hit (expected value)
+light_dark,light,dark,gold_vein,True,10,0.0,0.0,0.0,0.0,15.789,15.789,0.0,70,0.0,"+floor(0.5*rewardGold) gold on a primary kill, cap 50 gold/run; not converted to DPS"

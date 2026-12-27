@@ -1,0 +1,13 @@
+id,slime,flower,form,name_ru,priority,added_dps_k0,added_dps_k1,added_dps_k2,added_dps_k4,base_dps,effective_dps_k2,added_ratio_to_base_k2,combo_cost_slime_plus_flower,added_dps_per_100_mana_k2,note
+fire_water_steam,fire,water,steam,Пар,20,0.0,12.0,24.0,24.0,24.0,48.0,1.0,65,36.92,splash 0.5*D to up to 2 other targets; slow 20%/30 ticks not monetised
+fire_dark_ash,fire,dark,ash,Пепел,20,2.88,2.88,2.88,2.88,24.0,26.88,0.12,65,4.43,self-only lower bound: +12% damage taken on primary for 60 ticks; ally hits and spread to 1 target not counted
+water_light_prism,water,light,prism,Призма,20,0.0,12.6,20.7,20.7,18.0,38.7,1.15,65,31.85,up to 2 bounces x0.45*D in range 1.8 + return x0.25*D once if any bounce
+water_dark_whirlpool,water,dark,whirlpool,Омут,20,0.0,0.0,0.0,0.0,18.0,18.0,0.0,65,0.0,every 4th hit pulls target back 0.35 and slows 25% for 45 ticks; control only
+nature_fire_wildfire,nature,fire,wildfire,Пожар,20,5.4,10.8,16.2,16.2,16.364,32.564,0.99,65,24.92,sustained: primary burn 0.3*D + spread burn 0.3*D to up to 2 targets; one application totals 27.00; generation-2 chain not counted
+nature_light_grove,nature,light,grove,Роща,20,0.0,0.0,0.0,0.0,16.364,16.364,0.0,65,0.0,"1 shield charge per 60 ticks (max 2), each absorbs 1; defensive only"
+electric_nature_spore,electric,nature,spore,Спора,20,4.235,6.353,8.471,8.471,21.176,29.647,0.4,70,12.1,"1 stack per hit (max 3, lives 90 ticks); burst on 3th hit: 0.6*D primary + 0.3*D to up to 2 others; stun 15 ticks not monetised"
+electric_water_storm,electric,water,storm,Гроза,20,4.941,9.882,14.824,19.765,21.176,36.0,0.7,70,21.18,every 3rd hit: strike 0.7*D to up to 4 total targets (primary + others); slow 15%/30 ticks not monetised
+light_electric_plasma,light,electric,plasma,Плазма,20,0.0,8.684,17.368,26.053,15.789,33.158,1.1,70,24.81,pierces 0.55*D to up to 3 additional targets in a line; needs line geometry
+light_fire_solar_flare,light,fire,solar_flare,Солнечный залп,20,0.789,3.158,5.526,10.263,15.789,21.316,0.35,70,7.89,"3 normal hits build charges, next hit bursts: primary 1.2*D + splash 0.6*D to up to 4 (one cycle = 4 hits)"
+dark_nature_wither,dark,nature,wither,Увядание,20,8.291,8.291,8.291,8.291,20.727,29.018,0.4,80,10.36,steady state at 5 stacks: +8% per stack on this slime's hits; ramp-up and 90-tick stack expiry risk not counted
+dark_electric_shadow_bind,dark,electric,shadow_bind,Теневые оковы,20,0.0,0.0,0.0,0.0,20.727,20.727,0.0,80,0.0,every 4th hit roots for 21 ticks (icd 60); control only

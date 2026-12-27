@@ -1,0 +1,6 @@
+SOURCE S018 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:51Z
+TITLE: Teamfight Tactics
+PAGE: https://en.wikipedia.org/wiki/Teamfight_Tactics
+REVISION: 1392125442
+
+Teamfight Tactics (TFT) is an auto battler game developed and published by Riot Games. The game is a spinoff of League of Legends and is based on Dota Auto Chess, a mod for Dota 2, which in turn was inspired by Mahjong. Players face online against seven other opponents in a team building competition to be the last one standing.

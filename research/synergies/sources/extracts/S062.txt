@@ -1,0 +1,10 @@
+SOURCE S062 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:27Z
+TITLE: Caves of Qud
+PAGE: https://en.wikipedia.org/wiki/Caves_of_Qud
+REVISION: 1392296443
+
+Caves of Qud is a roguelike role-playing video game developed by Freehold Games and published by Kitfox Games. It is set in an open world that is partially pre-made and partially procedurally generated. The game takes place in a post-apocalyptic science fantasy setting and is inspired by the pen-and-paper role-playing games Gamma World and Dungeons & Dragons.
+
+KEYWORD SENTENCES (curated keywords):
+- It is set in an open world that is partially pre-made and partially procedurally generated.
+- The game takes place in a post-apocalyptic science fantasy setting and is inspired by the pen-and-paper role-playing games Gamma World and Dungeons & Dragons.

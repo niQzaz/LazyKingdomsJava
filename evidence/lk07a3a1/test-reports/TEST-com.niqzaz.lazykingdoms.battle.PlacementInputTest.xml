@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.battle.PlacementInputTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:47.340Z" hostname="DESKTOP-12BTR6J" time="0.021">
+  <properties/>
+  <testcase name="case03_forecastShowsGhostLevelPriceManaAndMerge" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case06_significantSwipeAwayCancelsPreparedPreview" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case02_holdPreviewNeverChargesOrConsumesId" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case10_tapUpgradeMergesImmediatelyAtListedPrice" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.001"/>
+  <testcase name="case07_cancelCardSelectionNeverCharges" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case21_previewAndCancelDoNotMutateOnPhaseChange" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.001"/>
+  <testcase name="case17_moveRejectsOccupiedRoadOrOutsideAndStaysMoving" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case26_twoAuraHoldForecastShowsCapAndDuplicateRejections" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.004"/>
+  <testcase name="case09_noSelectionTapDefenderOpensInspectionWithoutPurchase" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case04_validReleaseCommitsPreparedPreviewExactlyOnce" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case11_maxLevelRejectsWithoutDebitAndKeepsSelection" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case25_motionTimingsAreConfigurableAndReducedAnimationIsShorter" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case23_placementOrderDoesNotChangeSelectionOrOutcome" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.004"/>
+  <testcase name="case14_roadBlockedLockedAndOutsideRejectedWithoutDebit" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.001"/>
+  <testcase name="case24_revisionCacheReusesAndInvalidatesOnLayoutAndPhase" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.002"/>
+  <testcase name="case05_releaseOutsideBoardDoesNotCharge" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.001"/>
+  <testcase name="case01_twoTapsPlaceImmediatelyAndClearSelection" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case13_wrongTypeOnOccupiedCellRejected" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case19_sellFromInspectionRefundsAndClearsSelection" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case08_androidBackEquivalentCancelClearsSelectionAndPreview" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.001"/>
+  <testcase name="case15_moveCompletesImmediatelyAndKeepsLevelAndInvestment" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case20_sellBetweenWavesUsesHalfRefundAndKeepsIdUnique" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case16_movePreviewShowsTargetAndIsSideEffectFree" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case22_forecastEqualsActualAurasForPlacementMergeAndMove" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.004"/>
+  <testcase name="case18_moveLockedAfterFirstWave" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.0"/>
+  <testcase name="case12_insufficientManaRejectsWithoutDebit" classname="com.niqzaz.lazykingdoms.battle.PlacementInputTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

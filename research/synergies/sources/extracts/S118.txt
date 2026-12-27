@@ -1,0 +1,16 @@
+SOURCE S118 | web page | evidence A | fetched 2026-12-21T20:29:38Z
+TITLE: 2048 Game - Play 2048 Game Online
+URL: https://2048game.com/
+META: The 2048 Classic Game. This is the classic version of 2048 game. Join the numbers and get to the 2048 tile. Play 2048 online for free here.
+
+KEYWORD PASSAGES:
+- Join the numbers and get to the 2048 tile!
+- How to play: Use your arrow keys to move the tiles. When two tiles with the same number touch, they merge into one!
+- - Do you still have free time after playing 2048?
+- 2048 is an easy and fun puzzle game. Even if you don't love
+- or W, A, S, D keys alternatively. Every time you press a key - all tiles slide.
+- Tiles with the same value that bump into one-another are merged.
+- If you beat the game and would like to master it, try to finish with a smaller score.
+- This 2048 classic game is mobile compatible and you can play it on any device - iPhone, iPad
+- Common questions and answers about 2048.
+- Could 2048 Do What Tetris Does for Trauma? An Honest Look at an Intriguing Parallel

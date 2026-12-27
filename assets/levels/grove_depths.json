@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "grove_depths",
+  "regionId": "second_garden",
+  "width": 8,
+  "height": 4,
+  "route": [
+    {
+      "col": 0,
+      "row": 2
+    },
+    {
+      "col": 1,
+      "row": 2
+    },
+    {
+      "col": 1,
+      "row": 1
+    },
+    {
+      "col": 2,
+      "row": 1
+    },
+    {
+      "col": 3,
+      "row": 1
+    },
+    {
+      "col": 3,
+      "row": 2
+    },
+    {
+      "col": 4,
+      "row": 2
+    },
+    {
+      "col": 5,
+      "row": 2
+    },
+    {
+      "col": 5,
+      "row": 1
+    },
+    {
+      "col": 6,
+      "row": 1
+    },
+    {
+      "col": 7,
+      "row": 1
+    }
+  ],
+  "blocked": [
+    {
+      "col": 0,
+      "row": 0
+    },
+    {
+      "col": 7,
+      "row": 3
+    }
+  ],
+  "startingMana": 140,
+  "heartHP": 20,
+  "waveIds": [
+    "grove_depths_1",
+    "grove_depths_2",
+    "grove_depths_3",
+    "grove_depths_4",
+    "grove_depths_5"
+  ],
+  "unlockIds": []
+}

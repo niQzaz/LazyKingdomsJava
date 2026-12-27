@@ -1,0 +1,6 @@
+SOURCE S031 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:01Z
+TITLE: Plants vs. Zombies 2
+PAGE: https://en.wikipedia.org/wiki/Plants_vs._Zombies_2
+REVISION: 1391255771
+
+Plants vs. Zombies 2 is a tower defense video game developed by PopCap Games and published by Electronic Arts. It is the sequel to Plants vs. Zombies, and was released worldwide as a free-to-play game on the Apple App Store on August 15, 2013, and Google Play on October 23, 2013. The player defends the lawn from zombies by placing a variety of plants. The player must battle the zombies in different time periods, featuring Ancient Egypt, the Golden Age of Piracy, the Wild West, the 24th century, the Early Middle Ages, the 1960s, the Last Ice Age, Mesoamerica, the 1980s, the Jurassic period, and the present.

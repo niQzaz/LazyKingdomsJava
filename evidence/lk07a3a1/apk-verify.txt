@@ -1,0 +1,77 @@
+LK-07A.3a.1 APK verification (0.11.0-dev, versionCode 11)
+Artifact: L:\artifacts\LazyKingdoms-0.11.0-dev.apk
+Date: 2026-12-24
+
+== SHA-256 ==
+c7eeb5a353ccdc12846a55f00dfd7384e6ecc5f946ef51d92b366d9da8b5e1ce  L:\artifacts\LazyKingdoms-0.11.0-dev.apk
+Size: 4342736 bytes
+
+== apksigner verify --verbose --print-certs ==
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=LazyKingdoms Development, OU=Android Debug, O=LazyKingdoms
+V3.0 Signer: certificate SHA-256 digest: 4f31560abad81ef35415b9a78ec2ef64d109afdcf4cc0377a220e7b1f1dc1691
+V3.0 Signer: certificate SHA-1 digest: 5688084fb0c87340b835580965a17d364bc1d86c
+V3.0 Signer: certificate MD5 digest: 158c7b2af41579c017e221d54ee72e10
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 3072
+V3.0 Signer: public key SHA-256 digest: 60da1b03b5966dd8e60388e15757e7b6b08671d90fd3edcdec61d91ae04f04a4
+V3.0 Signer: public key SHA-1 digest: 89aee208bd4760d5660602dc0bbab7e3863ae938
+V3.0 Signer: public key MD5 digest: f73b7fcea826ee9a76b4e729205a107b
+exit=0
+
+== zipalign -c -P 16 4 ==
+(no output; exit=0 means aligned and verified)
+
+== apkanalyzer ==
+application-id: com.niqzaz.lazykingdoms
+version-name: 0.11.0-dev
+version-code: 11
+min-sdk: 26
+target-sdk: 36
+
+== signing script log (password never printed) ==
+JDK for apksigner: D:\ProgrammsAmir\Android\jdk-17 (Java 17)
+Build tools: 37.0.0; apksigner 0.9
+Checking input alignment (4-byte, 16 KiB pages)...
+Signing with the private development key...
+Verifying signature, alignment and certificate...
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=LazyKingdoms Development, OU=Android Debug, O=LazyKingdoms
+V3.0 Signer: certificate SHA-256 digest: 4f31560abad81ef35415b9a78ec2ef64d109afdcf4cc0377a220e7b1f1dc1691
+V3.0 Signer: certificate SHA-1 digest: 5688084fb0c87340b835580965a17d364bc1d86c
+V3.0 Signer: certificate MD5 digest: 158c7b2af41579c017e221d54ee72e10
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 3072
+V3.0 Signer: public key SHA-256 digest: 60da1b03b5966dd8e60388e15757e7b6b08671d90fd3edcdec61d91ae04f04a4
+V3.0 Signer: public key SHA-1 digest: 89aee208bd4760d5660602dc0bbab7e3863ae938
+V3.0 Signer: public key MD5 digest: f73b7fcea826ee9a76b4e729205a107b
+
+Output: L:\artifacts\LazyKingdoms-0.11.0-dev.apk
+Size: 4342736 bytes
+SHA-256: c7eeb5a353ccdc12846a55f00dfd7384e6ecc5f946ef51d92b366d9da8b5e1ce
+Certificate SHA-256: 4f31560abad81ef35415b9a78ec2ef64d109afdcf4cc0377a220e7b1f1dc1691 (matches expected stable dev certificate)
+
+Package: com.niqzaz.lazykingdoms
+Version name: 0.11.0-dev
+Version code: 11
+
+== old artifacts baseline (unchanged) ==
+04df158b5b6c75944642707f965285bafcf76a37c7e49e7b3da1d7615a5dfb62  L:\artifacts\LazyKingdoms-0.10.0-dev.apk
+6ab0454e1fa177c95519696887c8389db26238db5e5c9c4e7150989e54ba5bf1  L:\artifacts\LazyKingdoms-0.10.0-dev-QA.zip
+1a3927b1f5107aefcc5f4d6cfb0b3542d82a72e7e8e19cea5dda3a6c8ae16235  L:\artifacts\LazyKingdoms-0.10.0-dev-Balance.zip

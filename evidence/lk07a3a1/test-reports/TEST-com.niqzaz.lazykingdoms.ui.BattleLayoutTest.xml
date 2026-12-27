@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.ui.BattleLayoutTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:49.645Z" hostname="DESKTOP-12BTR6J" time="0.001">
+  <properties/>
+  <testcase name="wideLayoutAt1280x720" classname="com.niqzaz.lazykingdoms.ui.BattleLayoutTest" time="0.001"/>
+  <testcase name="compactAt1000x650AndPhoneClassDensityForcesCompact" classname="com.niqzaz.lazykingdoms.ui.BattleLayoutTest" time="0.0"/>
+  <testcase name="wideRequiresBothLogicalWidthAndDpWidth" classname="com.niqzaz.lazykingdoms.ui.BattleLayoutTest" time="0.0"/>
+  <testcase name="logicalHeightStays720AndWidthFollowsAspectWithinClamp" classname="com.niqzaz.lazykingdoms.ui.BattleLayoutTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,3805 @@
+{
+  "meta": {
+    "source": "art/tools/qa_lk_art_01.py",
+    "note": "machine checks only; no visual judgement by the model",
+    "pivot": [
+      128,
+      218
+    ],
+    "generated_files": 75
+  },
+  "files": [
+    {
+      "file": "variant_A/enemies/enemy_ordinary_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 21675,
+      "sha256": "46310bc2386caec0ddd27917858444b7e8afeaa62a7ea791d6219dee49b3b004",
+      "bbox": [
+        60,
+        97,
+        195,
+        226
+      ],
+      "opaque_share": 0.1869,
+      "semi_share": 0.0281,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        60,
+        97,
+        60,
+        29
+      ]
+    },
+    {
+      "file": "variant_A/flowers/flower_nature_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 21895,
+      "sha256": "ee1d74a8b779f755642da1a31e07a9d4bce45e804332c126585bbd1a203d5cef",
+      "bbox": [
+        64,
+        64,
+        182,
+        226
+      ],
+      "opaque_share": 0.1332,
+      "semi_share": 0.0272,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        64,
+        64,
+        73,
+        29
+      ]
+    },
+    {
+      "file": "variant_A/slimes/slime_fire_lv01_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 19221,
+      "sha256": "8a90d795883c8da9d294fd09b26ca8ab4982aae551301fe2d22c2ab3dc7f5d43",
+      "bbox": [
+        67,
+        54,
+        188,
+        226
+      ],
+      "opaque_share": 0.1878,
+      "semi_share": 0.0276,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        67,
+        54,
+        67,
+        29
+      ]
+    },
+    {
+      "file": "variant_A/terrain/board_fragment_quiet_path_A.png",
+      "mode": "RGBA",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 88817,
+      "sha256": "17fb472ab9675135c31790fc9f483af5451c5fe74dda067cfea1dcfc3a5eb4a1",
+      "bbox": [
+        0,
+        0,
+        639,
+        479
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    },
+    {
+      "file": "variant_A/terrain/board_fragment_quiet_path_A_bg.png",
+      "mode": "RGBA",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 44144,
+      "sha256": "18102071773703ffd23efe866ede53456329494420adde0be8d1f93f764dfb5d",
+      "bbox": [
+        0,
+        0,
+        639,
+        479
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_01.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 41304,
+      "sha256": "7294e5344aa59d21a20936a07aaf6fe4725843c94c5d3103bb2b4ba15764bdad",
+      "bbox": [
+        64,
+        65,
+        191,
+        226
+      ],
+      "opaque_share": 0.1853,
+      "semi_share": 0.0682,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        64,
+        65,
+        64,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_02.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 39347,
+      "sha256": "f582c44678ea40aaaa9e543eaa1e56f6f1d254dc65dbe70f817184d358d6cf39",
+      "bbox": [
+        63,
+        77,
+        192,
+        226
+      ],
+      "opaque_share": 0.1792,
+      "semi_share": 0.0618,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        63,
+        77,
+        63,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_03.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66696,
+      "sha256": "496e7c303d5cd6106d7af736407d337143bd89d0df24e1d2b4f871948baf9a3a",
+      "bbox": [
+        45,
+        28,
+        211,
+        226
+      ],
+      "opaque_share": 0.2924,
+      "semi_share": 0.119,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        45,
+        28,
+        44,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_04.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 69851,
+      "sha256": "66e16e50cb4ec8ebc6789a933ef3f2ea91e37f8bb2b42e82a7e3def1efb1609f",
+      "bbox": [
+        40,
+        32,
+        215,
+        226
+      ],
+      "opaque_share": 0.3058,
+      "semi_share": 0.1254,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        40,
+        32,
+        40,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_05.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 60321,
+      "sha256": "501de9d4ead0846373cca583d30bd10d78333978835a46d9cbeebeb695f8bb14",
+      "bbox": [
+        44,
+        51,
+        211,
+        226
+      ],
+      "opaque_share": 0.2618,
+      "semi_share": 0.1053,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        44,
+        51,
+        44,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_06.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42677,
+      "sha256": "226d8830c877a4edde762c71f19df085e8a6d0f288d99202bfdb795b9603839d",
+      "bbox": [
+        67,
+        51,
+        188,
+        226
+      ],
+      "opaque_share": 0.1929,
+      "semi_share": 0.0734,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        67,
+        51,
+        67,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/attack_frames/slime_fire_lv01_attack_07.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42559,
+      "sha256": "0e41339b5a75590ec4765251d91734cb11d25cafaba2790a449e101386c56e5a",
+      "bbox": [
+        66,
+        52,
+        189,
+        226
+      ],
+      "opaque_share": 0.1913,
+      "semi_share": 0.0731,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        66,
+        52,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/idle_frames/slime_fire_lv01_idle_01.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42516,
+      "sha256": "a8886d241dc9eccf57ac4acd95fca29aaccf4488927d083ab712c1447455e825",
+      "bbox": [
+        66,
+        53,
+        189,
+        226
+      ],
+      "opaque_share": 0.1915,
+      "semi_share": 0.073,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        66,
+        53,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/idle_frames/slime_fire_lv01_idle_02.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42979,
+      "sha256": "2efe97921eeef9a7380d8b08213262a2b740bfe5ddaf61f8fd69d39e8f5068e1",
+      "bbox": [
+        67,
+        47,
+        188,
+        226
+      ],
+      "opaque_share": 0.1949,
+      "semi_share": 0.0744,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        67,
+        47,
+        67,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/idle_frames/slime_fire_lv01_idle_03.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 43398,
+      "sha256": "f883db2b6cae93e0481069c21af57f614f17337de3ae7cb16ee8c926ecbdf66b",
+      "bbox": [
+        68,
+        44,
+        187,
+        226
+      ],
+      "opaque_share": 0.1967,
+      "semi_share": 0.0748,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        68,
+        44,
+        68,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/idle_frames/slime_fire_lv01_idle_04.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42824,
+      "sha256": "e96c0328f48c7a1dd44acca637e7d8a43d87a4dcdf21e64321e5d49569b28303",
+      "bbox": [
+        67,
+        49,
+        188,
+        226
+      ],
+      "opaque_share": 0.1942,
+      "semi_share": 0.074,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        67,
+        49,
+        67,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/idle_frames/slime_fire_lv01_idle_05.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42270,
+      "sha256": "31cf7ce7630b83c7e675be252db98702b2e69c3cb46cdba9367519d155ccb426",
+      "bbox": [
+        65,
+        58,
+        190,
+        226
+      ],
+      "opaque_share": 0.1906,
+      "semi_share": 0.0724,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        65,
+        58,
+        65,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/idle_frames/slime_fire_lv01_idle_06.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42275,
+      "sha256": "b31a0b1893ea477fb5b5ec455afbdde74754083316ba942689ff590c0cef8a09",
+      "bbox": [
+        66,
+        55,
+        189,
+        226
+      ],
+      "opaque_share": 0.1913,
+      "semi_share": 0.0724,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        66,
+        55,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/impact_frames/vfx_impact_fire_01.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 80818,
+      "sha256": "7d72c25431f253efb7558b22529896d64a46937c3a9a5d39ce2ad142971ff151",
+      "bbox": [
+        30,
+        30,
+        225,
+        225
+      ],
+      "opaque_share": 0.165,
+      "semi_share": 0.3499,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "file": "variant_B/anim/impact_frames/vfx_impact_fire_02.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 74373,
+      "sha256": "85dc9f8355609ecc0595689711479c92cb8beb166db44fda2cc8e190dee122a2",
+      "bbox": [
+        39,
+        40,
+        216,
+        215
+      ],
+      "opaque_share": 0.1449,
+      "semi_share": 0.2869,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        39,
+        40,
+        39,
+        40
+      ]
+    },
+    {
+      "file": "variant_B/anim/impact_frames/vfx_impact_fire_03.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67734,
+      "sha256": "ad0c916a257ea32fb6a15b5860f47430e43723a3da263ec274f90d1269771b5a",
+      "bbox": [
+        51,
+        50,
+        204,
+        205
+      ],
+      "opaque_share": 0.1857,
+      "semi_share": 0.1683,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        51,
+        50,
+        51,
+        50
+      ]
+    },
+    {
+      "file": "variant_B/anim/impact_frames/vfx_impact_fire_04.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 70145,
+      "sha256": "88fc9d998016805eb950f8de300513306ad22eb44d94152fc2155e2be94bb4a3",
+      "bbox": [
+        41,
+        40,
+        214,
+        213
+      ],
+      "opaque_share": 0.0885,
+      "semi_share": 0.2765,
+      "zero_rgb_ok": true,
+      "max_alpha": 250,
+      "full_bleed": false,
+      "margins": [
+        41,
+        40,
+        41,
+        42
+      ]
+    },
+    {
+      "file": "variant_B/anim/impact_frames/vfx_impact_fire_05.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 48055,
+      "sha256": "a42e3c4962661e672a104dcd3fb8fd2de5e96060e3b9fee3b3739d96b6c67b9d",
+      "bbox": [
+        34,
+        27,
+        221,
+        221
+      ],
+      "opaque_share": 0.0326,
+      "semi_share": 0.191,
+      "zero_rgb_ok": true,
+      "max_alpha": 220,
+      "full_bleed": false,
+      "margins": [
+        34,
+        27,
+        34,
+        34
+      ]
+    },
+    {
+      "file": "variant_B/anim/impact_frames/vfx_impact_fire_06.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 21608,
+      "sha256": "19be5fbb0c547a39bc09666aec427660615b65327218fd2979bd6c13074f84c7",
+      "bbox": [
+        71,
+        45,
+        173,
+        133
+      ],
+      "opaque_share": 0.0005,
+      "semi_share": 0.1254,
+      "zero_rgb_ok": true,
+      "max_alpha": 174,
+      "full_bleed": false,
+      "margins": [
+        71,
+        45,
+        82,
+        122
+      ]
+    },
+    {
+      "file": "variant_B/anim/projectile_frames/projectile_fire_01.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 106024,
+      "sha256": "c5d459c0b9c45f8c9379eb9f5f5513a55168c530b12c90d529bc76633b2f9dfe",
+      "bbox": [
+        22,
+        22,
+        233,
+        233
+      ],
+      "opaque_share": 0.2111,
+      "semi_share": 0.4511,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "variant_B/anim/projectile_frames/projectile_fire_02.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 105628,
+      "sha256": "1f1662e20761a714f15468df48904ccca5f8634649bb0b457e487d8dd9765bc7",
+      "bbox": [
+        22,
+        22,
+        233,
+        233
+      ],
+      "opaque_share": 0.211,
+      "semi_share": 0.4512,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "variant_B/anim/projectile_frames/projectile_fire_03.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 107163,
+      "sha256": "4512e89277482fbd1cba957233aa0922d6771bfcd7f8e18d1484885904aa64c8",
+      "bbox": [
+        22,
+        22,
+        233,
+        233
+      ],
+      "opaque_share": 0.2111,
+      "semi_share": 0.4511,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "variant_B/anim/projectile_frames/projectile_fire_04.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 107361,
+      "sha256": "6243de82c9adc4c0fad40be53b75a09a08f17c6e14946d019dd6728fc327564b",
+      "bbox": [
+        22,
+        22,
+        233,
+        233
+      ],
+      "opaque_share": 0.211,
+      "semi_share": 0.4512,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "variant_B/anim/slime_fire_lv01_attack_sheet.png",
+      "mode": "RGBA",
+      "size": [
+        1792,
+        256
+      ],
+      "bytes": 357372,
+      "sha256": "11607e865544fb54180399b6fdf1f120efc5ba608e5124c5feee4cd53192a888",
+      "bbox": [
+        64,
+        28,
+        1725,
+        226
+      ],
+      "opaque_share": 0.2298,
+      "semi_share": 0.0895,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        64,
+        28,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/slime_fire_lv01_idle_sheet.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        256
+      ],
+      "bytes": 249507,
+      "sha256": "bbe55c29fa7e572e5505f3fbddc17be60913813b55f3c12ff7848ec1f7dcb0b5",
+      "bbox": [
+        66,
+        44,
+        1469,
+        226
+      ],
+      "opaque_share": 0.1932,
+      "semi_share": 0.0735,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        66,
+        44,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_01.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 36795,
+      "sha256": "d1ae0608c3df16cbb95f283f0e98c7fb0e028dbf6587eee324834964e20da8b4",
+      "bbox": [
+        20,
+        182,
+        235,
+        249
+      ],
+      "opaque_share": 0.1211,
+      "semi_share": 0.063,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        20,
+        182,
+        20,
+        6
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_02.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 40156,
+      "sha256": "2f9b160e9811d1dcdbd98cd4a796f48580ddf26ec1e4a4a49095713fe8b8c038",
+      "bbox": [
+        14,
+        177,
+        241,
+        249
+      ],
+      "opaque_share": 0.1024,
+      "semi_share": 0.0995,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        14,
+        177,
+        14,
+        6
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_03.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 43291,
+      "sha256": "735c97ed1b05d1ce86aae711726b9908033810b05de641559a08c9955b1b5bbf",
+      "bbox": [
+        10,
+        170,
+        245,
+        250
+      ],
+      "opaque_share": 0.0747,
+      "semi_share": 0.1436,
+      "zero_rgb_ok": true,
+      "max_alpha": 250,
+      "full_bleed": false,
+      "margins": [
+        10,
+        170,
+        10,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_04.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 31648,
+      "sha256": "da5da2de2912cf2f24067a7dbdc8f09c86cded67dc84758b8a7f5475695887af",
+      "bbox": [
+        5,
+        163,
+        248,
+        250
+      ],
+      "opaque_share": 0.0414,
+      "semi_share": 0.1099,
+      "zero_rgb_ok": true,
+      "max_alpha": 223,
+      "full_bleed": false,
+      "margins": [
+        5,
+        163,
+        7,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_05.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 26146,
+      "sha256": "62223217ad7d05f32ab5299ad61399ef6ca888e45411f082c61353bf85cf5b8f",
+      "bbox": [
+        5,
+        159,
+        250,
+        250
+      ],
+      "opaque_share": 0.002,
+      "semi_share": 0.1223,
+      "zero_rgb_ok": true,
+      "max_alpha": 181,
+      "full_bleed": false,
+      "margins": [
+        5,
+        159,
+        5,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_frames/synergy_activation_combined_ignite_critical_06.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 18887,
+      "sha256": "78703ff930a9a2f0419b08fac1527e015d30cd644b257de4cf3c46813e67ca33",
+      "bbox": [
+        7,
+        183,
+        248,
+        248
+      ],
+      "opaque_share": 0.0,
+      "semi_share": 0.0982,
+      "zero_rgb_ok": true,
+      "max_alpha": 50,
+      "full_bleed": false,
+      "margins": [
+        7,
+        183,
+        7,
+        7
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_combined_ignite_critical_sheet.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        256
+      ],
+      "bytes": 194386,
+      "sha256": "b2038f5eba89e76d8b1f790f32af9ee51218725eca6c648b5ab27915a4e22bc7",
+      "bbox": [
+        20,
+        159,
+        1528,
+        250
+      ],
+      "opaque_share": 0.0569,
+      "semi_share": 0.1061,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        20,
+        159,
+        7,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_01.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 33326,
+      "sha256": "ee1b82f897647b73fee9bc22e9ad290503ab9eac88c40b0f77a60ce8fb10506a",
+      "bbox": [
+        20,
+        182,
+        235,
+        249
+      ],
+      "opaque_share": 0.0708,
+      "semi_share": 0.1133,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        20,
+        182,
+        20,
+        6
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_02.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 36838,
+      "sha256": "893e65785e9c5a23ef6723c03e855ec6c1ff22a133ff7f05882bcf9ce9a54d4f",
+      "bbox": [
+        14,
+        177,
+        241,
+        249
+      ],
+      "opaque_share": 0.0594,
+      "semi_share": 0.1425,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        14,
+        177,
+        14,
+        6
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_03.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 40465,
+      "sha256": "a049072d3298279b4044a88d6a76b3434daf69e3068e12f8677ab822a12c0dc0",
+      "bbox": [
+        10,
+        170,
+        245,
+        250
+      ],
+      "opaque_share": 0.0482,
+      "semi_share": 0.1701,
+      "zero_rgb_ok": true,
+      "max_alpha": 250,
+      "full_bleed": false,
+      "margins": [
+        10,
+        170,
+        10,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_04.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 21068,
+      "sha256": "19edff1132ba691836a2c337c275826a02a10b65e72d9aa7bd3390076971f49d",
+      "bbox": [
+        5,
+        163,
+        248,
+        250
+      ],
+      "opaque_share": 0.028,
+      "semi_share": 0.0705,
+      "zero_rgb_ok": true,
+      "max_alpha": 223,
+      "full_bleed": false,
+      "margins": [
+        5,
+        163,
+        7,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_05.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 16525,
+      "sha256": "9973f9e5df65a913812e3d495a0d5df3ae9252673de90f1bec87dc780a591eb7",
+      "bbox": [
+        5,
+        159,
+        250,
+        250
+      ],
+      "opaque_share": 0.0005,
+      "semi_share": 0.0755,
+      "zero_rgb_ok": true,
+      "max_alpha": 171,
+      "full_bleed": false,
+      "margins": [
+        5,
+        159,
+        5,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_frames/synergy_activation_ignite_06.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 10853,
+      "sha256": "a7c30b9f08f2bd159bc3b4c461ddec56bc2ce980cf205ede6646992030ff873a",
+      "bbox": [
+        7,
+        183,
+        248,
+        248
+      ],
+      "opaque_share": 0.0,
+      "semi_share": 0.0554,
+      "zero_rgb_ok": true,
+      "max_alpha": 37,
+      "full_bleed": false,
+      "margins": [
+        7,
+        183,
+        7,
+        7
+      ]
+    },
+    {
+      "file": "variant_B/anim/synergy_activation_ignite_sheet.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        256
+      ],
+      "bytes": 156558,
+      "sha256": "424fca1f835f70365151a43255cd1a2de1816646fe4460a68db3615124cef43e",
+      "bbox": [
+        20,
+        159,
+        1528,
+        250
+      ],
+      "opaque_share": 0.0345,
+      "semi_share": 0.1045,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        20,
+        159,
+        7,
+        5
+      ]
+    },
+    {
+      "file": "variant_B/enemies/enemy_ordinary_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 34346,
+      "sha256": "2acaeb82a3e17882970c8e00cca47ce840472fa003751dfcef7f2351e31b3fd0",
+      "bbox": [
+        60,
+        97,
+        195,
+        226
+      ],
+      "opaque_share": 0.1909,
+      "semi_share": 0.0275,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        60,
+        97,
+        60,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/flowers/flower_nature_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 31028,
+      "sha256": "3b2bebd26bfcfa6513b8c8ab9747279e0fc7cffb787a26addaaa270218ffcb12",
+      "bbox": [
+        60,
+        64,
+        199,
+        226
+      ],
+      "opaque_share": 0.1387,
+      "semi_share": 0.0276,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        60,
+        64,
+        56,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/heart/heart_kingdom_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 50407,
+      "sha256": "a3452d859ff4cd91e66b4f79e043e9d3ea773da5a60a8e4b4f99747f0b9dafe5",
+      "bbox": [
+        41,
+        33,
+        214,
+        235
+      ],
+      "opaque_share": 0.3222,
+      "semi_share": 0.0622,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        41,
+        33,
+        41,
+        20
+      ]
+    },
+    {
+      "file": "variant_B/icons/icon_ability_ignite.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 79599,
+      "sha256": "647380648737f1f461b8454f0edaad674d873800568256647bb2ebb7c2a9acd8",
+      "bbox": [
+        22,
+        22,
+        233,
+        235
+      ],
+      "opaque_share": 0.5389,
+      "semi_share": 0.0343,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        20
+      ]
+    },
+    {
+      "file": "variant_B/projectiles/projectile_fire.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 106024,
+      "sha256": "c5d459c0b9c45f8c9379eb9f5f5513a55168c530b12c90d529bc76633b2f9dfe",
+      "bbox": [
+        22,
+        22,
+        233,
+        233
+      ],
+      "opaque_share": 0.2111,
+      "semi_share": 0.4511,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "variant_B/projectiles/projectile_fire_sheet.png",
+      "mode": "RGBA",
+      "size": [
+        1024,
+        256
+      ],
+      "bytes": 422751,
+      "sha256": "12ced4dfbfacb61e421b5d3db7cfca363b0e2d6e2d1f4d7e94e52cf327d7427c",
+      "bbox": [
+        22,
+        22,
+        1001,
+        233
+      ],
+      "opaque_share": 0.2111,
+      "semi_share": 0.4511,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv01_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 42353,
+      "sha256": "a7eeca9772e3f6967e1f11c214f7686d64c66f0eae2e44b80b5eaa2b479ddf42",
+      "bbox": [
+        66,
+        53,
+        189,
+        226
+      ],
+      "opaque_share": 0.1915,
+      "semi_share": 0.073,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        66,
+        53,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv02_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 54847,
+      "sha256": "464c5c6c54c0b4a30c224b06beaa7b4bc8a7d9dc024a93e6d200264d40d65392",
+      "bbox": [
+        61,
+        35,
+        194,
+        226
+      ],
+      "opaque_share": 0.2553,
+      "semi_share": 0.0776,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        61,
+        35,
+        61,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv03_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67697,
+      "sha256": "c1d02d032c9aada351e4b188a700fd6dd9963864965f0756133c665da26a5f2b",
+      "bbox": [
+        52,
+        21,
+        211,
+        226
+      ],
+      "opaque_share": 0.3201,
+      "semi_share": 0.0785,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        52,
+        21,
+        44,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_chain.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 56529,
+      "sha256": "3faa66381095ad15faec9c04f82156b662193b3e4af169a545b6d657892663f9",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_critical.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 56517,
+      "sha256": "b0c3672ee5be53875a235c00ed78a7895a77e5dd5be6935818c5489ea23988fa",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_explosion.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 58958,
+      "sha256": "4acf9a5d021e6b7c989d6cd3d1b2b63395422b03409bcc26400aa5f712518a80",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_gold_vein.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 58737,
+      "sha256": "ad553abbdd89181ff8cd94377a13062fc3d19015e3b310b51337c782abc0fbc8",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_ignite.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 57911,
+      "sha256": "8c1ac506a5e5c9c1f672dfd7bd5c0de174f5c9ca67a4357081a420a8d5da8064",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_pure_resonance.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 61022,
+      "sha256": "b082c8bfce47cfdce390fba14a11938070aaa9336417c51480a4dbecd4e3e378",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/badge_vampirism.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 56782,
+      "sha256": "b34e17fe9f05e57834094bc107a300f944fc635a55163c0a896ee07754f0e791",
+      "bbox": [
+        36,
+        36,
+        219,
+        220
+      ],
+      "opaque_share": 0.4059,
+      "semi_share": 0.0172,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        36,
+        36,
+        36,
+        35
+      ]
+    },
+    {
+      "file": "variant_B/synergy/flower_nature_active_ignite.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 94109,
+      "sha256": "b3eea4273dbddd4b87ed046dcbc90e38b5f3d9a8d70b68673e7430603bba4897",
+      "bbox": [
+        34,
+        28,
+        221,
+        226
+      ],
+      "opaque_share": 0.1401,
+      "semi_share": 0.4115,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        34,
+        28,
+        34,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/synergy/flower_nature_combined_ignite_critical.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 92500,
+      "sha256": "435bef72c1e37529797017948cc606def1907c6d7b489ddf09c7b8a246d6e097",
+      "bbox": [
+        33,
+        27,
+        222,
+        226
+      ],
+      "opaque_share": 0.1404,
+      "semi_share": 0.4126,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        33,
+        27,
+        33,
+        29
+      ]
+    },
+    {
+      "file": "variant_B/synergy/ring_aura_critical.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 27136,
+      "sha256": "5f2ffb94ab53924cd711ea1204446145425ca4854ecb4f480f247dfd4bf375e9",
+      "bbox": [
+        17,
+        179,
+        238,
+        252
+      ],
+      "opaque_share": 0.0956,
+      "semi_share": 0.0392,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        17,
+        179,
+        17,
+        3
+      ]
+    },
+    {
+      "file": "variant_B/synergy/ring_aura_ignite.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 24412,
+      "sha256": "6416b62846bb54b9422d69ef7ac27bf4b7f77fb786ca734d3341974257ce0424",
+      "bbox": [
+        17,
+        181,
+        238,
+        251
+      ],
+      "opaque_share": 0.0795,
+      "semi_share": 0.0437,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        17,
+        181,
+        17,
+        4
+      ]
+    },
+    {
+      "file": "variant_B/synergy/ring_combined_ignite_critical.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 33652,
+      "sha256": "dc34814626484032ac583e779aae83d8c536da989cc505596e02f7e8532f1c56",
+      "bbox": [
+        17,
+        181,
+        238,
+        251
+      ],
+      "opaque_share": 0.1245,
+      "semi_share": 0.0424,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        17,
+        181,
+        17,
+        4
+      ]
+    },
+    {
+      "file": "variant_B/terrain/board_fragment_quiet_path_B.png",
+      "mode": "RGBA",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 383017,
+      "sha256": "ff163a3cdf321cc11db4f6c2010e255ec78524511d9ae3723d4f23a3edd488d0",
+      "bbox": [
+        0,
+        0,
+        639,
+        479
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    },
+    {
+      "file": "variant_B/terrain/board_fragment_quiet_path_B_bg.png",
+      "mode": "RGBA",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 346348,
+      "sha256": "6d888d31e20573f426985699192420916b3f935885344b30f78f348e57e10063",
+      "bbox": [
+        0,
+        0,
+        639,
+        479
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    },
+    {
+      "file": "variant_B/terrain/board_quiet_path_B_bg.png",
+      "mode": "RGBA",
+      "size": [
+        820,
+        410
+      ],
+      "bytes": 417524,
+      "sha256": "e1c05293790086cea3f477274d40b077f47fdcf8ae8f7e9e243e06be9d096332",
+      "bbox": [
+        0,
+        0,
+        819,
+        409
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    },
+    {
+      "file": "variant_B/vfx/vfx_impact_fire.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 74373,
+      "sha256": "85dc9f8355609ecc0595689711479c92cb8beb166db44fda2cc8e190dee122a2",
+      "bbox": [
+        39,
+        40,
+        216,
+        215
+      ],
+      "opaque_share": 0.1449,
+      "semi_share": 0.2869,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        39,
+        40,
+        39,
+        40
+      ]
+    },
+    {
+      "file": "variant_B/vfx/vfx_impact_fire_sheet.png",
+      "mode": "RGBA",
+      "size": [
+        1536,
+        256
+      ],
+      "bytes": 365915,
+      "sha256": "08c049c06f295a7c9b6ffe7fd16767c5c0530e953393ab965471ccd200e7efae",
+      "bbox": [
+        30,
+        27,
+        1453,
+        225
+      ],
+      "opaque_share": 0.1029,
+      "semi_share": 0.233,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        30,
+        27,
+        82,
+        30
+      ]
+    },
+    {
+      "file": "variant_C/enemies/enemy_ordinary_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 36766,
+      "sha256": "c91ff347a844aba3f10ba27b53eb8fa19a3bfe975fc2bb76a94823dd07eca2cf",
+      "bbox": [
+        55,
+        82,
+        201,
+        226
+      ],
+      "opaque_share": 0.1935,
+      "semi_share": 0.0285,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        55,
+        82,
+        54,
+        29
+      ]
+    },
+    {
+      "file": "variant_C/flowers/flower_nature_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 33354,
+      "sha256": "089bd25710b9b9f12065e94989c4cc98eafd23a72da89fd82d2f1154d30f3bf6",
+      "bbox": [
+        60,
+        64,
+        199,
+        226
+      ],
+      "opaque_share": 0.1415,
+      "semi_share": 0.0294,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        60,
+        64,
+        56,
+        29
+      ]
+    },
+    {
+      "file": "variant_C/slimes/slime_fire_lv01_idle.png",
+      "mode": "RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 44035,
+      "sha256": "06adaf8cec9206b5241f2ba697e67233259c1f62c2e263234887814d2e7a02c0",
+      "bbox": [
+        66,
+        52,
+        189,
+        226
+      ],
+      "opaque_share": 0.1929,
+      "semi_share": 0.0725,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": false,
+      "margins": [
+        66,
+        52,
+        66,
+        29
+      ]
+    },
+    {
+      "file": "variant_C/terrain/board_fragment_quiet_path_C.png",
+      "mode": "RGBA",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 426966,
+      "sha256": "462f90ad3290e389289766de5854447e84758ed7ab8836419df397e91eed7a2f",
+      "bbox": [
+        0,
+        0,
+        639,
+        479
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    },
+    {
+      "file": "variant_C/terrain/board_fragment_quiet_path_C_bg.png",
+      "mode": "RGBA",
+      "size": [
+        640,
+        480
+      ],
+      "bytes": 389925,
+      "sha256": "3ccb0c8850bfc70895d6ae8739162d5433d1929845e8c318e77046e1aef454a8",
+      "bbox": [
+        0,
+        0,
+        639,
+        479
+      ],
+      "opaque_share": 1.0,
+      "semi_share": 0.0,
+      "zero_rgb_ok": true,
+      "max_alpha": 255,
+      "full_bleed": true
+    }
+  ],
+  "pivot": [
+    {
+      "file": "variant_A/slimes/slime_fire_lv01_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        67,
+        54,
+        188,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv01_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        66,
+        53,
+        189,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_C/slimes/slime_fire_lv01_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        66,
+        52,
+        189,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv02_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        61,
+        35,
+        194,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv03_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        52,
+        21,
+        211,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_A/enemies/enemy_ordinary_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        60,
+        97,
+        195,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/enemies/enemy_ordinary_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        60,
+        97,
+        195,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_C/enemies/enemy_ordinary_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        55,
+        82,
+        201,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_A/flowers/flower_nature_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        64,
+        64,
+        182,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/flowers/flower_nature_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        60,
+        64,
+        199,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_C/flowers/flower_nature_idle.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        60,
+        64,
+        199,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/synergy/flower_nature_active_ignite.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        34,
+        28,
+        221,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    },
+    {
+      "file": "variant_B/synergy/flower_nature_combined_ignite_critical.png",
+      "pivot": [
+        128,
+        218
+      ],
+      "bbox": [
+        33,
+        27,
+        222,
+        226
+      ],
+      "bbox_bottom": 226,
+      "shadow_cx": 127.5,
+      "ground_offset_px": 8,
+      "ok": true
+    }
+  ],
+  "silhouettes": {
+    "pairs": [
+      {
+        "pair": "fire lv01 vs lv02",
+        "iou": 0.747,
+        "changed_px_share": 0.253,
+        "mean_rgb_delta": 1.7,
+        "area_px_a": 13157,
+        "area_px_b": 17606
+      },
+      {
+        "pair": "fire lv02 vs lv03",
+        "iou": 0.786,
+        "changed_px_share": 0.214,
+        "mean_rgb_delta": 3.9,
+        "area_px_a": 17606,
+        "area_px_b": 22071
+      },
+      {
+        "pair": "fire lv01 vs lv03",
+        "iou": 0.596,
+        "changed_px_share": 0.404,
+        "mean_rgb_delta": 5.0,
+        "area_px_a": 13157,
+        "area_px_b": 22071
+      },
+      {
+        "pair": "fire lv01 vs enemy",
+        "iou": 0.684,
+        "changed_px_share": 0.316,
+        "mean_rgb_delta": 41.7,
+        "area_px_a": 13157,
+        "area_px_b": 13026
+      },
+      {
+        "pair": "fire lv01 vs flower",
+        "iou": 0.527,
+        "changed_px_share": 0.473,
+        "mean_rgb_delta": 40.3,
+        "area_px_a": 13157,
+        "area_px_b": 9541
+      },
+      {
+        "pair": "enemy vs flower",
+        "iou": 0.358,
+        "changed_px_share": 0.642,
+        "mean_rgb_delta": 25.0,
+        "area_px_a": 13026,
+        "area_px_b": 9541
+      }
+    ],
+    "shapes": [
+      {
+        "asset": "fire lv01",
+        "bbox": [
+          67,
+          53,
+          188,
+          223
+        ],
+        "width": 122,
+        "height": 171,
+        "aspect": 0.713,
+        "top_reversals": 3,
+        "fill_ratio": 0.631,
+        "area_px": 13157
+      },
+      {
+        "asset": "fire lv02",
+        "bbox": [
+          61,
+          37,
+          194,
+          223
+        ],
+        "width": 134,
+        "height": 187,
+        "aspect": 0.717,
+        "top_reversals": 6,
+        "fill_ratio": 0.703,
+        "area_px": 17606
+      },
+      {
+        "asset": "fire lv03",
+        "bbox": [
+          53,
+          23,
+          211,
+          223
+        ],
+        "width": 159,
+        "height": 201,
+        "aspect": 0.791,
+        "top_reversals": 8,
+        "fill_ratio": 0.691,
+        "area_px": 22071
+      },
+      {
+        "asset": "enemy",
+        "bbox": [
+          60,
+          97,
+          195,
+          223
+        ],
+        "width": 136,
+        "height": 127,
+        "aspect": 1.071,
+        "top_reversals": 9,
+        "fill_ratio": 0.754,
+        "area_px": 13026
+      },
+      {
+        "asset": "flower",
+        "bbox": [
+          60,
+          64,
+          199,
+          224
+        ],
+        "width": 140,
+        "height": 161,
+        "aspect": 0.87,
+        "top_reversals": 9,
+        "fill_ratio": 0.423,
+        "area_px": 9541
+      }
+    ]
+  },
+  "style_delta": [
+    {
+      "asset": "slimes/slime_fire_lv01_idle.png",
+      "pair": "A-B",
+      "mean_abs_rgb_delta": 0.0779
+    },
+    {
+      "asset": "slimes/slime_fire_lv01_idle.png",
+      "pair": "B-C",
+      "mean_abs_rgb_delta": 0.0269
+    },
+    {
+      "asset": "slimes/slime_fire_lv01_idle.png",
+      "pair": "A-C",
+      "mean_abs_rgb_delta": 0.0848
+    },
+    {
+      "asset": "enemies/enemy_ordinary_idle.png",
+      "pair": "A-B",
+      "mean_abs_rgb_delta": 0.0574
+    },
+    {
+      "asset": "enemies/enemy_ordinary_idle.png",
+      "pair": "B-C",
+      "mean_abs_rgb_delta": 0.0222
+    },
+    {
+      "asset": "enemies/enemy_ordinary_idle.png",
+      "pair": "A-C",
+      "mean_abs_rgb_delta": 0.0625
+    },
+    {
+      "asset": "flowers/flower_nature_idle.png",
+      "pair": "A-B",
+      "mean_abs_rgb_delta": 0.0766
+    },
+    {
+      "asset": "flowers/flower_nature_idle.png",
+      "pair": "B-C",
+      "mean_abs_rgb_delta": 0.0316
+    },
+    {
+      "asset": "flowers/flower_nature_idle.png",
+      "pair": "A-C",
+      "mean_abs_rgb_delta": 0.0873
+    },
+    {
+      "asset": "terrain/board_fragment_quiet_path_*.png",
+      "pair": "A-B",
+      "mean_abs_rgb_delta": 0.0556
+    },
+    {
+      "asset": "terrain/board_fragment_quiet_path_*.png",
+      "pair": "B-C",
+      "mean_abs_rgb_delta": 0.0183
+    },
+    {
+      "asset": "terrain/board_fragment_quiet_path_*.png",
+      "pair": "A-C",
+      "mean_abs_rgb_delta": 0.0587
+    }
+  ],
+  "scale_proxies": {
+    "sizes": [
+      128,
+      96,
+      64,
+      48,
+      40,
+      32
+    ],
+    "note": "edge_density/luma_std are technical proxies, not visual verdicts",
+    "data": {
+      "slime_lv01": {
+        "128": {
+          "edge_density": 0.08,
+          "luma_std": 57.8,
+          "opaque_px": 3148
+        },
+        "96": {
+          "edge_density": 0.0982,
+          "luma_std": 57.38,
+          "opaque_px": 1778
+        },
+        "64": {
+          "edge_density": 0.1287,
+          "luma_std": 55.88,
+          "opaque_px": 785
+        },
+        "48": {
+          "edge_density": 0.1502,
+          "luma_std": 54.65,
+          "opaque_px": 448
+        },
+        "40": {
+          "edge_density": 0.1646,
+          "luma_std": 52.85,
+          "opaque_px": 313
+        },
+        "32": {
+          "edge_density": 0.1787,
+          "luma_std": 49.92,
+          "opaque_px": 200
+        }
+      },
+      "slime_lv02": {
+        "128": {
+          "edge_density": 0.1032,
+          "luma_std": 60.03,
+          "opaque_px": 4188
+        },
+        "96": {
+          "edge_density": 0.1215,
+          "luma_std": 58.88,
+          "opaque_px": 2368
+        },
+        "64": {
+          "edge_density": 0.1459,
+          "luma_std": 56.91,
+          "opaque_px": 1062
+        },
+        "48": {
+          "edge_density": 0.1597,
+          "luma_std": 53.51,
+          "opaque_px": 593
+        },
+        "40": {
+          "edge_density": 0.1641,
+          "luma_std": 50.54,
+          "opaque_px": 410
+        },
+        "32": {
+          "edge_density": 0.1682,
+          "luma_std": 47.19,
+          "opaque_px": 262
+        }
+      },
+      "slime_lv03": {
+        "128": {
+          "edge_density": 0.1215,
+          "luma_std": 65.38,
+          "opaque_px": 5263
+        },
+        "96": {
+          "edge_density": 0.1387,
+          "luma_std": 63.88,
+          "opaque_px": 2971
+        },
+        "64": {
+          "edge_density": 0.1616,
+          "luma_std": 60.75,
+          "opaque_px": 1327
+        },
+        "48": {
+          "edge_density": 0.1696,
+          "luma_std": 57.91,
+          "opaque_px": 749
+        },
+        "40": {
+          "edge_density": 0.1722,
+          "luma_std": 55.81,
+          "opaque_px": 521
+        },
+        "32": {
+          "edge_density": 0.1759,
+          "luma_std": 51.13,
+          "opaque_px": 330
+        }
+      },
+      "enemy": {
+        "128": {
+          "edge_density": 0.0803,
+          "luma_std": 47.08,
+          "opaque_px": 3135
+        },
+        "96": {
+          "edge_density": 0.0941,
+          "luma_std": 46.02,
+          "opaque_px": 1759
+        },
+        "64": {
+          "edge_density": 0.1136,
+          "luma_std": 44.28,
+          "opaque_px": 783
+        },
+        "48": {
+          "edge_density": 0.1221,
+          "luma_std": 41.81,
+          "opaque_px": 440
+        },
+        "40": {
+          "edge_density": 0.1285,
+          "luma_std": 39.8,
+          "opaque_px": 302
+        },
+        "32": {
+          "edge_density": 0.1284,
+          "luma_std": 37.33,
+          "opaque_px": 194
+        }
+      },
+      "flower": {
+        "128": {
+          "edge_density": 0.1369,
+          "luma_std": 71.27,
+          "opaque_px": 2273
+        },
+        "96": {
+          "edge_density": 0.1618,
+          "luma_std": 70.02,
+          "opaque_px": 1279
+        },
+        "64": {
+          "edge_density": 0.1985,
+          "luma_std": 67.25,
+          "opaque_px": 570
+        },
+        "48": {
+          "edge_density": 0.2212,
+          "luma_std": 64.93,
+          "opaque_px": 322
+        },
+        "40": {
+          "edge_density": 0.2308,
+          "luma_std": 61.36,
+          "opaque_px": 219
+        },
+        "32": {
+          "edge_density": 0.2453,
+          "luma_std": 57.2,
+          "opaque_px": 143
+        }
+      },
+      "ability_icon": {
+        "128": {
+          "edge_density": 0.0979,
+          "luma_std": 73.29,
+          "opaque_px": 8820
+        },
+        "96": {
+          "edge_density": 0.1154,
+          "luma_std": 72.55,
+          "opaque_px": 4971
+        },
+        "64": {
+          "edge_density": 0.1287,
+          "luma_std": 69.83,
+          "opaque_px": 2193
+        },
+        "48": {
+          "edge_density": 0.1316,
+          "luma_std": 66.68,
+          "opaque_px": 1240
+        },
+        "40": {
+          "edge_density": 0.1324,
+          "luma_std": 64.69,
+          "opaque_px": 866
+        },
+        "32": {
+          "edge_density": 0.1382,
+          "luma_std": 61.61,
+          "opaque_px": 548
+        }
+      },
+      "badge_ignite": {
+        "128": {
+          "edge_density": 0.0884,
+          "luma_std": 71.54,
+          "opaque_px": 6668
+        },
+        "96": {
+          "edge_density": 0.1053,
+          "luma_std": 70.73,
+          "opaque_px": 3722
+        },
+        "64": {
+          "edge_density": 0.1372,
+          "luma_std": 68.87,
+          "opaque_px": 1664
+        },
+        "48": {
+          "edge_density": 0.1666,
+          "luma_std": 67.5,
+          "opaque_px": 936
+        },
+        "40": {
+          "edge_density": 0.1837,
+          "luma_std": 66.28,
+          "opaque_px": 648
+        },
+        "32": {
+          "edge_density": 0.2022,
+          "luma_std": 64.35,
+          "opaque_px": 408
+        }
+      },
+      "projectile": {
+        "128": {
+          "edge_density": 0.116,
+          "luma_std": 77.42,
+          "opaque_px": 3476
+        },
+        "96": {
+          "edge_density": 0.1427,
+          "luma_std": 76.45,
+          "opaque_px": 1979
+        },
+        "64": {
+          "edge_density": 0.1853,
+          "luma_std": 74.5,
+          "opaque_px": 887
+        },
+        "48": {
+          "edge_density": 0.2161,
+          "luma_std": 71.01,
+          "opaque_px": 498
+        },
+        "40": {
+          "edge_density": 0.2299,
+          "luma_std": 68.19,
+          "opaque_px": 353
+        },
+        "32": {
+          "edge_density": 0.244,
+          "luma_std": 63.75,
+          "opaque_px": 229
+        }
+      }
+    }
+  },
+  "contrast": [
+    {
+      "file": "variant_B/slimes/slime_fire_lv01_idle.png",
+      "core_share": 0.187,
+      "grass": {
+        "core_contrast": 3.26,
+        "core_contrast_p95": 8.74,
+        "core_contrast_min_share_below_1_5": 0.333,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 8.13
+      },
+      "path": {
+        "core_contrast": 3.33,
+        "core_contrast_p95": 8.95,
+        "core_contrast_min_share_below_1_5": 0.312,
+        "core_colour_dist_below_40": 0.04,
+        "edge_contrast": 8.32
+      },
+      "background": {
+        "core_contrast": 3.77,
+        "core_contrast_p95": 8.77,
+        "core_contrast_min_share_below_1_5": 0.235,
+        "core_colour_dist_below_40": 0.033,
+        "edge_contrast": 2.59
+      },
+      "parchment": {
+        "core_contrast": 4.88,
+        "core_contrast_p95": 13.34,
+        "core_contrast_min_share_below_1_5": 0.108,
+        "core_colour_dist_below_40": 0.042,
+        "edge_contrast": 12.26
+      }
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv02_idle.png",
+      "core_share": 0.25,
+      "grass": {
+        "core_contrast": 3.51,
+        "core_contrast_p95": 8.74,
+        "core_contrast_min_share_below_1_5": 0.321,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 6.12
+      },
+      "path": {
+        "core_contrast": 3.59,
+        "core_contrast_p95": 8.96,
+        "core_contrast_min_share_below_1_5": 0.308,
+        "core_colour_dist_below_40": 0.041,
+        "edge_contrast": 6.26
+      },
+      "background": {
+        "core_contrast": 3.72,
+        "core_contrast_p95": 8.97,
+        "core_contrast_min_share_below_1_5": 0.261,
+        "core_colour_dist_below_40": 0.044,
+        "edge_contrast": 3.35
+      },
+      "parchment": {
+        "core_contrast": 5.23,
+        "core_contrast_p95": 13.34,
+        "core_contrast_min_share_below_1_5": 0.151,
+        "core_colour_dist_below_40": 0.039,
+        "edge_contrast": 9.2
+      }
+    },
+    {
+      "file": "variant_B/slimes/slime_fire_lv03_idle.png",
+      "core_share": 0.313,
+      "grass": {
+        "core_contrast": 3.8,
+        "core_contrast_p95": 8.71,
+        "core_contrast_min_share_below_1_5": 0.351,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 5.84
+      },
+      "path": {
+        "core_contrast": 3.88,
+        "core_contrast_p95": 8.93,
+        "core_contrast_min_share_below_1_5": 0.346,
+        "core_colour_dist_below_40": 0.06,
+        "edge_contrast": 5.97
+      },
+      "background": {
+        "core_contrast": 3.87,
+        "core_contrast_p95": 9.36,
+        "core_contrast_min_share_below_1_5": 0.371,
+        "core_colour_dist_below_40": 0.046,
+        "edge_contrast": 3.48
+      },
+      "parchment": {
+        "core_contrast": 5.64,
+        "core_contrast_p95": 13.3,
+        "core_contrast_min_share_below_1_5": 0.191,
+        "core_colour_dist_below_40": 0.049,
+        "edge_contrast": 8.76
+      }
+    },
+    {
+      "file": "variant_B/enemies/enemy_ordinary_idle.png",
+      "core_share": 0.187,
+      "grass": {
+        "core_contrast": 5.5,
+        "core_contrast_p95": 9.89,
+        "core_contrast_min_share_below_1_5": 0.021,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 9.86
+      },
+      "path": {
+        "core_contrast": 5.64,
+        "core_contrast_p95": 10.13,
+        "core_contrast_min_share_below_1_5": 0.02,
+        "core_colour_dist_below_40": 0.002,
+        "edge_contrast": 10.11
+      },
+      "background": {
+        "core_contrast": 2.09,
+        "core_contrast_p95": 3.6,
+        "core_contrast_min_share_below_1_5": 0.369,
+        "core_colour_dist_below_40": 0.145,
+        "edge_contrast": 1.55
+      },
+      "parchment": {
+        "core_contrast": 8.38,
+        "core_contrast_p95": 15.09,
+        "core_contrast_min_share_below_1_5": 0.013,
+        "core_colour_dist_below_40": 0.004,
+        "edge_contrast": 15.05
+      }
+    },
+    {
+      "file": "variant_B/flowers/flower_nature_idle.png",
+      "core_share": 0.134,
+      "grass": {
+        "core_contrast": 4.0,
+        "core_contrast_p95": 8.41,
+        "core_contrast_min_share_below_1_5": 0.338,
+        "core_colour_dist_below_40": 0.096,
+        "edge_contrast": 8.6
+      },
+      "path": {
+        "core_contrast": 4.08,
+        "core_contrast_p95": 8.62,
+        "core_contrast_min_share_below_1_5": 0.341,
+        "core_colour_dist_below_40": 0.02,
+        "edge_contrast": 8.81
+      },
+      "background": {
+        "core_contrast": 4.12,
+        "core_contrast_p95": 9.65,
+        "core_contrast_min_share_below_1_5": 0.394,
+        "core_colour_dist_below_40": 0.37,
+        "edge_contrast": 1.75
+      },
+      "parchment": {
+        "core_contrast": 5.85,
+        "core_contrast_p95": 12.84,
+        "core_contrast_min_share_below_1_5": 0.291,
+        "core_colour_dist_below_40": 0.047,
+        "edge_contrast": 13.07
+      }
+    },
+    {
+      "file": "variant_B/synergy/flower_nature_active_ignite.png",
+      "core_share": 0.135,
+      "grass": {
+        "core_contrast": 3.99,
+        "core_contrast_p95": 8.38,
+        "core_contrast_min_share_below_1_5": 0.346,
+        "core_colour_dist_below_40": 0.102,
+        "edge_contrast": 3.03
+      },
+      "path": {
+        "core_contrast": 4.07,
+        "core_contrast_p95": 8.59,
+        "core_contrast_min_share_below_1_5": 0.348,
+        "core_colour_dist_below_40": 0.03,
+        "edge_contrast": 3.08
+      },
+      "background": {
+        "core_contrast": 4.2,
+        "core_contrast_p95": 9.71,
+        "core_contrast_min_share_below_1_5": 0.402,
+        "core_colour_dist_below_40": 0.38,
+        "edge_contrast": 4.76
+      },
+      "parchment": {
+        "core_contrast": 5.84,
+        "core_contrast_p95": 12.79,
+        "core_contrast_min_share_below_1_5": 0.313,
+        "core_colour_dist_below_40": 0.054,
+        "edge_contrast": 4.51
+      }
+    },
+    {
+      "file": "variant_B/projectiles/projectile_fire.png",
+      "core_share": 0.205,
+      "grass": {
+        "core_contrast": 3.51,
+        "core_contrast_p95": 8.77,
+        "core_contrast_min_share_below_1_5": 0.403,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 1.49
+      },
+      "path": {
+        "core_contrast": 3.57,
+        "core_contrast_p95": 8.99,
+        "core_contrast_min_share_below_1_5": 0.41,
+        "core_colour_dist_below_40": 0.141,
+        "edge_contrast": 1.52
+      },
+      "background": {
+        "core_contrast": 5.35,
+        "core_contrast_p95": 10.94,
+        "core_contrast_min_share_below_1_5": 0.293,
+        "core_colour_dist_below_40": 0.04,
+        "edge_contrast": 5.7
+      },
+      "parchment": {
+        "core_contrast": 4.94,
+        "core_contrast_p95": 13.38,
+        "core_contrast_min_share_below_1_5": 0.451,
+        "core_colour_dist_below_40": 0.104,
+        "edge_contrast": 2.22
+      }
+    },
+    {
+      "file": "variant_B/vfx/vfx_impact_fire.png",
+      "core_share": 0.126,
+      "grass": {
+        "core_contrast": 3.27,
+        "core_contrast_p95": 8.87,
+        "core_contrast_min_share_below_1_5": 0.362,
+        "core_colour_dist_below_40": 0.002,
+        "edge_contrast": 1.93
+      },
+      "path": {
+        "core_contrast": 3.31,
+        "core_contrast_p95": 9.09,
+        "core_contrast_min_share_below_1_5": 0.382,
+        "core_colour_dist_below_40": 0.136,
+        "edge_contrast": 1.98
+      },
+      "background": {
+        "core_contrast": 6.49,
+        "core_contrast_p95": 11.81,
+        "core_contrast_min_share_below_1_5": 0.261,
+        "core_colour_dist_below_40": 0.047,
+        "edge_contrast": 3.75
+      },
+      "parchment": {
+        "core_contrast": 4.37,
+        "core_contrast_p95": 13.53,
+        "core_contrast_min_share_below_1_5": 0.555,
+        "core_colour_dist_below_40": 0.24,
+        "edge_contrast": 2.93
+      }
+    },
+    {
+      "file": "variant_B/icons/icon_ability_ignite.png",
+      "core_share": 0.535,
+      "grass": {
+        "core_contrast": 3.62,
+        "core_contrast_p95": 8.54,
+        "core_contrast_min_share_below_1_5": 0.371,
+        "core_colour_dist_below_40": 0.001,
+        "edge_contrast": 8.28
+      },
+      "path": {
+        "core_contrast": 3.68,
+        "core_contrast_p95": 8.75,
+        "core_contrast_min_share_below_1_5": 0.388,
+        "core_colour_dist_below_40": 0.049,
+        "edge_contrast": 8.48
+      },
+      "background": {
+        "core_contrast": 4.64,
+        "core_contrast_p95": 10.07,
+        "core_contrast_min_share_below_1_5": 0.336,
+        "core_colour_dist_below_40": 0.247,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 5.2,
+        "core_contrast_p95": 13.03,
+        "core_contrast_min_share_below_1_5": 0.344,
+        "core_colour_dist_below_40": 0.077,
+        "edge_contrast": 12.63
+      }
+    },
+    {
+      "file": "variant_B/heart/heart_kingdom_idle.png",
+      "core_share": 0.319,
+      "grass": {
+        "core_contrast": 2.72,
+        "core_contrast_p95": 8.54,
+        "core_contrast_min_share_below_1_5": 0.514,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 9.48
+      },
+      "path": {
+        "core_contrast": 2.78,
+        "core_contrast_p95": 8.75,
+        "core_contrast_min_share_below_1_5": 0.468,
+        "core_colour_dist_below_40": 0.053,
+        "edge_contrast": 9.71
+      },
+      "background": {
+        "core_contrast": 4.29,
+        "core_contrast_p95": 8.29,
+        "core_contrast_min_share_below_1_5": 0.19,
+        "core_colour_dist_below_40": 0.173,
+        "edge_contrast": 1.49
+      },
+      "parchment": {
+        "core_contrast": 4.08,
+        "core_contrast_p95": 13.03,
+        "core_contrast_min_share_below_1_5": 0.108,
+        "core_colour_dist_below_40": 0.047,
+        "edge_contrast": 14.46
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_ignite.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 5.19,
+        "core_contrast_p95": 8.85,
+        "core_contrast_min_share_below_1_5": 0.201,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 8.3
+      },
+      "path": {
+        "core_contrast": 5.3,
+        "core_contrast_p95": 9.07,
+        "core_contrast_min_share_below_1_5": 0.203,
+        "core_colour_dist_below_40": 0.029,
+        "edge_contrast": 8.5
+      },
+      "background": {
+        "core_contrast": 3.33,
+        "core_contrast_p95": 10.07,
+        "core_contrast_min_share_below_1_5": 0.549,
+        "core_colour_dist_below_40": 0.444,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 7.75,
+        "core_contrast_p95": 13.51,
+        "core_contrast_min_share_below_1_5": 0.199,
+        "core_colour_dist_below_40": 0.058,
+        "edge_contrast": 12.66
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_critical.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 6.1,
+        "core_contrast_p95": 8.88,
+        "core_contrast_min_share_below_1_5": 0.133,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 8.3
+      },
+      "path": {
+        "core_contrast": 6.25,
+        "core_contrast_p95": 9.1,
+        "core_contrast_min_share_below_1_5": 0.129,
+        "core_colour_dist_below_40": 0.025,
+        "edge_contrast": 8.51
+      },
+      "background": {
+        "core_contrast": 2.46,
+        "core_contrast_p95": 7.6,
+        "core_contrast_min_share_below_1_5": 0.702,
+        "core_colour_dist_below_40": 0.609,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 9.24,
+        "core_contrast_p95": 13.56,
+        "core_contrast_min_share_below_1_5": 0.092,
+        "core_colour_dist_below_40": 0.031,
+        "edge_contrast": 12.67
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_chain.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 6.0,
+        "core_contrast_p95": 8.86,
+        "core_contrast_min_share_below_1_5": 0.183,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 8.29
+      },
+      "path": {
+        "core_contrast": 6.14,
+        "core_contrast_p95": 9.08,
+        "core_contrast_min_share_below_1_5": 0.179,
+        "core_colour_dist_below_40": 0.001,
+        "edge_contrast": 8.5
+      },
+      "background": {
+        "core_contrast": 2.8,
+        "core_contrast_p95": 8.89,
+        "core_contrast_min_share_below_1_5": 0.686,
+        "core_colour_dist_below_40": 0.591,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 9.04,
+        "core_contrast_p95": 13.52,
+        "core_contrast_min_share_below_1_5": 0.13,
+        "core_colour_dist_below_40": 0.044,
+        "edge_contrast": 12.65
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_explosion.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 6.11,
+        "core_contrast_p95": 8.86,
+        "core_contrast_min_share_below_1_5": 0.106,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 8.3
+      },
+      "path": {
+        "core_contrast": 6.25,
+        "core_contrast_p95": 9.08,
+        "core_contrast_min_share_below_1_5": 0.101,
+        "core_colour_dist_below_40": 0.003,
+        "edge_contrast": 8.51
+      },
+      "background": {
+        "core_contrast": 2.38,
+        "core_contrast_p95": 6.35,
+        "core_contrast_min_share_below_1_5": 0.688,
+        "core_colour_dist_below_40": 0.557,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 9.25,
+        "core_contrast_p95": 13.52,
+        "core_contrast_min_share_below_1_5": 0.048,
+        "core_colour_dist_below_40": 0.032,
+        "edge_contrast": 12.68
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_vampirism.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 5.18,
+        "core_contrast_p95": 8.84,
+        "core_contrast_min_share_below_1_5": 0.174,
+        "core_colour_dist_below_40": 0.0,
+        "edge_contrast": 8.28
+      },
+      "path": {
+        "core_contrast": 5.3,
+        "core_contrast_p95": 9.06,
+        "core_contrast_min_share_below_1_5": 0.171,
+        "core_colour_dist_below_40": 0.002,
+        "edge_contrast": 8.48
+      },
+      "background": {
+        "core_contrast": 3.52,
+        "core_contrast_p95": 11.23,
+        "core_contrast_min_share_below_1_5": 0.539,
+        "core_colour_dist_below_40": 0.447,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 7.7,
+        "core_contrast_p95": 13.5,
+        "core_contrast_min_share_below_1_5": 0.143,
+        "core_colour_dist_below_40": 0.13,
+        "edge_contrast": 12.63
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_gold_vein.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 5.13,
+        "core_contrast_p95": 8.95,
+        "core_contrast_min_share_below_1_5": 0.244,
+        "core_colour_dist_below_40": 0.001,
+        "edge_contrast": 8.26
+      },
+      "path": {
+        "core_contrast": 5.24,
+        "core_contrast_p95": 9.17,
+        "core_contrast_min_share_below_1_5": 0.241,
+        "core_colour_dist_below_40": 0.025,
+        "edge_contrast": 8.46
+      },
+      "background": {
+        "core_contrast": 3.96,
+        "core_contrast_p95": 11.15,
+        "core_contrast_min_share_below_1_5": 0.538,
+        "core_colour_dist_below_40": 0.442,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 7.56,
+        "core_contrast_p95": 13.65,
+        "core_contrast_min_share_below_1_5": 0.272,
+        "core_colour_dist_below_40": 0.114,
+        "edge_contrast": 12.6
+      }
+    },
+    {
+      "file": "variant_B/synergy/badge_pure_resonance.png",
+      "core_share": 0.403,
+      "grass": {
+        "core_contrast": 5.7,
+        "core_contrast_p95": 8.95,
+        "core_contrast_min_share_below_1_5": 0.167,
+        "core_colour_dist_below_40": 0.027,
+        "edge_contrast": 8.3
+      },
+      "path": {
+        "core_contrast": 5.83,
+        "core_contrast_p95": 9.18,
+        "core_contrast_min_share_below_1_5": 0.173,
+        "core_colour_dist_below_40": 0.087,
+        "edge_contrast": 8.51
+      },
+      "background": {
+        "core_contrast": 3.59,
+        "core_contrast_p95": 10.96,
+        "core_contrast_min_share_below_1_5": 0.63,
+        "core_colour_dist_below_40": 0.51,
+        "edge_contrast": 1.3
+      },
+      "parchment": {
+        "core_contrast": 8.44,
+        "core_contrast_p95": 13.67,
+        "core_contrast_min_share_below_1_5": 0.231,
+        "core_colour_dist_below_40": 0.174,
+        "edge_contrast": 12.67
+      }
+    }
+  ],
+  "registry": {
+    "total_entries": 83,
+    "categories": {
+      "slimes": 18,
+      "flowers": 6,
+      "enemies": 5,
+      "heart": 1,
+      "terrain": 4,
+      "decorations": 5,
+      "projectiles": 6,
+      "vfx": 10,
+      "ui": 14,
+      "icons": 12,
+      "fonts": 2
+    },
+    "defaults": {
+      "format": "PNG RGBA",
+      "size": [
+        256,
+        256
+      ],
+      "anchorTopLeft": [
+        128,
+        218
+      ],
+      "scale": 1.0,
+      "pivotLibGdxY": 38
+    },
+    "covered_ids": [
+      "enemy_ordinary_idle",
+      "flower_nature_idle",
+      "icon_element_fire",
+      "projectile_fire",
+      "slime_fire_lv01_idle",
+      "slime_fire_lv02_idle",
+      "slime_fire_lv03_idle",
+      "vfx_impact_fire"
+    ],
+    "covered_count": 8,
+    "covered": [
+      {
+        "export": "variant_B/slimes/slime_fire_lv01_idle.png",
+        "registry_id": "slime_fire_lv01_idle",
+        "registry_file": "art/slimes/slime_fire_lv01_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/slimes/slime_fire_lv02_idle.png",
+        "registry_id": "slime_fire_lv02_idle",
+        "registry_file": "art/slimes/slime_fire_lv02_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/slimes/slime_fire_lv03_idle.png",
+        "registry_id": "slime_fire_lv03_idle",
+        "registry_file": "art/slimes/slime_fire_lv03_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_A/slimes/slime_fire_lv01_idle.png",
+        "registry_id": "slime_fire_lv01_idle",
+        "registry_file": "art/slimes/slime_fire_lv01_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_C/slimes/slime_fire_lv01_idle.png",
+        "registry_id": "slime_fire_lv01_idle",
+        "registry_file": "art/slimes/slime_fire_lv01_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/enemies/enemy_ordinary_idle.png",
+        "registry_id": "enemy_ordinary_idle",
+        "registry_file": "art/enemies/enemy_ordinary_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_A/enemies/enemy_ordinary_idle.png",
+        "registry_id": "enemy_ordinary_idle",
+        "registry_file": "art/enemies/enemy_ordinary_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_C/enemies/enemy_ordinary_idle.png",
+        "registry_id": "enemy_ordinary_idle",
+        "registry_file": "art/enemies/enemy_ordinary_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/flowers/flower_nature_idle.png",
+        "registry_id": "flower_nature_idle",
+        "registry_file": "art/flowers/flower_nature_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_A/flowers/flower_nature_idle.png",
+        "registry_id": "flower_nature_idle",
+        "registry_file": "art/flowers/flower_nature_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_C/flowers/flower_nature_idle.png",
+        "registry_id": "flower_nature_idle",
+        "registry_file": "art/flowers/flower_nature_idle.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/projectiles/projectile_fire.png",
+        "registry_id": "projectile_fire",
+        "registry_file": "art/projectiles/projectile_fire.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/vfx/vfx_impact_fire.png",
+        "registry_id": "vfx_impact_fire",
+        "registry_file": "art/vfx/vfx_impact_fire.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      },
+      {
+        "export": "variant_B/icons/icon_ability_ignite.png",
+        "registry_id": "icon_element_fire",
+        "registry_file": "art/icons/icon_element_fire.png",
+        "registry_status": "AWAITING_EXPORT",
+        "registry_size": [
+          256,
+          256
+        ],
+        "anchor": [
+          128,
+          218
+        ]
+      }
+    ]
+  },
+  "animations": {
+    "variant_B/anim/slime_fire_lv01_idle_sheet.png": {
+      "frames": 6,
+      "frame_w": 256,
+      "alpha_mean_pct": [
+        19.92,
+        20.3,
+        20.5,
+        20.19,
+        19.8,
+        19.87
+      ],
+      "adjacent_alpha_diffs": [
+        1.883,
+        1.119,
+        1.701,
+        3.468,
+        1.352
+      ],
+      "distinct_frames": 6
+    },
+    "variant_B/anim/slime_fire_lv01_attack_sheet.png": {
+      "frames": 7,
+      "frame_w": 256,
+      "alpha_mean_pct": [
+        19.3,
+        18.66,
+        30.8,
+        32.32,
+        27.2,
+        20.06,
+        19.91
+      ],
+      "adjacent_alpha_diffs": [
+        3.371,
+        34.126,
+        6.869,
+        17.9,
+        19.403,
+        1.087
+      ],
+      "distinct_frames": 7
+    },
+    "variant_B/projectiles/projectile_fire_sheet.png": {
+      "frames": 4,
+      "frame_w": 256,
+      "alpha_mean_pct": [
+        27.26,
+        27.26,
+        27.26,
+        27.26
+      ],
+      "adjacent_alpha_diffs": [
+        23.334,
+        23.327,
+        23.334
+      ],
+      "distinct_frames": 4
+    },
+    "variant_B/vfx/vfx_impact_fire_sheet.png": {
+      "frames": 6,
+      "frame_w": 256,
+      "alpha_mean_pct": [
+        20.81,
+        18.72,
+        19.84,
+        11.56,
+        5.05,
+        1.64
+      ],
+      "adjacent_alpha_diffs": [
+        15.878,
+        18.641,
+        40.946,
+        27.374,
+        11.343
+      ],
+      "distinct_frames": 6
+    },
+    "variant_B/anim/synergy_activation_ignite_sheet.png": {
+      "frames": 6,
+      "frame_w": 256,
+      "alpha_mean_pct": [
+        9.48,
+        8.44,
+        6.37,
+        3.11,
+        1.35,
+        0.24
+      ],
+      "adjacent_alpha_diffs": [
+        11.538,
+        11.224,
+        11.228,
+        5.254,
+        2.847
+      ],
+      "distinct_frames": 6
+    },
+    "variant_B/anim/synergy_activation_combined_ignite_critical_sheet.png": {
+      "frames": 6,
+      "frame_w": 256,
+      "alpha_mean_pct": [
+        12.32,
+        11.11,
+        8.7,
+        4.93,
+        2.27,
+        0.45
+      ],
+      "adjacent_alpha_diffs": [
+        13.321,
+        13.621,
+        13.457,
+        8.022,
+        4.692
+      ],
+      "distinct_frames": 6
+    }
+  },
+  "synergy": {
+    "rings": {
+      "ring_aura_ignite": {
+        "bbox": [
+          17,
+          181,
+          238,
+          251
+        ],
+        "alpha_above_midline_max": 0,
+        "alpha_above_y170_max": 0,
+        "ink_inner_zone": 0,
+        "opaque_px": 5207
+      },
+      "ring_aura_critical": {
+        "bbox": [
+          17,
+          179,
+          238,
+          252
+        ],
+        "alpha_above_midline_max": 0,
+        "alpha_above_y170_max": 0,
+        "ink_inner_zone": 34,
+        "opaque_px": 6267
+      },
+      "ring_combined_ignite_critical": {
+        "bbox": [
+          17,
+          181,
+          238,
+          251
+        ],
+        "alpha_above_midline_max": 0,
+        "alpha_above_y170_max": 0,
+        "ink_inner_zone": 256,
+        "opaque_px": 8159
+      },
+      "combined_vs_ring_aura_ignite": {
+        "area_dalpha_gt64": 3251,
+        "mean_dalpha": 10.16
+      },
+      "combined_vs_ring_aura_critical": {
+        "area_dalpha_gt64": 5589,
+        "mean_dalpha": 14.67
+      }
+    },
+    "activation": {
+      "synergy_activation_ignite": {
+        "frames": 6,
+        "alpha_sum": [
+          6211.9,
+          5532.9,
+          4173.8,
+          2041.4,
+          886.6,
+          154.8
+        ],
+        "fade_ratio_last_first": 0.0249,
+        "monotonic_fade": true,
+        "bbox_top_min": 159,
+        "distinct": 6,
+        "ms": 360
+      },
+      "synergy_activation_combined_ignite_critical": {
+        "frames": 6,
+        "alpha_sum": [
+          8071.4,
+          7279.4,
+          5699.9,
+          3229.4,
+          1490.4,
+          297.2
+        ],
+        "fade_ratio_last_first": 0.0368,
+        "monotonic_fade": true,
+        "bbox_top_min": 159,
+        "distinct": 6,
+        "ms": 360
+      }
+    },
+    "badges": {
+      "ignite": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      },
+      "critical": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      },
+      "chain": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      },
+      "explosion": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      },
+      "vampirism": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      },
+      "gold_vein": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      },
+      "pure_resonance": {
+        "bbox": [
+          36,
+          36,
+          219,
+          220
+        ],
+        "w": 184,
+        "h": 185,
+        "canvas_share": 0.719,
+        "opaque_px": 26600
+      }
+    },
+    "forbidden_files": []
+  },
+  "checks": [
+    {
+      "id": "FILES",
+      "status": "PASS",
+      "detail": "75 PNG; dimensions/mode as expected"
+    },
+    {
+      "id": "ZERO_RGB_UNDER_ALPHA",
+      "status": "PASS",
+      "detail": "RGB==0 wherever alpha==0"
+    },
+    {
+      "id": "CLIPPING",
+      "status": "PASS",
+      "detail": "no opaque content within 2 px of a sprite canvas edge"
+    },
+    {
+      "id": "PIVOT_GROUND",
+      "status": "PASS",
+      "detail": "13/13 ground sprites touch y=218..230 with shadow near x=128"
+    },
+    {
+      "id": "REGISTRY_DEFAULTS",
+      "status": "PASS",
+      "detail": "8 registry ids mapped; defaults size [256,256] anchor [128,218] unchanged"
+    },
+    {
+      "id": "ANIMATION_FRAMES",
+      "status": "PASS",
+      "detail": "idle 6, attack 7, projectile 4, impact 6, synergy activation 2x6 frames; all distinct"
+    },
+    {
+      "id": "SYNERGY_NO_ARCS",
+      "status": "PASS",
+      "detail": "no halo_*/ring_socket_idle files; ring overlays have 0 alpha above y=128 (nothing floats over the unit)"
+    },
+    {
+      "id": "RING_TWO_LAYERS",
+      "status": "PASS",
+      "detail": "combined ring = outer solid ring + inner pattern ring; single rings have no inner ring"
+    },
+    {
+      "id": "ACTIVATION_TRANSIENT",
+      "status": "PASS",
+      "detail": "activation: 6 distinct frames x 60 ms = 360 ms, alpha fades monotonically to <=8% of frame 1, never above y=128"
+    },
+    {
+      "id": "BADGE_COMPACT",
+      "status": "PASS",
+      "detail": "badge bbox 184 px of 256 (was 200 px, 78% of canvas)"
+    }
+  ],
+  "issues": []
+}

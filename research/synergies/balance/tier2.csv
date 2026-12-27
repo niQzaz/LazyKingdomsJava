@@ -1,0 +1,7 @@
+candidate,slime,flowers,parents,tier2_added_dps_k2,parents_added_dps_k2,delta_added_dps,tier2_vs_parents,unlock_supply_note,assumptions
+thundercloud,fire,water+electric,fire_water_steam+fire_electric,28.8,48.0,-19.2,0.6,fire_water_steam + fire_electric,ASSUMPTION splashTargets=2 (param missing in recipes.json)
+tree_of_life,nature,light+water,nature_light_grove+nature_water,0.0,0.0,0.0,,nature_light_grove + nature_water,utility/control only; not monetised
+aurora,water,light+electric,water_light_prism+water_electric,17.1,38.7,-21.6,0.442,water_light_prism + water_electric,ASSUMPTION bounce i uses bounceRatios[i]; no return hit
+supernova,light,fire+electric,light_fire_solar_flare+light_electric_plasma,6.632,22.895,-16.263,0.29,light_fire_solar_flare + light_electric_plasma,
+smog,fire,dark+water,fire_dark_ash+fire_water_steam,20.4,26.88,-6.48,0.759,fire_dark_ash + fire_water_steam,ASSUMPTION splashTargets=2 (param missing in recipes.json)
+mire,water,dark+nature,water_dark_whirlpool+water_nature,0.0,5.4,-5.4,0.0,water_dark_whirlpool + water_nature,utility/control only; not monetised

@@ -1,0 +1,9 @@
+SOURCE S055 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:29:21Z
+TITLE: Flash Element TD
+PAGE: https://en.wikipedia.org/wiki/Flash_Element_TD
+REVISION: 1383604906
+
+Flash Element TD is a Flash-based tower defense browser game created by American developer David Scott and launched in January 2007. The game had been played over 140 million times as of March 2009.
+
+KEYWORD SENTENCES (curated keywords):
+- Flash Element TD is a Flash-based tower defense browser game created by American developer David Scott and launched in January 2007.

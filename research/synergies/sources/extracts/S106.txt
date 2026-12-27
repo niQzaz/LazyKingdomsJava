@@ -1,0 +1,28 @@
+SOURCE S106 | web page | evidence C | fetched 2026-12-21T20:29:31Z
+TITLE: Monkey Village | Bloons Wiki | Fandom
+URL: https://bloons.fandom.com/wiki/Village
+META: For the Unit Building in Bloons Monkey City, see Monkey Village (BMC). Monkey Village is a tower that first debuted in Bloons TD 3 as the Monkey Beacon, which helps nearby towers along the way. Starting in Bloons TD 5, it was renamed and redesigned to be the Monkey Village, though it largely...
+
+KEYWORD PASSAGES:
+- Is this the result you want? If you are looking for "BTD6 Monkey Village" and you have found this page via a search engine or an internal/external link, please consider checking Monkey Village (BTD6) instead.
+- For the Unit Building in Bloons Monkey City, see Monkey Village (BMC) .
+- Hub of Monkey industry, has a number of different benefits to aid all of your Monkeys. Increases range of all Monkeys in its radius by 10%.
+- Yes (Radar Scanner grants camo detection to all towers in it's radius. Can attack camo bloons itself when upgraded to 4/x).
+- Medium (Massive with the Bigger Beacons premium upgrade).
+- BTD5: Very Fast (High Energy Beacon attacks 15 times a second excluding bonuses gained from Monkey Lab ). BTD6: Medium-Slow (1 attack every 3 seconds)
+- Monkey Village is a tower that first debuted in Bloons TD 3 as the Monkey Beacon , which helps nearby towers along the way. Starting in Bloons TD 5 , it was renamed and redesigned to be the Monkey Village , though it largely kept the same functionality of supporting other monkeys.
+- In BTD5, it lowers the price of all towers and their upgrade prices by 10% as long as the tower is within range of the Monkey Village.
+- This tower was only a support tower and did not attack until it was updated on 22 March 2012 with a new upgrade - High Energy Beacon .
+- The Monkey Village can give the player a good advantage if it's combined with expensive towers such as the Super Monkey .
+- The effects of Monkey Village do not stack if a tower is within the radius of more than one village of the same path.
+- A Monkey Village will only help towers within its radius.
+- In BTD6, this tower returns but initially functions in a similar way to the original Monkey Beacon tower by increasing the range of nearby towers by 10%.
+- Monkey Village makes up to 11 appearances:
+- Main article: Monkey Beacon (Tower)
+- Main article: Monkey Village (BTD5)
+- Main article: Monkey Village (BTD6)
+- The Monkey Village appears as a Common card. It has no attack power and costs 6 Gold. When played, adjacent Monkeys get +15 Attack Power.
+- Monkey Villages provide valuable improvements to nearby towers. Helpful later in the game and to fend off MvM attacks. Powerful upgrades include: Monkey Fort, Jungle Drums, Radar Scanner.
+- Monkey Beacon in Bloons TD 3 Monkey Beacon in Bloons TD 4 Path 1 Upgrades Path 2 Upgrades BMC upgrade portrait
+- The upgrade discount is applied before the difficulty modifier and then rounded to the nearest $5.
+- For instance, the Dart Monkey's Long Range Darts upgrade on Easy is NOT 75 times .9 = 63.75, rounded to 65 as you'd expect, but calculated thus: 90 times .9 is 81, times .85 is 68.85, which is then rounded to 70.

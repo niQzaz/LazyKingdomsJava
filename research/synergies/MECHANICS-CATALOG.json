@@ -1,0 +1,218 @@
+[
+  {
+    "id": "DS-01", "games": ["Genshin Impact"], "cluster": "A", "evidence": "C; B",
+    "sources": ["S101", "S006"],
+    "mechanism": "Elemental aura on target decays; a second element triggers a reaction and consumes aura (units depend on reaction); many sources have internal cooldown (ICD); Vaporize multiplier x1.5/x2; Elemental Mastery scales reaction damage.",
+    "whyItWorks": "Visible cause (aura on enemy -> next hit of other element reacts) and rate limiter prevent one fast attacker from abusing the reaction forever.",
+    "risks": "Auras, gauges, ICD and seven elements are hard to learn and balance; ICD errors break balance.",
+    "lkTake": "Source + trigger + frequency limiter, with a visible cause in the UI. Our flower-neighbour is the source; our limiter is 'one effect per family' plus cooldowns.",
+    "lkReject": "Gauges, seven elements, EM stat, ICD tables."
+  },
+  {
+    "id": "DS-02", "games": ["Magicka"], "cluster": "A", "evidence": "C (wiki) + A/B (Wikipedia)",
+    "sources": ["S141", "S142", "S001"],
+    "mechanism": "Player queues up to five of eight base elements and casts one of four basic attacks; beams can be crossed unless they contain opposing elements (then explosion); 22+3 named Magicks need exact sequences, books/events and a separate key.",
+    "whyItWorks": "Small element vocabulary plus simple combining rules yields a large expressive space; named spells are rare secrets on top of the basic grammar.",
+    "risks": "Queue input is awkward on touch; combos are hard to balance; players must memorise named recipes.",
+    "lkTake": "Simple basic combinations first; named combos as a rare bonus. Our combination is expressed by placement, not by input sequence.",
+    "lkReject": "Button-sequence input, opposing-element explosions."
+  },
+  {
+    "id": "DS-03", "games": ["Noita"], "cluster": "A/E", "evidence": "C (wiki) + B",
+    "sources": ["S102", "S147", "S003"],
+    "mechanism": "Alchemy transforms mixed materials into other substances; most alchemically active materials are liquids; reactions happen both in the world and inside flasks; recipes are largely discovered by experiment.",
+    "whyItWorks": "Discovery ('what if I mix X and Y') is its own motivation and the result is visible in the simulated world.",
+    "risks": "Expensive simulation, unpredictability, near-impossible balancing, not feasible for a fixed-tick mobile deterministic model.",
+    "lkTake": "Only the metaphor: a mixture gains a new property.",
+    "lkReject": "Hidden alchemy search, pixel physics and emergent simulation."
+  },
+  {
+    "id": "DS-04", "games": ["Hades"], "cluster": "A", "evidence": "C (wiki) + B",
+    "sources": ["S103", "S007"],
+    "mechanism": "Duo Boons combine powers of two gods; prerequisites must be held first; 28 Duo Boons across 8 gods; boons are lost on death at the House.",
+    "whyItWorks": "The player deliberately collects two sources for a rare reward and remembers the run as 'the one where I got that combo'.",
+    "risks": "Random offers can hide the combo until too late; 28 descriptions and tests are real content cost.",
+    "lkTake": "Rare two-source combinations as a reward for planning, visible in advance (no randomness, no loss on preview).",
+    "lkReject": "Random boon offers and losing the build on death."
+  },
+  {
+    "id": "DS-05", "games": ["The Binding of Isaac: Rebirth"], "cluster": "A/B", "evidence": "C (wiki) + B",
+    "sources": ["S104", "S009", "S010"],
+    "mechanism": "Items modify stats, tear effects and behaviour; passive items are permanent, active items are used, usually one active slot (two with Schoolbag); Repentance has 719 items.",
+    "whyItWorks": "A small set of base primitives multiplies into hundreds of items and stories.",
+    "risks": "Combinatorial interaction matrix, bugs and broken builds; verification needs an automated solver or exhaustive manual checks.",
+    "lkTake": "Deterministic one-result-per-cell matrix with testable rules; anomalies live in parameters, not hidden code.",
+    "lkReject": "719-item scale and an unverified interaction matrix."
+  },
+  {
+    "id": "DS-06", "games": ["Vampire Survivors"], "cluster": "B", "evidence": "C (wiki) + A (Steam)",
+    "sources": ["S105", "S150", "S011"],
+    "mechanism": "Evolving a weapon requires the weapon at max level plus a matching passive item (the passive is consumed and can be acquired again); a run focuses on 2-3 attack weapons.",
+    "whyItWorks": "Clear contract 'max the base + find the catalyst -> a qualitatively new thing'; spending the catalyst makes the choice non-free.",
+    "risks": "Needs clear 'what combines with what' tables; the evolved form must justify losing the passive.",
+    "lkTake": "Tier-2 concept: base slime + two distinct adjacent flowers as catalysts. Flowers are not consumed in the MVP hypothesis (cheaper on the player), but the 'catalyst is a condition' principle stays.",
+    "lkReject": "Dozens of passives and evolved weapons."
+  },
+  {
+    "id": "DS-07", "games": ["Bloons TD 6"], "cluster": "D", "evidence": "C (wiki)",
+    "sources": ["S106", "S107", "S108", "S130", "S013"],
+    "mechanism": "Monkey Village is a support tower that buffs monkeys in radius (e.g. +10% range; discounts in BTD5) and barely attacks; Alchemist splashes acid and brews buffs; Paragon (Tier 6, 5-5-5) absorbs monkeys of its type including cross-path Tier 5s, power depends on absorbed sacrifice, only one Paragon of each type at a time.",
+    "whyItWorks": "Support placement matters more than its own damage; absorbing copies converts accumulated investment into one qualitatively new tower and frees space.",
+    "risks": "Huge upgrade tables; Paragon is a late-game goal rather than an early choice.",
+    "lkTake": "Flowers are pure support and do not attack; tier-2/3 as 'absorbing two sources into a new form' rather than a plain sum.",
+    "lkReject": "Three upgrade paths and dozens of upgrades per tower."
+  },
+  {
+    "id": "DS-08", "games": ["GemCraft: Chasing Shadows", "GemCraft: Frostborn Wrath"], "cluster": "D", "evidence": "C (wiki)",
+    "sources": ["S109", "S144", "S145", "S054"],
+    "mechanism": "Gems are created and combined: pure (one colour) enhances special effects; dual (two colours) adds damage and slightly reduces special effects; 3+ components lose built-in bonuses (except Prismatic in Chapter Zero). Chasing Shadows has 9 gem types, Frostborn Wrath 6.",
+    "whyItWorks": "A two-colour mix is a different profile, not just 'same but stronger': more damage, less control. The player pays for versatility.",
+    "risks": "Opaque crafting numbers; hard for a new player to tell which gem is better.",
+    "lkTake": "Main reference for the 12 forms: each form has an explicit price (loss/narrow condition) and stacking many effects on one slime has diminishing returns.",
+    "lkReject": "Opaque crafting arithmetic and prismatic gems."
+  },
+  {
+    "id": "DS-09", "games": ["Element TD", "Element TD 2"], "cluster": "D", "evidence": "C (wiki) + A (Steam)",
+    "sources": ["S110", "S146", "S055"],
+    "mechanism": "Six elements combine into towers: Element TD has 44 towers built from Light, Darkness, Water, Fire, Nature, Earth; Element TD 2 advertises 6 elements combining into 59 unique towers, each element with strengths and weaknesses.",
+    "whyItWorks": "The player learns six elements, not 59 towers: a tower is a formula. Content scales combinatorially from a small vocabulary.",
+    "risks": "59 towers means hundreds of icons and strings; copying the scale is expensive.",
+    "lkTake": "6 base elements -> 36-cell matrix (18 grafts + 12 forms + 6 affinities) + 6 tier-2 candidates, 3-5x smaller than Element TD.",
+    "lkReject": "44-59 towers and any new shop/tech system."
+  },
+  {
+    "id": "DS-10", "games": ["Little Alchemy", "Doodle God"], "cluster": "E", "evidence": "A (official site / Steam) + C (wiki)",
+    "sources": ["S015", "S016", "S151", "S136", "S111"],
+    "mechanism": "Little Alchemy is about mixing and combining elements; Doodle God starts with four elements (earth, wind, fire, air) and combines them into new elements, creatures and objects; community wiki counts hundreds of elements depending on version (519 in the loaded page).",
+    "whyItWorks": "Progress is visible as a collection; each discovery is a small win; the base vocabulary is tiny.",
+    "risks": "Hundreds of recipes; players get stuck and brute-force every pair, which is unacceptable in a combat game.",
+    "lkTake": "Discovery codex ('Кодекс стихий') and a small start vocabulary; all 36 cells must be derivable from 6 elements and one logic.",
+    "lkReject": "Hundreds of recipes and brute-force discovery."
+  },
+  {
+    "id": "DS-11", "games": ["Infinite Craft"], "cluster": "E", "evidence": "B (Wikipedia)",
+    "sources": ["S017"],
+    "mechanism": "Players combine elements and the results are generated by AI; combinations are unpredictable.",
+    "whyItWorks": "Surprise and humour; 'what does X + Y give' is an endless motivation.",
+    "risks": "Online dependency, non-determinism, no balance, moderation; unusable for an offline game with fixed rules.",
+    "lkTake": "Only the idea of memorable names: 12 forms + 6 tier-2 names are hand-written, not generated.",
+    "lkReject": "AI generation and non-deterministic recipes."
+  },
+  {
+    "id": "DS-12", "games": ["Teamfight Tactics", "Dota Auto Chess"], "cluster": "C", "evidence": "B (Wikipedia) + weak wiki extract S138",
+    "sources": ["S018", "S022", "S020"],
+    "mechanism": "Auto battler: two-phase loop, the player assembles a team in preparation, then the team fights without direct input; Dota Auto Chess is a Dota 2 mod where hero teams fight automatically on a chessboard; TFT grew out of that idea.",
+    "whyItWorks": "The player thinks and plans between fights; the battle frees the hands and rewards preparation quality.",
+    "risks": "Shop, unit pool, randomness and interest economy are unnecessary for PvE tower defense.",
+    "lkTake": "Only 'forecast before the wave starts'; LazyKingdoms already has PREP -> auto battle with a forecast.",
+    "lkReject": "Shop, unit pool, PvP."
+  },
+  {
+    "id": "DS-13", "games": ["Hearthstone Battlegrounds"], "cluster": "C", "evidence": "C (wiki) + B",
+    "sources": ["S112", "S021"],
+    "mechanism": "8 players, 1v1 rounds; recruit phase buys/sells minions, upgrades tavern, rearranges attack order; combat is automatic; all minions cost 3 coins and power is set by Tavern Tier.",
+    "whyItWorks": "A flat purchase price and a separate tier keep 'affordability' distinct from 'power'; attack order is a clear preparation decision.",
+    "risks": "Triples, permanent buffs, tavern randomness, high entry barrier.",
+    "lkTake": "Separate purchase price from power tier. In LK slimes cost 40-55 and a flower 25 regardless of tier; tier-2 is gated by two specific neighbours, not by price.",
+    "lkReject": "Tavern, triples, 8-player rounds."
+  },
+  {
+    "id": "DS-14", "games": ["Slay the Spire"], "cluster": "B", "evidence": "C (wiki) + A (Steam)",
+    "sources": ["S125", "S148", "S023"],
+    "mechanism": "Relics give permanent run-long bonuses, most available to any character; run strength comes from the combination of cards, relics and action order, not from a single card.",
+    "whyItWorks": "Players learn to value 'what resonates with what', not only raw numbers.",
+    "risks": "Hundreds of cards; years of patching; combos feel random to players who do not read descriptions.",
+    "lkTake": "A few permanent modifiers with clear roles (6 base elements + pure resonances).",
+    "lkReject": "Hundreds of cards and hidden synergies without hints."
+  },
+  {
+    "id": "DS-15", "games": ["Balatro"], "cluster": "B", "evidence": "C (wiki) + A (Steam)",
+    "sources": ["S126", "S149", "S024"],
+    "mechanism": "Jokers occupy slots, are bought in the shop and have unique effects; a strong joker combination is needed to win at high stakes; 150 jokers in 1.0.1o (105 unlocked initially, 45 by conditions).",
+    "whyItWorks": "Numbers grow spectacularly; 'this joker multiplies what that one gives' feels like a player invention.",
+    "risks": "Hidden interactions and broken builds are fun in a solo roguelike but invite one dominant strategy in PvE tower defense.",
+    "lkTake": "The emotion of 'assembling a combo', but with hard caps (existing caps for crit/heal/explosion/gold).",
+    "lkReject": "Uncapped multiplicative chains and 150 jokers."
+  },
+  {
+    "id": "DS-16", "games": ["Backpack Battles"], "cluster": "B", "evidence": "C (wiki) + A (Steam)",
+    "sources": ["S131", "S143", "S027"],
+    "mechanism": "Players buy and craft items, then arrange them in a backpack; items have shapes, sizes, prices and rarities, and smarter placement makes a stronger build.",
+    "whyItWorks": "Spatial arrangement turns a dull 'what to buy' into 'how to lay it out'; errors are visible at a glance.",
+    "risks": "Tetris inventory and dozens of items; tiny cells are awkward on a phone.",
+    "lkTake": "Adjacency = effect, shown on the existing board grid (cells are already slots).",
+    "lkReject": "Tetris inventory and item shapes."
+  },
+  {
+    "id": "DS-17", "games": ["Monster Train"], "cluster": "B", "evidence": "C (wiki) + B",
+    "sources": ["S119", "S025"],
+    "mechanism": "Upgrades apply to cards; merchants sell common and rare upgrades; in the Divine Temple a unit can be sacrificed to infuse its essence into another unit for +25 cost.",
+    "whyItWorks": "Infusion is absorption rather than addition: the player chooses what to sacrifice and where the essence goes.",
+    "risks": "Many essences and upgrades to describe and test.",
+    "lkTake": "Fallback for tier-2 if two adjacent flowers prove too cheap: sacrifice a source to evolve (not in the MVP hypothesis because adjacency is reversible before the wave).",
+    "lkReject": "Essence catalog and merchant economy."
+  },
+  {
+    "id": "DS-18", "games": ["Loop Hero"], "cluster": "B", "evidence": "C (wiki) + B",
+    "sources": ["S120", "S026"],
+    "mechanism": "Cards place or remove world tiles; some cards interact with each other and some can only be placed next to specific other cards.",
+    "whyItWorks": "Where you place matters more than what you play, and mistakes are reversible.",
+    "risks": "A whole tile deck and procedural map would be a second game on top of LK.",
+    "lkTake": "Confirms the core principle: value comes from flower position relative to slimes; no tile cards added.",
+    "lkReject": "Tile deck and procedural landscape."
+  },
+  {
+    "id": "DS-19", "games": ["Risk of Rain 2"], "cluster": "B", "evidence": "C (wiki) + B",
+    "sources": ["S115", "S037"],
+    "mechanism": "183 items and 44 equipment; passive items stack without a copy limit (e.g. +20% boss damage per stack, +25 max HP per stack).",
+    "whyItWorks": "One item is one simple line that stacks; a build reads as a list of multipliers.",
+    "risks": "Snowballing and exponential growth break balance at scale.",
+    "lkTake": "Effect = one readable line x counter, but always with caps (LK already caps heal and gold vein).",
+    "lkReject": "Unbounded stacking."
+  },
+  {
+    "id": "DS-20", "games": ["Dead Cells"], "cluster": "B", "evidence": "C (wiki) + B",
+    "sources": ["S116", "S038"],
+    "mechanism": "Mutations are picked between levels; up to 11 per run; most scale from one stat as 1.15^(n-1); 54 mutations total (12 Brutality, 12 Tactics, 12 Survival, 18 Colorless).",
+    "whyItWorks": "The player understands 'this mutation is for my stat' and does not drown in hundreds of options.",
+    "risks": "Three stats and 54 perks; the power formula must be visible.",
+    "lkTake": "Analogue is rank R (1..10) and instance level L (1..3) from LK-07A: one visible formula, shown in inspection.",
+    "lkReject": "Three scaling stats."
+  },
+  {
+    "id": "DS-21", "games": ["Brotato"], "cluster": "B", "evidence": "C (wiki, extract weak) + B",
+    "sources": ["S117", "S039"],
+    "mechanism": "Weapons have 4 tiers: Common, Uncommon, Rare, Legendary; higher tiers raise base numbers and stat scaling.",
+    "whyItWorks": "One look at tier colour tells power; progression is predictable.",
+    "risks": "Lots of weapons and stats; tier tables are hard to read on a phone.",
+    "lkTake": "2-3 clear tiers (0/1/2/3) instead of 4 rarities.",
+    "lkReject": "Dozens of weapons and four rarities."
+  },
+  {
+    "id": "DS-22", "games": ["Pokemon"], "cluster": "G", "evidence": "C (wiki) + B",
+    "sources": ["S124", "S052"],
+    "mechanism": "19 types (18 regular + Stellar); attacker type vs defender type yields super effective / not very effective / immune; Pokemon may have one or two types.",
+    "whyItWorks": "A small-ish table is learned once and reused; dual types add nuance.",
+    "risks": "18x18 = 324 relations; dual types = 171 combos; steep for a newcomer.",
+    "lkTake": "Only the 'readable table' and 'one pure type per base' principles.",
+    "lkReject": "Elemental weaknesses/resistances (LK enemies are typed by role, not element)."
+  },
+  {
+    "id": "DS-23", "games": ["Magic: The Gathering"], "cluster": "G", "evidence": "B (Wikipedia) + A (official)",
+    "sources": ["S123", "S053"],
+    "mechanism": "Five colours form the colour pie; colour is a card's core attribute and the base of mana and strategy; each colour has its own philosophy and limits.",
+    "whyItWorks": "Colour is a constraint, not decoration: it explains why a faction lacks certain effects.",
+    "risks": "Five full philosophies and thousands of cards are overkill for a small game.",
+    "lkTake": "Each of the six elements needs a prohibition, not only a bonus, so the 6x6 matrix reads as a designed system.",
+    "lkReject": "Full colour-pie philosophies and card sets."
+  },
+  {
+    "id": "DS-24", "games": ["2048", "Threes", "Suika Game"], "cluster": "F", "evidence": "C (wiki) + B",
+    "sources": ["S118", "S040", "S041", "S042"],
+    "mechanism": "In 2048 tiles slide and two equal tiles merge into one doubled tile; Threes is the same sliding-tile class; Suika Game merges fruit physically.",
+    "whyItWorks": "The rule 'two equals -> next level' is understood in a second and tier value grows visibly.",
+    "risks": "No counter-play or depth on its own.",
+    "lkTake": "For INSTANCE levels (L1->L2->L3) the 'another copy on the same cell' rule is already accepted in LK-07A.2.",
+    "lkReject": "Using equal flowers as an elemental tier-2 recipe: two equal flowers never give a hidden bonus (LK-07A rule)."
+  }
+]

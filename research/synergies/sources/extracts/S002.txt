@@ -1,0 +1,6 @@
+SOURCE S002 | Wikipedia REST summary | evidence B | fetched 2026-12-21T20:28:38Z
+TITLE: Magicka 2
+PAGE: https://en.wikipedia.org/wiki/Magicka_2
+REVISION: 1386316965
+
+Magicka 2 is a 2015 action-adventure video game, the sequel to Magicka, for Microsoft Windows, Mac OS X, Linux and PlayStation 4. It was released on May 26, 2015 and was announced at Sony's E3 2014 media briefing with a trailer. Instead of being developed by Arrowhead Game Studios, the title was developed by Pieces Interactive alongside the publisher Paradox Interactive.

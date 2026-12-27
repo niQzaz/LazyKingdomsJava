@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.niqzaz.lazykingdoms.ui.FoundationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:35:49.657Z" hostname="DESKTOP-12BTR6J" time="0.004">
+  <properties/>
+  <testcase name="exitRequiresConfirmationAndBackCancels" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.002"/>
+  <testcase name="opensHomeThenPreviewAndBack" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.0"/>
+  <testcase name="standardAndWideBounds" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.002"/>
+  <testcase name="invalidInsetsAreClamped" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.0"/>
+  <testcase name="settingsReturnToHome" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.0"/>
+  <testcase name="insetsAreAsymmetricAndBottomOrigin" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.0"/>
+  <testcase name="emptyDisplayRejected" classname="com.niqzaz.lazykingdoms.ui.FoundationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

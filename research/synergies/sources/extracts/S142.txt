@@ -1,0 +1,28 @@
+SOURCE S142 | web page | evidence C | fetched 2026-12-21T20:29:53Z
+TITLE: Spell combinations - Official Magickapedia
+URL: https://magicka.fandom.com/wiki/Spells
+META: Spell combinations are created by queuing up to five of the elements and using one of four basic attacks. An in depth explanation of how the casting system works, created by Stergeary, can be found here. You can also find a quick summary of the most efficient combinations here : http...
+
+KEYWORD PASSAGES:
+- Create your free account or log in to save your choices and unlock full controls.
+- Spell combinations are created by queuing up to five of the elements and using one of four basic attacks. An in depth explanation of how the casting system works, created by Stergeary, can be found here .
+- Force/Beam Effect (Right-click) [ ]
+- Converts all damage to . Denies effects of other elements.
+- Beams can be crossed (merged) to create even more powerful beams if the two original beams do not contain any opposite elements.
+- In Multiplayer, beams can be crossed (merged) to create even more powerful beams if the two original beams do not contain any opposite elements. If opposite element beams are crossed, it will generate a timed Explosion with huge damage.
+- Operates identically to arcane beams besides life healing.
+- A beam with one lasts for a base of 11 hits.
+- Doubles entire beam damage to wet enemies.
+- Spread of unpredictable ice shards that can be charged for powerful long-range hits.
+- Sprays and lightning arcs made of raw energy.
+- Ignites. Negates lightning. Increased range, velocity.
+- Lightning arcs jump between close targets to damage multiple enemies (or allies). Discharges up to 8 hits.
+- Chills, wets and causes Lightning damage. Will freeze.
+- Additional elements increase nova radius for all elements and damage for Lightning, Cold, Ice and Steam.
+- Casts a single element on yourself.
+- Heal 179 hp. Self-casting life will also cure a wizard in a poisoned state, even if healing is prevented by a Shield. Stacking Life elements prolongs the healing effect over several seconds.
+- Also prevents negating the effects of these by self-casting the appropriate element.
+- Douses the wizard, making him 'wet'. While wet, attempting to cast a lightning spell will result in 250 self-inflicted damage, unless cyber mage whill heal 250 and be stacked. Self-casting water negates the 'on fire' effect.
+- Imbues your weapon with an element then swings your weapon with it (shown in order of precedence).
+- Blade of Exploding Electric Ice Wall
+- Travels into the direction the caster is facing. Ignores some elements.
