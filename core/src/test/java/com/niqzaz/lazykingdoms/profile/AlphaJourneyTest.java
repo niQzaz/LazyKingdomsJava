@@ -42,10 +42,26 @@ public class AlphaJourneyTest {
     enum Policy { JOURNEY, ONLY_START, FIRE, SCATTER, RANK5 }
     private record Result(BattleSimulation battle,int ticks,int count){}
     private Result play(CampaignLevel level,Era era,Policy policy,long seed,BattleLoadout roster,Recipe active){
+        return play(level,era,policy,seed,roster,active,999,false);
+    }
+    private Result play(CampaignLevel level,Era era,Policy policy,long seed,BattleLoadout roster,Recipe active,int startCap,boolean support){
         var map=era.layout(layouts.get(level));var grid=map.grid();
         var source=era.waves(map,waves.get(level));
+        // Test-only experiment. The first two wave rewards refund the exact withheld amount.
+        int withheld=Math.max(0,map.startingMana()-startCap);
+        if(withheld>0){
+            var adjusted=new ArrayList<WaveCatalog.Wave>();
+            assertTrue(source.count()>=3);
+            for(int i=0;i<source.count();i++){
+                var w=source.wave(i);
+                int add=i==0?withheld/2:i==1?withheld-withheld/2:0;
+                adjusted.add(new WaveCatalog.Wave(w.id(),w.groups(),w.manaReward()+add));
+            }
+            assertEquals(Era.SPRING,era);
+            source=WaveSource.fixed(adjusted);
+        }
         var ranks=policy==Policy.JOURNEY?p().progress().slimeLevels():Map.of(FIRE_SLIME,policy==Policy.RANK5?5:1);
-        var board=new PreparationBoard(grid,map.startingMana()+Oak.mana(p()),roster.types(),ranks);
+        var board=new PreparationBoard(grid,map.startingMana()-withheld+Oak.mana(p()),roster.types(),ranks);
         var sim=new BattleSimulation(board,map.heartHP()+Oak.heart(p()),source,links,seed,ranks,false,active,Oak.damage(p()),Oak.aura(p()),era);
         List<Cell> cells=new ArrayList<>();
         for(int x=0;x<grid.width();x++)for(int y=0;y<grid.height();y++){
@@ -55,7 +71,7 @@ public class AlphaJourneyTest {
             .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()));
         if(policy==Policy.SCATTER)Collections.shuffle(cells,new Random(seed));
         int ticks=0;
-        if(policy==Policy.JOURNEY){
+        if(policy==Policy.JOURNEY||support){
             Cell first=cells.get(0);
             assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,first));
             Cell flower=cells.stream().filter(c->Synergies.adjacent(c,first)).findFirst().orElseThrow();
@@ -151,6 +167,27 @@ public class AlphaJourneyTest {
                 details.add(String.valueOf(clears));
             }
             System.out.printf("PROBE %s %s %d/%d perfect=%d ticks=%d perMap=%s%n",era,policy,wins,total,perfect,ticks,details);
+        }
+    }
+
+    @Test public void pairedManaExperiment(){
+        var roster=new BattleLoadout(Set.of(FIRE_SLIME,NATURE_FLOWER));
+        for(int cap:new int[]{999,120,100,80})for(String style:List.of("HOLD","BUILD","IGNITE","SCATTER")){
+            var policy=switch(style){case "HOLD"->Policy.ONLY_START;case "SCATTER"->Policy.SCATTER;default->Policy.FIRE;};
+            int attempts=0,wins=0,perfect=0;var detail=new StringJoiner(",");
+            for(var level:CampaignLevel.values()){
+                if(level.number()<4)continue;
+                int passed=0;
+                for(int seed=0;seed<(policy==Policy.SCATTER?12:1);seed++){
+                    var sim=play(level,Era.SPRING,policy,1000+seed,roster,null,cap,style.equals("IGNITE")).battle();
+                    attempts++;
+                    if(sim.phase()==Phase.VICTORY){
+                        wins++;passed++;if(sim.snapshot().leaks()==0)perfect++;
+                    }
+                }
+                detail.add(String.valueOf(passed));
+            }
+            System.out.printf("CAP %d %s %d/%d perfect=%d maps=%s%n",cap,style,wins,attempts,perfect,detail);
         }
     }
 }

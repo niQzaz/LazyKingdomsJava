@@ -16,7 +16,8 @@ public final class ProfileService {
     private String notice="";
     private final java.util.function.LongSupplier clock;
     public ProfileService(SaveRepository repository){this(repository,System::currentTimeMillis);}
-    ProfileService(SaveRepository repository,java.util.function.LongSupplier clock){
+    public long now(){return clock.getAsLong();}
+    public ProfileService(SaveRepository repository,java.util.function.LongSupplier clock){
         this.repository=Objects.requireNonNull(repository);this.clock=Objects.requireNonNull(clock);
     }
     public SaveRepository.Loaded open(boolean legacyLargeText,boolean reset){

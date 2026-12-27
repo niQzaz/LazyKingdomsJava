@@ -131,7 +131,7 @@ public final class FoundationScreen extends ScreenAdapter {
     void refresh(){dirty=true;}
     private void updateStatus(){
         if(status==null)return;
-        long now=System.currentTimeMillis();
+        long now=profiles.now();
         if(now/1000==lastStatus)return;
         lastStatus=now/1000;
         var p=profiles.snapshot();var slot=p.incubator().slot();var job=p.laboratory().job();
@@ -695,7 +695,7 @@ public final class FoundationScreen extends ScreenAdapter {
             current.add(named("hint","Купите кокон в магазине и выберите его в запасе. Одновременно растёт один слайм.",.62f,true)).width(565).padTop(18).row();
         }else{
             current.add(named("slot",slot.kind().title+" кокон",.8f,false)).width(565).row();
-            if(slot.ready(System.currentTimeMillis())){
+            if(slot.ready(profiles.now())){
                 current.add(compact("claim-cocoon","Забрать слайма",true,()->{
                     try{
                         var h=profiles.claimCocoon(p.revision());
@@ -714,7 +714,7 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void updateTimer(){
         if(countdown==null)return;
-        var p=profiles.snapshot();long now=System.currentTimeMillis();
+        var p=profiles.snapshot();long now=profiles.now();
         long left=page==WorkshopPage.ELIXIR?p.laboratory().job().secondsLeft(now):p.incubator().slot().secondsLeft(now);
         if(left==0){dirty=true;return;}
         if(left!=lastSecond){
@@ -737,7 +737,7 @@ public final class FoundationScreen extends ScreenAdapter {
         detail.add(named("recipe-title",r.title+"   /   "+r.minutes+" мин",.76f,false)).width(660).height(57).row();
         detail.add(named("recipe-cost","Нужно: "+Oak.price(p,r),.61f,true)).width(660).height(42).row();
         detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
-        boolean ready=job!=null&&job.secondsLeft(System.currentTimeMillis())==0;
+        boolean ready=job!=null&&job.secondsLeft(profiles.now())==0;
         if(job!=null){
             detail.add(named("lab-current",(ready?"Готово: ":"В работе: ")+job.recipe().title,.62f,true)).width(660).height(50).row();
             if(ready){

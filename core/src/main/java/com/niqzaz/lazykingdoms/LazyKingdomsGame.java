@@ -32,7 +32,11 @@ public final class LazyKingdomsGame extends Game {
     private BattleLoadout selectedLoadout,lastLoadout;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
-    public LazyKingdomsGame(Path testDirectory){this.testDirectory=testDirectory;}
+    public LazyKingdomsGame(Path testDirectory){this(testDirectory,System::currentTimeMillis);}
+    private final java.util.function.LongSupplier clock;
+    public LazyKingdomsGame(Path testDirectory,java.util.function.LongSupplier clock){
+        this.testDirectory=testDirectory;this.clock=clock;
+    }
     @Override public void create() {
         assets=new AssetManager();assets.load("ui/nunito.fnt",BitmapFont.class);assets.finishLoading();
         BitmapFont font=assets.get("ui/nunito.fnt",BitmapFont.class);
@@ -40,7 +44,7 @@ public final class LazyKingdomsGame extends Game {
         menuStyle=new MenuStyle(font);
         legacyLargeText=Gdx.app.getPreferences("lazykingdoms-ui").getBoolean("largeText",false);
         Path path=testDirectory==null?Gdx.files.local("lazykingdoms-profile").file().toPath():testDirectory;
-        profiles=new ProfileService(new SaveRepository(path));loaded=profiles.open(legacyLargeText,false);
+        profiles=new ProfileService(new SaveRepository(path),clock);loaded=profiles.open(legacyLargeText,false);
         Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
         setScreen(homeScreen());
     }
