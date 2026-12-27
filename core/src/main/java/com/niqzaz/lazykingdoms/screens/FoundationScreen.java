@@ -265,7 +265,7 @@ public final class FoundationScreen extends ScreenAdapter {
                 String state=chosen?"В отряде":owned?"Добавить":"Закрыт";
                 if(!type.flower()){
                     int rank=p.progress().slimeLevels().getOrDefault(type,1);
-                    state=type.element().title()+" · "+state;
+                    state=type.element().title()+" / "+(chosen?"Взят":owned?"Взять":"Закрыт");
                     if(owned)name+=" "+(rank>=10?"III":rank>=5?"II":"I");
                 }
                 String stats=owned?type.cost()+" маны"+(type.flower()?"":", ур. "+p.progress().slimeLevels().get(type)):"";
