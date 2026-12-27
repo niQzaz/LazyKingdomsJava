@@ -33,7 +33,8 @@ public enum Era {
         if(g.routeCount()>=target)return base;
         var paths=new ArrayList<>(g.routes());
         if(paths.size()==1)paths.add(switch(level){
-            case QUIET_PATH,TWILIGHT_GARDEN -> fork(g,2,3,1);
+            case QUIET_PATH -> fork(g,2,3,1);
+            case TWILIGHT_GARDEN -> fork(g,2,3,2);
             case TWO_TURNS -> fork(g,3,3,1);
             case HILL_ROOTS,STONE_STREAM -> fork(g,2,0,2);
             case GROVE_DEPTHS -> fork(g,2,3,1);
