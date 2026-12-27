@@ -295,8 +295,39 @@ public class DevelopmentTest {
         timed();assertEquals(old.migrated(),p());assertEquals(CampaignLevel.ANCIENT_GATE,CampaignLevel.next(p().progress().clearedLevelIds()));
         assertEquals(1,p().progress().stars("grove_depths"));
         assertThrows(ProfileService.SaveFailure.class,()->s.beginCampaign("grove_heart"));
-        win(CampaignLevel.ANCIENT_GATE);assertEquals(20,p().wallet().biomass());
+        win(CampaignLevel.ANCIENT_GATE);assertEquals(25,p().wallet().biomass());
         assertEquals(CampaignLevel.GROVE_HEART,CampaignLevel.next(p().progress().clearedLevelIds()));
+    }
+    @Test public void seventhFirstClearFundsCompostWithoutHatching(){
+        winThrough(6);assertEquals(15,p().wallet().biomass());
+        win(CampaignLevel.ANCIENT_GATE);assertEquals(20,p().wallet().biomass());
+        s.startRecipe(rev(),Recipe.COMPOST);assertEquals(0,p().wallet().biomass());
+        win(CampaignLevel.ANCIENT_GATE);assertEquals(0,p().wallet().biomass());
+    }
+    @Test public void prismFormationDefendsTheFinalHeartAndKeepsItsRecord()throws Exception{
+        winThrough(11);s.claimSpecies(rev(),PRISM);s.upgrade(rev(),PRISM);s.upgrade(rev(),PRISM);
+        var layout=LevelLayout.parse(Files.readString(Path.of("../assets/levels/thorn_front.json")));
+        var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),layout.waveIds());
+        var links=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
+        var run=s.beginCampaign(layout.id());
+        var board=new PreparationBoard(layout.grid(),layout.startingMana(),Set.of(PRISM,FIRE_SLIME,NATURE_FLOWER));
+        var sim=new BattleSimulation(board,20,waves,links,42,p().progress().slimeLevels());
+        for(var c:List.of(new Cell(3,2),new Cell(4,4),new Cell(6,2),new Cell(7,4)))
+            assertEquals(PreparationBoard.Outcome.OK,board.place(PRISM,c));
+        board.place(FIRE_SLIME,new Cell(5,4));
+        for(int i=0;i<waves.size();i++){
+            if(i==1)board.place(NATURE_FLOWER,new Cell(5,5));
+            if(i==3)board.place(PRISM,new Cell(5,1));
+            if(i==4)board.place(PRISM,new Cell(8,2));
+            if(i==5)board.place(FIRE_SLIME,new Cell(6,1));
+            assertTrue(sim.start());
+            for(int tick=0;tick<12000&&sim.phase()==PreparationBoard.Phase.RUNNING;tick++)sim.step();
+            assertEquals("leaks in wave "+(i+1),0,sim.snapshot().leaks());
+        }
+        assertEquals(PreparationBoard.Phase.VICTORY,sim.phase());
+        var receipt=s.finishCampaign(run,sim);assertEquals(240,receipt.credited().gold());
+        assertEquals(receipt,s.finishCampaign(run,sim));win(CampaignLevel.THORN_FRONT);
+        assertTrue(s.open(false,false).ready());assertEquals(3,p().progress().stars(layout.id()));
     }
     @Test public void starsOnlyImproveAndCannotUnlockContent(){
         assertEquals(3,CampaignLevel.stars(0));assertEquals(2,CampaignLevel.stars(2));assertEquals(1,CampaignLevel.stars(3));
