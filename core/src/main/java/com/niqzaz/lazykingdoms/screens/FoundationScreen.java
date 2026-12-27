@@ -251,20 +251,20 @@ public final class FoundationScreen extends ScreenAdapter {
                 boolean owned=p.progress().unlocked().contains(type),chosen=draft.contains(type);
                 String name=type.flower()?type.title().substring("Цветок ".length()):type.title();
                 String state=chosen?"В отряде":owned?"Добавить":"Закрыт";
-                String stats=owned?type.cost()+" маны"+(type.flower()?"":" · Ур. "+p.progress().slimeLevels().get(type)):"";
-                var card=style.card(name+"\n"+state+(owned?"\n"+stats:""),chosen,owned,.44f);
+                String stats=owned?type.cost()+" маны"+(type.flower()?"":", ур. "+p.progress().slimeLevels().get(type)):"";
+                var card=style.card(name+"\n"+state+(owned?"\n"+stats:""),chosen,owned,.40f);
                 card.setName("loadout-"+type.id());
                 var icon=style.defenderIcon(type);
                 icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
                 if(!owned)icon.setColor(1,1,1,.45f);
                 var caption=card.getLabel();card.clearChildren();card.pad(6);
-                card.add(icon).size(46).padBottom(3).row();card.add(caption).expandX().fillX();
+                card.add(icon).size(42).padBottom(4).row();card.add(caption).expandX().fillX();
                 card.addListener(new ClickListener(){
                     @Override public void clicked(InputEvent event,float x,float y){
                         if(!dirty&&displayed==Navigation.Destination.LOADOUT&&navigation.destination()==displayed)toggleDraft(type);
                     }
                 });
-                group.add(card).width(174).height(137).pad(4);
+                group.add(card).width(174).height(148).pad(4);
                 if(++i%3==0)group.row();
             }
             columns.add(group).top().padRight(flowerGroup?0:28);
