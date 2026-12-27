@@ -423,8 +423,10 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 126 -> {if(!awaitActor("start"))step--;else click("fire");}
             case 127 -> cell(5,3);
             case 128 -> click("start");
-            case 129 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");click("exit");}}
-            case 130 -> {text("wallet","Золото: 250");click("Развитие");}
+            case 129 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");text("next-map","К уровню 2");shot("v410-victory");
+                byte[] saved=profileBytes();click("next-map");game.render();text("levelReward","90 золота");
+                shot("v410-next");sameProfile(saved);click("Назад");}}
+            case 130 -> {text("wallet","Золото: 250");text("Развитие","подарки");shot("v410-gifts");click("Развитие");}
             case 131 -> {
                 click("specials");game.render();text("rarity","Необычная");require("claim");shot("v404-claim");
                 click("type-eclipse");game.render();text("rarity","Легендарная");text("unlockCondition","уровня 6");shot("v404-locked");
@@ -837,7 +839,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 back();game.render();Gdx.app.log("V4-09","Smoke PASS: lesson, skip, tips, guide, enemies, claim and reload.");
                 byte[] prior=profileBytes();
                 click("oak");game.render();shot("v408-oak");click("rebirth");game.render();
-                text("next-era","Осеннее");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
+                text("next-era","Осеннее");text("reset-status","таймеры");shot("v410-confirm");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
                 click("rebirth");game.render();click("confirm-reset");game.render();text("oak-message","20");
                 click("oak-buy");game.render();text("oak-lock","Уже открыто");shot("v408-owned");restart();
             }

@@ -23,7 +23,8 @@ public final class Garden {
         }
         public int progress(Profile p){
             return Math.min(target,switch(this){
-                case FIRST,FOREST -> p.epoch()>0?target:p.progress().clearedLevelIds().size();
+                case FIRST,FOREST -> p.epoch()>0?target:(int)Arrays.stream(CampaignLevel.values())
+                        .filter(l->p.progress().clearedLevelIds().contains(l.id)).count();
                 case TEAM -> p.progress().slimeLevels().size();
                 case HATCH -> p.meta().incubatorCounter()>0?1:0;
                 case ENDLESS -> Collections.max(p.meta().bestEndless().isEmpty()?List.of(0):p.meta().bestEndless().values());

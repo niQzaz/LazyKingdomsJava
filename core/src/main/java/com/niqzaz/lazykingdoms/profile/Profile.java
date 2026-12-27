@@ -106,7 +106,7 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                        long lastIdleHighWater,Long backgroundIntervalStart,int backgroundRateSnapshot,long pendingIdleGold,long idleRemainder) {
         public Meta {
             bestEndless=boundedMap(bestEndless,256,1000);challengeBest=boundedMap(challengeBest,256,1_000_000);
-            legacyRanks=boundedMap(legacyRanks,32,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
+            legacyRanks=boundedMap(legacyRanks,96,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
             if(elixirCount<0||elixirCount>3||incubatorCounter<0||lastIdleHighWater<0||
                     (backgroundIntervalStart!=null&&(backgroundIntervalStart<0||backgroundRateSnapshot<=0))||
                     (backgroundIntervalStart==null&&backgroundRateSnapshot!=0)||backgroundRateSnapshot<0||backgroundRateSnapshot>100_000||
