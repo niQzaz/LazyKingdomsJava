@@ -42,6 +42,11 @@ public final class DevelopmentRules {
         var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);
         return cleared.contains(next.id)?List.of():next.unlocks;
     }
+    /** Optional story rewards work retroactively without changing old save invariants. */
+    public static boolean claimable(Profile p,DefenderType type){
+        return type!=null&&type.specialist()&&!p.progress().unlocked().contains(type)
+                &&p.progress().clearedLevelIds().contains(CampaignLevel.values()[type.rewardLevel()-1].id);
+    }
     public static boolean purchasable(Profile p,DefenderType t){
         return upgrades(p)&&!p.progress().unlocked().contains(t)&&nextPair(p).contains(t);
     }

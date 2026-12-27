@@ -159,7 +159,7 @@ public final class Synergies {
         Map<Long,ActiveAuras> result=new TreeMap<>();
         for(var slime:ordered){
             if(slime.type().flower())continue;
-            var pairs=byPair.get(slime.type());
+            var pairs=byPair.get(slime.type().element());
             var links=new ArrayList<Link>();
             var rejections=new ArrayList<Rejection>();
             for(var flower:ordered){

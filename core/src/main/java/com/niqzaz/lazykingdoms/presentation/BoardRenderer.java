@@ -495,6 +495,7 @@ public final class BoardRenderer implements Disposable {
             Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             float x = (float) point.col(), y = rows - (float) point.row();
             float frac = e.maxHp() <= 0 ? 0 : (float) Math.max(0, Math.min(1, e.hp() / e.maxHp()));
+            drawStatuses(e,x,y);
             if(e.boss()!=null){drawBossBars(e,x,y);continue;}
             shapes.setColor(INK); shapes.rect(x - BAR_WIDTH / 2f, y + BAR_CENTER - BAR_HEIGHT / 2f, BAR_WIDTH, BAR_HEIGHT);
             if (frac > 0.004f) {
@@ -826,6 +827,18 @@ public final class BoardRenderer implements Disposable {
             shapes.triangle(x-.077f,y-.12f,x,y-.209f,x+.077f,y-.12f);
         }
     }
+    private void drawStatuses(BattleSimulation.EnemyView enemy,float x,float y){
+        if(enemy.slowed()){
+            shapes.setColor(INK);shapes.circle(x-.29f,y+.20f,.105f,15);
+            shapes.setColor(SELECT);shapes.circle(x-.29f,y+.20f,.078f,15);
+            shapes.setColor(CREAM);shapes.circle(x-.31f,y+.23f,.025f,10);
+        }
+        if(enemy.exposed()){
+            shapes.setColor(DARK);shapes.circle(x+.29f,y+.20f,.12f,15);
+            shapes.setColor(GOLD);shapes.circle(x+.29f,y+.20f,.08f,15);
+            shapes.setColor(DARK);shapes.circle(x+.31f,y+.22f,.065f,15);
+        }
+    }
     private void drawBossBars(BattleSimulation.EnemyView e,float x,float y){
         float hp=(float)(e.hp()/e.maxHp());
         shapes.setColor(INK);shapes.rect(x-.38f,y+.385f,.76f,.105f);
@@ -954,6 +967,7 @@ public final class BoardRenderer implements Disposable {
         for (var e : battle.enemies()) {
             Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             float x = (float) point.col(), y = grid.height() - (float) point.row();
+            drawStatuses(e,x,y);
             if(e.boss()!=null){drawBossEnemy(e,x,y);drawBossBars(e,x,y);continue;}
             float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
             shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
@@ -1026,13 +1040,14 @@ public final class BoardRenderer implements Disposable {
         shapes.setColor(CREAM); shapes.circle((x + fx) / 2, (y + fy) / 2, .07f, 14);
     }
     private static Color element(DefenderType type) {
-        return switch (type) {
+        return switch (type.element()) {
             case FIRE_SLIME, FIRE_FLOWER -> FIRE_LIGHT;
             case WATER_SLIME, WATER_FLOWER -> SELECT;
             case NATURE_SLIME, NATURE_FLOWER -> NATURE;
             case ELECTRIC_SLIME, ELECTRIC_FLOWER -> ELECTRIC;
             case LIGHT_SLIME, LIGHT_FLOWER -> CREAM;
             case DARK_SLIME, DARK_FLOWER -> DARK;
+            default -> throw new IllegalArgumentException("Unknown element "+type);
         };
     }
     private static Color effectColor(Synergies.Effect e) {
@@ -1113,6 +1128,38 @@ public final class BoardRenderer implements Disposable {
             shade(type == DefenderType.FIRE_SLIME ? FIRE : element(type), alpha); shapes.circle(x, y - .06f * s, .31f * s, 28);
             shapes.triangle(x - .25f * s, y + .08f * s, x + .25f * s, y + .08f * s, x, y + .35f * s);
             shade(FIRE_LIGHT, alpha); shapes.circle(x, y + .10f * s, .13f * s, 20);
+            if(type.specialist()){
+                shade(INK,alpha);
+                switch(type){
+                    case BUBBLE -> {
+                        shapes.circle(x-.17f*s,y+.21f*s,.115f*s,18);
+                        shapes.circle(x+.13f*s,y+.30f*s,.095f*s,16);
+                        shade(SELECT,alpha);shapes.circle(x-.17f*s,y+.21f*s,.08f*s,16);
+                        shapes.circle(x+.13f*s,y+.30f*s,.06f*s,16);
+                    }
+                    case ECLIPSE -> {
+                        shapes.circle(x,y+.22f*s,.18f*s,24);
+                        shade(GOLD,alpha);shapes.circle(x,y+.22f*s,.14f*s,24);
+                        shade(DARK,alpha);shapes.circle(x+.04f*s,y+.25f*s,.118f*s,24);
+                    }
+                    case PRISM -> {
+                        shapes.triangle(x-.16f*s,y+.20f*s,x,y+.40f*s,x+.16f*s,y+.20f*s);
+                        shapes.triangle(x-.16f*s,y+.20f*s,x,y,x+.16f*s,y+.20f*s);
+                        shade(SELECT,alpha);shapes.triangle(x-.10f*s,y+.20f*s,x,y+.34f*s,x+.10f*s,y+.20f*s);
+                    }
+                    case THUNDER -> {
+                        shapes.triangle(x-.15f*s,y+.15f*s,x+.09f*s,y+.40f*s,x+.02f*s,y+.15f*s);
+                        shapes.triangle(x+.15f*s,y+.22f*s,x-.09f*s,y-.02f*s,x-.02f*s,y+.22f*s);
+                    }
+                    case THORN,EMBER -> {
+                        if(type==DefenderType.EMBER)shade(FIRE,alpha);
+                        for(int side:new int[]{-1,1})
+                            shapes.triangle(x+side*.07f*s,y+.12f*s,x+side*.28f*s,y+.11f*s,
+                                    x+side*(type==DefenderType.THORN?.35f:.16f)*s,y+.34f*s);
+                    }
+                    default -> {}
+                }
+            }
             shade(INK, alpha); shapes.circle(x - .10f * s, y - .10f * s, .035f * s, 12); shapes.circle(x + .10f * s, y - .10f * s, .035f * s, 12);
         }
     }

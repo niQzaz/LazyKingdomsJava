@@ -98,13 +98,14 @@ public final class MenuStyle implements Disposable {
         return "Арт: PNG " + present + " / " + artworkTotal + " + fallback\nРеестр v" + AssetRegistry.SCHEMA_VERSION;
     }
     public static String defenderAssetId(DefenderType type) {
-        boolean flower = type.flower();
+        if(type.specialist())return "slime_"+type.id()+"_lv01_idle";
         return switch (type) {
             case FIRE_SLIME -> "slime_fire_lv01_idle"; case FIRE_FLOWER -> "flower_fire_idle";
             case WATER_SLIME -> "slime_water_lv01_idle"; case WATER_FLOWER -> "flower_water_idle";
             case NATURE_SLIME -> "slime_nature_lv01_idle"; case NATURE_FLOWER -> "flower_nature_idle";
             case ELECTRIC_SLIME -> "slime_electric_lv01_idle"; case ELECTRIC_FLOWER -> "flower_lightning_idle";
             case DARK_SLIME -> "slime_dark_lv01_idle"; case DARK_FLOWER -> "flower_dark_idle";
+            default -> throw new IllegalArgumentException("Unmapped defender "+type);
             case LIGHT_SLIME -> "slime_light_lv01_idle"; case LIGHT_FLOWER -> "flower_light_idle";
         };
     }
@@ -163,6 +164,11 @@ public final class MenuStyle implements Disposable {
                 pixels.fillCircle(29, 23, 1);
                 pixels.setColor(DesignTokens.INK);
                 pixels.fillRectangle(20, 31, 8, 2);
+                if(t.specialist()){
+                    pixels.setColor(DesignTokens.INK);pixels.fillCircle(24,11,7);
+                    pixels.setColor(DesignTokens.GOLD);pixels.fillTriangle(19,11,24,5,29,11);
+                    pixels.fillTriangle(19,11,24,16,29,11);
+                }
             }
             Texture texture = new Texture(pixels);
             texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
@@ -171,12 +177,13 @@ public final class MenuStyle implements Disposable {
         } finally { pixels.dispose(); }
     }
     private static Color elementColor(DefenderType t) {
-        return switch (t) {
+        return switch (t.element()) {
             case FIRE_SLIME, FIRE_FLOWER -> DesignTokens.FIRE_LIGHT;
             case WATER_SLIME, WATER_FLOWER -> DesignTokens.SOFT_TEAL;
             case NATURE_SLIME, NATURE_FLOWER -> DesignTokens.NATURE;
             case ELECTRIC_SLIME, ELECTRIC_FLOWER -> DesignTokens.ELECTRIC;
             case DARK_SLIME, DARK_FLOWER -> DesignTokens.MUTED_VIOLET;
+            default -> throw new IllegalArgumentException("Unknown element "+t);
             case LIGHT_SLIME, LIGHT_FLOWER -> DesignTokens.PARCHMENT;
         };
     }

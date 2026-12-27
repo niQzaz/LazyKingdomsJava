@@ -66,7 +66,12 @@ public final class PreparationScreen extends ScreenAdapter {
     private String saveError="";
     private static final DefenderType[] SLIMES={DefenderType.FIRE_SLIME,DefenderType.WATER_SLIME,DefenderType.ELECTRIC_SLIME,DefenderType.NATURE_SLIME,DefenderType.DARK_SLIME,DefenderType.LIGHT_SLIME};
     private static final DefenderType[] FLOWERS={DefenderType.NATURE_FLOWER,DefenderType.ELECTRIC_FLOWER,DefenderType.LIGHT_FLOWER,DefenderType.WATER_FLOWER,DefenderType.FIRE_FLOWER,DefenderType.DARK_FLOWER};
-    private boolean flowerTab,wide;
+    private boolean flowerTab,wide,extraPage;
+    private static final DefenderType[] SPECIALS=java.util.Arrays.stream(DefenderType.values()).filter(DefenderType::specialist).toArray(DefenderType[]::new);
+    private DefenderType[] slimeCards(){
+        if(lab)return extraPage?SPECIALS:SLIMES;
+        return java.util.Arrays.stream(DefenderType.values()).filter(t->!t.flower()&&board.unlocked(t)).toArray(DefenderType[]::new);
+    }
     private Label feedbackLabel,effectsLabel;
     private int speed=1;
     private Label stats, remaining;
@@ -143,7 +148,7 @@ public final class PreparationScreen extends ScreenAdapter {
         gesture=new PlacementGesture(board,selection);
         battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels());
         receipt=null;saveError="";
-        flowerTab=false;
+        flowerTab=false;extraPage=false;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
         feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
@@ -564,7 +569,9 @@ public final class PreparationScreen extends ScreenAdapter {
         }
     }
     private void cards(DefenderType[] types,float x,float y,float width,boolean panels){
-        if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
+        if(panels&&lab&&!types[0].flower())
+            button("lab-page",extraPage?"Базовые":"Особые",false,x,539,width,63,()->{cancelSelection();extraPage=!extraPage;dirty=true;});
+        else if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
         int columns=panels?2:6;
         float cardW=(width-6*(columns-1))/columns,cardH=panels?104:130;
         int slot=0;
@@ -581,6 +588,7 @@ public final class PreparationScreen extends ScreenAdapter {
             String price=!unlocked?"Закрыт":selected?"Выбрано · "+type.cost():affordable?Integer.toString(type.cost()):"- "+type.cost();
             float cx=x+(i%columns)*(cardW+6),cy=panels?y+(2-i/columns)*(cardH+6):y;
             TextButton card=style.card(title+"\n"+price,selected,affordable,panels?DesignTokens.FONT_CARD_COMPACT:DesignTokens.FONT_CARD);
+            if(type.specialist())card.getLabel().setFontScale(Math.min(panels?.35f:.44f,(cardW-10)/(type.title().length()*30f)));
             card.setName(type.id());card.setBounds(cx,cy,cardW,cardH);
             card.addListener(new CardInput(type));
             stage.addActor(card);
@@ -720,7 +728,7 @@ public final class PreparationScreen extends ScreenAdapter {
             remaining=label("remaining","",.68f,20,8,w-40,100);
         } else {
             feedbackLabel=label("feedback",feedback,.49f,20,wide?110:144,w-40,wide?48:56);
-            if(wide) { cards(SLIMES,12,206,208,true);cards(FLOWERS,w-220,206,208,true); }
+            if(wide) { cards(slimeCards(),12,206,208,true);cards(FLOWERS,w-220,206,208,true); }
             switch(selection.mode()) {
                 case INSPECT -> {
                     var unit=board.byId(selection.unitId());
@@ -762,9 +770,10 @@ public final class PreparationScreen extends ScreenAdapter {
                 default -> {
                     if(lab&&wide)label("asset-status",style.assetStatus(),DesignTokens.FONT_SMALL,12,52,208,88);
                     if(!wide){
-                        button("slimes-tab","Слаймы",!flowerTab,12,84,172,54,()->{flowerTab=false;dirty=true;});
-                        button("flowers-tab","Цветы",flowerTab,12,18,172,54,()->{flowerTab=true;dirty=true;});
-                        cards(flowerTab?FLOWERS:SLIMES,194,8,w-206,false);
+                        button("slimes-tab","Слаймы",!flowerTab&&!extraPage,12,lab?101:84,172,lab?45:54,()->{extraPage=false;flowerTab=false;dirty=true;});
+                        if(lab)button("lab-page","Особые",!flowerTab&&extraPage,12,53,172,45,()->{extraPage=true;flowerTab=false;dirty=true;});
+                        button("flowers-tab","Цветы",flowerTab,12,lab?5:18,172,lab?45:54,()->{flowerTab=true;dirty=true;});
+                        cards(flowerTab?FLOWERS:slimeCards(),194,8,w-206,false);
                     } else {
                         String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";}).collect(java.util.stream.Collectors.joining(", "));
                         label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);

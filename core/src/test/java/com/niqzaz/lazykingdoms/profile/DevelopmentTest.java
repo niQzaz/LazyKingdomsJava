@@ -133,4 +133,29 @@ public class DevelopmentTest {
         }
         assertEquals(6,p().progress().clearedLevelIds().size());assertEquals(780,p().wallet().gold());assertEquals(15,p().wallet().biomass());
     }
+
+    @Test public void retroactiveSpeciesClaimsAreFreeAndSurviveReload()throws Exception{
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimSpecies(rev(),EMBER));
+        winThrough(6);
+        var original=p();var restored=new ProfileService(new SaveRepository(dir));
+        assertTrue(restored.open(false,false).ready());assertEquals(original,restored.snapshot());
+        for(var type:DefenderType.values())if(type.specialist()){
+            var before=rev();s.claimSpecies(before,type);
+            assertEquals(1,(int)p().progress().slimeLevels().get(type));
+            assertThrows(ProfileService.SaveFailure.class,()->s.claimSpecies(before,type));
+            assertThrows(ProfileService.SaveFailure.class,()->s.claimSpecies(rev(),type));
+        }
+        assertEquals(original.wallet(),p().wallet());assertEquals(original.lastSettlement(),p().lastSettlement());
+        assertEquals(18,p().progress().unlocked().size());
+        var expected=p();assertTrue(s.open(false,false).ready());assertEquals(expected,p());
+        assertEquals(original.progress().clearedLevelIds(),p().progress().clearedLevelIds());
+    }
+    @Test public void claimRequiresStoryProgressAndNoActiveRun(){
+        winThrough(1);assertThrows(ProfileService.SaveFailure.class,()->s.claimSpecies(rev(),BUBBLE));
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimSpecies(rev(),FIRE_SLIME));
+        var run=s.beginCampaign("quiet_path");assertThrows(ProfileService.SaveFailure.class,()->s.claimSpecies(rev(),EMBER));
+        s.abandon(run);s.claimSpecies(rev(),EMBER);s.upgrade(rev(),EMBER);
+        assertEquals(2,(int)p().progress().slimeLevels().get(EMBER));
+        assertEquals(1,(int)p().progress().slimeLevels().get(FIRE_SLIME));
+    }
 }

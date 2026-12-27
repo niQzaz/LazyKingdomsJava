@@ -49,7 +49,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private long challengeSeed=new Random().nextInt((int)ChallengeGenerator.MAX_SEED+1);
     private boolean modeElixir;
     private CampaignLevel chosenLevel;
-    private boolean useElixir,flowers;
+    private boolean useElixir,flowers,draftSpecialists;
     private DefenderType chosenType=DefenderType.FIRE_SLIME;
     private String developmentMessage="";
     private boolean confirmHatch;
@@ -214,13 +214,13 @@ public final class FoundationScreen extends ScreenAdapter {
         draft.clear();
         draft.addAll(preferredLoadout!=null&&preferredLoadout.availableTo(owned)
                 ?preferredLoadout.types():BattleLoadout.defaults(owned).types());
-        draftMode=mode;draftMap=map;draftSeed=seed;draftElixir=elixir;
+        draftSpecialists=draft.stream().anyMatch(DefenderType::specialist);draftMode=mode;draftMap=map;draftSeed=seed;draftElixir=elixir;
         error="";navigation.loadout();dirty=true;
     }
     private int selectedCount(boolean flowers){return (int)draft.stream().filter(t->t.flower()==flowers).count();}
     private void toggleDraft(DefenderType type){
         error="";
-        if(!profiles.snapshot().progress().unlocked().contains(type))error="Этот вид ещё закрыт.";
+        if(!profiles.snapshot().progress().unlocked().contains(type))error="Этот вид ещё закрыт."+(type.specialist()?" Заберите в коллекции после уровня "+type.rewardLevel()+".":"");
         else if(!draft.remove(type)){
             int cap=type.flower()?BattleLoadout.MAX_FLOWERS:BattleLoadout.MAX_SLIMES;
             if(selectedCount(type.flower())>=cap)error="Все места заняты. Сначала уберите один вид.";
@@ -246,13 +246,28 @@ public final class FoundationScreen extends ScreenAdapter {
             countLabel.setAlignment(Align.left);
             // The group's header has an explicit size: an unconstrained wrapped label can
             // report an excessive preferred height and push the bottom action out of the viewport.
-            group.add(countLabel).colspan(3).width(546).height(48).left().padBottom(10).row();
+            if(flowerGroup)group.add(countLabel).colspan(3).width(546).height(54).left().padBottom(4).row();
+            else{
+                Table header=new Table();
+                header.add(countLabel).width(260).left();
+                var page=compact("loadout-page",draftSpecialists?"Базовые  1/2":"Особые  2/2",false,()->{
+                    draftSpecialists=!draftSpecialists;error="";dirty=true;
+                });
+                page.getLabel().setFontScale(.51f);
+                header.add(page).width(278).height(54);
+                group.add(header).colspan(3).width(546).height(54).padBottom(4).row();
+            }
             int i=0;
             for(var type:DefenderType.values()){
-                if(type.flower()!=flowerGroup)continue;
+                if(type.flower()!=flowerGroup||(!flowerGroup&&type.specialist()!=draftSpecialists))continue;
                 boolean owned=p.progress().unlocked().contains(type),chosen=draft.contains(type);
-                String name=type.flower()?type.title().substring("Цветок ".length()):type.title();
+                String name=type.flower()?type.title().substring("Цветок ".length()):type.speciesName();
                 String state=chosen?"В отряде":owned?"Добавить":"Закрыт";
+                if(!type.flower()){
+                    int rank=p.progress().slimeLevels().getOrDefault(type,1);
+                    state=type.element().title()+" · "+state;
+                    if(owned)name+=" "+(rank>=10?"III":rank>=5?"II":"I");
+                }
                 String stats=owned?type.cost()+" маны"+(type.flower()?"":", ур. "+p.progress().slimeLevels().get(type)):"";
                 var card=style.card(name+"\n"+state+(owned?"\n"+stats:""),chosen,owned,.40f);
                 card.setName("loadout-"+type.id());
@@ -277,7 +292,7 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(named("loadout-feedback",message,.64f,false)).width(1160).height(55).row();
         Table actions=new Table();
         actions.add(compact("loadout-auto","Автовыбор",false,()->{
-            draft.clear();draft.addAll(BattleLoadout.defaults(profiles.snapshot().progress().unlocked()).types());error="";dirty=true;
+            draftSpecialists=false;draft.clear();draft.addAll(BattleLoadout.defaults(profiles.snapshot().progress().unlocked()).types());error="";dirty=true;
         })).width(290).height(90).padRight(18);
         actions.add(compact("loadout-play","В бой",selectedCount(false)>0,()->{
             if(selectedCount(false)==0){error="Выберите хотя бы одного слайма.";dirty=true;return;}
@@ -390,40 +405,56 @@ public final class FoundationScreen extends ScreenAdapter {
         var p=profiles.snapshot();navTitle(root,"Развитие","Золото: "+p.wallet().gold());developmentTabs(root,false);
         Table panel=new Table(),list=new Table(),details=new Table();list.top();details.top();
         Table category=new Table();
-        category.add(compact("slimes","Слизни",!flowers,()->{flowers=false;chosenType=DefenderType.FIRE_SLIME;developmentMessage="";dirty=true;})).width(238).height(72).padRight(8);
-        category.add(compact("flowers","Цветы",flowers,()->{flowers=true;chosenType=DefenderType.NATURE_FLOWER;developmentMessage="";dirty=true;})).width(238).height(72);
+        for(var first:List.of(DefenderType.FIRE_SLIME,DefenderType.EMBER,DefenderType.NATURE_FLOWER)){
+            boolean extra=first.specialist();
+            String tab=first.flower()?"flowers":extra?"specials":"slimes";
+            String title=first.flower()?"Цветы":extra?"Особые":"Базовые";
+            var button=compact(tab,title,first.flower()==flowers&&extra==chosenType.specialist(),()->{
+                flowers=first.flower();chosenType=first;developmentMessage="";dirty=true;
+            });
+            button.getLabel().setFontScale(.51f);
+            category.add(button).width(156).height(70).padRight(6);
+        }
         list.add(category).colspan(2).padBottom(8).row();
-        int i=0;for(var type:DefenderType.values())if(type.flower()==flowers){
+        int i=0;
+        for(var type:DefenderType.values()){
+            if(type.flower()!=flowers||type.specialist()!=chosenType.specialist())continue;
             boolean owned=p.progress().unlocked().contains(type);
-            String shortName=type.flower()?type.title().substring("Цветок ".length()):type.title();
-            shortName=Character.toUpperCase(shortName.charAt(0))+shortName.substring(1);
-            String caption=shortName+"\n"+(owned?(type.flower()?"Открыт":"Ур. "+p.progress().slimeLevels().get(type)):"Закрыт");
-            list.add(compact("type-"+type.id(),caption,type==chosenType,()->{chosenType=type;developmentMessage="";dirty=true;})).width(238).height(94).padRight(8).padBottom(8);
+            String name=flowers?type.title().substring("Цветок ".length()):type.speciesName();
+            String state=owned?(flowers?"Открыт":"Ур. "+p.progress().slimeLevels().get(type))
+                    :DevelopmentRules.claimable(p,type)?"Получить":"Закрыт";
+            var tile=compact("type-"+type.id(),name+"\n"+state,type==chosenType,()->{chosenType=type;developmentMessage="";dirty=true;});
+            tile.getLabel().setFontScale(.51f);
+            list.add(tile).width(238).height(94).padRight(8).padBottom(8);
             if(++i%2==0)list.row();
         }
         panel.add(list).top().padRight(26);
         var t=chosenType;boolean owned=p.progress().unlocked().contains(t);
-        details.add(style.label(t.title(),.96f,false)).width(580).left().padBottom(8).row();
         int rank=p.progress().slimeLevels().getOrDefault(t,1);
-        if(!t.flower()){
-            details.add(named("damage","Урон: "+damage(DevelopmentRules.damage(t,rank))+"   Мана: "+t.cost(),.76f,false)).width(580).left().padBottom(8).row();
+        Table head=new Table();
+        head.add(style.defenderIcon(t)).size(60).padRight(14);
+        head.add(style.label(t.speciesName(),.80f,false)).left();
+        details.add(head).height(64).left().row();
+        if(!flowers){
+            String forms=rank>=10?"I, II, III":rank>=5?"I, II  ·  III с ур. 10":"I  ·  II с ур. 5, III с ур. 10";
+            details.add(named("rarity",t.element().title()+"   /   "+t.rarity().title,.57f,true)).width(620).height(36).row();
+            details.add(named("ability",t.ability(),.51f,false)).width(620).height(58).row();
+            details.add(named("damage","Урон: "+damage(DevelopmentRules.damage(t,rank))+"   Радиус: "+t.radius()+"   Мана: "+t.cost(),.53f,false)).width(620).height(37).row();
+            details.add(named("forms","Формы: "+forms,.52f,true)).width(620).height(37).row();
             if(owned&&rank<10&&DevelopmentRules.upgrades(p)){
                 int price=DevelopmentRules.upgradeCost(rank);
-                details.add(named("upgradePreview","Ур. "+rank+" до "+(rank+1)+": "+damage(DevelopmentRules.damage(t,rank+1))+" урона (+8% базового)",.67f,true)).width(580).left().padBottom(10).row();
-                if(p.wallet().gold()>=price)details.add(compact("upgrade","Улучшить за "+price+" золота",true,()->perform(()->profiles.upgrade(p.revision(),t),"Уровень повышен."))).width(460).height(94).left().padBottom(8).row();
-                else details.add(named("upgradeLocked","Нужно ещё "+(price-p.wallet().gold())+" золота.",.67f,true)).width(580).padBottom(10).row();
-            }else if(owned)details.add(named("rank",rank==10?"Максимальный уровень":"Улучшения откроются после уровня 1.",.65f,true)).width(580).padBottom(8).row();
-        }else details.add(named("flowerStats","Мана: "+t.cost()+"   Аура: 8 соседних клеток",.67f,false)).width(580).left().padBottom(12).row();
+                details.add(named("upgradePreview","Ур. "+rank+" до "+(rank+1)+"   Урон "+damage(DevelopmentRules.damage(t,rank+1)),.54f,false)).width(620).height(40).row();
+                if(p.wallet().gold()>=price)details.add(compact("upgrade","Улучшить за "+price+" золота",true,()->perform(()->profiles.upgrade(p.revision(),t),"Уровень повышен."))).width(500).height(80).left().row();
+                else details.add(named("upgradeLocked","Нужно ещё "+(price-p.wallet().gold())+" золота.",.57f,true)).width(620).height(48).row();
+            }else if(owned)details.add(named("rank",rank==10?"Максимальный уровень":"Улучшения откроются после уровня 1.",.56f,true)).width(620).height(50).row();
+        }else details.add(named("flowerStats","Мана: "+t.cost()+"   Аура: 8 соседних клеток",.6f,false)).width(620).height(54).row();
         if(!owned){
-            if(DevelopmentRules.purchasable(p,t)){
-                if(p.wallet().gold()>=DevelopmentRules.UNLOCK_COST)details.add(compact("buy-type","Открыть за 100 золота",true,()->perform(()->profiles.unlock(p.revision(),t),"Вид открыт."))).width(460).height(94).left().padBottom(8).row();
-                else details.add(named("unlockPrice","Открытие: 100 золота",.67f,true)).width(580).padBottom(10).row();
-            }
-            var unlockLevel=Arrays.stream(CampaignLevel.values()).filter(l->l.unlocks.contains(t)).findFirst();
-            if(unlockLevel.isPresent())details.add(named("unlockCondition","Бесплатно после уровня "+unlockLevel.get().number(),.67f,true)).width(580).left().padBottom(8).row();
+            int stage=t.specialist()?t.rewardLevel():Arrays.stream(CampaignLevel.values()).filter(l->l.unlocks.contains(t)).findFirst().orElseThrow().number();
+            if(DevelopmentRules.claimable(p,t))
+                details.add(compact("claim","Получить бесплатно",true,()->perform(()->profiles.claimSpecies(p.revision(),t),"Вид добавлен в коллекцию."))).width(500).height(80).left().row();
+            else details.add(named("unlockCondition","Бесплатно после уровня "+stage+" · "+CampaignLevel.values()[stage-1].title,.55f,true)).width(620).height(72).row();
         }
-        if(!developmentMessage.isEmpty())details.add(named("developmentMessage",developmentMessage,.65f,false)).width(580).padBottom(8).row();
-        details.add(named("legacy-lock","Семена мудрости: "+p.wallet().wisdomSeeds()+" — Наследие после финала.",.60f,true)).width(580).left();
+        if(!developmentMessage.isEmpty())details.add(named("developmentMessage",developmentMessage,.52f,false)).width(620).height(50).row();
         panel.add(details).expand().top().left();root.add(panel).width(1160).expand().top();
     }
     private void renderWorkshop(Table root){

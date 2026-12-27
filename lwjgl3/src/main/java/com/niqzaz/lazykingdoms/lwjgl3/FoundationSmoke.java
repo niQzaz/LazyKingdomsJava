@@ -145,7 +145,10 @@ final class FoundationSmoke extends ApplicationAdapter {
             // ---------------------------------------------------------- test garden: cards, reset, wide layout
             case 52 -> {
                 mana(540);shot("garden-compact");
-                for(var t:DefenderType.values())if(!t.flower())require(t.id());
+                for(var t:DefenderType.values())if(!t.flower()&&!t.specialist())require(t.id());
+                click("lab-page");game.render();
+                for(var t:DefenderType.values())if(t.specialist())require(t.id());
+                shot("v404-compact");
                 click("flowers-tab");game.render();
                 for(var t:DefenderType.values())if(t.flower())require(t.id());
                 shot("garden-compact-flowers");click("reset");
@@ -153,7 +156,10 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 53 -> {text("feedback","Тестовый сад сброшен");Gdx.graphics.setWindowedMode(1280,720);}
             case 54 -> {
                 mana(540);require("reset");require("slow");shot("garden-wide");
-                for(var t:DefenderType.values())require(t.id());
+                for(var t:DefenderType.values())if(!t.specialist())require(t.id());
+                click("lab-page");game.render();
+                for(var t:DefenderType.values())if(t.specialist())require(t.id());
+                shot("v404-wide");click("lab-page");game.render();
                 if(stage().getRoot().findActor("slimes-tab")!=null)throw new IllegalStateException("Wide layout should not need category tabs");
             }
 
@@ -408,11 +414,15 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 128 -> click("start");
             case 129 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");click("exit");}}
             case 130 -> {text("wallet","Золото: 250");click("Развитие");}
-            case 131 -> {text("damage","24,00");text("upgradePreview","25,92");shot("before-upgrade");click("upgrade");}
+            case 131 -> {
+                click("specials");game.render();text("rarity","Необычная");require("claim");shot("v404-claim");
+                click("type-eclipse");game.render();text("rarity","Легендарная");text("unlockCondition","уровня 6");shot("v404-locked");
+                click("type-ember");game.render();click("claim");game.render();text("developmentMessage","добавлен");shot("v404-owned");
+                click("slimes");game.render();text("damage","24,00");text("upgradePreview","25,92");shot("before-upgrade");click("upgrade");}
             case 132 -> {text("damage","25,92");text("developmentMessage","Уровень повышен");shot("after-upgrade");click("flowers");}
             case 133 -> {shot("collection-flowers");click("Назад");}
             case 134 -> {text("wallet","Золото: 190");restart();}
-            case 135 -> {text("wallet","Золото: 190");text("progress","Открыто видов: 4");shot("cold-restart");click("Продолжить");}
+            case 135 -> {text("wallet","Золото: 190");text("progress","Открыто видов: 5");shot("cold-restart");click("Продолжить");}
             case 136 -> {text("levelReward","90 золота");enterDefault("play-level");}
             case 137 -> {mana(140);text("title","Два поворота");click("fire");}
             case 138 -> {text("feedback","25,92");shot("boosted-damage-in-battle");cell(2,0);}
@@ -439,6 +449,8 @@ final class FoundationSmoke extends ApplicationAdapter {
                 text("loadout-slimes","6 / 6");text("loadout-flowers","3 / 3");
                 click("loadout-dark_flower");game.render();text("loadout-feedback","Все места");
                 shot("loadout-full");
+                click("loadout-page");game.render();click("loadout-ember");game.render();text("loadout-feedback","Все места");
+                shot("v404-special-loadout");click("loadout-page");game.render();
                 click("loadout-nature_flower");game.render();click("loadout-dark_flower");game.render();
                 text("loadout-flowers","3 / 3");sameProfile(before);
                 back();game.render();text("elixir-warning","Расходуется");sameProfile(before);
@@ -768,7 +780,24 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 247 -> {
                 sameProfile(routeProfileBefore);require("Тест босса");
                 Gdx.app.log("V4-03D","Smoke PASS: boss shield, exposed phase, pause, resize, shield returns, victory at 20 HP, leak at 8 HP, retry, no profile write.");
-                Gdx.app.exit();
+                click("Тест синергий");
+            }
+            case 248 -> {
+                click("lab-page");game.render();
+                placeNow("ember",2,0);placeNow("bubble",3,0);placeNow("thorn",4,0);
+                placeNow("thunder",5,0);placeNow("prism",6,0);placeNow("eclipse",7,0);
+                if(board().snapshot().units().size()!=6)throw new IllegalStateException("Special tiles missing");
+                shot("v404-special-field");click("start");waitStart=System.nanoTime();
+            }
+            case 249 -> {
+                if(battle().snapshot().impacts()<3){
+                    if(System.nanoTime()-waitStart>12_000_000_000L)throw new IllegalStateException("Missing special shots");
+                    step--;
+                }else{
+                    shot("v404-special-active");sameProfile(routeProfileBefore);
+                    Gdx.app.log("V4-04","Smoke PASS: collection unlock, reload, pages, roster cap, all six new defenders and live combat.");
+                    Gdx.app.exit();
+                }
             }
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));
         }

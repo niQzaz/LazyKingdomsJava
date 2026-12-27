@@ -21,7 +21,7 @@ public final class BattleSimulation {
     /** First boss alternates a shield and an exposed window; each lasts four simulation seconds. */
     public static final int BOSS_PHASE_TICKS=4*TICKS_PER_SECOND;
     public record BossState(boolean shielded,int ticksRemaining) {}
-    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning,int routeIndex,BossState boss) {}
+    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning,int routeIndex,BossState boss,boolean slowed,boolean exposed) {}
     /** {@code sourceId} is the firing unit id; read-only visual data (attack animation trigger). */
     public record ProjectileView(long id,DefenderType type,double x,double y,long targetId,int ticksLeft,long sourceId) {}
     public record Pulse(Effect effect,double col,double row,int ticks) {}
@@ -39,7 +39,7 @@ public final class BattleSimulation {
                            double damageDealt,Map<DefenderType,Double> damageByDefender) {}
     private static final class Enemy {
         final long id; final EnemyType type; final double maxHp; final int routeIndex,spawnTick;
-        double distance,hp,burnDamage;int burnTicks;DefenderType burnSource;
+        double distance,hp,burnDamage;int burnTicks,slowUntil,exposedUntil;DefenderType burnSource;
         Enemy(long id,WaveCatalog.Spawn spawn,double multiplier,int spawnTick) {
             this.id=id;type=spawn.type();routeIndex=spawn.routeIndex();hp=maxHp=type.hp*multiplier;this.spawnTick=spawnTick;
         }
@@ -76,6 +76,7 @@ public final class BattleSimulation {
     private final List<Projectile> projectiles=new ArrayList<>();
     private final List<Pulse> pulses=new ArrayList<>();
     private final List<Hit> hits=new ArrayList<>();
+    private final Map<Long,Integer> skillCounts=new HashMap<>();
     private final Map<Long,Integer> cooldowns=new HashMap<>();
     private final EnumMap<Effect,Integer> effects=new EnumMap<>(Effect.class);
     private final EnumMap<DefenderType,Double> damageByType=new EnumMap<>(DefenderType.class);
@@ -117,7 +118,7 @@ public final class BattleSimulation {
         if(!Double.isFinite(scale)||scale<1||scale>8)throw new IllegalArgumentException("Invalid enemy scale");
         if(!board.beginWave())return false;
         schedule=next.schedule();manaReward=next.manaReward();multiplier=scale;
-        wave++;tick=spawnIndex=0;cooldowns.clear();projectiles.clear();pulses.clear();hits.clear();enemies.clear();accumulator=0;
+        wave++;tick=spawnIndex=0;cooldowns.clear();skillCounts.clear();projectiles.clear();pulses.clear();hits.clear();enemies.clear();accumulator=0;
         links=synergies.resolve(board.snapshot().units());
         healed=healReadyTick=0;healMeter=0;healInterval=90;healCap=0;
         shotsFired=impacts=lostProjectiles=totalFlightTicks=0;overkill=0;damageDealt=0;damageByType.clear();
@@ -149,7 +150,7 @@ public final class BattleSimulation {
     public Snapshot snapshot() {
         int remaining=wave==0?nextWaveSize():schedule.size()-spawnIndex+enemies.size();
         return new Snapshot(wave,waves.count(),heart,kills,leaks,remaining,tick,
-                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0,e.routeIndex,e.bossState(tick))).toList(),
+                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0,e.routeIndex,e.bossState(tick),tick<e.slowUntil,tick<e.exposedUntil)).toList(),
                 projectiles.stream().map(p->new ProjectileView(p.id,p.type,p.x,p.y,p.targetId,p.ticksLeft,p.sourceId)).toList(),
                 List.copyOf(pulses),List.copyOf(hits),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed,
                 shotsFired,impacts,lostProjectiles,totalFlightTicks,overkill,damageDealt,Map.copyOf(damageByType));
@@ -180,7 +181,7 @@ public final class BattleSimulation {
             enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++),multiplier,tick));
         // 2. Movement and escapes. A heart arrival in this tick precedes projectile impacts.
         for(var it=enemies.iterator();it.hasNext();) {
-            var e=it.next();e.distance+=e.type.speed/TICKS_PER_SECOND;
+            var e=it.next();e.distance+=e.type.speed*(tick<e.slowUntil?.75:1)/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength(e.routeIndex)) {
                 heart=Math.max(0,heart-e.type.heartDamage);leaks++;it.remove();
                 if(heart==0)break;
@@ -215,6 +216,8 @@ public final class BattleSimulation {
             double base=damage(u.type(),u.battleLevel())*Synergies.damageMultiplier(auras);
             if(rules.stream().anyMatch(r->r.effect()==Effect.PURE_RESONANCE))
                 effects.merge(Effect.PURE_RESONANCE,1,Integer::sum);
+            if(u.type()==DefenderType.THUNDER&&skillCounts.merge(u.id(),1,Integer::sum)%3==0)base*=2;
+            if(u.type()==DefenderType.PRISM&&(target.type==EnemyType.HEAVY||target.type==EnemyType.BOSS))base*=1.75;
             var projectile=new Projectile(nextProjectileId++,u.id(),u.type(),target.id,x,y,base,rules);
             if(instantDamage){
                 var impactPos=position(target);
@@ -272,6 +275,21 @@ public final class BattleSimulation {
         }
         double actual=hit(target,damage,p.type);
         addHit(p.type,pos.col(),pos.row(),actual,critRolled);
+        // Species skills never recurse or trigger additional rolls or kill bonuses.
+        if(p.type==DefenderType.BUBBLE)target.slowUntil=tick+1+TICKS_PER_SECOND;
+        if(p.type==DefenderType.THORN){
+            Enemy behind=null;
+            for(var e:enemies)if(e.hp>0&&e.routeIndex==target.routeIndex&&e.distance<target.distance
+                    &&target.distance-e.distance<=1.5&&(behind==null||e.distance>behind.distance))behind=e;
+            if(behind!=null){
+                var point=position(behind);
+                addHit(p.type,point.col(),point.row(),hit(behind,base*.6,p.type),false);
+            }
+        }
+        if(p.type==DefenderType.ECLIPSE&&skillCounts.merge(p.sourceId,1,Integer::sum)%3==0){
+            for(var e:enemies)if(e.hp>0&&distance(e,pos.col(),pos.row())<=1.5)
+                e.exposedUntil=tick+2*TICKS_PER_SECOND;
+        }
         for(var rule:p.rules){
             switch(rule.effect()){
                 case IGNITE -> {
@@ -332,6 +350,7 @@ public final class BattleSimulation {
     private double hit(Enemy e,double damage,DefenderType source){
         // Resolve defence at damage application, not at launch. This covers direct, critical,
         // ignite, chain and explosion uniformly; metrics/overkill/healing use mitigated damage.
+        if(tick<e.exposedUntil)damage*=1.15;
         if(e.shielded(tick))damage*=.5;
         double actual=Math.min(e.hp,damage);
         if(damage>e.hp)overkill+=damage-e.hp;

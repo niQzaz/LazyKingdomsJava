@@ -148,6 +148,11 @@ public final class ProfileService {
         if(!DevelopmentRules.upgrades(p)||rank==null||rank>=DevelopmentRules.MAX_RANK)throw new SaveFailure("Улучшение недоступно.");
         commit(p.develop(debit(p,new Wallet(DevelopmentRules.upgradeCost(rank),0,0)),p.progress().upgrade(type),p.meta()));
     }
+    public void claimSpecies(long revision,DefenderType type){
+        var p=development(revision);
+        if(!DevelopmentRules.claimable(p,type))throw new SaveFailure("Награда недоступна или уже получена.");
+        commit(p.develop(p.wallet(),p.progress().unlock(Set.of(type)),p.meta()));
+    }
     public void unlock(long revision,DefenderType type){
         var p=development(revision);
         if(!DevelopmentRules.purchasable(p,type))throw new SaveFailure("Вид недоступен для покупки.");
