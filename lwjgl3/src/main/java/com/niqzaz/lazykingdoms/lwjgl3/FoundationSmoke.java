@@ -625,7 +625,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 text("title","Развилка");mana(360);text("next","Входы:");
                 if(board().grid().routeCount()!=3||!battle().nextWaveEntryCounts().equals(List.of(4,4,0)))
                     throw new IllegalStateException("Junction didn't load the correct entries");
-                shot("v4c-three-entries-prep");
+                routeHudFits();shot("v4c-three-entries-prep");
                 click("fire_slime");game.render();cell(4,5);mana(360);text("feedback","На дороге");
                 cell(7,0);mana(360);text("feedback","На дороге");
                 click("cancel");game.render();
@@ -660,10 +660,10 @@ final class FoundationSmoke extends ApplicationAdapter {
                     shot("v4c-three-entries-active");Gdx.graphics.setWindowedMode(1000,650);
                 }
             }
-            case 232 -> {shot("v4c-compact-active");waitStart=System.nanoTime();}
+            case 232 -> {routeHudFits();shot("v4c-compact-active");waitStart=System.nanoTime();}
             case 233 -> {
                 if(!awaitActor("start"))step--;
-                else{shot("v4c-compact-prep");Gdx.graphics.setWindowedMode(1280,720);}
+                else{routeHudFits();shot("v4c-compact-prep");Gdx.graphics.setWindowedMode(1280,720);}
             }
             case 234 -> {
                 mana(140);placeNow("fire_slime",8,4);placeNow("light_slime",9,2);
@@ -771,6 +771,15 @@ final class FoundationSmoke extends ApplicationAdapter {
     }
     private String linksAt(int col,int row){
         return auraFor(col,row).links().stream().map(l->l.rule().id()).collect(java.util.stream.Collectors.joining(","));
+    }
+
+    private void routeHudFits(){
+        Actor slow=require("slow");
+        for(String name:List.of("title","mana")){
+            Label label=(Label)require(name);
+            if(label.getX()+label.getWidth()>slow.getX()||label.getPrefWidth()>label.getWidth()+1)
+                throw new IllegalStateException("Lab HUD overlaps controls: "+name+" at step "+step);
+        }
     }
 
     private String cardText(String name){

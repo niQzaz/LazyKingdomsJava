@@ -610,10 +610,20 @@ public final class PreparationScreen extends ScreenAdapter {
         return "Выстрелы: "+snap.shotsFired()+"  Попадания: "+snap.impacts()+"  Потери: "+snap.lostProjectiles()
                 +"  В полёте: "+snap.projectiles().size()+"  Ср. полёт: "+formatDamage(avg)+"с";
     }
+    /** Keep the HUD readable without spilling into the lab's extra speed control. */
+    private static void fitHudLabel(Label label,float maxScale){
+        label.setFontScale(maxScale);
+        float preferred=label.getPrefWidth();
+        if(preferred>label.getWidth()-8)
+            label.setFontScale(maxScale*(label.getWidth()-8)/preferred);
+    }
     private void updateLabels() {
         var snap=battle.snapshot();
         String value="Мана: "+board.mana()+"   Сердце: "+snap.heart();
-        if(stats!=null&&!stats.getText().toString().equals(value))stats.setText(value);
+        if(stats!=null&&!stats.getText().toString().equals(value)){
+            stats.setText(value);
+            if(lab)fitHudLabel(stats,.58f);
+        }
         if(effectsLabel!=null){value=effectSummary(snap);if(!effectsLabel.getText().toString().equals(value))effectsLabel.setText(value);}
         if(remaining!=null) {
             value="Осталось врагов: "+snap.remaining()+"   Побеждено: "+snap.kills()+(lab?"   Жила: "+snap.pendingGold():"");
@@ -640,10 +650,12 @@ public final class PreparationScreen extends ScreenAdapter {
         if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
         String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?level.grid().routeCount()>1?"Развилка   ":"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
-        float titleX=lab?274:174,titleW=lab?w-554:w-444;
-        label("title",header,challenge()?.57f:.68f,titleX,660,titleW,48);
+        boolean showSlow=lab&&!leaveConfirm&&(phase==Phase.PREP||phase==Phase.RUNNING||phase==Phase.PAUSED);
+        float titleX=lab?274:174,titleW=lab?(showSlow?w-680:w-554):w-444;
+        Label title=label("title",header,challenge()?.57f:.68f,titleX,660,titleW,48);
+        if(lab)fitHudLabel(title,.68f);
         stats=label("mana","",.58f,titleX,616,titleW,44);
-        if(lab&&!leaveConfirm&&(phase==Phase.PREP||phase==Phase.RUNNING||phase==Phase.PAUSED))
+        if(showSlow)
             button("slow","Медленно",slow,w-394,612,124,96,()->{slow=!slow;dirty=true;});
         if(!leaveConfirm&&(phase==Phase.RUNNING||phase==Phase.PAUSED)) {
             button("speed","x"+speed,false,w-260,612,100,96,()->{speed=speed==1?2:1;dirty=true;});
