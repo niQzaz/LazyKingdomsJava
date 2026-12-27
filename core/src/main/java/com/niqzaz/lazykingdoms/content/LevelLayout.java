@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Loader for the geometry and initial resources of CONTENT_SCHEMA v1.
+/** Loader for the geometry and initial resources of CONTENT_SCHEMA v1/v2.
  * Wave/unlock references are validated when their catalogs arrive in later milestones.
  */
 public record LevelLayout(String id, Grid grid, int startingMana, int heartHP, List<String> waveIds) {
@@ -21,13 +21,21 @@ public record LevelLayout(String id, Grid grid, int startingMana, int heartHP, L
     }
     public static LevelLayout parse(String json) {
         JsonValue root = new JsonReader().parse(json);
-        if (root.getInt("schemaVersion") != 1) throw new IllegalArgumentException("Unsupported level schema");
-        List<Cell> route = cells(root.get("route"));
+        int version=root.getInt("schemaVersion");
+        List<List<Cell>> routes=new ArrayList<>();
+        if(version==1){
+            if(root.has("routes"))throw new IllegalArgumentException("v1 requires one route");
+            routes.add(cells(root.get("route")));
+        }else if(version==2){
+            var value=root.get("routes");
+            if(root.has("route")||value==null||!value.isArray())throw new IllegalArgumentException("v2 requires routes array");
+            for(var route:value)routes.add(cells(route));
+        }else throw new IllegalArgumentException("Unsupported level schema");
         List<Cell> obstacles = cells(root.get("blocked"));
         Set<Cell> blocked = new HashSet<>(obstacles);
         if (blocked.size() != obstacles.size()) throw new IllegalArgumentException("Duplicate obstacles");
         return new LevelLayout(root.getString("id"),
-                new Grid(root.getInt("width"), root.getInt("height"), route, blocked),
+                Grid.withRoutes(root.getInt("width"), root.getInt("height"), routes, blocked),
                 root.getInt("startingMana"), root.getInt("heartHP"), List.of(root.get("waveIds").asStringArray()));
     }
     private static List<Cell> cells(JsonValue values) {

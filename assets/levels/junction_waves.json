@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "waves": [
+    {
+      "id": "junction_1",
+      "manaReward": 35,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 45
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 45
+        }
+      ]
+    },
+    {
+      "id": "junction_2",
+      "manaReward": 35,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 42
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 2,
+          "startTick": 0,
+          "intervalTicks": 84
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "fast",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 42
+        }
+      ]
+    },
+    {
+      "id": "junction_3",
+      "manaReward": 0,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "specialist",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 54
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 3,
+          "startTick": 0,
+          "intervalTicks": 72
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "fast",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 36
+        },
+        {
+          "routeIndex": 2,
+          "enemyId": "ordinary",
+          "count": 2,
+          "startTick": 160,
+          "intervalTicks": 40
+        }
+      ]
+    }
+  ]
+}

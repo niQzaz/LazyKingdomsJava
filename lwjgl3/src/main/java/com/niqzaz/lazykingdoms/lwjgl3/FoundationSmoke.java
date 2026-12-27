@@ -44,6 +44,8 @@ final class FoundationSmoke extends ApplicationAdapter {
     private PreparationBoard.Snapshot dragBefore;
     private long dragId;
     private int dragMana;
+    private byte[] routeProfileBefore;
+    private BattleSimulation.Snapshot routePaused;
 
     @Override public void create(){
         try{saveDir=Files.createTempDirectory("lk07-smoke-");}
@@ -616,7 +618,74 @@ final class FoundationSmoke extends ApplicationAdapter {
                 require("asset-status");text("asset-status","PNG 57 / 131");text("asset-status","fallback");
                 require("fire_slime");require("nature_flower");require("hud-panel");
                 shot("lk31-asset-fallback");
-                Gdx.app.log("V4-03B","Smoke PASS: campaign, modes, profile, tap/drag field merges, locked forms, rejected moves, reduced motion, synergies, projectile impacts and test garden.");
+                routeProfileBefore=profileBytes();click("back");
+            }
+            case 226 -> {sameProfile(routeProfileBefore);shot("v4c-home");click("Тест маршрутов");}
+            case 227 -> {
+                text("title","Развилка");mana(360);text("next","Входы:");
+                if(board().grid().routeCount()!=3||!battle().nextWaveEntryCounts().equals(List.of(4,4,0)))
+                    throw new IllegalStateException("Junction didn't load the correct entries");
+                shot("v4c-three-entries-prep");
+                click("fire_slime");game.render();cell(4,5);mana(360);text("feedback","На дороге");
+                cell(7,0);mana(360);text("feedback","На дороге");
+                click("cancel");game.render();
+                // Cover both long approaches and the short third path to the common heart.
+                for(var c:List.of(new Cell(3,2),new Cell(3,4),new Cell(5,2),new Cell(6,2),new Cell(8,2),new Cell(5,4)))
+                    placeNow("fire_slime",c.col(),c.row());
+                placeNow("nature_flower",5,1);placeNow("nature_flower",6,4);mana(70);
+                shot("v4c-defense");click("start");waitStart=System.nanoTime();
+            }
+            case 228 -> {
+                var enemies=battle().snapshot().enemies();
+                if(enemies.stream().map(BattleSimulation.EnemyView::routeIndex).distinct().count()<2){
+                    if(System.nanoTime()-waitStart>5_000_000_000L)throw new IllegalStateException("Two entries didn't spawn");step--;
+                }else{shot("v4c-two-entries-active");click("pause");game.render();routePaused=battle().snapshot();}
+            }
+            case 229 -> {
+                if(!routePaused.equals(battle().snapshot()))throw new IllegalStateException("Multi-route pause advanced simulation");
+                click("resume");game.render();click("speed");waitStart=System.nanoTime();
+            }
+            case 230 -> {
+                if(!awaitActor("start"))step--;
+                else{
+                    if(!battle().nextWaveEntryCounts().equals(List.of(4,2,4)))throw new IllegalStateException("Upcoming wave entries incorrect");
+                    shot("v4c-next-wave");click("start");waitStart=System.nanoTime();
+                }
+            }
+            case 231 -> {
+                var enemies=battle().snapshot().enemies();
+                if(enemies.stream().map(BattleSimulation.EnemyView::routeIndex).distinct().count()<3){
+                    if(System.nanoTime()-waitStart>5_000_000_000L)throw new IllegalStateException("Three entries didn't spawn");step--;
+                }else{
+                    shot("v4c-three-entries-active");Gdx.graphics.setWindowedMode(1000,650);
+                }
+            }
+            case 232 -> {shot("v4c-compact-active");waitStart=System.nanoTime();}
+            case 233 -> {
+                if(!awaitActor("start"))step--;
+                else{shot("v4c-compact-prep");Gdx.graphics.setWindowedMode(1280,720);}
+            }
+            case 234 -> {
+                mana(140);placeNow("fire_slime",8,4);placeNow("light_slime",9,2);
+                shot("v4c-final-defense");click("start");waitStart=System.nanoTime();
+            }
+            case 235 -> {
+                if(!awaitActor("retry"))step--;
+                else{
+                    var s=battle().snapshot();
+                    if(battle().phase()!=PreparationBoard.Phase.VICTORY||s.kills()+s.leaks()!=31||s.remaining()!=0)
+                        throw new IllegalStateException("Multi-route wave accounting/result: "+s);
+                    sameProfile(routeProfileBefore);shot("v4c-victory");click("retry");
+                }
+            }
+            case 236 -> {
+                mana(360);
+                if(!board().snapshot().units().isEmpty()||battle().snapshot().wave()!=0)throw new IllegalStateException("Junction retry did not reset");
+                click("back");
+            }
+            case 237 -> {
+                sameProfile(routeProfileBefore);require("Тест маршрутов");
+                Gdx.app.log("V4-03C","Smoke PASS: all previous modes plus simultaneous 2/3 entries, shared heart, rejected placement on secondary route, pause, compact resize, victory and reward-free retry.");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));
@@ -650,7 +719,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             else if(!seen.contains("mid")&&Math.hypot(p.x()-first[0],p.y()-first[1])>0.8){shot("31-projectile-mid");seen.add("mid");}
             if(!seen.contains("pre")){
                 for(var e:s.enemies())if(e.id()==p.targetId()){
-                    var rp=grid.positionAt(e.distance());
+                    var rp=grid.positionAt(e.routeIndex(),e.distance());
                     double tx=rp.col(),ty=grid.height()-rp.row();
                     if(Math.hypot(p.x()-tx,p.y()-ty)<=0.9){shot("32-projectile-pre-impact");seen.add("pre");}
                     break;

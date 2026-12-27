@@ -18,7 +18,7 @@ import static com.niqzaz.lazykingdoms.battle.Synergies.Effect;
  */
 public final class BattleSimulation {
     public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80, MAX_PROJECTILES=240, MAX_PULSES=64, MAX_HITS=64, PROJECTILE_LIFETIME_TICKS=90;
-    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning) {}
+    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning,int routeIndex) {}
     /** {@code sourceId} is the firing unit id; read-only visual data (attack animation trigger). */
     public record ProjectileView(long id,DefenderType type,double x,double y,long targetId,int ticksLeft,long sourceId) {}
     public record Pulse(Effect effect,double col,double row,int ticks) {}
@@ -35,9 +35,9 @@ public final class BattleSimulation {
                            int shotsFired,int impacts,int lostProjectiles,int totalFlightTicks,double overkill,
                            double damageDealt,Map<DefenderType,Double> damageByDefender) {}
     private static final class Enemy {
-        final long id; final EnemyType type; final double maxHp;
+        final long id; final EnemyType type; final double maxHp; final int routeIndex;
         double distance,hp,burnDamage;int burnTicks;DefenderType burnSource;
-        Enemy(long id,EnemyType type,double multiplier) {this.id=id;this.type=type;hp=maxHp=type.hp*multiplier;}
+        Enemy(long id,WaveCatalog.Spawn spawn,double multiplier) {this.id=id;type=spawn.type();routeIndex=spawn.routeIndex();hp=maxHp=type.hp*multiplier;}
     }
     private static final class Projectile {
         final long id,sourceId; final DefenderType type; final long targetId;
@@ -130,19 +130,31 @@ public final class BattleSimulation {
     public boolean finishEndless(){return canFinishEndless()&&board.finishFromPrep();}
     private WaveCatalog.Wave nextWave(){
         if(wave>=waves.count())return null;
-        if(cachedIndex!=wave){cachedNext=waves.wave(wave);cachedIndex=wave;}
+        if(cachedIndex!=wave){
+            var next=waves.wave(wave);
+            if(next.groups().stream().anyMatch(g->g.routeIndex()>=board.grid().routeCount()))
+                throw new IllegalArgumentException("Wave references an unknown route");
+            cachedNext=next;cachedIndex=wave;
+        }
         return cachedNext;
     }
     public Snapshot snapshot() {
         int remaining=wave==0?nextWaveSize():schedule.size()-spawnIndex+enemies.size();
         return new Snapshot(wave,waves.count(),heart,kills,leaks,remaining,tick,
-                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0)).toList(),
+                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0,e.routeIndex)).toList(),
                 projectiles.stream().map(p->new ProjectileView(p.id,p.type,p.x,p.y,p.targetId,p.ticksLeft,p.sourceId)).toList(),
                 List.copyOf(pulses),List.copyOf(hits),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed,
                 shotsFired,impacts,lostProjectiles,totalFlightTicks,overkill,damageDealt,Map.copyOf(damageByType));
     }
     public int nextWaveSize(){var next=nextWave();return next==null?0:next.groups().stream().mapToInt(WaveCatalog.Group::count).sum();}
     public List<EnemyType> nextWaveTypes(){var next=nextWave();return next==null?List.of():next.groups().stream().map(WaveCatalog.Group::type).distinct().toList();}
+    /** Counts by entry index for the upcoming wave, including inactive entrances. */
+    public List<Integer> nextWaveEntryCounts(){
+        var counts=new int[board.grid().routeCount()];
+        var next=nextWave();
+        if(next!=null)for(var group:next.groups())counts[group.routeIndex()]+=group.count();
+        return Arrays.stream(counts).boxed().toList();
+    }
     /** Active aura map captured at wave start; exposed for diagnostics and renderers. */
     public Map<Long,Synergies.ActiveAuras> activeAuras(){return links;}
     public double effectiveRadius(PreparationBoard.Unit unit){
@@ -157,11 +169,11 @@ public final class BattleSimulation {
         hits.replaceAll(h->new Hit(h.id,h.source,h.col,h.row,h.damage,h.crit,h.ticks-1));hits.removeIf(h->h.ticks<=0);
         // 1. Spawn.
         while(spawnIndex<schedule.size()&&schedule.get(spawnIndex).tick()<=tick&&enemies.size()<MAX_ACTIVE)
-            enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++).type(),multiplier));
+            enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++),multiplier));
         // 2. Movement and escapes. A heart arrival in this tick precedes projectile impacts.
         for(var it=enemies.iterator();it.hasNext();) {
             var e=it.next();e.distance+=e.type.speed/TICKS_PER_SECOND;
-            if(e.distance>=board.grid().routeLength()) {
+            if(e.distance>=board.grid().routeLength(e.routeIndex)) {
                 heart=Math.max(0,heart-e.type.heartDamage);leaks++;it.remove();
                 if(heart==0)break;
             }
@@ -186,7 +198,7 @@ public final class BattleSimulation {
             double x=u.cell().col()+.5,y=u.cell().row()+.5;
             double radius=effectiveRadius(u);
             Enemy target=enemies.stream().filter(e->e.hp>0&&distance(e,x,y)<=radius)
-                    .min(Comparator.<Enemy>comparingDouble(e->-e.distance).thenComparingLong(e->e.id)).orElse(null);
+                    .min(Comparator.<Enemy>comparingDouble(this::heartPriority).thenComparingLong(e->e.id)).orElse(null);
             if(target==null)continue;
             if(projectiles.size()>=MAX_PROJECTILES)continue; // bounded ordnance: retry on the next tick
             cooldowns.put(u.id(),u.type().periodTicks());
@@ -197,7 +209,7 @@ public final class BattleSimulation {
                 effects.merge(Effect.PURE_RESONANCE,1,Integer::sum);
             var projectile=new Projectile(nextProjectileId++,u.id(),u.type(),target.id,x,y,base,rules);
             if(instantDamage){
-                var impactPos=board.grid().positionAt(target.distance);
+                var impactPos=position(target);
                 projectile.x=impactPos.col();projectile.y=impactPos.row();
                 shotsFired++;
                 impact(projectile,target,impactPos);
@@ -210,7 +222,7 @@ public final class BattleSimulation {
         if(heart==maxHeart)healMeter=0;
         if(heart<maxHeart&&healMeter>=1&&healed<healCap&&tick>=healReadyTick){
             heart++;healed++;healMeter=0;healReadyTick=tick+healInterval;
-            var finish=board.grid().positionAt(board.grid().routeLength());pulse(Effect.VAMPIRISM,finish.col(),finish.row());
+            var finish=board.grid().goal();pulse(Effect.VAMPIRISM,finish.col()+.5,finish.row()+.5);
         }
         tick++;
         // 7. Wave completion: no pending spawns and no living enemies. Any orphaned projectiles are lost.
@@ -227,7 +239,7 @@ public final class BattleSimulation {
             Enemy target=findEnemy(p.targetId);
             if(target==null||target.hp<=0){it.remove();lostProjectiles++;continue;}
             p.ticksLeft--;
-            Grid.RoutePoint pos=board.grid().positionAt(target.distance);
+            Grid.RoutePoint pos=position(target);
             double dx=pos.col()-p.x,dy=pos.row()-p.y,dist=Math.hypot(dx,dy),step=p.speed/TICKS_PER_SECOND;
             if(dist<=step+1e-9){
                 p.x=pos.col();p.y=pos.row();it.remove();
@@ -271,7 +283,7 @@ public final class BattleSimulation {
                     if(!secondary.isEmpty())pulse(rule.effect(),pos.col(),pos.row());
                     for(var e:secondary){
                         double dealt=hit(e,(rule.effect()==Effect.CHAIN?base:damage)*rule.params().ratio(),p.type);
-                        var secondaryPos=board.grid().positionAt(e.distance);
+                        var secondaryPos=position(e);
                         addHit(p.type,secondaryPos.col(),secondaryPos.row(),dealt,false);
                     }
                 }
@@ -317,8 +329,14 @@ public final class BattleSimulation {
         if(source!=null)damageByType.merge(source,actual,Double::sum);
         return actual;
     }
+    // A defender compares remaining path lengths, then enemy IDs. Keep the original
+    // comparator for single-route maps to preserve exact deterministic baseline replays.
+    private double heartPriority(Enemy e){
+        return board.grid().routeCount()==1?-e.distance:board.grid().routeLength(e.routeIndex)-e.distance;
+    }
+    private Grid.RoutePoint position(Enemy e){return board.grid().positionAt(e.routeIndex,e.distance);}
     private double distance(Enemy e,double x,double y){
-        Grid.RoutePoint p=board.grid().positionAt(e.distance);return Math.hypot(x-p.col(),y-p.row());
+        Grid.RoutePoint p=position(e);return Math.hypot(x-p.col(),y-p.row());
     }
     private void reap(){for(var it=enemies.iterator();it.hasNext();)if(it.next().hp<=0){kills++;it.remove();}}
 }

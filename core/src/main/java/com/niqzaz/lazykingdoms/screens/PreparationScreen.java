@@ -89,7 +89,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private String previewKey="",previewCache="";
 
     public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback,BattleLoadout loadout) {
-        this.style=style; this.home=home; this.level=level;lab=level.id().equals("synergy_garden");this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
+        this.style=style; this.home=home; this.level=level;lab=run==null;this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
         // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
         renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies-v2.json").readString("UTF-8"));
@@ -143,7 +143,7 @@ public final class PreparationScreen extends ScreenAdapter {
         receipt=null;saveError="";
         flowerTab=false;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
-        feedback=lab?"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
+        feedback=lab?level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
@@ -621,6 +621,12 @@ public final class PreparationScreen extends ScreenAdapter {
             if(!remaining.getText().toString().equals(value))remaining.setText(value);
         }
     }
+    private String entrySummary(){
+        var counts=battle.nextWaveEntryCounts();
+        var summary=new StringBuilder("Входы:");
+        for(int i=0;i<counts.size();i++)summary.append("   ").append(i+1).append(" — ").append(counts.get(i));
+        return summary.toString();
+    }
     private void rebuild() {
         stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
         Phase phase=battle.phase(); var snap=battle.snapshot();
@@ -631,9 +637,9 @@ public final class PreparationScreen extends ScreenAdapter {
         if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,156));
         else if(phase==Phase.PREP&&wide)stage.addActor(panel("feedback-panel",w/2-360,104,720,60));
         button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,lab?120:150,96,this::back);
-        if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback="Тестовый сад сброшен.";dirty=true;});
+        if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
-        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
+        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?level.grid().routeCount()>1?"Развилка   ":"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
         float titleX=lab?274:174,titleW=lab?w-554:w-444;
         label("title",header,challenge()?.57f:.68f,titleX,660,titleW,48);
         stats=label("mana","",.58f,titleX,616,titleW,44);
@@ -731,7 +737,7 @@ public final class PreparationScreen extends ScreenAdapter {
                         cards(flowerTab?FLOWERS:SLIMES,194,8,w-206,false);
                     } else {
                         String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";}).collect(java.util.stream.Collectors.joining(", "));
-                        label("next","Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
+                        label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
                     }
                 }
             }
@@ -760,7 +766,10 @@ public final class PreparationScreen extends ScreenAdapter {
             String key=preview==null?"-:"+feedback:preview.col()+","+preview.row()+"|"+selection.mode()+"|"+selection.type()+"|"+selection.unitId()
                     +"|"+board.boardRevision()+"|"+board.layoutRevision()+"|"+(selection.target()!=null)+"|"+battle.phase()+"|"+(flashCell!=null)+"|"+feedback;
             if(!key.equals(previewKey)){previewKey=key;previewCache=previewText(preview);}
-            if(!feedbackLabel.getText().toString().equals(previewCache))feedbackLabel.setText(previewCache);
+            String message=previewCache;
+            if(!wide&&level.grid().routeCount()>1&&selection.mode()==PlacementSelection.Mode.IDLE)
+                message=previewCache+"\n"+entrySummary();
+            if(!feedbackLabel.getText().toString().equals(message))feedbackLabel.setText(message);
         }
         // Visual time (idle loops, attack one-shots, 360 ms activation flash) freezes with pause/overlays.
         float visualDelta=!leaveConfirm&&(battle.phase()==Phase.RUNNING||battle.phase()==Phase.PREP)?Math.min(delta,0.1f):0f;

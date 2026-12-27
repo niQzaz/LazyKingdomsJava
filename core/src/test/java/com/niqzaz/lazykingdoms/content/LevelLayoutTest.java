@@ -15,6 +15,6 @@ public class LevelLayoutTest {
         assertEquals(new Cell(7,2),layout.grid().route().get(8));assertTrue(layout.grid().blocked().isEmpty());
     }
     @Test(expected=IllegalArgumentException.class) public void rejectsUnknownSchema() {
-        LevelLayout.parse("{\"schemaVersion\":2}");
+        LevelLayout.parse("{\"schemaVersion\":3}");
     }
 }

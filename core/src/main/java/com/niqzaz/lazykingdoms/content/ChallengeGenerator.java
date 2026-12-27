@@ -62,7 +62,7 @@ public final class ChallengeGenerator {
         return new Plan(seed,grid,waves,fallback);
     }
     public static boolean valid(Grid g){
-        if(g==null||g.width()!=WIDTH||g.height()!=HEIGHT||g.route().size()<8||g.route().size()>16)return false;
+        if(g==null||g.routeCount()!=1||g.width()!=WIDTH||g.height()!=HEIGHT||g.route().size()<8||g.route().size()>16)return false;
         int buildable=0,near=0;
         for(int y=0;y<HEIGHT;y++)for(int x=0;x<WIDTH;x++){
             var c=new Cell(x,y);if(!g.buildable(c))continue;buildable++;

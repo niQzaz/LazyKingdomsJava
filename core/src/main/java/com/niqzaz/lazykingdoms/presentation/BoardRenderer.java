@@ -163,7 +163,7 @@ public final class BoardRenderer implements Disposable {
     /** The approved background only fits the quiet_path layout (8×4, same route, no blocked cells). */
     public static boolean supportsArtBackground(Grid grid) {
         return grid != null && grid.width() == 8 && grid.height() == 4 && grid.blocked().isEmpty()
-                && grid.route().equals(QUIET_ROUTE);
+                && grid.routeCount()==1 && grid.route().equals(QUIET_ROUTE);
     }
 
     // ---- Public draw entry points -----------------------------------------------------------
@@ -290,19 +290,11 @@ public final class BoardRenderer implements Disposable {
             }
             road(grid, PATH_EDGE, .82f);
             road(grid, PATH, .69f);
-            for (int i = 0; i < grid.route().size() - 1; i++) {
-                Cell a = grid.route().get(i), b = grid.route().get(i + 1);
-                float x = BoardCoordinates.centerX(a), y = BoardCoordinates.centerY(a, grid);
-                float dx = b.col() - a.col(), dy = a.row() - b.row();
-                shapes.setColor(PATH_EDGE);
-                shapes.triangle(x + dx * .22f, y + dy * .22f,
-                        x - dx * .08f - dy * .13f, y - dy * .08f + dx * .13f,
-                        x - dx * .08f + dy * .13f, y - dy * .08f - dx * .13f);
-            }
+            drawRoadArrows(grid);
             endShapes();
         }
         // Kingdom heart in the finish cell.
-        Cell finish = grid.route().get(grid.route().size() - 1);
+        Cell finish = grid.goal();
         float fx = BoardCoordinates.centerX(finish), fy = BoardCoordinates.centerY(finish, grid);
         TextureRegion heart = sprite("heart_kingdom_idle");
         if (heart != null) {
@@ -318,6 +310,8 @@ public final class BoardRenderer implements Disposable {
             shapes.triangle(fx - .25f, fy + .08f, fx + .25f, fy + .08f, fx, fy - .24f);
             endShapes();
         }
+
+        if(prep)drawEntryMarkers(grid);
 
         // ------------------------------------------- Layer 2: synergy indicators under units
         beginShapes(ShapeRenderer.ShapeType.Filled);
@@ -423,7 +417,7 @@ public final class BoardRenderer implements Disposable {
         TextureRegion enemyArt = sprite("enemy_ordinary_idle");
         beginShapes(ShapeRenderer.ShapeType.Filled);
         for (var e : battle.enemies()) {
-            Grid.RoutePoint point = grid.positionAt(e.distance());
+            Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             if (e.type() == EnemyType.ORDINARY && enemyArt != null) continue;
             drawProceduralEnemy(e, (float) point.col(), rows - (float) point.row());
         }
@@ -431,7 +425,7 @@ public final class BoardRenderer implements Disposable {
         if (enemyArt != null) {
             batch.begin(); lastBatchPasses++;
             for (var e : battle.enemies()) {
-                Grid.RoutePoint point = grid.positionAt(e.distance());
+                Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
                 float x = (float) point.col(), y = rows - (float) point.row();
                 if (e.type() == EnemyType.ORDINARY) drawGrounded(enemyArt, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
             }
@@ -498,7 +492,7 @@ public final class BoardRenderer implements Disposable {
         if (ghostVisible && !selection.type().flower()) drawLevelPips(ghostX, ghostY, 1, ghostAlpha);
         // HP bars and burning markers for every enemy.
         for (var e : battle.enemies()) {
-            Grid.RoutePoint point = grid.positionAt(e.distance());
+            Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             float x = (float) point.col(), y = rows - (float) point.row();
             float frac = e.maxHp() <= 0 ? 0 : (float) Math.max(0, Math.min(1, e.hp() / e.maxHp()));
             shapes.setColor(INK); shapes.rect(x - BAR_WIDTH / 2f, y + BAR_CENTER - BAR_HEIGHT / 2f, BAR_WIDTH, BAR_HEIGHT);
@@ -530,7 +524,7 @@ public final class BoardRenderer implements Disposable {
         if (burnIcon != null) {
             for (var e : battle.enemies()) {
                 if (!e.burning()) continue;
-                Grid.RoutePoint point = grid.positionAt(e.distance());
+                Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
                 drawCentered(burnIcon, (float) point.col() + 0.335f, rows - (float) point.row() + BAR_CENTER, BURN_ICON_SIZE, 1f);
             }
         }
@@ -854,16 +848,8 @@ public final class BoardRenderer implements Disposable {
         }
         road(grid, PATH_EDGE, .82f);
         road(grid, PATH, .69f);
-        for (int i = 0; i < grid.route().size() - 1; i++) {
-            Cell a = grid.route().get(i), b = grid.route().get(i + 1);
-            float x = BoardCoordinates.centerX(a), y = BoardCoordinates.centerY(a, grid);
-            float dx = b.col() - a.col(), dy = a.row() - b.row();
-            shapes.setColor(PATH_EDGE);
-            shapes.triangle(x + dx * .22f, y + dy * .22f,
-                    x - dx * .08f - dy * .13f, y - dy * .08f + dx * .13f,
-                    x - dx * .08f + dy * .13f, y - dy * .08f - dx * .13f);
-        }
-        Cell finish = grid.route().get(grid.route().size() - 1);
+        drawRoadArrows(grid);
+        Cell finish = grid.goal();
         float fx = BoardCoordinates.centerX(finish), fy = BoardCoordinates.centerY(finish, grid);
         shapes.setColor(INK); shapes.circle(fx, fy, .35f, 28);
         shapes.setColor(CORE);
@@ -915,7 +901,7 @@ public final class BoardRenderer implements Disposable {
             drawUnit(x, y, selection.type(), moving && board.byId(selection.unitId()) != null ? board.byId(selection.unitId()).battleLevel() : 1, alpha, 1f);
         }
         for (var e : battle.enemies()) {
-            Grid.RoutePoint point = grid.positionAt(e.distance());
+            Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             float x = (float) point.col(), y = grid.height() - (float) point.row();
             float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
             shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
@@ -930,6 +916,7 @@ public final class BoardRenderer implements Disposable {
         }
         for (var p : battle.projectiles()) drawProceduralProjectile(p.type(), (float) p.x(), grid.height() - (float) p.y());
         endShapes();
+        if(board.phase()==PreparationBoard.Phase.PREP)drawEntryMarkers(grid);
         if (!battle.pulses().isEmpty()) {
             beginShapes(ShapeRenderer.ShapeType.Line);
             for (var p : battle.pulses()) {
@@ -1007,14 +994,52 @@ public final class BoardRenderer implements Disposable {
     }
     private void road(Grid grid, Color color, float width) {
         shapes.setColor(color);
-        for (int i = 0; i < grid.route().size(); i++) {
-            Cell a = grid.route().get(i);
-            float x = BoardCoordinates.centerX(a), y = BoardCoordinates.centerY(a, grid);
-            shapes.circle(x, y, width / 2, 24);
-            if (i + 1 < grid.route().size()) {
-                Cell b = grid.route().get(i + 1);
-                shapes.rectLine(x, y, BoardCoordinates.centerX(b), BoardCoordinates.centerY(b, grid), width);
+        for(var edge:grid.roadEdges())
+            shapes.rectLine(BoardCoordinates.centerX(edge.from()),BoardCoordinates.centerY(edge.from(),grid),
+                    BoardCoordinates.centerX(edge.to()),BoardCoordinates.centerY(edge.to(),grid),width);
+        for(var cell:grid.roadCells())
+            shapes.circle(BoardCoordinates.centerX(cell),BoardCoordinates.centerY(cell,grid),width/2,24);
+    }
+    private void drawRoadArrows(Grid grid){
+        shapes.setColor(PATH_EDGE);
+        for(var edge:grid.roadEdges()){
+            Cell a=edge.from(),b=edge.to();
+            float x=BoardCoordinates.centerX(a),y=BoardCoordinates.centerY(a,grid);
+            float dx=b.col()-a.col(),dy=a.row()-b.row();
+            // The arrows in shared segments have the same appearance as a single path.
+            shapes.triangle(x+dx*.22f,y+dy*.22f,x-dx*.08f-dy*.13f,y-dy*.08f+dx*.13f,
+                    x-dx*.08f+dy*.13f,y-dy*.08f-dx*.13f);
+        }
+    }
+    /** Preparation-only entry badges. Legacy renderer uses pips, art renderer numerals. */
+    private void drawEntryMarkers(Grid grid){
+        if(grid.routeCount()<2)return;
+        beginShapes(ShapeRenderer.ShapeType.Filled);
+        for(int i=0;i<grid.routeCount();i++){
+            var entry=grid.entries().get(i);
+            float x=BoardCoordinates.centerX(entry),y=BoardCoordinates.centerY(entry,grid);
+            shapes.setColor(INK);shapes.circle(x,y,.30f,24);
+            shapes.setColor(GOLD);shapes.circle(x,y,.25f,24);
+            if(batch==null||font==null){
+                shapes.setColor(INK);
+                for(int j=0;j<=i;j++)shapes.circle(x+(j-i*.5f)*.13f,y,.045f,12);
             }
+        }
+        endShapes();
+        if(batch==null||font==null)return;
+        float oldX=font.getScaleX(),oldY=font.getScaleY(),cap=font.getCapHeight()/oldY;
+        if(cap<=0)return;
+        boolean integers=font.usesIntegerPositions();savedFontColor.set(font.getColor());
+        batch.begin();lastBatchPasses++;
+        try{
+            font.setUseIntegerPositions(false);font.getData().setScale(.29f/cap);font.setColor(INK);
+            for(int i=0;i<grid.routeCount();i++){
+                var cell=grid.entries().get(i);
+                float x=BoardCoordinates.centerX(cell),y=BoardCoordinates.centerY(cell,grid);
+                font.draw(batch,Integer.toString(i+1),x-.25f,y+.145f,.5f,com.badlogic.gdx.utils.Align.center,false);
+            }
+        }finally{
+            batch.end();font.getData().setScale(oldX,oldY);font.setUseIntegerPositions(integers);font.setColor(savedFontColor);
         }
     }
     private void drawUnit(float x, float y, DefenderType type, int level) { drawUnit(x, y, type, level, 1f, 1f); }

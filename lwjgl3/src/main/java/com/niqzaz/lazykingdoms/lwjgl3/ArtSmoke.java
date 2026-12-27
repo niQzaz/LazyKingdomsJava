@@ -433,7 +433,7 @@ final class ArtSmoke extends ApplicationAdapter {
             if (before != null) {
                 double remaining = Double.NaN;
                 for (var e : s.enemies()) {
-                    var p = grid.positionAt(e.distance());
+                    var p = grid.positionAt(e.routeIndex(),e.distance());
                     if (Math.abs(p.col() - primary.col()) < 0.06 && Math.abs(p.row() - primary.row()) < 0.06) { remaining = e.hp(); break; }
                 }
                 if (!Double.isNaN(remaining)) {
@@ -455,7 +455,7 @@ final class ArtSmoke extends ApplicationAdapter {
     private long firstEnemyIdAt(BattleSimulation.Hit hit, com.niqzaz.lazykingdoms.world.Grid grid) {
         // Hit coordinates are the target position at impact; match the enemy that currently sits there.
         for (var e : battle().snapshot().enemies()) {
-            var p = grid.positionAt(e.distance());
+            var p = grid.positionAt(e.routeIndex(),e.distance());
             if (Math.abs(p.col() - hit.col()) < 0.06 && Math.abs(p.row() - hit.row()) < 0.06) return e.id();
         }
         // Killed target: fall back to the first enemy we tracked.
