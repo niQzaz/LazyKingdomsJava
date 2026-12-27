@@ -448,8 +448,11 @@ final class FoundationSmoke extends ApplicationAdapter {
                 text("inventory","1");click("incubator-tab");game.render();shot("v405-ready");
                 click("claim-cocoon");game.render();text("developmentMessage","+10 биомассы");shot("v405-claimed");
                 click("start-MEADOW");game.render();text("countdown","Осталось");shot("v405-timer");
-                click("elixir-tab");game.render();text("elixir-stock","0 / 3");click("craft");}
-            case 153 -> {text("elixir-stock","1 / 3");text("developmentMessage","Эликсир готов");shot("elixir-crafted");click("Назад");}
+                click("elixir-tab");game.render();shot("v406-ready");click("lab-claim");}
+            case 153 -> {text("recipe-ABUNDANCE","1 / 3");text("developmentMessage","Готов эликсир");shot("v406-stock");
+                byte[] before=profileBytes();click("recipe-RESONANCE");game.render();text("lab-hint","Алхимия");
+                shot("v406-locked");click("recipe-COMPOST");game.render();sameProfile(before);click("lab-start");game.render();
+                text("lab-clock","Осталось");shot("v406-timer");click("Назад");}
             case 154 -> {text("wallet","Золото: 550");click("Карта");}
             case 155 -> {click("elixir-toggle");}
             case 156 -> {text("elixir-warning","Расходуется");shot("elixir-selected");
@@ -475,7 +478,8 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 158 -> {text("wallet","Золото: 550");click("Развитие");}
             case 159 -> {click("incubator-tab");game.render();text("countdown","Осталось");
                 shot("v405-reload");click("elixir-tab");System.out.println("[V4-05] Smoke PASS: shop, cancel, buy, claim, timer, reload.");}
-            case 160 -> {text("elixir-stock","0 / 3");shot("elixir-consumed-after-restart");click("Назад");}
+            case 160 -> {text("recipe-ABUNDANCE","0 / 3");text("lab-clock","Осталось");shot("v406-reload");
+                System.out.println("[V4-06] Smoke PASS: lab claim, locked recipe, compost, mana, reload.");click("Назад");}
             case 161 -> click("Испытания");
             case 162 -> {text("endless-record","Рекорд: 0");text("challenge-record","Рекорд: нет");shot("modes");click("next-map");}
             case 163 -> {text("endless-map","Два поворота");click("previous-map");}
@@ -954,7 +958,8 @@ final class FoundationSmoke extends ApplicationAdapter {
             var ids=new HashSet<String>();for(var l:CampaignLevel.values())ids.add(l.id);
             var progress=new Profile.Progress(Set.of(DefenderType.values()),ranks,ids);
             var advanced=new Profile(old.profileId(),old.revision()+1,0,1,null,null,new Wallet(650,10,0),progress,false,false,Profile.Meta.initial(),
-                    new Incubator(java.util.Map.of(),new Incubator.Slot(1,Cocoon.MEADOW,FIRE_SLIME,1800000L)));
+                    new Incubator(java.util.Map.of(),new Incubator.Slot(1,Cocoon.MEADOW,FIRE_SLIME,1800000L)),
+                    new Laboratory(0,java.util.Map.of(),new Laboratory.Job(1,Recipe.ABUNDANCE,2700000L)));
             if(store.commit(old,advanced)!=SaveRepository.CommitStatus.SUCCESS)throw new IllegalStateException("Fixture commit failed");
             restart();
         }catch(IOException e){throw new IllegalStateException(e);}
@@ -971,7 +976,9 @@ final class FoundationSmoke extends ApplicationAdapter {
         return actor;
     }
     private void text(String name,String part) {
-        String actual=((Label)require(name)).getText().toString();
+        Actor item=require(name);
+        String actual=item instanceof com.badlogic.gdx.scenes.scene2d.ui.TextButton button
+                ?button.getText().toString():((Label)item).getText().toString();
         if(!actual.contains(part))throw new IllegalStateException("Expected "+part+" in "+actual+" at step "+step);
     }
     private void mana(int value){text("mana","Мана: "+value+" ");}

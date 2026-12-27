@@ -129,22 +129,110 @@ public class DevelopmentTest {
     @Test public void migrateCanonicalV1()throws Exception{
         winThrough(1);s.setReducedMotion(true);s.claimSpecies(rev(),EMBER);var old=p();
         var file=dir.resolve("profile.json");String v2=Files.readString(file);
-        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":2","\"schemaVersion\":1")+"}";
+        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":3","\"schemaVersion\":1")+"}";
         byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
         assertTrue(s.open(false,false).ready());assertEquals(old.migrated(),p());
         assertTrue(new ProfileCodec().decode(Files.readAllBytes(dir.resolve("profile.bak"))).migrated());
         assertTrue(s.open(false,false).ready());assertEquals(old.migrated(),p());
     }
-    @Test public void elixirCraftConsumeOnRunAndNoRefund()throws Exception{
-        assertThrows(ProfileService.SaveFailure.class,()->s.craftElixir(rev()));
-        winThrough(3);fund(0,40);
-        for(int i=0;i<3;i++)s.craftElixir(rev());
-        assertEquals(10,p().wallet().biomass());assertThrows(ProfileService.SaveFailure.class,()->s.craftElixir(rev()));
-        var plain=s.beginCampaign(CampaignLevel.STONE_STREAM.id);assertFalse(plain.consumableUsed());assertEquals(3,p().meta().elixirCount());s.abandon(plain);
-        var boosted=s.beginCampaign(CampaignLevel.STONE_STREAM.id,true);assertTrue(boosted.consumableUsed());assertEquals(2,p().meta().elixirCount());
-        assertThrows(ProfileService.SaveFailure.class,()->s.craftElixir(rev()));assertTrue(s.open(false,false).ready());
-        assertEquals(2,p().meta().elixirCount());assertEquals(ABANDONED,p().lastSettlement().status());assertEquals(0,p().wallet().gold());
+    private final java.util.concurrent.atomic.AtomicLong now=new java.util.concurrent.atomic.AtomicLong(8000000);
+    void timed(){
+        s=new ProfileService(new SaveRepository(dir),now::get);assertTrue(s.open(false,false).ready());
+    }
+    void produce(Recipe recipe){
+        s.startRecipe(rev(),recipe);var job=p().laboratory().job();
+        assertEquals(recipe.duration(),job.endsAt()-now.get());now.set(job.endsAt());
+        s.claimRecipe(rev(),job.id());
+    }
+    @Test public void compostOfflineAndDoubleClaim()throws Exception{
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.COMPOST));
+        winThrough(3);fund(100,20);timed();
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
+        var slot=p().incubator();long before=rev();s.startRecipe(before,Recipe.COMPOST);
+        var job=p().laboratory().job();assertEquals(0,p().wallet().biomass());assertEquals(1200,job.secondsLeft(now.get()));
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(before,Recipe.COMPOST));
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.POWER));
+        now.set(1);assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()));
+        now.set(job.endsAt()-1);assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()));
+        s.setLargeText(true);winThrough(1);now.incrementAndGet();timed();assertEquals(job,p().laboratory().job());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()+1));
+        long ready=rev();s.claimRecipe(ready,job.id());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(ready,job.id()));
+        timed();assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()));
+        assertEquals(5,p().laboratory().essence());assertEquals(slot,p().incubator());
+    }
+    @Test public void lockedAndInsufficientInputsPreserveSave()throws Exception{
+        winThrough(3);fund(0,19);timed();var before=p();
+        for(var r:Recipe.values())assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),r));
+        assertEquals(before,p());fund(0,20);produce(Recipe.COMPOST);before=p();
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.RESONANCE));assertEquals(before,p());
+        produce(Recipe.POWER);assertEquals(2,p().laboratory().essence());assertEquals(1,p().laboratory().count(Recipe.POWER));
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.HEART));
+    }
+    @Test public void singleElixirPerAttemptAndNoRefund()throws Exception{
+        winThrough(3);fund(0,40);timed();produce(Recipe.COMPOST);produce(Recipe.COMPOST);
+        for(var recipe:List.of(Recipe.ABUNDANCE,Recipe.POWER,Recipe.HEART))produce(recipe);
+        assertEquals(0,p().laboratory().essence());timed();
+        var plain=s.beginCampaign(CampaignLevel.STONE_STREAM.id);assertFalse(plain.consumableUsed());s.abandon(plain);
+        for(var type:List.of(Recipe.POWER,Recipe.HEART,Recipe.ABUNDANCE)){
+            var old=p();var run=s.beginCampaign("quiet_path",type);assertEquals(type,run.elixir());
+            assertEquals(0,p().laboratory().count(type));assertEquals(old.laboratory().stock().size()-1,p().laboratory().stock().size());
+            assertThrows(ProfileService.SaveFailure.class,()->s.beginCampaign("quiet_path",Recipe.ABUNDANCE));
+            assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.COMPOST));
+            timed();assertEquals(ABANDONED,p().lastSettlement().status());assertEquals(type,p().lastSettlement().run().elixir());
+            assertThrows(ProfileService.SaveFailure.class,()->s.beginCampaign("quiet_path",type));
+        }
+        assertTrue(p().laboratory().stock().isEmpty());
+    }
+    @Test public void capacityAndAlchemy()throws Exception{
+        winThrough(3);fund(0,80);timed();
+        for(int i=0;i<4;i++)produce(Recipe.COMPOST);
+        for(int i=0;i<3;i++)produce(Recipe.ABUNDANCE);
+        var old=p();assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.ABUNDANCE));assertEquals(old,p());
+        var m=old.meta();var unlocked=new Profile.Meta(m.bestEndless(),m.challengeBest(),Map.of("alchemy",1),
+            m.artifactUnlocks(),m.tutorialFlags(),m.elixirCount(),m.incubatorCounter(),0,null,0,0,0);
+        assertEquals(SaveRepository.CommitStatus.SUCCESS,new SaveRepository(dir).commit(old,old.develop(old.wallet(),old.progress(),unlocked)));
+        timed();produce(Recipe.RESONANCE);assertEquals(4,p().laboratory().essence());
+        assertEquals(Recipe.RESONANCE,s.beginCampaign("quiet_path",Recipe.RESONANCE).elixir());
+    }
+    @Test public void failedLabWritesCanRetry()throws Exception{
+        winThrough(3);fund(0,20);
+        var fault=new AtomicReference<>(SaveRepository.Checkpoint.TEMP_FLUSHED);
+        s=new ProfileService(new SaveRepository(dir,point->{if(point==fault.get())throw new IOException("lab fault");}),now::get);
+        assertTrue(s.open(false,false).ready());var old=p();
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.COMPOST));assertEquals(old,p());
+        fault.set(null);s.startRecipe(rev(),Recipe.COMPOST);var job=p().laboratory().job();now.set(job.endsAt());
+        fault.set(SaveRepository.Checkpoint.TEMP_FLUSHED);
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()));assertEquals(job,p().laboratory().job());
+        fault.set(SaveRepository.Checkpoint.PRIMARY_REPLACED);s.claimRecipe(rev(),job.id());timed();
+        assertEquals(5,p().laboratory().essence());assertEquals(0,p().wallet().biomass());
+    }
+    @Test public void migrateV2PreservesManaAndGrowingCocoon()throws Exception{
+        winThrough(3);fund(100,20);timed();produce(Recipe.COMPOST);produce(Recipe.ABUNDANCE);
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
+        var old=p();var file=dir.resolve("profile.json");String raw=Files.readString(file);
+        String body=raw.substring(0,raw.indexOf(",\"laboratory\":")).replace("\"schemaVersion\":3","\"schemaVersion\":2")+"}";
+        byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
+        timed();assertEquals(old.revision()+1,rev());assertEquals(old.incubator(),p().incubator());
+        assertEquals(1,p().laboratory().count(Recipe.ABUNDANCE));assertEquals(0,p().laboratory().essence());
+        assertTrue(s.beginCampaign("quiet_path",true).consumableUsed());
+    }
+    @Test public void powerHeartAndResonanceInCombat()throws Exception{
+        var layout=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
+        var synergies=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
+        for(var recipe:List.of(Recipe.POWER,Recipe.HEART,Recipe.RESONANCE)){
+            var board=new PreparationBoard(layout.grid(),140,Set.of(FIRE_SLIME,NATURE_FLOWER));
+            board.place(FIRE_SLIME,new Cell(1,0));board.place(NATURE_FLOWER,new Cell(2,0));
+            var wave=new WaveCatalog.Wave("fixture",List.of(new WaveCatalog.Group(EnemyType.HEAVY,1,0,1)),0);
+            var sim=new BattleSimulation(board,20,WaveSource.fixed(List.of(wave)),synergies,42,Map.of(),false,recipe);
+            assertTrue(sim.start());assertEquals(recipe==Recipe.HEART?22:20,sim.snapshot().heart());
+            for(int i=0;i<40&&sim.snapshot().impacts()==0;i++)sim.step();
+            double damage=recipe==Recipe.POWER?26.4:24;
+            assertEquals(180-damage,sim.snapshot().enemies().get(0).hp(),1e-7);
+            sim.step();assertEquals(180-damage-damage*.35/30*(recipe==Recipe.RESONANCE?1.25:1),sim.snapshot().enemies().get(0).hp(),1e-7);
+        }
     }
     @Test public void faultBeforeCommitPreservesGoldAndRoll()throws Exception{
         winThrough(2);var fault=new AtomicReference<SaveRepository.Checkpoint>(SaveRepository.Checkpoint.TEMP_FLUSHED);

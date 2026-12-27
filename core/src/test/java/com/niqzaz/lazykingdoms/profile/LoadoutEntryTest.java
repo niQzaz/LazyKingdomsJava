@@ -26,9 +26,8 @@ public class LoadoutEntryTest {
         unlock(3);
         var old=service.snapshot();
         assertEquals(SaveRepository.CommitStatus.SUCCESS,new SaveRepository(dir).commit(old,
-                old.develop(new Wallet(100,20,0),old.progress(),old.meta())));
+                old.labChange(new Wallet(100,20,0),new Laboratory(0,Map.of(Recipe.ABUNDANCE,1),null))));
         assertTrue(service.open(false,false).ready());
-        service.craftElixir(service.snapshot().revision());
         old=service.snapshot();byte[] before=Files.readAllBytes(dir.resolve("profile.json"));
         var locked=new BattleLoadout(Set.of(DARK_SLIME));
         for(var mode:Profile.Mode.values()){

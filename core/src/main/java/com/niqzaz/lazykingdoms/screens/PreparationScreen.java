@@ -36,6 +36,7 @@ import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.content.LevelLayout;
 import com.niqzaz.lazykingdoms.content.CampaignLevel;
 import com.niqzaz.lazykingdoms.content.DevelopmentRules;
+import com.niqzaz.lazykingdoms.content.Recipe;
 import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
 import com.niqzaz.lazykingdoms.ui.BattleLayout;
 import com.niqzaz.lazykingdoms.ui.DesignTokens;
@@ -141,16 +142,16 @@ public final class PreparationScreen extends ScreenAdapter {
         if(lab){
             for(var type:unlocked)if(!type.flower())formRanks.put(type,DevelopmentRules.MAX_RANK);
         }else formRanks.putAll(profiles.snapshot().progress().slimeLevels());
-        board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.consumableUsed()?DevelopmentRules.ELIXIR_MANA:0),unlocked,formRanks);
+        board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.elixir()==Recipe.ABUNDANCE?DevelopmentRules.ELIXIR_MANA:0),unlocked,formRanks);
         auraCache=new Synergies.RevisionCache(synergies);
         previewKey="";previewCache="";
         selection=new PlacementSelection(board);
         gesture=new PlacementGesture(board,selection);
-        battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels());
+        battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir());
         receipt=null;saveError="";
         flowerTab=false;extraPage=false;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
-        feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
+        feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
@@ -354,7 +355,7 @@ public final class PreparationScreen extends ScreenAdapter {
             var guard=board.canDrop(selection.unitId(),cell);
             if(guard!=PreparationBoard.Outcome.OK)return message(guard);
             var to=board.at(cell);
-            double damage=battle.damage(to.type(),to.battleLevel()+1)*Synergies.damageMultiplier(beforeAuras.get(to.id()));
+            double damage=battle.damage(to.type(),to.battleLevel()+1)*battle.auraDamage(beforeAuras.get(to.id()));
             return "Слияние: "+to.type().title()+" Ур. "+to.battleLevel()+" > "+(to.battleLevel()+1)
                     +"  |  Урон: "+formatDamage(damage)+"  |  Без доплаты";
         }
@@ -368,9 +369,9 @@ public final class PreparationScreen extends ScreenAdapter {
         if(quote.merge()){
             var old=board.byId(quote.targetId());
             long ghost=old==null?Long.MAX_VALUE:old.id();
-            double beforeDmg=old==null?0:battle.damage(type,quote.fromLevel())*Synergies.damageMultiplier(beforeAuras.get(old.id()));
+            double beforeDmg=old==null?0:battle.damage(type,quote.fromLevel())*battle.auraDamage(beforeAuras.get(old.id()));
             var afterAuras=synergies.hypothetical(units,type,cell,-1).get(ghost);
-            double afterDmg=battle.damage(type,quote.toLevel())*Synergies.damageMultiplier(afterAuras);
+            double afterDmg=battle.damage(type,quote.toLevel())*battle.auraDamage(afterAuras);
             price=type.title()+" Ур. "+quote.fromLevel()+" > "+quote.toLevel()+"  |  "+quote.price()+" маны (остаток "+quote.manaAfter()+")";
             stats="Урон: "+formatDamage(beforeDmg)+" > "+formatDamage(afterDmg);
         }else{
@@ -381,8 +382,8 @@ public final class PreparationScreen extends ScreenAdapter {
                 var deltas=new ArrayList<String>();
                 for(var c:changes){
                     var sl=c.slime();
-                    double b=battle.damage(sl.type(),sl.battleLevel())*Synergies.damageMultiplier(beforeAuras.get(sl.id()));
-                    double a=battle.damage(sl.type(),sl.battleLevel())*Synergies.damageMultiplier(afterMap.get(sl.id()));
+                    double b=battle.damage(sl.type(),sl.battleLevel())*battle.auraDamage(beforeAuras.get(sl.id()));
+                    double a=battle.damage(sl.type(),sl.battleLevel())*battle.auraDamage(afterMap.get(sl.id()));
                     if(Math.abs(a-b)>1e-9)deltas.add(formatDamage(b)+" > "+formatDamage(a));
                 }
                 stats=deltas.isEmpty()?"Цветок":"Урон: "+String.join(", ",deltas);
@@ -390,7 +391,7 @@ public final class PreparationScreen extends ScreenAdapter {
             else{
                 afterMap=synergies.hypothetical(units,type,cell,-1);
                 var afterAuras=afterMap.get(Long.MAX_VALUE);
-                double afterDmg=battle.damage(type,1)*Synergies.damageMultiplier(afterAuras);
+                double afterDmg=battle.damage(type,1)*battle.auraDamage(afterAuras);
                 double base=battle.damage(type,1);
                 stats=Math.abs(afterDmg-base)<1e-9?"Урон: "+formatDamage(base):"Урон: "+formatDamage(base)+" > "+formatDamage(afterDmg)+" (резонанс)";
             }
@@ -734,7 +735,7 @@ public final class PreparationScreen extends ScreenAdapter {
                     var unit=board.byId(selection.unitId());
                     if(unit==null) {cancelSelection();return;}
                     float left=w/2-426;
-                    double inspectMultiplier=Synergies.damageMultiplier(auraCache.resolve(board).get(unit.id()));
+                    double inspectMultiplier=battle.auraDamage(auraCache.resolve(board).get(unit.id()));
                     double inspectDamage=unit.type().flower()?0:battle.damage(unit.type(),unit.battleLevel())*inspectMultiplier;
                     double inspectRate=unit.type().flower()?0:(double)BattleSimulation.TICKS_PER_SECOND/unit.type().periodTicks();
                     String head=unit.type().title()+" · Ур. "+unit.battleLevel()+(unit.battleLevel()>=DevelopmentRules.MAX_BATTLE_LEVEL?" макс.":"");

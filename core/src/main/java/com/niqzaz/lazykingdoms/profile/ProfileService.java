@@ -41,7 +41,8 @@ public final class ProfileService {
     public void setLargeText(boolean value){var p=snapshot();if(p.largeText()!=value)commit(p.settings(value,p.reducedMotion()));}
     public void setReducedMotion(boolean value){var p=snapshot();if(p.reducedMotion()!=value)commit(p.settings(p.largeText(),value));}
     /** Playable modes share this guard before an attempt ID or consumable is committed. */
-    public Profile.Run beginSelected(Profile.Mode mode,String map,long seed,boolean elixir,BattleLoadout loadout){
+    public Profile.Run beginSelected(Profile.Mode mode,String map,long seed,boolean elixir,BattleLoadout loadout){return beginSelected(mode,map,seed,Recipe.legacy(elixir),loadout);}
+    public Profile.Run beginSelected(Profile.Mode mode,String map,long seed,Recipe elixir,BattleLoadout loadout){
         if(loadout==null||!loadout.availableTo(snapshot().progress().unlocked()))
             throw new SaveFailure("В отряде есть недоступные виды. Выберите состав заново.");
         return switch(mode){
@@ -51,7 +52,8 @@ public final class ProfileService {
         };
     }
     public Profile.Run beginCampaign(String levelId){return beginCampaign(levelId,false);}
-    public Profile.Run beginCampaign(String levelId,boolean useElixir){
+    public Profile.Run beginCampaign(String levelId,boolean useElixir){return beginCampaign(levelId,Recipe.legacy(useElixir));}
+    public Profile.Run beginCampaign(String levelId,Recipe useElixir){
         var p=snapshot();
         var level=CampaignLevel.byId(levelId);
         if(!level.available(p.progress().clearedLevelIds()))throw new SaveFailure("Сначала пройдите предыдущий уровень.");
@@ -59,19 +61,21 @@ public final class ProfileService {
     }
     public static boolean endlessUnlocked(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.TWILIGHT_GARDEN.id);}
     public static boolean challengeUnlocked(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id);}
-    public Profile.Run beginEndless(String mapId,boolean useElixir){
+    public Profile.Run beginEndless(String mapId,boolean useElixir){return beginEndless(mapId,Recipe.legacy(useElixir));}
+    public Profile.Run beginEndless(String mapId,Recipe useElixir){
         if(!endlessUnlocked(snapshot())||!snapshot().progress().clearedLevelIds().contains(CampaignLevel.byId(mapId).id))
             throw new SaveFailure("Бесконечный режим или карта ещё закрыты.");
         return begin(Profile.Mode.ENDLESS,mapId,UUID.randomUUID().getLeastSignificantBits(),useElixir);
     }
-    public Profile.Run beginChallenge(long seed,boolean useElixir){
+    public Profile.Run beginChallenge(long seed,boolean useElixir){return beginChallenge(seed,Recipe.legacy(useElixir));}
+    public Profile.Run beginChallenge(long seed,Recipe useElixir){
         ChallengeGenerator.check(seed);
         if(!challengeUnlocked(snapshot()))throw new SaveFailure("Сначала пройдите уровень 6.");
         return begin(Profile.Mode.CHALLENGE,ChallengeGenerator.LEVEL_ID,seed,useElixir);
     }
-    private Profile.Run begin(Profile.Mode mode,String levelId,long seed,boolean useElixir){
+    private Profile.Run begin(Profile.Mode mode,String levelId,long seed,Recipe useElixir){
         var p=snapshot();
-        if(useElixir&&(!DevelopmentRules.elixir(p)||p.meta().elixirCount()==0))throw new SaveFailure("Нет готового эликсира.");
+        if(useElixir!=null&&(!DevelopmentRules.elixir(p)||p.laboratory().count(useElixir)==0))throw new SaveFailure("Нет готового эликсира.");
         if(p.activeRun()!=null)throw new SaveFailure("Предыдущий бой ещё не закрыт.");
         var run=new Profile.Run(p.nextRunSeq(),mode,levelId,seed,p.epoch(),useElixir);
         commit(p.start(run));return run;
@@ -189,9 +193,23 @@ public final class ProfileService {
         commit(p.transact(grant.balance(),progress,p.meta(),new Incubator(p.incubator().stock(),null)));
         return new Hatch(type,duplicate,grant.credited().biomass(),grant.overflow().biomass());
     }
-    public void craftElixir(long revision){
-        var p=development(revision);
-        if(!DevelopmentRules.elixir(p)||p.meta().elixirCount()>=DevelopmentRules.ELIXIR_CAP)throw new SaveFailure("Эликсир недоступен или запас полон.");
-        commit(p.develop(debit(p,new Wallet(0,DevelopmentRules.ELIXIR_COST,0)),p.progress(),p.meta().inventory(p.meta().elixirCount()+1,p.meta().incubatorCounter())));
+    public void startRecipe(long revision,Recipe recipe){
+        var p=development(revision);var lab=p.laboratory();
+        if(recipe==null||!DevelopmentRules.elixir(p))throw new SaveFailure("Лаборатория откроется после уровня 3.");
+        if(recipe==Recipe.RESONANCE&&!DevelopmentRules.alchemy(p))throw new SaveFailure("Нужен узел Алхимия.");
+        if(lab.job()!=null)throw new SaveFailure("Лаборатория занята.");
+        if(lab.full(recipe))throw new SaveFailure("Запас заполнен.");
+        if(recipe!=Recipe.COMPOST&&lab.essence()<recipe.cost)throw new SaveFailure("Не хватает эссенции.");
+        var wallet=recipe==Recipe.COMPOST?debit(p,new Wallet(0,recipe.cost,0)):p.wallet();
+        long now=clock.getAsLong();
+        if(now<0||now>Long.MAX_VALUE-recipe.duration())throw new SaveFailure("Проверьте часы устройства.");
+        var job=new Laboratory.Job(Math.addExact(revision,1),recipe,now+recipe.duration());
+        commit(p.labChange(wallet,lab.start(job)));
+    }
+    public void claimRecipe(long revision,long jobId){
+        var p=development(revision);var lab=p.laboratory();var job=lab.job();
+        if(job==null||job.id()!=jobId||job.secondsLeft(clock.getAsLong())!=0)
+            throw new SaveFailure("Заказ не готов или уже получен.");
+        commit(p.labChange(p.wallet(),lab.collect()));
     }
 }

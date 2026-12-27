@@ -100,6 +100,15 @@ public final class BattleSimulation {
         this(board,heart,waves,synergies,seed,ranks,false);
     }
     public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,Map<DefenderType,Integer> ranks,boolean instantDamage) {
+        this(board,heart,waves,synergies,seed,ranks,instantDamage,null);
+    }
+    private final double strength,aura;
+    public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,
+                            Map<DefenderType,Integer> ranks,boolean instantDamage,Recipe elixir) {
+        if(elixir==Recipe.COMPOST)throw new IllegalArgumentException("Not an elixir");
+        strength=elixir==Recipe.POWER?1.10:1;
+        aura=elixir==Recipe.RESONANCE?1.25:1;
+        if(elixir==Recipe.HEART)heart+=2;
         this.ranks=Map.copyOf(ranks);
         this.instantDamage=instantDamage;
         for(var e:ranks.entrySet())if(e.getKey().flower()||e.getValue()<1||e.getValue()>10)throw new IllegalArgumentException("Invalid battle ranks");
@@ -109,7 +118,7 @@ public final class BattleSimulation {
     }
     public double damage(DefenderType type){return damage(type,DevelopmentRules.MIN_BATTLE_LEVEL);}
     /** Primary base damage = profile rank × local battle level; local level never enters profile ranks. */
-    public double damage(DefenderType type,int battleLevel){return DevelopmentRules.damage(type,ranks.getOrDefault(type,1),battleLevel);}
+    public double damage(DefenderType type,int battleLevel){return strength*DevelopmentRules.damage(type,ranks.getOrDefault(type,1),battleLevel);}
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
         if(wave>=waves.count()||phase()!=Phase.PREP)return false;
@@ -167,10 +176,13 @@ public final class BattleSimulation {
     /** Active aura map captured at wave start; exposed for diagnostics and renderers. */
     public Map<Long,Synergies.ActiveAuras> activeAuras(){return links;}
     public double effectiveRadius(PreparationBoard.Unit unit){
-        return unit.type().radius()*Synergies.radiusMultiplier(links.get(unit.id()));
+        return unit.type().radius()*boost(Synergies.radiusMultiplier(links.get(unit.id())));
     }
+    // Only the amount above the unbuffed value is an aura contribution.
+    private double boost(double multiplier){return aura==1?multiplier:1+(multiplier-1)*aura;}
+    public double auraDamage(Synergies.ActiveAuras links){return boost(Synergies.damageMultiplier(links));}
     public double effectiveDamage(PreparationBoard.Unit unit){
-        return damage(unit.type(),unit.battleLevel())*Synergies.damageMultiplier(links.get(unit.id()));
+        return damage(unit.type(),unit.battleLevel())*auraDamage(links.get(unit.id()));
     }
     public void step() {
         if(phase()!=Phase.RUNNING) return;
@@ -213,7 +225,7 @@ public final class BattleSimulation {
             cooldowns.put(u.id(),u.type().periodTicks());
             var auras=links.get(u.id());
             var rules=auras==null?List.<Synergies.Rule>of():auras.rules();
-            double base=damage(u.type(),u.battleLevel())*Synergies.damageMultiplier(auras);
+            double base=damage(u.type(),u.battleLevel())*auraDamage(auras);
             if(rules.stream().anyMatch(r->r.effect()==Effect.PURE_RESONANCE))
                 effects.merge(Effect.PURE_RESONANCE,1,Integer::sum);
             if(u.type()==DefenderType.THUNDER&&skillCounts.merge(u.id(),1,Integer::sum)%3==0)base*=2;
@@ -271,7 +283,7 @@ public final class BattleSimulation {
         // One crit roll per projectile, made at impact and only for a living target.
         boolean critRolled=false;
         if(crit!=null&&rng.nextDouble()<crit.params().chance()){
-            damage*=crit.params().multiplier();critRolled=true;pulse(Effect.CRITICAL,pos.col(),pos.row());
+            damage*=boost(crit.params().multiplier());critRolled=true;pulse(Effect.CRITICAL,pos.col(),pos.row());
         }
         double actual=hit(target,damage,p.type);
         addHit(p.type,pos.col(),pos.row(),actual,critRolled);
@@ -294,7 +306,7 @@ public final class BattleSimulation {
             switch(rule.effect()){
                 case IGNITE -> {
                     if(target.hp>0){
-                        double strength=base*rule.params().ratio()/TICKS_PER_SECOND;
+                        double strength=base*rule.params().ratio()*aura/TICKS_PER_SECOND;
                         int duration=target.type==EnemyType.SPECIALIST?Math.max(1,rule.params().durationTicks()/2):rule.params().durationTicks();
                         target.burnDamage=target.burnTicks>0?Math.max(strength,target.burnDamage):strength;
                         target.burnTicks=duration;target.burnSource=p.type;pulse(Effect.IGNITE,pos.col(),pos.row());
@@ -308,7 +320,7 @@ public final class BattleSimulation {
                             .limit(cap).toList();
                     if(!secondary.isEmpty())pulse(rule.effect(),pos.col(),pos.row());
                     for(var e:secondary){
-                        double dealt=hit(e,(rule.effect()==Effect.CHAIN?base:damage)*rule.params().ratio(),p.type);
+                        double dealt=hit(e,(rule.effect()==Effect.CHAIN?base:damage)*rule.params().ratio()*aura,p.type);
                         var secondaryPos=position(e);
                         addHit(p.type,secondaryPos.col(),secondaryPos.row(),dealt,false);
                     }
@@ -316,13 +328,13 @@ public final class BattleSimulation {
                 case VAMPIRISM -> {
                     // Shared heart meter, no charging at full HP; at most one banked HP.
                     if(heart<maxHeart){
-                        healMeter=Math.min(1,healMeter+actual*rule.params().ratio());
+                        healMeter=Math.min(1,healMeter+actual*rule.params().ratio()*aura);
                         healInterval=rule.params().intervalTicks();healCap=rule.params().cap();
                     }
                 }
                 case GOLD_VEIN -> {
                     if(target.hp<=0){
-                        int bonus=(int)Math.floor(target.type.rewardGold*rule.params().ratio());
+                        int bonus=(int)Math.floor(target.type.rewardGold*rule.params().ratio()*aura);
                         int next=Math.min(rule.params().cap(),pendingGold+bonus);
                         if(next>pendingGold){pendingGold=next;pulse(Effect.GOLD_VEIN,pos.col(),pos.row());}
                     }

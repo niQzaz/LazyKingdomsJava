@@ -7,6 +7,7 @@ import com.niqzaz.lazykingdoms.content.DefenderType;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
+import com.niqzaz.lazykingdoms.content.Recipe;
 import com.niqzaz.lazykingdoms.content.Cocoon;
 
 /** Explicit JSON codec; no reflection, Android dependencies or silent defaults in v1. */
@@ -29,7 +30,9 @@ public final class ProfileCodec {
     private static JsonValue wallet(Wallet w){var o=obj();put(o,"gold",w.gold());put(o,"biomass",w.biomass());put(o,"wisdomSeeds",w.wisdomSeeds());return o;}
     private static JsonValue run(Profile.Run r){
         if(r==null)return nil();var o=obj();put(o,"runSeq",r.runSeq());put(o,"mode",r.mode().name());put(o,"levelId",r.levelId());
-        put(o,"seed",r.seed());put(o,"epoch",r.epoch());put(o,"consumableUsed",r.consumableUsed());return o;
+        put(o,"seed",r.seed());put(o,"epoch",r.epoch());put(o,"consumableUsed",r.consumableUsed());
+        if(r.consumableUsed()&&r.elixir()!=Recipe.ABUNDANCE)put(o,"elixir",r.elixir().name());
+        return o;
     }
     private static JsonValue receipt(Profile.Receipt r){
         if(r==null)return nil();var o=obj();put(o,"run",run(r.run()));put(o,"status",r.status().name());put(o,"credited",wallet(r.credited()));
@@ -66,7 +69,25 @@ public final class ProfileCodec {
             }
             put(o,"incubator",data);
         }
+        if(version>=3){
+            var lab=p.laboratory();var data=obj();put(data,"essence",lab.essence());
+            var items=new TreeMap<String,Integer>();lab.stock().forEach((k,v)->items.put(k.name(),v));
+            put(data,"stock",ints(items));
+            if(lab.job()==null)put(data,"job",nil());
+            else{
+                var job=obj();put(job,"id",lab.job().id());put(job,"recipe",lab.job().recipe().name());
+                put(job,"endsAt",lab.job().endsAt());put(data,"job",job);
+            }
+            put(o,"laboratory",data);
+        }
         return o;
+    }
+    private static Laboratory readLab(JsonValue data){
+        var inventory=new EnumMap<Recipe,Integer>(Recipe.class);
+        intMap(data,"stock").forEach((k,n)->inventory.put(Recipe.valueOf(k),n));
+        var job=req(data,"job");
+        return new Laboratory(integer(data,"essence"),inventory,job.isNull()?null:new Laboratory.Job(
+                number(job,"id"),Recipe.valueOf(string(job,"recipe")),number(job,"endsAt")));
     }
     private static Incubator readIncubator(JsonValue data){
         var items=new EnumMap<Cocoon,Integer>(Cocoon.class);
@@ -89,7 +110,7 @@ public final class ProfileCodec {
         var o=new JsonReader().parse(new String(bytes,StandardCharsets.UTF_8));
         checkTree(o,0);long version=number(o,"schemaVersion");
         if(version==0)return new Decoded(migrateV0(o),true);
-        if(version!=1&&version!=Profile.SCHEMA_VERSION)throw new UnsupportedSchema(version);
+        if(version<1||version>Profile.SCHEMA_VERSION)throw new UnsupportedSchema(version);
         var slime=defenders(o,"unlockedSlimeIds");var flower=defenders(o,"unlockedFlowerIds");
         if(slime.stream().anyMatch(DefenderType::flower)||flower.stream().anyMatch(t->!t.flower()))throw new IllegalArgumentException("Wrong defender category");
         var all=new HashSet<>(slime);all.addAll(flower);
@@ -111,10 +132,11 @@ public final class ProfileCodec {
         }
         var p=new Profile(string(o,"profileId"),number(o,"revision"),number(o,"epoch"),number(o,"nextRunSeq"),
                 readRun(req(o,"activeRun")),readReceipt(req(o,"lastSettlement")),readWallet(o),progress,
-                bool(settings,"largeText"),reducedMotion,meta,version==1?Incubator.empty():readIncubator(req(o,"incubator")));
+                bool(settings,"largeText"),reducedMotion,meta,version==1?Incubator.empty():readIncubator(req(o,"incubator")),
+                version<3?Laboratory.legacy(meta.elixirCount()):readLab(req(o,"laboratory")));
         if(number(o,"lastSettledRunSeq")!=p.lastSettledRunSeq()||!digest(json(payload(p,version))).equals(string(o,"checksum")))
             throw new IllegalArgumentException("Save checksum or receipt mismatch");
-        return new Decoded(p,version==1);
+        return new Decoded(p,version<Profile.SCHEMA_VERSION);
     }
     /** Explicit v0 fixture/import, not an invented previous shipping save. Actual LK-04 had only largeText preferences. */
     private static Profile migrateV0(JsonValue o){
@@ -124,7 +146,8 @@ public final class ProfileCodec {
     }
     private static Profile.Run readRun(JsonValue o){
         if(o.isNull())return null;
-        return new Profile.Run(number(o,"runSeq"),Profile.Mode.valueOf(string(o,"mode")),string(o,"levelId"),number(o,"seed"),number(o,"epoch"),bool(o,"consumableUsed"));
+        return new Profile.Run(number(o,"runSeq"),Profile.Mode.valueOf(string(o,"mode")),string(o,"levelId"),number(o,"seed"),number(o,"epoch"),
+                o.get("elixir")==null?Recipe.legacy(bool(o,"consumableUsed")):Recipe.valueOf(string(o,"elixir")));
     }
     private static Profile.Receipt readReceipt(JsonValue o){
         if(o.isNull())return null;

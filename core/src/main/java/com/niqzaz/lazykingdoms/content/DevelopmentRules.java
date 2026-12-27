@@ -7,7 +7,7 @@ import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 /** Central progression tunables shared by service, UI and fixed-step combat. */
 public final class DevelopmentRules {
     public static final int MAX_RANK=10,
-            ELIXIR_COST=10, ELIXIR_MANA=20, ELIXIR_CAP=3;
+            ELIXIR_MANA=20, ELIXIR_CAP=3;
     public static final int MIN_BATTLE_LEVEL=1, MAX_BATTLE_LEVEL=3;
     private static final double[] BATTLE_LEVEL_MULTIPLIER={0,1.0,1.65,2.25};
     /** Provisional V4 playtest thresholds, independent of the battle damage table. */
@@ -37,6 +37,7 @@ public final class DevelopmentRules {
     }
     public static boolean upgrades(Profile p){return CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
     public static boolean incubator(Profile p){return CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
+    public static boolean alchemy(Profile p){return p.meta().legacyRanks().getOrDefault("alchemy",0)>0;}
     public static boolean elixir(Profile p){return CampaignLevel.STONE_STREAM.available(p.progress().clearedLevelIds());}
     public static List<DefenderType> nextPair(Profile p){
         var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);

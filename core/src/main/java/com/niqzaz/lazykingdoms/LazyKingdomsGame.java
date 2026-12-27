@@ -28,7 +28,7 @@ public final class LazyKingdomsGame extends Game {
     private Profile.Mode selectedMode=Profile.Mode.CAMPAIGN;
     private String selectedMap;
     private long selectedSeed;
-    private boolean selectedElixir;
+    private Recipe selectedElixir;
     private BattleLoadout selectedLoadout,lastLoadout;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */

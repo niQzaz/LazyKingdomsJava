@@ -36,20 +36,21 @@ public final class FoundationScreen extends ScreenAdapter {
     private final Runnable retryLoad,resetProfile;
     private boolean resetConfirm;
     private String error="";
-    @FunctionalInterface public interface OpenMode {void open(Profile.Mode mode,String mapId,long seed,boolean elixir,BattleLoadout loadout);}
+    @FunctionalInterface public interface OpenMode {void open(Profile.Mode mode,String mapId,long seed,Recipe elixir,BattleLoadout loadout);}
     private final BattleLoadout preferredLoadout;
     private final EnumSet<DefenderType> draft=EnumSet.noneOf(DefenderType.class);
     private Profile.Mode draftMode;
     private String draftMap;
     private long draftSeed;
-    private boolean draftElixir;
+    private Recipe draftElixir;
     private final OpenMode openMode;
     private final Runnable openSynergyTest,openRouteTest,openBossTest;
     private CampaignLevel endlessMap=CampaignLevel.QUIET_PATH;
     private long challengeSeed=new Random().nextInt((int)ChallengeGenerator.MAX_SEED+1);
-    private boolean modeElixir;
+    private Recipe modeElixir;
     private CampaignLevel chosenLevel;
-    private boolean useElixir,flowers,draftSpecialists;
+    private Recipe useElixir;
+    private boolean flowers,draftSpecialists;
     private DefenderType chosenType=DefenderType.FIRE_SLIME;
     private String developmentMessage="";
     private boolean confirmPurchase;
@@ -159,10 +160,10 @@ public final class FoundationScreen extends ScreenAdapter {
                 boolean started=!p.progress().clearedLevelIds().isEmpty();
                 Table buttons=new Table();buttons.left();
                 buttons.add(action(started?"Продолжить":"Начать",true,()->{
-                    if(started){chosenLevel=next;useElixir=false;navigation.map();}
-                    else begin(next,false);
+                    if(started){chosenLevel=next;useElixir=null;navigation.map();}
+                    else begin(next,null);
                 })).width(456).height(108).padRight(14);
-                if(started)buttons.add(action("Карта",false,()->{chosenLevel=next;useElixir=false;navigation.map();})).width(290).height(108);
+                if(started)buttons.add(action("Карта",false,()->{chosenLevel=next;useElixir=null;navigation.map();})).width(290).height(108);
                 content.add(buttons).left().padBottom(10).row();
                 if(started){
                     Table development=new Table();development.left();
@@ -209,8 +210,8 @@ public final class FoundationScreen extends ScreenAdapter {
             }
         }
     }
-    private void begin(CampaignLevel level,boolean elixir){chooseLoadout(Profile.Mode.CAMPAIGN,level.id,0,elixir);}
-    private void chooseLoadout(Profile.Mode mode,String map,long seed,boolean elixir){
+    private void begin(CampaignLevel level,Recipe elixir){chooseLoadout(Profile.Mode.CAMPAIGN,level.id,0,elixir);}
+    private void chooseLoadout(Profile.Mode mode,String map,long seed,Recipe elixir){
         var owned=profiles.snapshot().progress().unlocked();
         draft.clear();
         draft.addAll(preferredLoadout!=null&&preferredLoadout.availableTo(owned)
@@ -289,7 +290,7 @@ public final class FoundationScreen extends ScreenAdapter {
         }
         root.add(columns).expandY().top().row();
         String message=!error.isEmpty()?error:selectedCount(false)==0?"Выберите хотя бы одного слайма."
-                :draftElixir?"Эликсир: +20 маны при входе в бой.":"Коснитесь карточки, чтобы добавить или убрать вид.";
+                :draftElixir!=null?"Эликсир "+draftElixir.title+" / "+draftElixir.effect:"Коснитесь карточки, чтобы добавить или убрать вид.";
         root.add(named("loadout-feedback",message,.64f,false)).width(1160).height(55).row();
         Table actions=new Table();
         actions.add(compact("loadout-auto","Автовыбор",false,()->{
@@ -324,7 +325,7 @@ public final class FoundationScreen extends ScreenAdapter {
         for(var level:CampaignLevel.values()){
             boolean open=level.available(p.progress().clearedLevelIds()),clear=p.progress().clearedLevelIds().contains(level.id);
             String title=level.number()+". "+level.title+"   "+(clear?"Пройден":open?"Открыт":"Закрыт");
-            if(open)list.add(compact("level-"+level.id,title,chosenLevel==level,()->{chosenLevel=level;useElixir=false;error="";dirty=true;})).width(568).height(77).padBottom(6).row();
+            if(open)list.add(compact("level-"+level.id,title,chosenLevel==level,()->{chosenLevel=level;useElixir=null;error="";dirty=true;})).width(568).height(77).padBottom(6).row();
             else list.add(named("locked-"+level.id,title,.62f,true)).width(568).height(77).padBottom(6).row();
         }
         panel.add(list).top().padRight(24);
@@ -336,9 +337,9 @@ public final class FoundationScreen extends ScreenAdapter {
             String unlock=chosenLevel.unlocks.isEmpty()?"Откроются испытания по коду.":"Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title()+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
             detail.add(named("levelUnlock",unlock,.65f,true)).width(520).left().padBottom(10).row();
         }
-        if(p.meta().elixirCount()>0&&DevelopmentRules.elixir(p)){
-            detail.add(compact("elixir-toggle",useElixir?"Эликсир: включён (+20 маны)":"Эликсир: выкл. (запас "+p.meta().elixirCount()+")",useElixir,()->{useElixir=!useElixir;dirty=true;})).width(520).height(90).padBottom(8).row();
-            if(useElixir)detail.add(named("elixir-warning","Расходуется при входе, даже при уходе.",.60f,true)).width(520).padBottom(8).row();
+        if(!p.laboratory().stock().isEmpty()&&DevelopmentRules.elixir(p)){
+            detail.add(elixirButton(p,false)).width(520).height(90).padBottom(8).row();
+            if(useElixir!=null)detail.add(named("elixir-warning","Расходуется при входе, даже при уходе.",.60f,true)).width(520).padBottom(8).row();
         }
         if(!error.isEmpty())detail.add(named("mapError",error,.59f,true)).width(520).padBottom(8).row();
         detail.add(compact("play-level","Выбрать отряд",true,()->begin(chosenLevel,useElixir))).width(360).height(102).left().row();
@@ -374,8 +375,8 @@ public final class FoundationScreen extends ScreenAdapter {
             challenge.add(compact("play-challenge","Отряд для испытания",true,()->chooseLoadout(Profile.Mode.CHALLENGE,ChallengeGenerator.LEVEL_ID,challengeSeed,modeElixir))).width(520).height(96).left().row();
         }
         panel.add(endless).top().padRight(25);panel.add(challenge).top();root.add(panel).width(1160).expandY().top().row();
-        if(p.meta().elixirCount()>0&&DevelopmentRules.elixir(p)){
-            root.add(compact("mode-elixir",modeElixir?"Эликсир: вкл. (+20 маны, расход при входе)":"Эликсир: выкл. (запас "+p.meta().elixirCount()+")",modeElixir,()->{modeElixir=!modeElixir;dirty=true;})).width(850).height(78).padTop(6).row();
+        if(!p.laboratory().stock().isEmpty()&&DevelopmentRules.elixir(p)){
+            root.add(elixirButton(p,true)).width(850).height(78).padTop(6).row();
         }
         if(!error.isEmpty())root.add(named("modes-error",error,.60f,true)).width(1160).padTop(6);
     }
@@ -396,7 +397,7 @@ public final class FoundationScreen extends ScreenAdapter {
         if(DevelopmentRules.incubator(profiles.snapshot())){
             tabs.add(tab("workshop-tab","Магазин",WorkshopPage.SHOP,workshop)).width(260).height(78).padRight(12);
             tabs.add(tab("incubator-tab","Инкубатор",WorkshopPage.SLOT,workshop)).width(280).height(78).padRight(12);
-            tabs.add(tab("elixir-tab","Эликсиры",WorkshopPage.ELIXIR,workshop)).width(260).height(78);
+            tabs.add(tab("elixir-tab","Лаборатория",WorkshopPage.ELIXIR,workshop)).width(320).height(78);
         }
         root.add(tabs).width(1160).left().padBottom(10).row();
     }
@@ -559,21 +560,67 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void updateTimer(){
         if(countdown==null)return;
-        var slot=profiles.snapshot().incubator().slot();
-        if(slot==null){dirty=true;return;}
-        long left=slot.secondsLeft(System.currentTimeMillis());
+        var p=profiles.snapshot();long now=System.currentTimeMillis();
+        long left=page==WorkshopPage.ELIXIR?p.laboratory().job().secondsLeft(now):p.incubator().slot().secondsLeft(now);
         if(left==0){dirty=true;return;}
         if(left!=lastSecond){
             lastSecond=left;
             countdown.setText(String.format(Locale.ROOT,"Осталось %02d:%02d:%02d",left/3600,left/60%60,left%60));
         }
     }
-    private void renderElixir(Table elixir,Profile p){
-        elixir.add(style.label("Эликсир маны",.94f,false)).width(550).left().padBottom(7).row();
-        elixir.add(named("elixir-stock","Запас: "+p.meta().elixirCount()+" / 3\n+20 стартовой маны в одном бою.",.69f,false)).width(550).padBottom(8).row();
-        if(!DevelopmentRules.elixir(p))elixir.add(named("elixir-lock","Откроется с уровня 4.",.67f,true)).width(550).row();
-        else if(p.wallet().biomass()>=10&&p.meta().elixirCount()<3)elixir.add(compact("craft","Создать за 10 биомассы",true,()->perform(()->profiles.craftElixir(p.revision()),"Эликсир готов. Выберите его на карте перед боем."))).width(500).height(94).left().row();
-        else elixir.add(named("craftPrice",p.meta().elixirCount()>=3?"Запас заполнен.":"Нужно 10 биомассы.",.67f,true)).width(550).row();
+    private Recipe selectedRecipe=Recipe.COMPOST;
+    private void renderElixir(Table panel,Profile p){
+        var lab=p.laboratory();var job=lab.job();
+        Table recipes=new Table(),detail=new Table();
+        for(var r:Recipe.values()){
+            String count=r==Recipe.COMPOST?"":("   "+lab.count(r)+" / 3");
+            recipes.add(compact("recipe-"+r.name(),r.title+count,selectedRecipe==r,()->{
+                selectedRecipe=r;developmentMessage="";dirty=true;
+            })).width(422).height(72).padBottom(7).row();
+        }
+        var r=selectedRecipe;
+        detail.add(named("lab-essence","Эссенция: "+lab.essence(),.68f,true)).width(660).height(46).row();
+        detail.add(named("recipe-title",r.title+"   /   "+r.minutes+" мин",.76f,false)).width(660).height(57).row();
+        detail.add(named("recipe-cost","Нужно: "+r.price(),.61f,true)).width(660).height(42).row();
+        detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
+        if(job!=null){
+            detail.add(named("lab-current","В работе: "+job.recipe().title,.62f,true)).width(660).height(50).row();
+            if(job.secondsLeft(System.currentTimeMillis())==0){
+                detail.add(compact("lab-claim","Забрать: "+job.recipe().title,true,()->perform(
+                        ()->profiles.claimRecipe(p.revision(),job.id()),job.recipe()==Recipe.COMPOST?
+                            "Получено 5 эссенции. Выберите рецепт эликсира.":
+                            "Готов эликсир "+job.recipe().title+". Выберите его перед боем."))).width(620).height(90).row();
+            }else{
+                countdown=named("lab-clock","",.72f,false);lastSecond=-1;
+                detail.add(countdown).width(660).height(64).row();
+            }
+        }
+        String reason="";
+        if(!DevelopmentRules.elixir(p))reason="Откроется после уровня 3.";
+        else if(r==Recipe.RESONANCE&&!DevelopmentRules.alchemy(p))reason="Нужен узел Наследия «Алхимия».";
+        else if(job!=null)reason="Заказ завершится и при закрытой игре.";
+        else if(lab.full(r))reason="Запас заполнен. Используйте эликсир в бою.";
+        else if(r==Recipe.COMPOST&&p.wallet().biomass()<r.cost)reason="Биомассу дают победы и повторы из коконов.";
+        else if(r!=Recipe.COMPOST&&lab.essence()<r.cost)reason="Сначала приготовьте компост.";
+        if(!reason.isEmpty())detail.add(named("lab-hint",reason,.53f,true)).width(660).height(54).row();
+        else detail.add(compact("lab-start","Начать за "+r.price(),true,()->perform(
+                ()->profiles.startRecipe(p.revision(),r),"Запущено: "+r.title+". Можно продолжать игру."))).width(610).height(92).padTop(25).row();
+        panel.add(recipes).top().padRight(42);panel.add(detail).top();
+    }
+    private Recipe nextElixir(Profile p,Recipe current){
+        for(var r:Recipe.values())if((current==null||r.ordinal()>current.ordinal())&&p.laboratory().count(r)>0)return r;
+        return null;
+    }
+    private TextButton elixirButton(Profile p,boolean modes){
+        var chosen=modes?modeElixir:useElixir;
+        String label=chosen==null?"Эликсир: нет / выбрать":chosen.title+" ("+p.laboratory().count(chosen)+") / "+chosen.effect;
+        if(modes&&chosen!=null)label+=" / расход при входе";
+        var button=compact(modes?"mode-elixir":"elixir-toggle",label,chosen!=null,()->{
+            if(modes)modeElixir=nextElixir(p,chosen);else useElixir=nextElixir(p,chosen);
+            dirty=true;
+        });
+        button.getLabel().setFontScale(.56f);
+        return button;
     }
     private void heading(Table root, String title) {
         root.add(style.label(title, 1.18f, false)).padBottom(30).row();
