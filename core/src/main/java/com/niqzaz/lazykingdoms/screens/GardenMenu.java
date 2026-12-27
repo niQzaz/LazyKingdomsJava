@@ -34,7 +34,7 @@ final class GardenMenu {
         ui.navTitle(root,"Задания","Золото: "+p.wallet().gold());
         for(var q:Garden.Goal.values()){
             Table row=new Table();
-            row.add(ui.named(q.key,q.title,.62f,false)).width(625).left();
+            row.add(ui.named(q.key,q.title,.62f,false)).width(596).padRight(29).left();
             row.add(style.label(q.progress(p)+" / "+q.target,.59f,true)).width(130);
             if(q.ready(p))row.add(ui.compact("take-"+q.key,"Забрать +"+q.gold,true,()->
                 claim(()->service.claimGoal(p.revision(),q),"Получено золота: "+q.gold))).size(340,71);
@@ -99,17 +99,19 @@ final class GardenMenu {
         Table choices=new Table();
         for(int i=0;i<ELEMENTS.length;i++){
             int index=i;var t=ELEMENTS[i];
-            choices.add(ui.compact("guide-"+t.id(),t.title(),i==element,()->{element=index;change();})).size(178,75).padRight(7);
+            var choice=ui.compact("guide-"+t.id(),t.title(),i==element,()->{element=index;change();});
+            choice.getLabel().setFontScale(.54f);
+            choices.add(choice).size(178,75).padRight(7);
         }
         root.add(choices).padBottom(10).row();
         var type=ELEMENTS[element];
         for(var rule:catalog.rules())if(rule.slime()==type){
             var effect=rule.effect();Table row=new Table();
             row.add(style.defenderIcon(rule.flower())).size(62).padRight(14);
-            row.add(ui.named("flower-"+rule.id(),rule.flower().title(),.55f,false)).width(340);
-            row.add(ui.named("pair-"+rule.id(),effect.title()+"  /  "+effect.description(),.55f,true)).width(710);
+            row.add(ui.named("flower-"+rule.id(),rule.flower().title(),.55f,false)).width(310);
+            row.add(ui.named("pair-"+rule.id(),effect.title()+"  /  "+effect.description(),.55f,true)).width(740);
             root.add(row).height(74).row();
         }
-        root.add(ui.named("pair-hint","Цветок действует на 8 соседних клеток. До двух разных аур на слайма. Цепь и Взрыв несовместимы.",.51f,true)).width(1140).height(70);
+        root.add(ui.named("pair-hint","Цветок влияет на 8 соседних клеток. До двух аур. Цепь и Взрыв несовместимы.",.51f,true)).width(1140).height(70);
     }
 }

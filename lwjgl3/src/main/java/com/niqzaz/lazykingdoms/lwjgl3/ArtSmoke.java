@@ -116,6 +116,7 @@ final class ArtSmoke extends ApplicationAdapter {
             // ------------------------------------------------------------------ home -> test garden
             case 0 -> {
                 shot("00-home"); // Board metrics exist only after the garden opens.
+                click("labs"); game.render();
                 click("Тест синергий");
             }
             case 1 -> {

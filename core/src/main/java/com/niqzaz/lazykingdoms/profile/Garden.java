@@ -14,7 +14,7 @@ public final class Garden {
         TEAM("Откройте 4 вида слаймов",4,35),
         HATCH("Запустите инкубатор",1,30),
         FOREST("Победите Корня-исполина",8,50),
-        ENDLESS("Пройдите 3 волны в Бесконечном саду",3,40),
+        ENDLESS("Бесконечный сад · 3 волны",3,40),
         REBIRTH("Выполните перерождение",1,75);
         public final String title,key;
         public final int target,gold;

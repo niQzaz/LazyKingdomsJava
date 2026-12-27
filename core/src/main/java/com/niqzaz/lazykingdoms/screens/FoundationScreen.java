@@ -129,12 +129,12 @@ public final class FoundationScreen extends ScreenAdapter {
         lastStatus=now/1000;
         var p=profiles.snapshot();var slot=p.incubator().slot();var job=p.laboratory().job();
         StringJoiner tasks=new StringJoiner("   /   ");
-        if(slot!=null)tasks.add("Кокон "+timeLeft(slot.secondsLeft(now)));
-        if(job!=null)tasks.add(job.recipe().title+" "+timeLeft(job.secondsLeft(now)));
+        if(slot!=null)tasks.add("Кокон · "+timeLeft(slot.secondsLeft(now)));
+        if(job!=null)tasks.add(job.recipe().title+" · "+timeLeft(job.secondsLeft(now)));
         status.setText(tasks.length()>0?tasks.toString():Garden.teach(p)?"Огонь + цветок природы = Поджог":
             DevelopmentRules.upgrades(p)?"Вне игры сад приносит 10 золота в час, до 80.":"Защитите сердце сада.");
     }
-    private String timeLeft(long seconds){return seconds==0?"готов":((seconds+59)/60)+" мин";}
+    private String timeLeft(long seconds){return seconds==0?"готово":((seconds+59)/60)+" мин";}
     private void home(Table root){
         var p=profiles.snapshot();var era=Era.of(p.epoch());
         var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);
@@ -154,9 +154,9 @@ public final class FoundationScreen extends ScreenAdapter {
         }
         scene.add(fire).size(112).padRight(10);
         scene.add(style.defenderIcon(DefenderType.NATURE_FLOWER)).size(86).padRight(22);
-        scene.add(named("objective",Oak.finished(p)?"Кампания пройдена":next.number()+". "+next.title,.78f,false)).width(355);
+        scene.add(named("objective",Oak.finished(p)?"Кампания пройдена":next.number()+". "+next.title,.70f,false)).width(355);
         left.add(scene).width(610).height(128).row();
-        left.add(named("progress","Пройдено уровней: "+cleared.size()+" / 12   Открыто видов: "+p.progress().unlocked().size(),.54f,true)).width(610).height(52).row();
+        left.add(named("progress","Карта: "+cleared.size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size(),.54f,true)).width(610).height(52).row();
         status=named("garden-status","",.54f,false);lastStatus=-1;
         left.add(status).width(610).height(68).row();
         String play=started?"Продолжить":"Начать";
@@ -417,7 +417,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private void renderRebirth(Table root){
         var p=profiles.snapshot();var now=Era.of(p.epoch());var next=Era.of(p.epoch()+1);
         navTitle(root,"Перерождение","Семена: "+p.wallet().wisdomSeeds()+" + "+Oak.seeds(p));
-        root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.78f,false)).width(1160).height(69).row();
+        root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.70f,false)).width(1160).height(69).row();
         root.add(named("era-rules",(now==next?"Повтор эпохи. ":"")+next.rules,.62f,true)).width(1160).height(82).row();
         root.add(named("keep","Останутся все виды, семена, узлы дуба, рекорды испытаний и сада, настройки и доступ к режимам.",.64f,false)).width(1160).height(94).row();
         root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
