@@ -7,13 +7,21 @@ import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 /** Immutable, versioned save state. Only ProfileService creates game revisions. */
 public record Profile(String profileId,long revision,long epoch,long nextRunSeq,Run activeRun,
                       Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,
-                      boolean reducedMotion,Meta meta) {
+                      boolean reducedMotion,Meta meta,Incubator incubator) {
+    public Profile(String profileId,long revision,long epoch,long nextRunSeq,Run activeRun,
+                   Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,boolean reducedMotion,Meta meta){
+        this(profileId,revision,epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta,Incubator.empty());
+    }
+    Profile transact(Wallet funds,Progress next,Meta updated,Incubator inventory){
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,
+                funds,next,largeText,reducedMotion,updated,inventory);
+    }
     /** Compatibility constructor for saves created before the persisted reduced-motion setting. */
     public Profile(String profileId,long revision,long epoch,long nextRunSeq,Run activeRun,
                    Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,Meta meta) {
         this(profileId,revision,epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,false,meta);
     }
-    public static final int SCHEMA_VERSION=1;
+    public static final int SCHEMA_VERSION=2;
     public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE }
     public enum Status { VICTORY, DEFEAT, ABANDONED }
     public record Run(long runSeq,Mode mode,String levelId,long seed,long epoch,boolean consumableUsed) {
@@ -104,7 +112,7 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
     public Profile {
         try{if(!UUID.fromString(profileId).toString().equals(profileId))throw new IllegalArgumentException("Invalid profile ID");}
         catch(RuntimeException e){throw new IllegalArgumentException("Invalid profile ID",e);}
-        Objects.requireNonNull(wallet);Objects.requireNonNull(progress);Objects.requireNonNull(meta);
+        Objects.requireNonNull(incubator);Objects.requireNonNull(wallet);Objects.requireNonNull(progress);Objects.requireNonNull(meta);
         long settled=lastSettlement==null?0:lastSettlement.run.runSeq;
         if(revision<0||epoch<0||nextRunSeq<1||settled>=nextRunSeq||
                 (lastSettlement!=null&&lastSettlement.run.epoch>epoch)||
@@ -118,20 +126,20 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
     public long lastSettledRunSeq(){return lastSettlement==null?0:lastSettlement.run.runSeq;}
     Profile start(Run run){
         var updated=run.consumableUsed()?meta.inventory(meta.elixirCount()-1,meta.incubatorCounter()):meta;
-        return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,reducedMotion,updated);
+        return new Profile(profileId,Math.addExact(revision,1),epoch,Math.addExact(nextRunSeq,1),run,lastSettlement,wallet,progress,largeText,reducedMotion,updated,incubator);
     }
-    Profile develop(Wallet funds,Progress progress,Meta meta){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,funds,progress,largeText,reducedMotion,meta);}
+    Profile develop(Wallet funds,Progress progress,Meta meta){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,funds,progress,largeText,reducedMotion,meta,incubator);}
     Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress){
         return settle(receipt,newWallet,newProgress,meta);
     }
     Profile settle(Receipt receipt,Wallet newWallet,Progress newProgress,Meta newMeta){
-        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,reducedMotion,newMeta);
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,null,receipt,newWallet,newProgress,largeText,reducedMotion,newMeta,incubator);
     }
     Profile settings(boolean value){return settings(value,reducedMotion);}
     Profile settings(boolean largeText,boolean reducedMotion){
-        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta);
+        return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta,incubator);
     }
-    Profile migrated(){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta);}
+    Profile migrated(){return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,reducedMotion,meta,incubator);}
     private static boolean validId(String s){return s!=null&&s.matches("[a-z][a-z0-9_]{0,63}");}
     private static Set<String> ids(Set<String> values,int cap){
         var result=Set.copyOf(values);

@@ -437,11 +437,20 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 147 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("reset-complete");openWorkshopFixture();}
             case 148 -> {text("wallet","Золото: 650");click("Развитие");}
             case 149 -> click("workshop-tab");
-            case 150 -> {text("odds","100.0%");text("elixir-stock","0 / 3");shot("workshop-before");click("hatch");}
-            case 151 -> {shot("incubator-confirm");click("confirm-hatch");}
-            case 152 -> {text("developmentMessage","+10 биомассы");shot("incubator-result");click("craft");}
+            case 150 -> {
+                text("tier-COMMON","60%");shot("v405-shop");byte[] before=profileBytes();
+                click("offer-ROYAL");game.render();text("tier-LEGENDARY","10%");
+                click("hatch");game.render();click("cancel-hatch");game.render();sameProfile(before);
+                click("offer-MAGIC");game.render();text("tier-RARE","23%");
+                click("offer-MEADOW");game.render();click("hatch");}
+            case 151 -> {shot("v405-confirm");click("confirm-hatch");}
+            case 152 -> {
+                text("inventory","1");click("incubator-tab");game.render();shot("v405-ready");
+                click("claim-cocoon");game.render();text("developmentMessage","+10 биомассы");shot("v405-claimed");
+                click("start-MEADOW");game.render();text("countdown","Осталось");shot("v405-timer");
+                click("elixir-tab");game.render();text("elixir-stock","0 / 3");click("craft");}
             case 153 -> {text("elixir-stock","1 / 3");text("developmentMessage","Эликсир готов");shot("elixir-crafted");click("Назад");}
-            case 154 -> {text("wallet","Золото: 570");click("Карта");}
+            case 154 -> {text("wallet","Золото: 550");click("Карта");}
             case 155 -> {click("elixir-toggle");}
             case 156 -> {text("elixir-warning","Расходуется");shot("elixir-selected");
                 byte[] before=profileBytes();
@@ -463,8 +472,9 @@ final class FoundationSmoke extends ApplicationAdapter {
                 if(stage().getRoot().findActor("water_slime")!=null||stage().getRoot().findActor("nature_flower")!=null)
                     throw new IllegalStateException("Excluded card visible in battle");
                 shot("elixir-in-battle");restart();}
-            case 158 -> {text("wallet","Золото: 570");click("Развитие");}
-            case 159 -> click("workshop-tab");
+            case 158 -> {text("wallet","Золото: 550");click("Развитие");}
+            case 159 -> {click("incubator-tab");game.render();text("countdown","Осталось");
+                shot("v405-reload");click("elixir-tab");System.out.println("[V4-05] Smoke PASS: shop, cancel, buy, claim, timer, reload.");}
             case 160 -> {text("elixir-stock","0 / 3");shot("elixir-consumed-after-restart");click("Назад");}
             case 161 -> click("Испытания");
             case 162 -> {text("endless-record","Рекорд: 0");text("challenge-record","Рекорд: нет");shot("modes");click("next-map");}
@@ -943,7 +953,8 @@ final class FoundationSmoke extends ApplicationAdapter {
             for(var t:DefenderType.values())if(!t.flower())ranks.put(t,1);
             var ids=new HashSet<String>();for(var l:CampaignLevel.values())ids.add(l.id);
             var progress=new Profile.Progress(Set.of(DefenderType.values()),ranks,ids);
-            var advanced=new Profile(old.profileId(),old.revision()+1,0,1,null,null,new Wallet(650,10,0),progress,false,Profile.Meta.initial());
+            var advanced=new Profile(old.profileId(),old.revision()+1,0,1,null,null,new Wallet(650,10,0),progress,false,false,Profile.Meta.initial(),
+                    new Incubator(java.util.Map.of(),new Incubator.Slot(1,Cocoon.MEADOW,FIRE_SLIME,1800000L)));
             if(store.commit(old,advanced)!=SaveRepository.CommitStatus.SUCCESS)throw new IllegalStateException("Fixture commit failed");
             restart();
         }catch(IOException e){throw new IllegalStateException(e);}

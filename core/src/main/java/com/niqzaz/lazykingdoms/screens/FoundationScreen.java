@@ -52,7 +52,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private boolean useElixir,flowers,draftSpecialists;
     private DefenderType chosenType=DefenderType.FIRE_SLIME;
     private String developmentMessage="";
-    private boolean confirmHatch;
+    private boolean confirmPurchase;
     private final InputMultiplexer input;
     private Navigation.Destination displayed;
     private SafeBounds bounds;
@@ -69,7 +69,7 @@ public final class FoundationScreen extends ScreenAdapter {
                 if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
                     if(!loaded.ready()){
                         if(resetConfirm){resetConfirm=false;dirty=true;}else Gdx.app.exit();
-                    }else{error="";developmentMessage="";confirmHatch=false;navigation.back();}
+                    }else{error="";developmentMessage="";confirmPurchase=false;navigation.back();}
                     return true;
                 }
                 return false;
@@ -118,6 +118,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private void rebuild() {
         displayed = navigation.destination();
         dirty = false;
+        countdown=null;
         stage.clear();
         Table root = new Table();
         root.setFillParent(true);
@@ -302,7 +303,7 @@ public final class FoundationScreen extends ScreenAdapter {
         })).width(360).height(90);
         root.add(actions);
     }
-    private void navigateHome(){developmentMessage="";error="";confirmHatch=false;navigation.back();}
+    private void navigateHome(){developmentMessage="";error="";confirmPurchase=false;navigation.back();}
     private void navTitle(Table root,String title,String funds){
         Table bar=new Table();
         bar.add(action("Назад",false,this::navigateHome)).width(184).height(88).padRight(20);
@@ -391,9 +392,12 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void developmentTabs(Table root,boolean workshop){
         Table tabs=new Table();
-        tabs.add(compact("collection-tab","Коллекция",!workshop,()->{developmentMessage="";confirmHatch=false;navigation.collection();dirty=true;})).width(260).height(78).padRight(12);
-        if(DevelopmentRules.incubator(profiles.snapshot()))tabs.add(compact("workshop-tab","Мастерская",workshop,()->{developmentMessage="";confirmHatch=false;navigation.workshop();dirty=true;})).width(270).height(78);
-        else tabs.add(named("workshop-lock","Мастерская: с уровня 3",.58f,true)).width(480);
+        tabs.add(compact("collection-tab","Коллекция",!workshop,()->{developmentMessage="";confirmPurchase=false;navigation.collection();dirty=true;})).width(260).height(78).padRight(12);
+        if(DevelopmentRules.incubator(profiles.snapshot())){
+            tabs.add(tab("workshop-tab","Магазин",WorkshopPage.SHOP,workshop)).width(260).height(78).padRight(12);
+            tabs.add(tab("incubator-tab","Инкубатор",WorkshopPage.SLOT,workshop)).width(280).height(78).padRight(12);
+            tabs.add(tab("elixir-tab","Эликсиры",WorkshopPage.ELIXIR,workshop)).width(260).height(78);
+        }
         root.add(tabs).width(1160).left().padBottom(10).row();
     }
     private String damage(double value){return String.format(Locale.ROOT,"%.2f",value).replace('.',',');}
@@ -457,30 +461,118 @@ public final class FoundationScreen extends ScreenAdapter {
         if(!developmentMessage.isEmpty())details.add(named("developmentMessage",developmentMessage,.52f,false)).width(620).height(50).row();
         panel.add(details).expand().top().left();root.add(panel).width(1160).expand().top();
     }
+    private enum WorkshopPage { SHOP, SLOT, ELIXIR }
+    private WorkshopPage page=WorkshopPage.SHOP;
+    private Cocoon offer=Cocoon.MEADOW;
+    private Label countdown;
+    private long lastSecond=-1;
+    private TextButton tab(String id,String title,WorkshopPage target,boolean workshop){
+        return compact(id,title,workshop&&page==target,()->{
+            page=target;confirmPurchase=false;developmentMessage="";navigation.workshop();dirty=true;
+        });
+    }
     private void renderWorkshop(Table root){
-        var p=profiles.snapshot();navTitle(root,"Мастерская","Золото: "+p.wallet().gold()+"   Биомасса: "+p.wallet().biomass());developmentTabs(root,true);
-        Table panel=new Table(),inc=new Table(),elixir=new Table();inc.top();elixir.top();
-        var pool=DevelopmentRules.pool(p);long owned=pool.stream().filter(p.progress().unlocked()::contains).count();
-        inc.add(style.label("Инкубатор",.94f,false)).width(550).left().padBottom(7).row();
-        inc.add(named("odds","Новый вид: "+String.format(Locale.ROOT,"%.1f",100.0*(pool.size()-owned)/pool.size())+"%\nДубликат: "+String.format(Locale.ROOT,"%.1f",100.0*owned/pool.size())+"% (+10 биомассы).",.66f,false)).width(550).padBottom(8).row();
-        StringBuilder items=new StringBuilder();
-        for(var t:pool){if(items.length()>0)items.append(", ");items.append(t.title());}
-        inc.add(named("pool","Равные шансы: "+items,.60f,true)).width(550).padBottom(8).row();
-        if(confirmHatch){
-            inc.add(compact("confirm-hatch","Подтвердить: 80 золота",true,()->{
-                try{var hatch=profiles.incubate(p.revision());developmentMessage=hatch.duplicate()?hatch.type().title()+": дубликат, +"+hatch.creditedBiomass()+" биомассы":hatch.type().title()+": новый вид открыт!";}catch(ProfileService.SaveFailure e){developmentMessage=e.getMessage();}
-                confirmHatch=false;dirty=true;
-            })).width(490).height(88).padBottom(8).row();
-            inc.add(compact("cancel-hatch","Отмена",false,()->{confirmHatch=false;dirty=true;})).width(300).height(84).left().row();
-        }else if(p.wallet().gold()>=DevelopmentRules.INCUBATOR_COST)inc.add(compact("hatch","Вывести за 80 золота",true,()->{confirmHatch=true;dirty=true;})).width(490).height(94).left().row();
-        else inc.add(named("hatchPrice","Нужно 80 золота.",.67f,true)).width(550).row();
+        var p=profiles.snapshot();
+        navTitle(root,"Развитие","Золото: "+p.wallet().gold()+"   Биомасса: "+p.wallet().biomass());
+        developmentTabs(root,true);
+        Table panel=new Table();
+        if(page==WorkshopPage.SHOP)renderShop(panel,p);
+        else if(page==WorkshopPage.SLOT)renderSlot(panel,p);
+        else renderElixir(panel,p);
+        root.add(panel).width(1160).expand().top().row();
+        root.add(named("developmentMessage",developmentMessage,.56f,false)).width(1160).height(44).left();
+    }
+    private static String duration(Cocoon kind){
+        return kind.minutes<60?kind.minutes+" мин":kind.minutes/60+" ч";
+    }
+    private void renderShop(Table panel,Profile p){
+        Table list=new Table(),details=new Table();
+        for(var kind:Cocoon.values()){
+            var button=compact("offer-"+kind.name(),kind.title+"\n"+kind.cost+" золота / "+duration(kind),kind==offer,()->{
+                offer=kind;confirmPurchase=false;developmentMessage="";dirty=true;
+            });
+            button.getLabel().setFontScale(.56f);
+            list.add(button).width(350).height(94).padBottom(9).row();
+        }
+        details.add(named("odds","Редкость  /  биомасса за повтор  /  виды",.56f,true)).width(775).padBottom(6).row();
+        for(var tier:DefenderType.Rarity.values()){
+            var species=Cocoon.pool(tier);
+            int chance=offer.percent(tier);
+            String each=species.size()>1?" (по "+String.format(Locale.ROOT,"%.2f",chance/(double)species.size()).replace(".",",")+"%)":"";
+            String names=String.join(", ",species.stream().map(DefenderType::speciesName).toList());
+            var line=new Table();
+            line.add(named("tier-"+tier,tier.title+" "+chance+"%   +"+Cocoon.biomass(tier),.52f,false)).width(310).left();
+            line.add(named("pool-"+tier,names+each,.46f,true)).width(465).left();
+            details.add(line).height(55).row();
+        }
+        panel.add(list).top().padRight(25);panel.add(details).top().row();
+        Table actions=new Table();var kind=offer;
+        if(!kind.available())actions.add(named("unavailable","Нет видов одной из редкостей.",.6f,true)).width(770);
+        else if(p.wallet().gold()<kind.cost)actions.add(named("hatchPrice","Не хватает золота: "+(kind.cost-p.wallet().gold()),.6f,true)).width(770);
+        else if(confirmPurchase){
+            actions.add(compact("cancel-hatch","Отмена",false,()->{confirmPurchase=false;dirty=true;})).width(290).height(82).padRight(18);
+            actions.add(compact("confirm-hatch","Купить за "+kind.cost+" золота",true,()->{
+                confirmPurchase=false;
+                perform(()->profiles.buyCocoon(p.revision(),kind),kind.title+" кокон в запасе. Запустите его в инкубаторе.");
+            })).width(460).height(82);
+        }else{
+            actions.add(compact("hatch","Купить кокон за "+kind.cost+" золота",true,()->{
+                confirmPurchase=true;developmentMessage="";dirty=true;
+            })).width(550).height(82);
+        }
+        actions.add(named("inventory","В запасе: "+p.incubator().count(kind),.61f,false)).width(290).padLeft(30);
+        panel.add(actions).colspan(2).padTop(6).row();
+    }
+    private void renderSlot(Table panel,Profile p){
+        var inventory=p.incubator();var slot=inventory.slot();
+        var stock=new Table();var current=new Table();
+        stock.add(style.label("Запас коконов",.74f,false)).left().padBottom(12).row();
+        for(var kind:Cocoon.values()){
+            String title=kind.title+" / "+inventory.count(kind);
+            if(slot==null&&inventory.count(kind)>0)
+                stock.add(compact("start-"+kind.name(),title+"   Начать",true,()->perform(
+                        ()->profiles.startCocoon(p.revision(),kind),"Таймер работает и при закрытой игре."))).width(525).height(88).padBottom(8).row();
+            else stock.add(named("stock-"+kind.name(),title+"   "+duration(kind),.62f,true)).width(525).height(88).padBottom(8).row();
+        }
+        if(slot==null){
+            current.add(named("slot","Ячейка свободна",.78f,false)).width(565).row();
+            current.add(named("hint","Купите кокон в магазине и выберите его в запасе. Одновременно растёт один слайм.",.62f,true)).width(565).padTop(18).row();
+        }else{
+            current.add(named("slot",slot.kind().title+" кокон",.8f,false)).width(565).row();
+            if(slot.ready(System.currentTimeMillis())){
+                current.add(compact("claim-cocoon","Забрать слайма",true,()->{
+                    try{
+                        var h=profiles.claimCocoon(p.revision());
+                        developmentMessage=h.type().speciesName()+(h.duplicate()?" / повтор, +"+h.creditedBiomass()+" биомассы":" / новый вид открыт!");
+                        if(h.overflow()>0)developmentMessage+=" Лимит, потеряно "+h.overflow()+".";
+                    }catch(ProfileService.SaveFailure e){developmentMessage=e.getMessage();}
+                    dirty=true;
+                })).width(500).height(96).padTop(18).row();
+            }else{
+                countdown=named("countdown","",.8f,false);lastSecond=-1;
+                current.add(countdown).width(565).padTop(16).row();
+                current.add(named("offline","Можно закрыть игру. Заберите слайма, когда таймер закончится.",.6f,true)).width(565).padTop(16).row();
+            }
+        }
+        panel.add(stock).top().padRight(45);panel.add(current).top();
+    }
+    private void updateTimer(){
+        if(countdown==null)return;
+        var slot=profiles.snapshot().incubator().slot();
+        if(slot==null){dirty=true;return;}
+        long left=slot.secondsLeft(System.currentTimeMillis());
+        if(left==0){dirty=true;return;}
+        if(left!=lastSecond){
+            lastSecond=left;
+            countdown.setText(String.format(Locale.ROOT,"Осталось %02d:%02d:%02d",left/3600,left/60%60,left%60));
+        }
+    }
+    private void renderElixir(Table elixir,Profile p){
         elixir.add(style.label("Эликсир маны",.94f,false)).width(550).left().padBottom(7).row();
         elixir.add(named("elixir-stock","Запас: "+p.meta().elixirCount()+" / 3\n+20 стартовой маны в одном бою.",.69f,false)).width(550).padBottom(8).row();
         if(!DevelopmentRules.elixir(p))elixir.add(named("elixir-lock","Откроется с уровня 4.",.67f,true)).width(550).row();
         else if(p.wallet().biomass()>=10&&p.meta().elixirCount()<3)elixir.add(compact("craft","Создать за 10 биомассы",true,()->perform(()->profiles.craftElixir(p.revision()),"Эликсир готов. Выберите его на карте перед боем."))).width(500).height(94).left().row();
         else elixir.add(named("craftPrice",p.meta().elixirCount()>=3?"Запас заполнен.":"Нужно 10 биомассы.",.67f,true)).width(550).row();
-        panel.add(inc).top().padRight(25);panel.add(elixir).top();root.add(panel).width(1160).expand().top().row();
-        if(!developmentMessage.isEmpty())root.add(named("developmentMessage",developmentMessage,.68f,false)).width(1160).left().padTop(10);
     }
     private void heading(Table root, String title) {
         root.add(style.label(title, 1.18f, false)).padBottom(30).row();
@@ -510,6 +602,7 @@ public final class FoundationScreen extends ScreenAdapter {
     @Override public void render(float delta) {
         updateViewport();
         if (dirty || displayed != navigation.destination()) rebuild();
+        updateTimer();
         ScreenUtils.clear(MenuStyle.BACKGROUND);
         viewport.apply();
         stage.act(Math.min(delta, 1f/15f));

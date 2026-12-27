@@ -55,27 +55,86 @@ public class DevelopmentTest {
         fund(0,0);assertThrows(ProfileService.SaveFailure.class,()->s.upgrade(rev(),WATER_SLIME));
         assertEquals(0,p().wallet().gold());assertNotNull(s.beginCampaign(CampaignLevel.TWO_TURNS.id));
     }
-    @Test public void optionalPurchaseOnlyUpcomingAndGuaranteedUnlockStillFree(){
-        winThrough(1);var old=rev();s.unlock(old,ELECTRIC_SLIME);
-        assertEquals(130,p().wallet().gold());assertTrue(p().progress().unlocked().contains(ELECTRIC_SLIME));
-        assertThrows(ProfileService.SaveFailure.class,()->s.unlock(old,ELECTRIC_SLIME));
-        assertThrows(ProfileService.SaveFailure.class,()->s.unlock(rev(),DARK_SLIME));
+    @Test public void exactTierTicketsAndAllSpecies(){
+        var all=EnumSet.noneOf(DefenderType.class);
+        for(var tier:DefenderType.Rarity.values()){
+            var pool=Cocoon.pool(tier);assertFalse(pool.isEmpty());
+            for(var t:pool){assertFalse(t.flower());assertTrue(all.add(t));}
+        }
+        assertEquals(12,all.size());
+        for(var kind:Cocoon.values()){
+            var counts=new EnumMap<DefenderType.Rarity,Integer>(DefenderType.Rarity.class);
+            for(int i=0;i<100;i++){
+                final int ticket=i;
+                var result=kind.roll(new Random(){public int nextInt(int n){return n==100?ticket:0;}});
+                counts.merge(result.rarity(),1,Integer::sum);
+            }
+            for(var tier:DefenderType.Rarity.values())assertEquals(kind.percent(tier),counts.get(tier).intValue());
+        }
+    }
+    @Test public void inventoryAndStaleBuy()throws Exception{
+        assertThrows(ProfileService.SaveFailure.class,()->s.buyCocoon(rev(),Cocoon.MEADOW));
+        winThrough(1);fund(950,0);var owned=p().progress();
+        for(var kind:Cocoon.values()){
+            long before=rev();s.buyCocoon(before,kind);
+            assertThrows(ProfileService.SaveFailure.class,()->s.buyCocoon(before,kind));
+            assertEquals(1,p().incubator().count(kind));
+        }
+        assertEquals(0,p().wallet().gold());assertEquals(owned,p().progress());var saved=p();
+        assertThrows(ProfileService.SaveFailure.class,()->s.buyCocoon(rev(),Cocoon.MEADOW));
+        assertTrue(s.open(false,false).ready());assertEquals(saved,p());
+    }
+    @Test public void slotBusyClockRollbackReloadAndSingleClaim()throws Exception{
+        winThrough(1);fund(1000,0);var clock=new java.util.concurrent.atomic.AtomicLong(9000000);
+        s=new ProfileService(new SaveRepository(dir),clock::get);assertTrue(s.open(false,false).ready());
+        assertThrows(ProfileService.SaveFailure.class,()->s.startCocoon(rev(),Cocoon.MAGIC));
+        s.buyCocoon(rev(),Cocoon.MAGIC);s.startCocoon(rev(),Cocoon.MAGIC);
+        var slot=p().incubator().slot();assertEquals(7200,slot.secondsLeft(clock.get()));
+        assertEquals(1,p().meta().incubatorCounter());s.buyCocoon(rev(),Cocoon.MEADOW);
+        var before=p();
+        assertThrows(ProfileService.SaveFailure.class,()->s.startCocoon(rev(),Cocoon.MEADOW));
+        clock.set(1);assertThrows(ProfileService.SaveFailure.class,()->s.claimCocoon(rev()));assertEquals(before,p());
+        clock.set(slot.endsAt()-1);assertThrows(ProfileService.SaveFailure.class,()->s.claimCocoon(rev()));
+        s.setReducedMotion(true);winThrough(1);clock.incrementAndGet();
+        assertTrue(s.open(false,false).ready());assertEquals(slot,p().incubator().slot());
+        long old=rev();var h=s.claimCocoon(old);assertEquals(slot.result(),h.type());
+        assertTrue(p().progress().unlocked().contains(h.type()));assertEquals(1,p().incubator().count(Cocoon.MEADOW));
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimCocoon(old));
+        assertTrue(s.open(false,false).ready());assertThrows(ProfileService.SaveFailure.class,()->s.claimCocoon(rev()));
+    }
+    private void readySlot(DefenderType result){
+        var old=p();var slot=new Incubator.Slot(1,Cocoon.ROYAL,result,21600000);
+        var next=old.transact(old.wallet(),old.progress(),old.meta(),new Incubator(Map.of(),slot));
+        assertEquals(SaveRepository.CommitStatus.SUCCESS,new SaveRepository(dir).commit(old,next));assertTrue(s.open(false,false).ready());
+    }
+    @Test public void newSpeciesAndDuplicateRespectCap()throws Exception{
+        winThrough(1);fund(250,0);
+        for(var type:List.of(WATER_SLIME,BUBBLE,THORN,THUNDER,ECLIPSE)){
+            if(!p().progress().unlocked().contains(type)){
+                readySlot(type);assertFalse(s.claimCocoon(rev()).duplicate());
+                assertEquals(Integer.valueOf(1),p().progress().slimeLevels().get(type));
+            }
+            readySlot(type);var h=s.claimCocoon(rev());assertTrue(h.duplicate());
+            assertEquals(Cocoon.biomass(type.rarity()),h.creditedBiomass());
+        }
+        assertEquals(225,p().wallet().biomass());
+        fund(0,9999);readySlot(ECLIPSE);var last=s.claimCocoon(rev());
+        assertEquals(1,last.creditedBiomass());assertEquals(99,last.overflow());
+    }
+    @Test public void earlyCocoonKeepsStoryReward(){
+        winThrough(1);readySlot(ELECTRIC_SLIME);s.claimCocoon(rev());
         var r=s.beginCampaign(CampaignLevel.TWO_TURNS.id);var receipt=s.settle(r,VICTORY,0);
         assertEquals(Set.of(LIGHT_FLOWER),receipt.newlyUnlocked());assertEquals(90,receipt.credited().gold());
     }
-    @Test public void incubatorUnlockAndStableRollWithStaleCommandGuard()throws Exception{
-        assertThrows(ProfileService.SaveFailure.class,()->s.incubate(rev()));winThrough(2);fund(1000,0);
-        var pool=DevelopmentRules.pool(p());assertEquals(6,pool.size());assertTrue(pool.containsAll(CampaignLevel.HILL_ROOTS.unlocks));
-        long old=rev();var h=s.incubate(old);
-        assertTrue(pool.contains(h.type()));assertEquals(920,p().wallet().gold());assertEquals(1,p().meta().incubatorCounter());
-        assertEquals(h.duplicate()?10:0,p().wallet().biomass());assertTrue(p().progress().unlocked().contains(h.type()));
-        assertThrows(ProfileService.SaveFailure.class,()->s.incubate(old));var actual=p();
-        assertTrue(s.open(false,false).ready());assertEquals(actual,p());
-    }
-    @Test public void fullyUnlockedPoolShowsGuaranteedDuplicate()throws Exception{
-        winThrough(5);fund(160,0);assertTrue(DevelopmentRules.pool(p()).stream().allMatch(p().progress().unlocked()::contains));
-        assertTrue(s.incubate(rev()).duplicate());assertTrue(s.incubate(rev()).duplicate());assertEquals(20,p().wallet().biomass());assertEquals(0,p().wallet().gold());
-        assertThrows(ProfileService.SaveFailure.class,()->s.incubate(rev()));
+    @Test public void migrateCanonicalV1()throws Exception{
+        winThrough(1);s.setReducedMotion(true);s.claimSpecies(rev(),EMBER);var old=p();
+        var file=dir.resolve("profile.json");String v2=Files.readString(file);
+        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":2","\"schemaVersion\":1")+"}";
+        byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
+        assertTrue(s.open(false,false).ready());assertEquals(old.migrated(),p());
+        assertTrue(new ProfileCodec().decode(Files.readAllBytes(dir.resolve("profile.bak"))).migrated());
+        assertTrue(s.open(false,false).ready());assertEquals(old.migrated(),p());
     }
     @Test public void elixirCraftConsumeOnRunAndNoRefund()throws Exception{
         assertThrows(ProfileService.SaveFailure.class,()->s.craftElixir(rev()));
@@ -91,9 +150,13 @@ public class DevelopmentTest {
         winThrough(2);var fault=new AtomicReference<SaveRepository.Checkpoint>(SaveRepository.Checkpoint.TEMP_FLUSHED);
         var service=new ProfileService(new SaveRepository(dir,point->{if(fault.get()==point)throw new IOException("Injected");}));
         assertTrue(service.open(false,false).ready());var old=service.snapshot();
-        assertThrows(ProfileService.SaveFailure.class,()->service.incubate(old.revision()));assertEquals(old,service.snapshot());
-        fault.set(null);var result=service.incubate(old.revision());assertEquals(old.wallet().gold()-80,service.snapshot().wallet().gold());
-        assertEquals(1,service.snapshot().meta().incubatorCounter());assertTrue(service.snapshot().progress().unlocked().contains(result.type()));
+        assertThrows(ProfileService.SaveFailure.class,()->service.buyCocoon(old.revision(),Cocoon.MEADOW));
+        assertEquals(old,service.snapshot());fault.set(null);service.buyCocoon(old.revision(),Cocoon.MEADOW);
+        assertEquals(old.wallet().gold()-100,service.snapshot().wallet().gold());
+        var paid=service.snapshot();fault.set(SaveRepository.Checkpoint.TEMP_FLUSHED);
+        assertThrows(ProfileService.SaveFailure.class,()->service.startCocoon(paid.revision(),Cocoon.MEADOW));
+        assertEquals(paid,service.snapshot());fault.set(null);service.startCocoon(paid.revision(),Cocoon.MEADOW);
+        assertEquals(1,service.snapshot().meta().incubatorCounter());
     }
     @Test public void boostedAttackAndBurnAreRealSimulationValues()throws Exception{
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));

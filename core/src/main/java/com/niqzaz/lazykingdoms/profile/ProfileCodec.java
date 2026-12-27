@@ -7,6 +7,7 @@ import com.niqzaz.lazykingdoms.content.DefenderType;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
+import com.niqzaz.lazykingdoms.content.Cocoon;
 
 /** Explicit JSON codec; no reflection, Android dependencies or silent defaults in v1. */
 public final class ProfileCodec {
@@ -34,8 +35,8 @@ public final class ProfileCodec {
         if(r==null)return nil();var o=obj();put(o,"run",run(r.run()));put(o,"status",r.status().name());put(o,"credited",wallet(r.credited()));
         put(o,"overflow",wallet(r.overflow()));put(o,"firstClear",r.firstClear());put(o,"newlyUnlocked",types(r.newlyUnlocked()));put(o,"goldVein",r.goldVein());return o;
     }
-    private static JsonValue payload(Profile p){
-        var o=obj();put(o,"schemaVersion",Profile.SCHEMA_VERSION);put(o,"profileId",p.profileId());put(o,"revision",p.revision());
+    private static JsonValue payload(Profile p,long version){
+        var o=obj();put(o,"schemaVersion",version);put(o,"profileId",p.profileId());put(o,"revision",p.revision());
         put(o,"epoch",p.epoch());put(o,"nextRunSeq",p.nextRunSeq());put(o,"activeRun",run(p.activeRun()));
         put(o,"lastSettledRunSeq",p.lastSettledRunSeq());put(o,"lastSettlement",receipt(p.lastSettlement()));
         put(o,"gold",p.wallet().gold());put(o,"biomass",p.wallet().biomass());put(o,"wisdomSeeds",p.wallet().wisdomSeeds());
@@ -53,7 +54,26 @@ public final class ProfileCodec {
         put(o,"incubatorCounter",m.incubatorCounter());put(o,"lastIdleHighWater",m.lastIdleHighWater());
         put(o,"backgroundIntervalStart",m.backgroundIntervalStart()==null?nil():new JsonValue(m.backgroundIntervalStart()));
         put(o,"backgroundRateSnapshot",m.backgroundRateSnapshot());put(o,"pendingIdleGold",m.pendingIdleGold());put(o,"idleRemainder",m.idleRemainder());
+        if(version>=2){
+            var data=obj();var items=new TreeMap<String,Integer>();
+            p.incubator().stock().forEach((kind,count)->items.put(kind.name(),count));
+            put(data,"stock",ints(items));
+            var slot=p.incubator().slot();
+            if(slot==null)put(data,"slot",nil());
+            else{
+                var job=obj();put(job,"recipe",slot.recipe());put(job,"kind",slot.kind().name());
+                put(job,"result",slot.result().id());put(job,"endsAt",slot.endsAt());put(data,"slot",job);
+            }
+            put(o,"incubator",data);
+        }
         return o;
+    }
+    private static Incubator readIncubator(JsonValue data){
+        var items=new EnumMap<Cocoon,Integer>(Cocoon.class);
+        intMap(data,"stock").forEach((k,n)->items.put(Cocoon.valueOf(k),n));
+        var job=req(data,"slot");
+        return new Incubator(items,job.isNull()?null:new Incubator.Slot(integer(job,"recipe"),
+                Cocoon.valueOf(string(job,"kind")),DefenderType.fromId(string(job,"result")),number(job,"endsAt")));
     }
     private static String json(JsonValue o){return o.toJson(JsonWriter.OutputType.json);}
     private static String digest(String input){
@@ -62,14 +82,14 @@ public final class ProfileCodec {
         catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
     }
     public byte[] encode(Profile p){
-        var o=payload(p);String hash=digest(json(o));put(o,"checksum",hash);return json(o).getBytes(StandardCharsets.UTF_8);
+        var o=payload(p,Profile.SCHEMA_VERSION);String hash=digest(json(o));put(o,"checksum",hash);return json(o).getBytes(StandardCharsets.UTF_8);
     }
     public Decoded decode(byte[] bytes){
         if(bytes.length==0||bytes.length>MAX_BYTES)throw new IllegalArgumentException("Save size invalid");
         var o=new JsonReader().parse(new String(bytes,StandardCharsets.UTF_8));
         checkTree(o,0);long version=number(o,"schemaVersion");
         if(version==0)return new Decoded(migrateV0(o),true);
-        if(version!=Profile.SCHEMA_VERSION)throw new UnsupportedSchema(version);
+        if(version!=1&&version!=Profile.SCHEMA_VERSION)throw new UnsupportedSchema(version);
         var slime=defenders(o,"unlockedSlimeIds");var flower=defenders(o,"unlockedFlowerIds");
         if(slime.stream().anyMatch(DefenderType::flower)||flower.stream().anyMatch(t->!t.flower()))throw new IllegalArgumentException("Wrong defender category");
         var all=new HashSet<>(slime);all.addAll(flower);
@@ -91,10 +111,10 @@ public final class ProfileCodec {
         }
         var p=new Profile(string(o,"profileId"),number(o,"revision"),number(o,"epoch"),number(o,"nextRunSeq"),
                 readRun(req(o,"activeRun")),readReceipt(req(o,"lastSettlement")),readWallet(o),progress,
-                bool(settings,"largeText"),reducedMotion,meta);
-        if(number(o,"lastSettledRunSeq")!=p.lastSettledRunSeq()||!digest(json(payload(p))).equals(string(o,"checksum")))
+                bool(settings,"largeText"),reducedMotion,meta,version==1?Incubator.empty():readIncubator(req(o,"incubator")));
+        if(number(o,"lastSettledRunSeq")!=p.lastSettledRunSeq()||!digest(json(payload(p,version))).equals(string(o,"checksum")))
             throw new IllegalArgumentException("Save checksum or receipt mismatch");
-        return new Decoded(p,false);
+        return new Decoded(p,version==1);
     }
     /** Explicit v0 fixture/import, not an invented previous shipping save. Actual LK-04 had only largeText preferences. */
     private static Profile migrateV0(JsonValue o){

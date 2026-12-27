@@ -14,7 +14,11 @@ public final class ProfileService {
     private final SaveRepository repository;
     private Profile profile;
     private String notice="";
-    public ProfileService(SaveRepository repository){this.repository=Objects.requireNonNull(repository);}
+    private final java.util.function.LongSupplier clock;
+    public ProfileService(SaveRepository repository){this(repository,System::currentTimeMillis);}
+    ProfileService(SaveRepository repository,java.util.function.LongSupplier clock){
+        this.repository=Objects.requireNonNull(repository);this.clock=Objects.requireNonNull(clock);
+    }
     public SaveRepository.Loaded open(boolean legacyLargeText,boolean reset){
         profile=null;notice="";
         var loaded=reset?repository.resetCorrupt(legacyLargeText):repository.open(legacyLargeText);
@@ -153,23 +157,36 @@ public final class ProfileService {
         if(!DevelopmentRules.claimable(p,type))throw new SaveFailure("Награда недоступна или уже получена.");
         commit(p.develop(p.wallet(),p.progress().unlock(Set.of(type)),p.meta()));
     }
-    public void unlock(long revision,DefenderType type){
+    public void buyCocoon(long revision,Cocoon kind){
         var p=development(revision);
-        if(!DevelopmentRules.purchasable(p,type))throw new SaveFailure("Вид недоступен для покупки.");
-        commit(p.develop(debit(p,new Wallet(DevelopmentRules.UNLOCK_COST,0,0)),p.progress().unlock(Set.of(type)),p.meta()));
+        if(!DevelopmentRules.incubator(p)||kind==null||!kind.available())
+            throw new SaveFailure("Кокон недоступен.");
+        var inventory=p.incubator();
+        var funds=debit(p,new Wallet(kind.cost,0,0));
+        commit(p.transact(funds,p.progress(),p.meta(),inventory.change(kind,1,inventory.slot())));
+    }
+    public void startCocoon(long revision,Cocoon kind){
+        var p=development(revision);var inventory=p.incubator();
+        if(inventory.slot()!=null)throw new SaveFailure("Ячейка занята.");
+        if(kind==null||inventory.count(kind)==0||!kind.available())throw new SaveFailure("Нет доступного кокона.");
+        long counter=p.meta().incubatorCounter();
+        long now=clock.getAsLong(),duration=kind.minutes*60000L;
+        if(now<0||now>Long.MAX_VALUE-duration||counter==Long.MAX_VALUE)throw new SaveFailure("Проверьте часы устройства.");
+        // The same profile and counter give the same roll even after a failed disk write.
+        long seed=UUID.fromString(p.profileId()).getMostSignificantBits() ^ (counter*0x9E3779B97F4A7C15L);
+        var slot=new Incubator.Slot(1,kind,kind.roll(new Random(seed)),now+duration);
+        commit(p.transact(p.wallet(),p.progress(),p.meta().inventory(p.meta().elixirCount(),counter+1),
+                inventory.change(kind,-1,slot)));
     }
     public record Hatch(DefenderType type,boolean duplicate,long creditedBiomass,long overflow){}
-    public Hatch incubate(long revision){
-        var p=development(revision);
-        if(!DevelopmentRules.incubator(p))throw new SaveFailure("Инкубатор откроется на уровне 3.");
-        var funds=debit(p,new Wallet(DevelopmentRules.INCUBATOR_COST,0,0));var pool=DevelopmentRules.pool(p);
-        long counter=p.meta().incubatorCounter();
-        // Stable RNG for the same pre-command profile; result and counter commit together.
-        var rng=new Random(UUID.fromString(p.profileId()).getMostSignificantBits() ^ Long.rotateLeft(counter,23));
-        var type=pool.get(rng.nextInt(pool.size()));boolean duplicate=p.progress().unlocked().contains(type);
-        var grant=funds.grant(new Wallet(0,duplicate?DevelopmentRules.DUPLICATE_BIOMASS:0,0));
+    public Hatch claimCocoon(long revision){
+        var p=development(revision);var slot=p.incubator().slot();
+        if(slot==null||!slot.ready(clock.getAsLong()))throw new SaveFailure("Кокон ещё не готов.");
+        var type=slot.result();
+        boolean duplicate=p.progress().unlocked().contains(type);
+        var grant=p.wallet().grant(new Wallet(0,duplicate?Cocoon.biomass(type.rarity()):0,0));
         var progress=duplicate?p.progress():p.progress().unlock(Set.of(type));
-        commit(p.develop(grant.balance(),progress,p.meta().inventory(p.meta().elixirCount(),Math.addExact(counter,1))));
+        commit(p.transact(grant.balance(),progress,p.meta(),new Incubator(p.incubator().stock(),null)));
         return new Hatch(type,duplicate,grant.credited().biomass(),grant.overflow().biomass());
     }
     public void craftElixir(long revision){
