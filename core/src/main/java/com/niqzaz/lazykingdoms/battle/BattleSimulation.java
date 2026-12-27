@@ -20,6 +20,7 @@ public final class BattleSimulation {
     public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80, MAX_PROJECTILES=240, MAX_PULSES=64, MAX_HITS=64, PROJECTILE_LIFETIME_TICKS=90;
     /** First boss alternates a shield and an exposed window; each lasts four simulation seconds. */
     public static final int BOSS_PHASE_TICKS=4*TICKS_PER_SECOND;
+    public static int bossPhaseTicks(EnemyType type){return type==EnemyType.GOLEM?3*TICKS_PER_SECOND:BOSS_PHASE_TICKS;}
     public record BossState(boolean shielded,int ticksRemaining) {}
     public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning,int routeIndex,BossState boss,boolean slowed,boolean exposed) {}
     /** {@code sourceId} is the firing unit id; read-only visual data (attack animation trigger). */
@@ -44,8 +45,9 @@ public final class BattleSimulation {
             this.id=id;type=spawn.type();routeIndex=spawn.routeIndex();hp=maxHp=type.hp*multiplier;this.spawnTick=spawnTick;
         }
         // Use the actual spawn tick (not the scheduled tick if the active-enemy cap delayed spawn).
-        boolean shielded(int tick){return type==EnemyType.BOSS&&((tick-spawnTick)/BOSS_PHASE_TICKS)%2==0;}
-        BossState bossState(int tick){return type==EnemyType.BOSS?new BossState(shielded(tick),BOSS_PHASE_TICKS-(tick-spawnTick)%BOSS_PHASE_TICKS):null;}
+        int phaseTicks(){return bossPhaseTicks(type);}
+        boolean shielded(int tick){return type.boss()&&((tick-spawnTick)/phaseTicks())%2==0;}
+        BossState bossState(int tick){return type.boss()?new BossState(shielded(tick),phaseTicks()-(tick-spawnTick)%phaseTicks()):null;}
     }
     private static final class Projectile {
         final long id,sourceId; final DefenderType type; final long targetId;
@@ -193,7 +195,9 @@ public final class BattleSimulation {
             enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++),multiplier,tick));
         // 2. Movement and escapes. A heart arrival in this tick precedes projectile impacts.
         for(var it=enemies.iterator();it.hasNext();) {
-            var e=it.next();e.distance+=e.type.speed*(tick<e.slowUntil?.75:1)/TICKS_PER_SECOND;
+            var e=it.next();
+            double speed=e.type==EnemyType.GOLEM&&!e.shielded(tick)?2*e.type.speed:e.type.speed;
+            e.distance+=speed*(tick<e.slowUntil?.75:1)/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength(e.routeIndex)) {
                 heart=Math.max(0,heart-e.type.heartDamage);leaks++;it.remove();
                 if(heart==0)break;
@@ -229,7 +233,7 @@ public final class BattleSimulation {
             if(rules.stream().anyMatch(r->r.effect()==Effect.PURE_RESONANCE))
                 effects.merge(Effect.PURE_RESONANCE,1,Integer::sum);
             if(u.type()==DefenderType.THUNDER&&skillCounts.merge(u.id(),1,Integer::sum)%3==0)base*=2;
-            if(u.type()==DefenderType.PRISM&&(target.type==EnemyType.HEAVY||target.type==EnemyType.BOSS))base*=1.75;
+            if(u.type()==DefenderType.PRISM&&(target.type==EnemyType.HEAVY||target.type==EnemyType.ELITE||target.type.boss()))base*=1.75;
             var projectile=new Projectile(nextProjectileId++,u.id(),u.type(),target.id,x,y,base,rules);
             if(instantDamage){
                 var impactPos=position(target);

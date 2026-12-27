@@ -145,9 +145,32 @@ public class BossBattleTest {
         assertEquals(VICTORY,s.phase());assertEquals(5,s.snapshot().kills());assertEquals(20,s.snapshot().heart());
         for(var map:CampaignLevel.values()){
             var old=LevelLayout.parse(Files.readString(dir.resolve(map.id+".json")));
-            assertTrue(WaveCatalog.parse(Files.readString(dir.resolve("waves.json")),old.waveIds()).stream().flatMap(w->w.groups().stream()).noneMatch(g->g.type()==BOSS));
+            var bosses=WaveCatalog.parse(Files.readString(dir.resolve("waves.json")),old.waveIds()).stream()
+                    .flatMap(w->w.groups().stream()).map(WaveCatalog.Group::type).filter(EnemyType::boss).toList();
+            assertEquals(map.number()==8?List.of(BOSS):map.number()==12?List.of(GOLEM):List.of(),bosses);
         }
         for(int i=0;i<EndlessWaves.MAX_WAVES;i++)assertTrue(new EndlessWaves().wave(i).groups().stream().noneMatch(g->g.type()==BOSS));
         assertTrue(ChallengeGenerator.generate(42).waves().stream().flatMap(w->w.groups().stream()).noneMatch(g->g.type()==BOSS));
+    }
+    @Test public void golemDashesOnlyWhileUnshielded(){
+        var b=board(grid(32,false));place(b,NATURE_FLOWER,0,1);
+        var sim=battle(b,20,wave(new WaveCatalog.Group(GOLEM,1,0,1)),empty(),false);
+        assertTrue(sim.start());advanceTo(sim,90);
+        var e=sim.snapshot().enemies().get(0);assertFalse(e.boss().shielded());
+        assertEquals(1.5,e.distance(),1e-8);assertEquals(90,e.boss().ticksRemaining());
+        advanceTo(sim,180);e=sim.snapshot().enemies().get(0);
+        assertTrue(e.boss().shielded());assertEquals(4.5,e.distance(),1e-8);
+        finish(sim);assertEquals(8,sim.snapshot().heart());
+    }
+    @Test public void endlessDistributesEveryPackAndAlternatesBosses(){
+        for(int entries:new int[]{2,3}){
+            var garden=new EndlessWaves(entries);
+            for(int i=0;i<garden.count();i++){
+                var spawns=garden.wave(i).schedule();
+                assertEquals(entries,spawns.stream().map(WaveCatalog.Spawn::routeIndex).distinct().count());
+                assertEquals(new EndlessWaves().wave(i).schedule().size()+((i+1)%10==0?1:0),spawns.size());
+                if((i+1)%10==0)assertEquals((i+1)%20==0?GOLEM:BOSS,spawns.get(spawns.size()-1).type());
+            }
+        }
     }
 }

@@ -82,7 +82,7 @@ public final class ProfileService {
     }
     public Profile.Receipt finishCampaign(Profile.Run run,BattleSimulation battle){
         if(battle.phase()!=Phase.VICTORY&&battle.phase()!=Phase.DEFEAT)throw new IllegalArgumentException("Battle not terminal");
-        return settle(run,battle.phase()==Phase.VICTORY?Profile.Status.VICTORY:Profile.Status.DEFEAT,battle.rewardGold());
+        return settle(run,battle.phase()==Phase.VICTORY?Profile.Status.VICTORY:Profile.Status.DEFEAT,battle.rewardGold(),CampaignLevel.stars(battle.snapshot().leaks()));
     }
     public Profile.Receipt finishRun(Profile.Run run,BattleSimulation battle){
         if(run.mode()==Profile.Mode.CAMPAIGN)return finishCampaign(run,battle);
@@ -122,7 +122,8 @@ public final class ProfileService {
         commit(p.settle(receipt,grant.balance(),p.progress(),meta));return receipt;
     }
     // Package-private deterministic command boundary for tests; UI must pass actual terminal battle.
-    Profile.Receipt settle(Profile.Run run,Profile.Status status,int bonus){
+    Profile.Receipt settle(Profile.Run run,Profile.Status status,int bonus){return settle(run,status,bonus,1);}
+    private Profile.Receipt settle(Profile.Run run,Profile.Status status,int bonus,int stars){
         var p=snapshot();Objects.requireNonNull(run);Objects.requireNonNull(status);
         if(p.lastSettlement()!=null&&p.lastSettlement().run().equals(run))return p.lastSettlement();
         if(!run.equals(p.activeRun())||run.epoch()!=p.epoch()||run.mode()!=Profile.Mode.CAMPAIGN)
@@ -137,6 +138,7 @@ public final class ProfileService {
                 var delta=EnumSet.noneOf(DefenderType.class);delta.addAll(unlock);delta.removeAll(progression.unlocked());newly=Set.copyOf(delta);
                 progression=progression.clear(run.levelId(),unlock);
             }
+            progression=progression.rate(run.levelId(),stars);
         }
         var grant=p.wallet().grant(award);
         var receipt=new Profile.Receipt(run,status,grant.credited(),grant.overflow(),first,newly,bonus);

@@ -398,7 +398,10 @@ final class FoundationSmoke extends ApplicationAdapter {
 
             // ---------------------------------------------------------- campaign map, repeat, development
             case 114 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-after-garden");click("Карта");}
-            case 115 -> {require("locked-hill_roots");text("levelReward","90 золота");shot("campaign-map");click("level-quiet_path");}
+            case 115 -> {require("locked-hill_roots");text("levelReward","90 золота");shot("campaign-map");
+                byte[] before=profileBytes();click("region-next");game.render();click("region-next");game.render();
+                click("locked-thorn_front");game.render();text("map-locked","уровень 11");shot("v407-locked");
+                click("region-prev");game.render();click("region-prev");game.render();sameProfile(before);click("level-quiet_path");}
             case 116 -> {text("levelReward","20 золота");enterDefault("play-level");}
             case 117 -> {mana(140);click("fire");}
             case 118 -> cell(2,0);
@@ -454,7 +457,11 @@ final class FoundationSmoke extends ApplicationAdapter {
                 shot("v406-locked");click("recipe-COMPOST");game.render();sameProfile(before);click("lab-start");game.render();
                 text("lab-clock","Осталось");shot("v406-timer");click("Назад");}
             case 154 -> {text("wallet","Золото: 550");click("Карта");}
-            case 155 -> {click("elixir-toggle");}
+            case 155 -> {
+                text("levelUnlock","Терновый голем");shot("v407-forest");
+                click("region-prev");game.render();click("level-grove_heart");game.render();
+                text("levelUnlock","Корень-исполин");shot("v407-root");
+                click("region-next");game.render();click("level-thorn_front");game.render();click("elixir-toggle");}
             case 156 -> {text("elixir-warning","Расходуется");shot("elixir-selected");
                 byte[] before=profileBytes();
                 click("play-level");game.render();text("loadout-feedback","Эликсир");
@@ -469,7 +476,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 click("play-level");game.render();
                 click("loadout-water_slime");game.render();click("loadout-nature_flower");game.render();
                 click("loadout-dark_flower");game.render();shot("loadout-custom");click("loadout-play");}
-            case 157 -> {mana(160);text("feedback","Эликсир");
+            case 157 -> {mana(280);text("title","Терновый рубеж");shot("v407-field");text("feedback","Эликсир");
                 if(board().unlocked(DefenderType.WATER_SLIME)||board().unlocked(DefenderType.NATURE_FLOWER)||!board().unlocked(DefenderType.DARK_FLOWER))
                     throw new IllegalStateException("Attempt roster differs from selected cards");
                 if(stage().getRoot().findActor("water_slime")!=null||stage().getRoot().findActor("nature_flower")!=null)
@@ -482,7 +489,9 @@ final class FoundationSmoke extends ApplicationAdapter {
                 System.out.println("[V4-06] Smoke PASS: lab claim, locked recipe, compost, mana, reload.");click("Назад");}
             case 161 -> click("Испытания");
             case 162 -> {text("endless-record","Рекорд: 0");text("challenge-record","Рекорд: нет");shot("modes");click("next-map");}
-            case 163 -> {text("endless-map","Два поворота");click("previous-map");}
+            case 163 -> {text("endless-map","Два поворота");click("previous-map");game.render();
+                click("previous-map");game.render();text("endless-map","Терновый рубеж");text("endless-rules","Босс");
+                shot("v407-endless");click("next-map");System.out.println("[V4-07] Smoke PASS: region gates, bosses, forest deployment and Endless selection.");}
             case 164 -> {text("endless-map","Тихая тропа");click("play-endless");game.render();
                 click("loadout-water_slime");game.render();shot("loadout-endless");click("loadout-play");}
             case 165 -> {mana(140);text("title","Endless");if(board().unlocked(DefenderType.WATER_SLIME))throw new IllegalStateException("Endless ignored selection");click("fire");}

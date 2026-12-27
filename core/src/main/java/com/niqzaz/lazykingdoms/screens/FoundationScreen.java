@@ -318,25 +318,47 @@ public final class FoundationScreen extends ScreenAdapter {
     private TextButton compact(String name,String title,boolean primary,Runnable task){
         var b=action(title,primary,task);b.setName(name);b.getLabel().setFontScale(.65f);b.getLabel().setWrap(true);return b;
     }
+    private void turnPage(int delta){
+        int index=chosenLevel.ordinal()/4+delta;
+        chosenLevel=CampaignLevel.values()[index*4];useElixir=null;error="";dirty=true;
+    }
     private void renderMap(Table root){
-        var p=profiles.snapshot();navTitle(root,"Карта","Золото: "+p.wallet().gold());
-        if(chosenLevel==null||!chosenLevel.available(p.progress().clearedLevelIds()))chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());
-        Table panel=new Table();Table list=new Table();
-        for(var level:CampaignLevel.values()){
-            boolean open=level.available(p.progress().clearedLevelIds()),clear=p.progress().clearedLevelIds().contains(level.id);
-            String title=level.number()+". "+level.title+"   "+(clear?"Пройден":open?"Открыт":"Закрыт");
-            if(open)list.add(compact("level-"+level.id,title,chosenLevel==level,()->{chosenLevel=level;useElixir=null;error="";dirty=true;})).width(568).height(77).padBottom(6).row();
-            else list.add(named("locked-"+level.id,title,.62f,true)).width(568).height(77).padBottom(6).row();
+        var p=profiles.snapshot();
+        if(chosenLevel==null)chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());
+        var levels=CampaignLevel.values();int page=chosenLevel.ordinal()/4;
+        navTitle(root,chosenLevel.region(),"Золото: "+p.wallet().gold());
+        Table panel=new Table();Table list=new Table(),pages=new Table();
+        if(page>0)pages.add(compact("region-prev","Ранее",false,()->turnPage(-1))).width(181).height(80);
+        else pages.add().width(181);
+        pages.add(style.label((page+1)+" / "+((levels.length+3)/4),.63f,true)).width(126).padLeft(38);
+        if((page+1)*4<levels.length)pages.add(compact("region-next","Далее",false,()->turnPage(1))).width(181).height(80);
+        else pages.add().width(181);
+        list.add(pages).padBottom(9).row();
+        for(int i=page*4;i<Math.min(levels.length,page*4+4);i++){
+            var level=levels[i];
+            boolean open=level.available(p.progress().clearedLevelIds());
+            int stars=p.progress().stars(level.id);
+            String title=level.number()+". "+level.title+"   "+(stars>0?stars+"/3":open?"Открыт":"Закрыт");
+            var item=compact((open?"level-":"locked-")+level.id,title,chosenLevel==level,()->{
+                chosenLevel=level;useElixir=null;error="";dirty=true;
+            });
+            item.getLabel().setFontScale(.59f);
+            list.add(item).width(568).height(90).padBottom(7).row();
         }
         panel.add(list).top().padRight(24);
         Table detail=new Table();detail.top();
         boolean cleared=p.progress().clearedLevelIds().contains(chosenLevel.id);
-        detail.add(style.label(chosenLevel.title,.92f,false)).width(520).left().padBottom(10).row();
+        detail.add(style.label(chosenLevel.title,.83f,false)).width(520).left().padBottom(10).row();
         detail.add(named("levelReward",(cleared?"Повторная победа: ":"Первая победа: ")+chosenLevel.gold(!cleared)+" золота"+(chosenLevel.biomass(!cleared)>0?" + "+chosenLevel.biomass(true)+" биомассы":""),.68f,false)).width(520).left().padBottom(10).row();
-        if(!cleared){
-            String unlock=chosenLevel.unlocks.isEmpty()?"Откроются испытания по коду.":"Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title()+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
-            detail.add(named("levelUnlock",unlock,.65f,true)).width(520).left().padBottom(10).row();
+        if(!chosenLevel.available(p.progress().clearedLevelIds())){
+            detail.add(named("map-locked","Сначала пройдите уровень "+chosenLevel.ordinal()+".",.64f,true)).width(520).row();
+            panel.add(detail).expand().top().left();root.add(panel).width(1160).expand().top();return;
         }
+        if(!cleared||!chosenLevel.objective().isEmpty()){
+            String unlock=chosenLevel.unlocks.isEmpty()?chosenLevel.objective():"Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title()+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
+            detail.add(named("levelUnlock",unlock,.58f,true)).width(520).left().padBottom(10).row();
+        }
+        if(cleared)detail.add(named("map-stars","Звёзды: "+p.progress().stars(chosenLevel.id)+"/3. Для трёх не допускайте прорывов.",.52f,true)).width(520).padBottom(8).row();
         if(!p.laboratory().stock().isEmpty()&&DevelopmentRules.elixir(p)){
             detail.add(elixirButton(p,false)).width(520).height(90).padBottom(8).row();
             if(useElixir!=null)detail.add(named("elixir-warning","Расходуется при входе, даже при уходе.",.60f,true)).width(520).padBottom(8).row();
@@ -351,15 +373,15 @@ public final class FoundationScreen extends ScreenAdapter {
         if(maps.isEmpty()){root.add(body("Режимы откроются после уровня 5."));return;}
         if(!maps.contains(endlessMap))endlessMap=maps.get(0);
         Table panel=new Table(),endless=new Table(),challenge=new Table();endless.top();challenge.top();
-        endless.add(style.label("Endless",.94f,false)).width(550).left().padBottom(8).row();
+        endless.add(style.label("Бесконечный сад",.85f,false)).width(550).left().padBottom(8).row();
         endless.add(named("endless-map",endlessMap.title,.79f,false)).width(550).left().padBottom(6).row();
         Table arrows=new Table();
         arrows.add(compact("previous-map","Пред. карта",false,()->{endlessMap=maps.get(Math.floorMod(maps.indexOf(endlessMap)-1,maps.size()));dirty=true;})).width(260).height(82).padRight(10);
         arrows.add(compact("next-map","След. карта",false,()->{endlessMap=maps.get((maps.indexOf(endlessMap)+1)%maps.size());dirty=true;})).width(260).height(82);
         endless.add(arrows).left().padBottom(8).row();
         endless.add(named("endless-record","Рекорд: "+p.meta().bestEndless().getOrDefault(endlessMap.id,0)+" волн",.70f,false)).width(550).padBottom(8).row();
-        endless.add(named("endless-rules","Награда от 3 волн. Финиш между волнами; предел 1000.",.64f,true)).width(550).padBottom(9).row();
-        endless.add(compact("play-endless","Отряд для Endless",true,()->chooseLoadout(Profile.Mode.ENDLESS,endlessMap.id,0,modeElixir))).width(520).height(96).left().row();
+        endless.add(named("endless-rules",endlessMap.number()>=8?"Несколько входов. Босс каждую 10-ю волну. Награда с 3-й.":"Награда с 3-й волны. Финиш между волнами, предел 1000.",.64f,true)).width(550).padBottom(9).row();
+        endless.add(compact("play-endless","Выбрать отряд",true,()->chooseLoadout(Profile.Mode.ENDLESS,endlessMap.id,0,modeElixir))).width(520).height(96).left().row();
         challenge.add(style.label("Испытание по коду",.94f,false)).width(550).left().padBottom(8).row();
         if(!p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id)){
             challenge.add(named("challenge-lock","Победите на уровне 6, чтобы открыть испытания по коду.",.72f,true)).width(550).padBottom(12).row();

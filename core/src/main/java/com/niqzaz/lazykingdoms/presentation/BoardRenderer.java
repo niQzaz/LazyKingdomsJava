@@ -87,6 +87,14 @@ public final class BoardRenderer implements Disposable {
     public static final Color FLASH_INVALID = INVALID, FLASH_VALID = NATURE;
 
     /** Procedural-only renderer kept for tests and for a registry that failed to load. */
+    private boolean forest;
+    private static final Color RUST=new Color(.83f,.26f,.16f,1);
+    private static final Color MOSS=new Color(.31f,.57f,.42f,1),FERN=new Color(.37f,.64f,.48f,1);
+    public void forest(boolean enabled){forest=enabled;}
+    private Color grass(int row,int col){
+        boolean even=(row+col)%2==0;
+        return forest?(even?MOSS:FERN):(even?GRASS:GRASS_ALT);
+    }
     public BoardRenderer() { this(AssetRegistry.empty(), false, null); }
 
     /**
@@ -279,7 +287,7 @@ public final class BoardRenderer implements Disposable {
                 boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
                         ? board.canPlace(selection.type(), cell) == OK
                         : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
-                shapes.setColor(allowed ? AVAILABLE : ((row + col) % 2 == 0 ? GRASS : GRASS_ALT));
+                shapes.setColor(allowed ? AVAILABLE : grass(row,col));
                 shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
                 if (grid.blocked().contains(cell)) { shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f); }
             }
@@ -787,7 +795,7 @@ public final class BoardRenderer implements Disposable {
         float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
         shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
         shapes.setColor(switch (e.type()) {
-            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS -> GOLD;
+            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS,GOLEM -> GOLD; case ELITE -> RUST;
         });
         shapes.circle(x, y, radius, 20);
         shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);
@@ -806,8 +814,18 @@ public final class BoardRenderer implements Disposable {
         shapes.triangle(x-.29f,y-.10f,x-.34f,y-.34f,x-.06f,y-.26f);
         shapes.triangle(x+.29f,y-.10f,x+.34f,y-.34f,x+.06f,y-.26f);
         shapes.circle(x,y,.315f,30);
-        shapes.setColor(.47f,.29f,.19f,1f);shapes.circle(x,y,.28f,28);
-        shapes.setColor(.72f,.49f,.24f,1f);shapes.circle(x,y+.045f,.21f,26);
+        boolean thorn=e.type()==EnemyType.GOLEM;
+        if(thorn){
+            shapes.setColor(INK);
+            for(int side=-1;side<=1;side+=2){
+                shapes.triangle(x+side*.16f,y+.16f,x+side*.36f,y+.43f,x+side*.30f,y+.04f);
+                shapes.triangle(x+side*.19f,y-.06f,x+side*.44f,y-.12f,x+side*.23f,y-.21f);
+            }
+        }
+        if(thorn)shapes.setColor(.18f,.34f,.28f,1f);else shapes.setColor(.47f,.29f,.19f,1f);
+        shapes.circle(x,y,.28f,28);
+        if(thorn)shapes.setColor(.47f,.62f,.35f,1f);else shapes.setColor(.72f,.49f,.24f,1f);
+        shapes.circle(x,y+.045f,.21f,26);
         shapes.setColor(NATURE);
         shapes.triangle(x-.05f,y+.19f,x-.27f,y+.36f,x+.06f,y+.31f);
         shapes.triangle(x+.05f,y+.19f,x+.27f,y+.36f,x-.06f,y+.31f);
@@ -845,7 +863,7 @@ public final class BoardRenderer implements Disposable {
         shapes.setColor(CORE);shapes.rect(x-.355f,y+.410f,.71f*hp,.055f);
         // Separate phase countdown: four segments represent the four seconds.
         shapes.setColor(INK);shapes.rect(x-.34f,y-.49f,.68f,.085f);
-        float remaining=e.boss().ticksRemaining()/(float)BattleSimulation.BOSS_PHASE_TICKS*4f;
+        float remaining=e.boss().ticksRemaining()/(float)BattleSimulation.bossPhaseTicks(e.type())*4f;
         shapes.setColor(e.boss().shielded()?CREAM:GOLD);
         for(int i=0;i<4;i++){
             float fraction=Math.max(0,Math.min(1,remaining-i));
@@ -899,7 +917,7 @@ public final class BoardRenderer implements Disposable {
             boolean allowed = selection.mode() == PlacementSelection.Mode.SELECTED
                     ? board.canPlace(selection.type(), cell) == OK
                     : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
-            shapes.setColor(allowed ? AVAILABLE : ((row + col) % 2 == 0 ? GRASS : GRASS_ALT));
+            shapes.setColor(allowed ? AVAILABLE : grass(row,col));
             shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
             if (grid.blocked().contains(cell)) {
                 shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f);
@@ -972,7 +990,7 @@ public final class BoardRenderer implements Disposable {
             float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
             shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
             shapes.setColor(switch (e.type()) {
-                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS -> GOLD;
+                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS,GOLEM -> GOLD; case ELITE -> RUST;
             });
             shapes.circle(x, y, radius, 20);
             shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);

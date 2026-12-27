@@ -67,7 +67,7 @@ public final class LazyKingdomsGame extends Game {
                         var plan=ChallengeGenerator.generate(selectedSeed);level=plan.layout();waves=WaveSource.fixed(plan.waves());fallback=plan.fallback();
                     }else{
                         level=LevelLayout.parse(Gdx.files.internal(bossTest?"levels/boss_garden.json":routeTest?"levels/junction_garden.json":lab?"levels/synergy_garden.json":"levels/"+selectedMap+".json").readString("UTF-8"));
-                        waves=!lab&&selectedMode==Profile.Mode.ENDLESS?new EndlessWaves():
+                        waves=!lab&&selectedMode==Profile.Mode.ENDLESS?new EndlessWaves(level.grid().routeCount()):
                             WaveSource.fixed(WaveCatalog.parse(Gdx.files.internal(bossTest?"levels/boss_waves.json":routeTest?"levels/junction_waves.json":"levels/waves.json").readString("UTF-8"),level.waveIds()));
                     }
                     Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);

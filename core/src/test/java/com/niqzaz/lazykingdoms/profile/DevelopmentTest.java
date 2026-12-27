@@ -32,7 +32,7 @@ public class DevelopmentTest {
             assertTrue(p().progress().unlocked().containsAll(level.unlocks));
             assertEquals(receipt,s.settle(run,VICTORY,0));
         }
-        assertEquals(12,p().progress().unlocked().size());assertEquals(15,p().wallet().biomass());
+        assertEquals(12,p().progress().unlocked().size());assertEquals(45,p().wallet().biomass());
         var retry=s.beginCampaign(CampaignLevel.STONE_STREAM.id);var receipt=s.settle(retry,VICTORY,0);
         assertEquals(35,receipt.credited().gold());assertEquals(0,receipt.credited().biomass());
     }
@@ -129,7 +129,7 @@ public class DevelopmentTest {
     @Test public void migrateCanonicalV1()throws Exception{
         winThrough(1);s.setReducedMotion(true);s.claimSpecies(rev(),EMBER);var old=p();
         var file=dir.resolve("profile.json");String v2=Files.readString(file);
-        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":3","\"schemaVersion\":1")+"}";
+        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":4","\"schemaVersion\":1")+"}";
         byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
         assertTrue(s.open(false,false).ready());assertEquals(old.migrated(),p());
@@ -212,7 +212,7 @@ public class DevelopmentTest {
         winThrough(3);fund(100,20);timed();produce(Recipe.COMPOST);produce(Recipe.ABUNDANCE);
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
         var old=p();var file=dir.resolve("profile.json");String raw=Files.readString(file);
-        String body=raw.substring(0,raw.indexOf(",\"laboratory\":")).replace("\"schemaVersion\":3","\"schemaVersion\":2")+"}";
+        String body=raw.substring(0,raw.indexOf(",\"laboratory\":")).replace("\"schemaVersion\":4","\"schemaVersion\":2")+"}";
         byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
         timed();assertEquals(old.revision()+1,rev());assertEquals(old.incubator(),p().incubator());
@@ -285,7 +285,26 @@ public class DevelopmentTest {
         assertEquals(180-25.92,sim.snapshot().enemies().get(0).hp(),1e-8);
         sim.step();assertEquals(180-25.92-25.92*.35/30,sim.snapshot().enemies().get(0).hp(),1e-8);
     }
-    @Test public void allSixLevelsActuallyWinnableWithNoPermanentSpending()throws Exception{
+    @Test public void previousProfileKeepsOrdersAndUnlocksSeventhLevel()throws Exception{
+        winThrough(6);fund(300,40);timed();
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);s.startRecipe(rev(),Recipe.COMPOST);
+        var old=p();var file=dir.resolve("profile.json");String raw=Files.readString(file);
+        String body=raw.substring(0,raw.indexOf(",\"bestStars\":")).replace("\"schemaVersion\":4","\"schemaVersion\":3")+"}";
+        byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
+        timed();assertEquals(old.migrated(),p());assertEquals(CampaignLevel.ANCIENT_GATE,CampaignLevel.next(p().progress().clearedLevelIds()));
+        assertEquals(1,p().progress().stars("grove_depths"));
+        assertThrows(ProfileService.SaveFailure.class,()->s.beginCampaign("grove_heart"));
+        win(CampaignLevel.ANCIENT_GATE);assertEquals(20,p().wallet().biomass());
+        assertEquals(CampaignLevel.GROVE_HEART,CampaignLevel.next(p().progress().clearedLevelIds()));
+    }
+    @Test public void starsOnlyImproveAndCannotUnlockContent(){
+        assertEquals(3,CampaignLevel.stars(0));assertEquals(2,CampaignLevel.stars(2));assertEquals(1,CampaignLevel.stars(3));
+        winThrough(1);var best=p().progress().rate("quiet_path",3);
+        assertEquals(3,best.rate("quiet_path",2).upgrade(FIRE_SLIME).stars("quiet_path"));
+        assertThrows(IllegalArgumentException.class,()->best.rate("grove_depths",3));
+    }
+    @Test public void allTwelveLevelsActuallyWinnableWithNoPermanentSpending()throws Exception{
         String waveData=Files.readString(Path.of("../assets/levels/waves.json"));
         var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
         for(var level:CampaignLevel.values()){
@@ -296,7 +315,7 @@ public class DevelopmentTest {
             // Deterministic coverage heuristic; no upgrade, no elixir and no grinding.
             var candidates=new ArrayList<Cell>();
             for(int x=0;x<layout.grid().width();x++)for(int y=0;y<layout.grid().height();y++){var c=new Cell(x,y);if(layout.grid().buildable(c))candidates.add(c);}
-            candidates.sort(Comparator.<Cell>comparingLong(c->-layout.grid().route().stream().filter(r->Math.hypot(c.col()-r.col(),c.row()-r.row())<=FIRE_SLIME.radius()).count()).thenComparingInt(Cell::col).thenComparingInt(Cell::row));
+            candidates.sort(Comparator.<Cell>comparingLong(c->-layout.grid().routes().stream().flatMap(List::stream).filter(r->Math.hypot(c.col()-r.col(),c.row()-r.row())<=FIRE_SLIME.radius()).count()).thenComparingInt(Cell::col).thenComparingInt(Cell::row));
             for(int wave=0;wave<waves.size();wave++){
                 for(var c:candidates)if(board.mana()>=40&&board.at(c)==null)assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,c));
                 assertTrue(level.id,sim.start());for(int i=0;i<12000&&sim.phase()==PreparationBoard.Phase.RUNNING;i++)sim.step();
@@ -305,8 +324,9 @@ public class DevelopmentTest {
             assertEquals(level.id,PreparationBoard.Phase.VICTORY,sim.phase());
             System.out.println(level.id+" HP "+sim.snapshot().heart()+" kills "+sim.snapshot().kills()+"/"+(sim.snapshot().kills()+sim.snapshot().leaks()));
             s.finishCampaign(run,sim);
+            assertEquals(CampaignLevel.stars(sim.snapshot().leaks()),p().progress().stars(level.id));
         }
-        assertEquals(6,p().progress().clearedLevelIds().size());assertEquals(780,p().wallet().gold());assertEquals(15,p().wallet().biomass());
+        assertEquals(12,p().progress().clearedLevelIds().size());assertEquals(1870,p().wallet().gold());assertEquals(45,p().wallet().biomass());
     }
 
     @Test public void retroactiveSpeciesClaimsAreFreeAndSurviveReload()throws Exception{

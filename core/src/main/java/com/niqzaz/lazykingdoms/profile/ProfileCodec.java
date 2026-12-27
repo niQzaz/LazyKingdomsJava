@@ -80,6 +80,7 @@ public final class ProfileCodec {
             }
             put(o,"laboratory",data);
         }
+        if(version>=4)put(o,"bestStars",ints(p.progress().bestStars()));
         return o;
     }
     private static Laboratory readLab(JsonValue data){
@@ -116,7 +117,7 @@ public final class ProfileCodec {
         var all=new HashSet<>(slime);all.addAll(flower);
         var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);
         intMap(o,"slimeLevels").forEach((k,v)->levels.put(DefenderType.fromId(k),v));
-        var progress=new Profile.Progress(all,levels,strSet(o,"clearedLevelIds"));
+        var progress=new Profile.Progress(all,levels,strSet(o,"clearedLevelIds"),version<4?Map.of():intMap(o,"bestStars"));
         var start=req(o,"backgroundIntervalStart");
         var meta=new Profile.Meta(intMap(o,"bestEndless"),intMap(o,"challengeBest"),intMap(o,"legacyRanks"),
                 strSet(o,"artifactUnlocks"),strSet(o,"tutorialFlags"),integer(o,"elixirCount"),number(o,"incubatorCounter"),

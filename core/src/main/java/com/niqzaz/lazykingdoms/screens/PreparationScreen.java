@@ -98,6 +98,7 @@ public final class PreparationScreen extends ScreenAdapter {
         this.style=style; this.home=home; this.level=level;lab=run==null;this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
         // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
         renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
+        if(!lab&&run.mode()!=Profile.Mode.CHALLENGE)renderer.forest(CampaignLevel.byId(level.id()).forest());
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies-v2.json").readString("UTF-8"));
         this.waves=waves;this.fallback=fallback;
         reset();
@@ -634,8 +635,8 @@ public final class PreparationScreen extends ScreenAdapter {
         if(boss==null)return "";
         var b=boss.boss();
         int seconds=(b.ticksRemaining()+BattleSimulation.TICKS_PER_SECOND-1)/BattleSimulation.TICKS_PER_SECOND;
-        return "Босс: "+(int)Math.ceil(boss.hp())+" / "+(int)boss.maxHp()+" HP   |   "
-                +(b.shielded()?"Щит (-50%)":"Уязвим (100%)")+" · "+seconds+" с";
+        return (boss.type()==EnemyType.GOLEM?"Голем: ":"Босс: ")+(int)Math.ceil(boss.hp())+" / "+(int)boss.maxHp()+" HP   |   "
+                +(b.shielded()?"Щит (-50%)":boss.type()==EnemyType.GOLEM?"Рывок (100%)":"Уязвим (100%)")+" · "+seconds+" с";
     }
     private void updateLabels() {
         var snap=battle.snapshot();
@@ -678,7 +679,7 @@ public final class PreparationScreen extends ScreenAdapter {
         boolean showSlow=lab&&!leaveConfirm&&(phase==Phase.PREP||phase==Phase.RUNNING||phase==Phase.PAUSED);
         float titleX=lab?274:174,titleW=lab?(showSlow?w-680:w-554):w-444;
         Label title=label("title",header,challenge()?.57f:.68f,titleX,660,titleW,48);
-        if(lab)fitHudLabel(title,.68f);
+        if(!challenge())fitHudLabel(title,.68f);
         stats=label("mana","",.58f,titleX,616,titleW,44);
         if(showSlow)
             button("slow","Медленно",slow,w-394,612,124,96,()->{slow=!slow;dirty=true;});
@@ -710,6 +711,8 @@ public final class PreparationScreen extends ScreenAdapter {
                 String result=(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Волны: "+snap.wave()+"/"+snap.waveCount()+"   Побеждено: "+snap.kills();
                 if(endless())result=(phase==Phase.VICTORY?"Завершено":"Поражение")+"   Волн: "+battle.clearedWaves()+"   Рекорд: "+profiles.snapshot().meta().bestEndless().getOrDefault(level.id(),0);
                 else if(challenge())result=(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Код: "+run.seed()+"   Рекорд: "+profiles.snapshot().meta().challengeBest().getOrDefault(ChallengeGenerator.key(run.seed()),0)+" HP";
+                if(!lab&&!endless()&&!challenge()&&phase==Phase.VICTORY)
+                    result+="   Звёзды: "+CampaignLevel.stars(snap.leaks())+"/3";
                 if(lab)result+="   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap);
                 else result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 label("feedback",result,.46f,20,111,w-40,48);
@@ -776,7 +779,7 @@ public final class PreparationScreen extends ScreenAdapter {
                         button("flowers-tab","Цветы",flowerTab,12,lab?5:18,172,lab?45:54,()->{flowerTab=true;dirty=true;});
                         cards(flowerTab?FLOWERS:slimeCards(),194,8,w-206,false);
                     } else {
-                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";}).collect(java.util.stream.Collectors.joining(", "));
+                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";case GOLEM->"Голем";case ELITE->"Элита";}).collect(java.util.stream.Collectors.joining(", "));
                         label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
                     }
                 }

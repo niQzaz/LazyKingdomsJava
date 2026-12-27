@@ -10,9 +10,13 @@ public class MultiRouteContentTest {
     @Test public void authoredMapsPreserveV1AndNewLevelLoadsAllEntries()throws Exception{
         for(var level:CampaignLevel.values()){
             var old=LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+level.id+".json")));
-            assertEquals(1,old.grid().routeCount());
+            int entries=switch(level.number()){case 8,9,11->2;case 10,12->3;default->1;};
+            assertEquals(entries,old.grid().routeCount());
             var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),old.waveIds());
-            for(var wave:waves)for(var spawn:wave.schedule())assertEquals(0,spawn.routeIndex());
+            for(var wave:waves){
+                assertEquals(entries,wave.schedule().stream().map(WaveCatalog.Spawn::routeIndex).distinct().count());
+                for(var spawn:wave.schedule())assertTrue(spawn.routeIndex()<entries);
+            }
         }
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/junction_garden.json")));
         var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/junction_waves.json")),level.waveIds());

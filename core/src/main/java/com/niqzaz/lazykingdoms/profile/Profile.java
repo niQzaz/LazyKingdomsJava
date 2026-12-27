@@ -32,7 +32,7 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                    Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,Meta meta) {
         this(profileId,revision,epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,false,meta);
     }
-    public static final int SCHEMA_VERSION=3;
+    public static final int SCHEMA_VERSION=4;
     public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE }
     public enum Status { VICTORY, DEFEAT, ABANDONED }
     public record Run(long runSeq,Mode mode,String levelId,long seed,long epoch,Recipe elixir) {
@@ -59,9 +59,21 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                 throw new IllegalArgumentException("Invalid receipt");
         }
     }
-    public record Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds) {
+    public record Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds,Map<String,Integer> bestStars) {
+        public Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds){
+            this(unlocked,slimeLevels,clearedLevelIds,Map.of());
+        }
+        public int stars(String id){return bestStars.getOrDefault(id,clearedLevelIds.contains(id)?1:0);}
+        Progress rate(String id,int score){
+            if(score<=stars(id))return this;
+            var next=new HashMap<>(bestStars);next.put(id,score);
+            return new Progress(unlocked,slimeLevels,clearedLevelIds,next);
+        }
         public Progress {
             unlocked=Set.copyOf(unlocked);slimeLevels=Map.copyOf(slimeLevels);clearedLevelIds=ids(clearedLevelIds,256);
+            bestStars=boundedMap(bestStars,256,3);
+            if(!clearedLevelIds.containsAll(bestStars.keySet())||bestStars.containsValue(0))
+                throw new IllegalArgumentException("Invalid campaign rating");
             if(!unlocked.containsAll(Set.of(FIRE_SLIME,NATURE_FLOWER))||
                     !slimeLevels.keySet().equals(unlocked.stream().filter(t->!t.flower()).collect(java.util.stream.Collectors.toSet()))||
                     slimeLevels.values().stream().anyMatch(v->v<1||v>10))throw new IllegalArgumentException("Invalid unlocked/rank set");
@@ -74,18 +86,18 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
             var next=EnumSet.copyOf(unlocked);next.addAll(award);
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
             for(var t:next)if(!t.flower())levels.putIfAbsent(t,1);
-            return new Progress(next,levels,clearedLevelIds);
+            return new Progress(next,levels,clearedLevelIds,bestStars);
         }
         Progress upgrade(DefenderType t){
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
-            levels.put(t,levels.get(t)+1);return new Progress(unlocked,levels,clearedLevelIds);
+            levels.put(t,levels.get(t)+1);return new Progress(unlocked,levels,clearedLevelIds,bestStars);
         }
         Progress clear(String level,Set<DefenderType> award){
             var next=EnumSet.copyOf(unlocked);next.addAll(award);
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
             for(var t:next)if(!t.flower())levels.putIfAbsent(t,1);
             var cleared=new HashSet<>(clearedLevelIds);cleared.add(level);
-            return new Progress(next,levels,cleared);
+            return new Progress(next,levels,cleared,bestStars);
         }
     }
     /** Reserved versioned data for subsequent milestones; no unlock/idle/legacy actions in LK-05. */
