@@ -147,7 +147,8 @@ public final class FoundationScreen extends ScreenAdapter {
                 Label title=style.label("LazyKingdoms",1.25f,false);
                 content.add(title).left().padBottom(8).row();
                 // Contextual wallet: mana in battle; biomass in workshop; seeds explained in development.
-                Label funds=style.label("Золото: "+wallet.gold(),.82f,false);
+                var era=Era.of(p.epoch());
+                Label funds=style.label("Золото: "+wallet.gold()+"     "+era.numeral+" · "+era.title,.72f,false);
                 funds.setName("wallet");content.add(funds).width(1060).left().padBottom(6).row();
                 Label progress=body("Пройдено уровней: "+p.progress().clearedLevelIds().size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size());
                 progress.setName("progress");content.add(progress).width(1060).left().padBottom(12).row();
@@ -157,18 +158,21 @@ public final class FoundationScreen extends ScreenAdapter {
                     content.add(note).width(1060).left().padBottom(10).row();
                 }
                 var next=CampaignLevel.next(p.progress().clearedLevelIds());
-                boolean started=!p.progress().clearedLevelIds().isEmpty();
+                boolean started=p.epoch()>0||!p.progress().clearedLevelIds().isEmpty();
                 Table buttons=new Table();buttons.left();
                 buttons.add(action(started?"Продолжить":"Начать",true,()->{
                     if(started){chosenLevel=next;useElixir=null;navigation.map();}
                     else begin(next,null);
                 })).width(456).height(108).padRight(14);
                 if(started)buttons.add(action("Карта",false,()->{chosenLevel=next;useElixir=null;navigation.map();})).width(290).height(108);
+                buttons.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{
+                    developmentMessage="";navigation.oak();
+                })).width(320).height(108).padLeft(12);
                 content.add(buttons).left().padBottom(10).row();
                 if(started){
                     Table development=new Table();development.left();
                     development.add(action("Развитие",false,()->{developmentMessage="";navigation.collection();})).width(456).height(104).padRight(14);
-                    if(p.progress().clearedLevelIds().contains(CampaignLevel.TWILIGHT_GARDEN.id))
+                    if(ProfileService.endlessUnlocked(p))
                         development.add(action("Испытания",false,this::openModes)).width(290).height(104);
                     content.add(development).left().padBottom(10).row();
                 }
@@ -180,6 +184,8 @@ public final class FoundationScreen extends ScreenAdapter {
                 content.add(other).left();
                 root.add(content).expand().center();
             }
+            case OAK -> renderOak(root);
+            case REBIRTH -> renderRebirth(root);
             case MAP -> renderMap(root);
             case COLLECTION -> renderCollection(root);
             case WORKSHOP -> renderWorkshop(root);
@@ -318,6 +324,61 @@ public final class FoundationScreen extends ScreenAdapter {
     private TextButton compact(String name,String title,boolean primary,Runnable task){
         var b=action(title,primary,task);b.setName(name);b.getLabel().setFontScale(.65f);b.getLabel().setWrap(true);return b;
     }
+    private Oak selectedNode=Oak.COMBAT;
+    private void renderOak(Table root){
+        var p=profiles.snapshot();
+        navTitle(root,"Древний дуб","Семена: "+p.wallet().wisdomSeeds());
+        Table body=new Table(),list=new Table(),detail=new Table();
+        String[] branches={"Бой","Запасы","Магия"};
+        Table tabs=new Table();
+        for(int i=0;i<3;i++){
+            Oak first=Oak.values()[5*i];
+            tabs.add(compact("branch-"+i,branches[i],selectedNode.ordinal()/5==i,()->{
+                selectedNode=first;developmentMessage="";dirty=true;
+            })).width(176).height(76).padRight(6);
+        }
+        list.add(tabs).padBottom(10).row();
+        for(Oak node:Oak.values())if(node.ordinal()/5==selectedNode.ordinal()/5){
+            String state=node.owned(p)?"открыто":node.available(p)?node.cost+" сем.":"закрыто";
+            list.add(compact("oak-"+node.id,node.title+"   /   "+state,node==selectedNode,()->{
+                selectedNode=node;developmentMessage="";dirty=true;
+            })).width(536).height(76).padBottom(7).row();
+        }
+        Oak node=selectedNode;
+        detail.add(named("oak-title",node.title,.88f,false)).width(550).height(62).row();
+        detail.add(named("oak-effect",node.effect,.66f,false)).width(550).height(92).row();
+        StringJoiner parents=new StringJoiner(", ");
+        for(var parent:node.parents)if(!parent.owned(p))parents.add(parent.title);
+        String lock=node.owned(p)?"Уже открыто":!node.available(p)?"Сначала откройте: "+parents:
+                p.wallet().wisdomSeeds()<node.cost?"Не хватает семян: "+(node.cost-p.wallet().wisdomSeeds()):"";
+        if(lock.isEmpty())detail.add(compact("oak-buy","Открыть за "+node.cost+" сем.",true,()->
+                perform(()->profiles.learn(p.revision(),node),"Узел открыт навсегда."))).width(530).height(88).row();
+        else detail.add(named("oak-lock",lock,.62f,true)).width(550).height(88).row();
+        detail.add(named("oak-message",developmentMessage,.56f,true)).width(550).height(68).row();
+        var era=Era.of(p.epoch());
+        detail.add(named("oak-era",era.numeral+" · "+era.title,.63f,false)).width(550).height(62).row();
+        if(Oak.finished(p))detail.add(compact("rebirth","Перерождение  +"+Oak.seeds(p)+" сем.",true,()->{
+            developmentMessage="";navigation.rebirth();
+        })).width(530).height(94).row();
+        else detail.add(named("oak-goal","Пройдите уровень 12, чтобы переродиться и получить семена.",.6f,true)).width(550).height(100).row();
+        body.add(list).top().padRight(44);body.add(detail).top();
+        root.add(body).width(1160).top();
+    }
+    private void renderRebirth(Table root){
+        var p=profiles.snapshot();var now=Era.of(p.epoch());var next=Era.of(p.epoch()+1);
+        navTitle(root,"Перерождение","Семена: "+p.wallet().wisdomSeeds()+" + "+Oak.seeds(p));
+        root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.78f,false)).width(1160).height(69).row();
+        root.add(named("era-rules",(now==next?"Повтор эпохи. ":"")+next.rules,.62f,true)).width(1160).height(82).row();
+        root.add(named("keep","Останутся все виды, семена, узлы дуба, рекорды испытаний и сада, настройки и доступ к режимам.",.64f,false)).width(1160).height(94).row();
+        root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
+        root.add(named("reset-status",developmentMessage.isEmpty()?"Отменить перерождение после подтверждения нельзя.":developmentMessage,.56f,true)).width(1160).height(58).row();
+        Table actions=new Table();
+        actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(400).height(92).padRight(30);
+        actions.add(compact("confirm-reset","Переродиться",true,()->perform(()->{
+            profiles.rebirth(p.revision());chosenLevel=null;useElixir=null;navigation.back();
+        },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(580).height(92);
+        root.add(actions);
+    }
     private void turnPage(int delta){
         int index=chosenLevel.ordinal()/4+delta;
         chosenLevel=CampaignLevel.values()[index*4];useElixir=null;error="";dirty=true;
@@ -326,7 +387,7 @@ public final class FoundationScreen extends ScreenAdapter {
         var p=profiles.snapshot();
         if(chosenLevel==null)chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());
         var levels=CampaignLevel.values();int page=chosenLevel.ordinal()/4;
-        navTitle(root,chosenLevel.region(),"Золото: "+p.wallet().gold());
+        navTitle(root,chosenLevel.region(),Era.of(p.epoch()).numeral+" · Золото: "+p.wallet().gold());
         Table panel=new Table();Table list=new Table(),pages=new Table();
         if(page>0)pages.add(compact("region-prev","Ранее",false,()->turnPage(-1))).width(181).height(80);
         else pages.add().width(181);
@@ -349,13 +410,13 @@ public final class FoundationScreen extends ScreenAdapter {
         Table detail=new Table();detail.top();
         boolean cleared=p.progress().clearedLevelIds().contains(chosenLevel.id);
         detail.add(style.label(chosenLevel.title,.83f,false)).width(520).left().padBottom(10).row();
-        detail.add(named("levelReward",(cleared?"Повторная победа: ":"Первая победа: ")+chosenLevel.gold(!cleared)+" золота"+(chosenLevel.biomass(!cleared)>0?" + "+chosenLevel.biomass(true)+" биомассы":""),.68f,false)).width(520).left().padBottom(10).row();
+        detail.add(named("levelReward",(cleared?"Повторная победа: ":"Первая победа: ")+Oak.gold(p,chosenLevel,!cleared)+" золота"+(Oak.biomass(p,chosenLevel,!cleared)>0?" + "+Oak.biomass(p,chosenLevel,true)+" биомассы":""),.68f,false)).width(520).left().padBottom(10).row();
         if(!chosenLevel.available(p.progress().clearedLevelIds())){
             detail.add(named("map-locked","Сначала пройдите уровень "+chosenLevel.ordinal()+".",.64f,true)).width(520).row();
             panel.add(detail).expand().top().left();root.add(panel).width(1160).expand().top();return;
         }
         if(!cleared||!chosenLevel.objective().isEmpty()){
-            String unlock=chosenLevel.unlocks.isEmpty()?chosenLevel.objective():"Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title()+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
+            String unlock=p.epoch()>0&&chosenLevel.number()<=5?Era.of(p.epoch()).rules:chosenLevel.unlocks.isEmpty()?chosenLevel.objective():"Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title()+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
             detail.add(named("levelUnlock",unlock,.58f,true)).width(520).left().padBottom(10).row();
         }
         if(cleared)detail.add(named("map-stars","Звёзды: "+p.progress().stars(chosenLevel.id)+"/3. Для трёх не допускайте прорывов.",.52f,true)).width(520).padBottom(8).row();
@@ -369,7 +430,7 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void renderModes(Table root){
         var p=profiles.snapshot();navTitle(root,"Испытания","Золото: "+p.wallet().gold());
-        var maps=Arrays.stream(CampaignLevel.values()).filter(l->p.progress().clearedLevelIds().contains(l.id)).toList();
+        var maps=Arrays.stream(CampaignLevel.values()).filter(l->ProfileService.endlessMap(p,l)).toList();
         if(maps.isEmpty()){root.add(body("Режимы откроются после уровня 5."));return;}
         if(!maps.contains(endlessMap))endlessMap=maps.get(0);
         Table panel=new Table(),endless=new Table(),challenge=new Table();endless.top();challenge.top();
@@ -383,7 +444,7 @@ public final class FoundationScreen extends ScreenAdapter {
         endless.add(named("endless-rules",endlessMap.number()>=8?"Несколько входов. Босс каждую 10-ю волну. Награда с 3-й.":"Награда с 3-й волны. Финиш между волнами, предел 1000.",.64f,true)).width(550).padBottom(9).row();
         endless.add(compact("play-endless","Выбрать отряд",true,()->chooseLoadout(Profile.Mode.ENDLESS,endlessMap.id,0,modeElixir))).width(520).height(96).left().row();
         challenge.add(style.label("Испытание по коду",.94f,false)).width(550).left().padBottom(8).row();
-        if(!p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id)){
+        if(!ProfileService.challengeUnlocked(p)){
             challenge.add(named("challenge-lock","Победите на уровне 6, чтобы открыть испытания по коду.",.72f,true)).width(550).padBottom(12).row();
         }else{
             challenge.add(named("challenge-seed","Код: "+challengeSeed,.79f,false)).width(550).left().padBottom(6).row();
@@ -466,11 +527,11 @@ public final class FoundationScreen extends ScreenAdapter {
             String forms=rank>=10?"I, II, III":rank>=5?"I, II  ·  III с ур. 10":"I  ·  II с ур. 5, III с ур. 10";
             details.add(named("rarity",t.element().title()+"   /   "+t.rarity().title,.57f,true)).width(620).height(36).row();
             details.add(named("ability",t.ability(),.51f,false)).width(620).height(58).row();
-            details.add(named("damage","Урон: "+damage(DevelopmentRules.damage(t,rank))+"   Радиус: "+t.radius()+"   Мана: "+t.cost(),.53f,false)).width(620).height(37).row();
+            details.add(named("damage","Урон: "+damage(Oak.damage(p)*DevelopmentRules.damage(t,rank))+"   Радиус: "+t.radius()+"   Мана: "+t.cost(),.53f,false)).width(620).height(37).row();
             details.add(named("forms","Формы: "+forms,.52f,true)).width(620).height(37).row();
             if(owned&&rank<10&&DevelopmentRules.upgrades(p)){
-                int price=DevelopmentRules.upgradeCost(rank);
-                details.add(named("upgradePreview","Ур. "+rank+" до "+(rank+1)+"   Урон "+damage(DevelopmentRules.damage(t,rank+1)),.54f,false)).width(620).height(40).row();
+                int price=Oak.upgrade(p,rank);
+                details.add(named("upgradePreview","Ур. "+rank+" до "+(rank+1)+"   Урон "+damage(Oak.damage(p)*DevelopmentRules.damage(t,rank+1)),.54f,false)).width(620).height(40).row();
                 if(p.wallet().gold()>=price)details.add(compact("upgrade","Улучшить за "+price+" золота",true,()->perform(()->profiles.upgrade(p.revision(),t),"Уровень повышен."))).width(500).height(80).left().row();
                 else details.add(named("upgradeLocked","Нужно ещё "+(price-p.wallet().gold())+" золота.",.57f,true)).width(620).height(48).row();
             }else if(owned)details.add(named("rank",rank==10?"Максимальный уровень":"Улучшения откроются после уровня 1.",.56f,true)).width(620).height(50).row();
@@ -511,7 +572,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private void renderShop(Table panel,Profile p){
         Table list=new Table(),details=new Table();
         for(var kind:Cocoon.values()){
-            var button=compact("offer-"+kind.name(),kind.title+"\n"+kind.cost+" золота / "+duration(kind),kind==offer,()->{
+            var button=compact("offer-"+kind.name(),kind.title+"\n"+Oak.cocoon(p,kind)+" золота / "+duration(kind),kind==offer,()->{
                 offer=kind;confirmPurchase=false;developmentMessage="";dirty=true;
             });
             button.getLabel().setFontScale(.56f);
@@ -532,15 +593,15 @@ public final class FoundationScreen extends ScreenAdapter {
         panel.add(list).top().padRight(25);panel.add(details).top().row();
         Table actions=new Table();var kind=offer;
         if(!kind.available())actions.add(named("unavailable","Нет видов одной из редкостей.",.6f,true)).width(770);
-        else if(p.wallet().gold()<kind.cost)actions.add(named("hatchPrice","Не хватает золота: "+(kind.cost-p.wallet().gold()),.6f,true)).width(770);
+        else if(p.wallet().gold()<Oak.cocoon(p,kind))actions.add(named("hatchPrice","Не хватает золота: "+(Oak.cocoon(p,kind)-p.wallet().gold()),.6f,true)).width(770);
         else if(confirmPurchase){
             actions.add(compact("cancel-hatch","Отмена",false,()->{confirmPurchase=false;dirty=true;})).width(290).height(82).padRight(18);
-            actions.add(compact("confirm-hatch","Купить за "+kind.cost+" золота",true,()->{
+            actions.add(compact("confirm-hatch","Купить за "+Oak.cocoon(p,kind)+" золота",true,()->{
                 confirmPurchase=false;
                 perform(()->profiles.buyCocoon(p.revision(),kind),kind.title+" кокон в запасе. Запустите его в инкубаторе.");
             })).width(460).height(82);
         }else{
-            actions.add(compact("hatch","Купить кокон за "+kind.cost+" золота",true,()->{
+            actions.add(compact("hatch","Купить кокон за "+Oak.cocoon(p,kind)+" золота",true,()->{
                 confirmPurchase=true;developmentMessage="";dirty=true;
             })).width(550).height(82);
         }
@@ -603,7 +664,7 @@ public final class FoundationScreen extends ScreenAdapter {
         var r=selectedRecipe;
         detail.add(named("lab-essence","Эссенция: "+lab.essence(),.68f,true)).width(660).height(46).row();
         detail.add(named("recipe-title",r.title+"   /   "+r.minutes+" мин",.76f,false)).width(660).height(57).row();
-        detail.add(named("recipe-cost","Нужно: "+r.price(),.61f,true)).width(660).height(42).row();
+        detail.add(named("recipe-cost","Нужно: "+Oak.price(p,r),.61f,true)).width(660).height(42).row();
         detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
         boolean ready=job!=null&&job.secondsLeft(System.currentTimeMillis())==0;
         if(job!=null){
@@ -623,10 +684,10 @@ public final class FoundationScreen extends ScreenAdapter {
         else if(r==Recipe.RESONANCE&&!DevelopmentRules.alchemy(p))reason="Нужен узел Наследия «Алхимия».";
         else if(job!=null)reason=ready?"Заберите результат, чтобы освободить ячейку.":"Заказ завершится и при закрытой игре.";
         else if(lab.full(r))reason="Запас заполнен. Используйте эликсир в бою.";
-        else if(r==Recipe.COMPOST&&p.wallet().biomass()<r.cost)reason="Биомассу дают победы и повторы из коконов.";
+        else if(r==Recipe.COMPOST&&p.wallet().biomass()<Oak.compost(p))reason="Биомассу дают победы и повторы из коконов.";
         else if(r!=Recipe.COMPOST&&lab.essence()<r.cost)reason="Сначала приготовьте компост.";
         if(!reason.isEmpty())detail.add(named("lab-hint",reason,.53f,true)).width(660).height(54).row();
-        else detail.add(compact("lab-start","Начать за "+r.price(),true,()->perform(
+        else detail.add(compact("lab-start","Начать за "+Oak.price(p,r),true,()->perform(
                 ()->profiles.startRecipe(p.revision(),r),"Запущено: "+r.title+". Можно продолжать игру."))).width(610).height(92).padTop(25).row();
         panel.add(recipes).top().padRight(42);panel.add(detail).top();
     }

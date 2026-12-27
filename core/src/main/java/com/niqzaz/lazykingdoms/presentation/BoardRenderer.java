@@ -88,11 +88,19 @@ public final class BoardRenderer implements Disposable {
 
     /** Procedural-only renderer kept for tests and for a registry that failed to load. */
     private boolean forest;
+    private int season;
+    private static final Color[][] SEASONS={
+        {},{Color.valueOf("AE683C"),Color.valueOf("C48148")},
+        {Color.valueOf("514871"),Color.valueOf("635788")},
+        {Color.valueOf("286678"),Color.valueOf("388490")}
+    };
+    public void season(int ordinal){season=ordinal;}
     private static final Color RUST=new Color(.83f,.26f,.16f,1);
     private static final Color MOSS=new Color(.31f,.57f,.42f,1),FERN=new Color(.37f,.64f,.48f,1);
     public void forest(boolean enabled){forest=enabled;}
     private Color grass(int row,int col){
         boolean even=(row+col)%2==0;
+        if(season!=0)return SEASONS[season][even?0:1];
         return forest?(even?MOSS:FERN):(even?GRASS:GRASS_ALT);
     }
     public BoardRenderer() { this(AssetRegistry.empty(), false, null); }

@@ -18,7 +18,7 @@ public enum DefenderType {
     BUBBLE("bubble","Пузырник",50,2.4,13,1,WATER_SLIME,Rarity.UNCOMMON,2,"Замедляет цель на 25% на 1 с"),
     THORN("thorn","Терн",50,2.5,19,1,NATURE_SLIME,Rarity.RARE,3,"Шип задевает врага позади за 60% урона"),
     THUNDER("thunder","Громик",55,2.2,15,1.3,ELECTRIC_SLIME,Rarity.EPIC,4,"Каждый третий выстрел наносит двойной урон"),
-    PRISM("prism","Призматик",55,3,18,1,LIGHT_SLIME,Rarity.EPIC,5,"На 75% больше урона тяжёлым и боссам"),
+    PRISM("prism","Призматик",55,3,18,1,LIGHT_SLIME,Rarity.EPIC,5,"На 75% больше урона тяжёлым, элите и боссам"),
     ECLIPSE("eclipse","Затмение",65,2.4,22,.8,DARK_SLIME,Rarity.LEGENDARY,6,"Каждое 3-е попадание: зона +15% урона на 2 с");
 
     public enum Rarity {

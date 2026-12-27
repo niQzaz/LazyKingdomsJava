@@ -2,7 +2,7 @@ package com.niqzaz.lazykingdoms.ui;
 
 /** Pure Java routes. No platform input, rendering, or persistence. */
 public final class Navigation {
-    public enum Destination { HOME, LEVEL_PREVIEW, LOADOUT, MAP, COLLECTION, WORKSHOP, MODES, SETTINGS, EXIT_CONFIRM }
+    public enum Destination { HOME, OAK, REBIRTH, LEVEL_PREVIEW, LOADOUT, MAP, COLLECTION, WORKSHOP, MODES, SETTINGS, EXIT_CONFIRM }
     private Destination destination = Destination.HOME;
     private Destination loadoutOrigin = Destination.HOME;
     public Destination destination() { return destination; }
@@ -14,6 +14,8 @@ public final class Navigation {
             loadoutOrigin=destination;destination=Destination.LOADOUT;
         }
     }
+    public void oak(){destination=Destination.OAK;}
+    public void rebirth(){if(destination==Destination.OAK)destination=Destination.REBIRTH;}
     public void map(){destination=Destination.MAP;}
     public void collection(){destination=Destination.COLLECTION;}
     public void workshop(){destination=Destination.WORKSHOP;}
@@ -22,7 +24,7 @@ public final class Navigation {
         if (destination == Destination.HOME) destination = Destination.SETTINGS;
     }
     public void back() {
-        destination = destination == Destination.LOADOUT ? loadoutOrigin : destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
+        destination = destination == Destination.REBIRTH ? Destination.OAK : destination == Destination.LOADOUT ? loadoutOrigin : destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
     }
     public boolean canExit() { return destination == Destination.EXIT_CONFIRM; }
 }

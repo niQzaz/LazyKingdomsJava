@@ -70,6 +70,11 @@ public final class LazyKingdomsGame extends Game {
                         waves=!lab&&selectedMode==Profile.Mode.ENDLESS?new EndlessWaves(level.grid().routeCount()):
                             WaveSource.fixed(WaveCatalog.parse(Gdx.files.internal(bossTest?"levels/boss_waves.json":routeTest?"levels/junction_waves.json":"levels/waves.json").readString("UTF-8"),level.waveIds()));
                     }
+                    if(!lab&&selectedMode==Profile.Mode.CAMPAIGN){
+                        Era era=Era.of(profiles.snapshot().epoch());
+                        level=era.layout(level);
+                        waves=era.waves(level,waves);
+                    }
                     Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);
                     if(!lab)lastLoadout=selectedLoadout;
                     profiles.clearNotice();

@@ -819,8 +819,25 @@ final class FoundationSmoke extends ApplicationAdapter {
                 }else{
                     shot("v404-special-active");sameProfile(routeProfileBefore);
                     Gdx.app.log("V4-04","Smoke PASS: collection unlock, reload, pages, roster cap, all six new defenders and live combat.");
-                    Gdx.app.exit();
+                    openWorkshopFixture();
                 }
+            }
+            case 250 -> {
+                byte[] prior=profileBytes();
+                click("oak");game.render();shot("v408-oak");click("rebirth");game.render();
+                text("next-era","Осеннее");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
+                click("rebirth");game.render();click("confirm-reset");game.render();text("oak-message","20");
+                click("oak-buy");game.render();text("oak-lock","Уже открыто");shot("v408-owned");restart();
+            }
+            case 251 -> {
+                text("wallet","Осеннее");text("progress","0 / 12");shot("v408-home");
+                click("Карта");game.render();shot("v408-map");click("play-level");game.render();click("loadout-play");
+            }
+            case 252 -> {
+                mana(145);text("title","II");
+                if(board().grid().routeCount()!=2)throw new IllegalStateException("Missing autumn entrance");
+                shot("v408-autumn");Gdx.app.log("V4-08","Smoke PASS: cancel, rebirth, oak purchase, reload and autumn deployment.");
+                Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));
         }

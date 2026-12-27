@@ -105,11 +105,18 @@ public final class BattleSimulation {
         this(board,heart,waves,synergies,seed,ranks,instantDamage,null);
     }
     private final double strength,aura;
+    private final int leakBonus;
     public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,
                             Map<DefenderType,Integer> ranks,boolean instantDamage,Recipe elixir) {
+        this(board,heart,waves,synergies,seed,ranks,instantDamage,elixir,1,1,Era.SPRING);
+    }
+    public BattleSimulation(PreparationBoard board,int heart,WaveSource waves,Synergies synergies,long seed,
+                            Map<DefenderType,Integer> ranks,boolean instantDamage,Recipe elixir,
+                            double attackFactor,double auraFactor,Era era){
+        leakBonus=era==Era.MAGIC?1:0;
         if(elixir==Recipe.COMPOST)throw new IllegalArgumentException("Not an elixir");
-        strength=elixir==Recipe.POWER?1.10:1;
-        aura=elixir==Recipe.RESONANCE?1.25:1;
+        strength=attackFactor*(elixir==Recipe.POWER?1.10:1);
+        aura=auraFactor*(elixir==Recipe.RESONANCE?1.25:1);
         heart+=Recipe.heartBonus(elixir);
         this.ranks=Map.copyOf(ranks);
         this.instantDamage=instantDamage;
@@ -199,7 +206,7 @@ public final class BattleSimulation {
             double speed=e.type==EnemyType.GOLEM&&!e.shielded(tick)?2*e.type.speed:e.type.speed;
             e.distance+=speed*(tick<e.slowUntil?.75:1)/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength(e.routeIndex)) {
-                heart=Math.max(0,heart-e.type.heartDamage);leaks++;it.remove();
+                heart=Math.max(0,heart-e.type.heartDamage-leakBonus);leaks++;it.remove();
                 if(heart==0)break;
             }
         }

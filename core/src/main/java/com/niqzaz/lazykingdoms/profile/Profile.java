@@ -100,18 +100,27 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
             return new Progress(next,levels,cleared,bestStars);
         }
     }
-    /** Reserved versioned data for subsequent milestones; no unlock/idle/legacy actions in LK-05. */
+    /** Persistent records and oak purchases. Existing v4 saves use the same fields. */
     public record Meta(Map<String,Integer> bestEndless,Map<String,Integer> challengeBest,Map<String,Integer> legacyRanks,
                        Set<String> artifactUnlocks,Set<String> tutorialFlags,int elixirCount,long incubatorCounter,
                        long lastIdleHighWater,Long backgroundIntervalStart,int backgroundRateSnapshot,long pendingIdleGold,long idleRemainder) {
         public Meta {
             bestEndless=boundedMap(bestEndless,256,1000);challengeBest=boundedMap(challengeBest,256,1_000_000);
-            legacyRanks=boundedMap(legacyRanks,3,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
+            legacyRanks=boundedMap(legacyRanks,32,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
             if(elixirCount<0||elixirCount>3||incubatorCounter<0||lastIdleHighWater<0||
                     (backgroundIntervalStart!=null&&(backgroundIntervalStart<0||backgroundRateSnapshot<=0))||
                     (backgroundIntervalStart==null&&backgroundRateSnapshot!=0)||backgroundRateSnapshot<0||backgroundRateSnapshot>100_000||
                     pendingIdleGold<0||pendingIdleGold>1000||idleRemainder<0||idleRemainder>=3_600_000)
                 throw new IllegalArgumentException("Invalid meta state");
+        }
+        Meta learn(String id){
+            var ranks=new HashMap<>(legacyRanks);ranks.put(id,1);
+            return new Meta(bestEndless,challengeBest,ranks,artifactUnlocks,tutorialFlags,elixirCount,incubatorCounter,
+                    lastIdleHighWater,backgroundIntervalStart,backgroundRateSnapshot,pendingIdleGold,idleRemainder);
+        }
+        Meta reborn(){
+            return new Meta(bestEndless,challengeBest,legacyRanks,artifactUnlocks,tutorialFlags,0,incubatorCounter,
+                    lastIdleHighWater,null,0,0,0);
         }
         Meta inventory(int elixirs,long counter){
             return new Meta(bestEndless,challengeBest,legacyRanks,artifactUnlocks,tutorialFlags,elixirs,counter,lastIdleHighWater,backgroundIntervalStart,backgroundRateSnapshot,pendingIdleGold,idleRemainder);

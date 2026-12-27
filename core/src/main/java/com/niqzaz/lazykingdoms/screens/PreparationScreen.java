@@ -37,6 +37,8 @@ import com.niqzaz.lazykingdoms.content.LevelLayout;
 import com.niqzaz.lazykingdoms.content.CampaignLevel;
 import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.content.Recipe;
+import com.niqzaz.lazykingdoms.content.Oak;
+import com.niqzaz.lazykingdoms.content.Era;
 import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
 import com.niqzaz.lazykingdoms.ui.BattleLayout;
 import com.niqzaz.lazykingdoms.ui.DesignTokens;
@@ -132,6 +134,7 @@ public final class PreparationScreen extends ScreenAdapter {
             }
         },stage,new BoardInput());
     }
+    private Era era(){return !lab&&run.mode()==Profile.Mode.CAMPAIGN?Era.of(run.epoch()):Era.SPRING;}
     private boolean bossTest(){return lab&&level.id().equals("boss_garden");}
     private String labTitle(){return bossTest()?"Корень-исполин":level.grid().routeCount()>1?"Развилка":"Тестовый сад";}
     private boolean endless(){return !lab&&run.mode()==Profile.Mode.ENDLESS;}
@@ -143,12 +146,15 @@ public final class PreparationScreen extends ScreenAdapter {
         if(lab){
             for(var type:unlocked)if(!type.flower())formRanks.put(type,DevelopmentRules.MAX_RANK);
         }else formRanks.putAll(profiles.snapshot().progress().slimeLevels());
-        board=new PreparationBoard(level.grid(),level.startingMana()+(!lab&&run.elixir()==Recipe.ABUNDANCE?DevelopmentRules.ELIXIR_MANA:0),unlocked,formRanks);
+        var profile=lab?null:profiles.snapshot();
+        renderer.season(era().ordinal());
+        board=new PreparationBoard(level.grid(),level.startingMana()+(lab?0:Oak.mana(profile))+(!lab&&run.elixir()==Recipe.ABUNDANCE?DevelopmentRules.ELIXIR_MANA:0),unlocked,formRanks);
         auraCache=new Synergies.RevisionCache(synergies);
         previewKey="";previewCache="";
         selection=new PlacementSelection(board);
         gesture=new PlacementGesture(board,selection);
-        battle=new BattleSimulation(board,level.heartHP(),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir());
+        battle=new BattleSimulation(board,level.heartHP()+(lab?0:Oak.heart(profile)),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir(),
+                lab?1:Oak.damage(profile),lab?1:Oak.aura(profile),era());
         receipt=null;saveError="";
         flowerTab=false;extraPage=false;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
@@ -675,7 +681,7 @@ public final class PreparationScreen extends ScreenAdapter {
         button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,lab?120:150,96,this::back);
         if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
-        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?labTitle()+"   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
+        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?labTitle()+"   ":era().numeral+" · "+CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
         boolean showSlow=lab&&!leaveConfirm&&(phase==Phase.PREP||phase==Phase.RUNNING||phase==Phase.PAUSED);
         float titleX=lab?274:174,titleW=lab?(showSlow?w-680:w-554):w-444;
         Label title=label("title",header,challenge()?.57f:.68f,titleX,660,titleW,48);

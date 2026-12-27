@@ -59,11 +59,11 @@ public final class ProfileService {
         if(!level.available(p.progress().clearedLevelIds()))throw new SaveFailure("Сначала пройдите предыдущий уровень.");
         return begin(Profile.Mode.CAMPAIGN,levelId,UUID.randomUUID().getLeastSignificantBits(),useElixir);
     }
-    public static boolean endlessUnlocked(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.TWILIGHT_GARDEN.id);}
-    public static boolean challengeUnlocked(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id);}
+    public static boolean endlessUnlocked(Profile p){return p.epoch()>0||p.progress().clearedLevelIds().contains(CampaignLevel.TWILIGHT_GARDEN.id);}
+    public static boolean challengeUnlocked(Profile p){return p.epoch()>0||p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id);}
     public Profile.Run beginEndless(String mapId,boolean useElixir){return beginEndless(mapId,Recipe.legacy(useElixir));}
     public Profile.Run beginEndless(String mapId,Recipe useElixir){
-        if(!endlessUnlocked(snapshot())||!snapshot().progress().clearedLevelIds().contains(CampaignLevel.byId(mapId).id))
+        if(!endlessUnlocked(snapshot())||!endlessMap(snapshot(),CampaignLevel.byId(mapId)))
             throw new SaveFailure("Бесконечный режим или карта ещё закрыты.");
         return begin(Profile.Mode.ENDLESS,mapId,UUID.randomUUID().getLeastSignificantBits(),useElixir);
     }
@@ -132,7 +132,7 @@ public final class ProfileService {
         var level=CampaignLevel.byId(run.levelId());var progression=p.progress();boolean first=false;Set<DefenderType> newly=Set.of();Wallet award=Wallet.ZERO;
         if(status==Profile.Status.VICTORY){
             first=!progression.clearedLevelIds().contains(run.levelId());
-            award=new Wallet(level.gold(first)+bonus,level.biomass(first),0);
+            award=new Wallet(Oak.gold(p,level,first)+bonus,Oak.biomass(p,level,first),0);
             if(first){
                 var unlock=Set.copyOf(level.unlocks);
                 var delta=EnumSet.noneOf(DefenderType.class);delta.addAll(unlock);delta.removeAll(progression.unlocked());newly=Set.copyOf(delta);
@@ -153,10 +153,31 @@ public final class ProfileService {
     private Wallet debit(Profile p,Wallet amount){
         return p.wallet().debit(amount).orElseThrow(()->new SaveFailure("Недостаточно ресурсов."));
     }
+    public static boolean endlessMap(Profile p,CampaignLevel level){
+        return p.epoch()>0||p.progress().clearedLevelIds().contains(level.id);
+    }
+    public void learn(long revision,Oak node){
+        var p=development(revision);
+        if(node==null||!node.available(p))throw new SaveFailure("Узел уже открыт или недоступен.");
+        var funds=debit(p,new Wallet(0,0,node.cost));
+        if(node==Oak.ECONOMY)funds=funds.grant(new Wallet(25,0,0)).balance();
+        commit(p.develop(funds,p.progress(),p.meta().learn(node.id)));
+    }
+    // Compare-and-swap on the displayed profile revision. Replays cannot grant seeds twice.
+    public void rebirth(long revision){
+        var p=development(revision);
+        if(!Oak.finished(p)||p.epoch()==Long.MAX_VALUE)throw new SaveFailure("Сначала завершите кампанию.");
+        var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);
+        p.progress().slimeLevels().keySet().forEach(t->levels.put(t,1));
+        var reset=new Profile.Progress(p.progress().unlocked(),levels,Set.of());
+        var wallet=new Wallet(Oak.initialGold(p),0,p.wallet().wisdomSeeds()+Oak.seeds(p));
+        commit(new Profile(p.profileId(),Math.addExact(revision,1),p.epoch()+1,p.nextRunSeq(),null,
+                p.lastSettlement(),wallet,reset,p.largeText(),p.reducedMotion(),p.meta().reborn(),Incubator.empty()));
+    }
     public void upgrade(long revision,DefenderType type){
         var p=development(revision);Integer rank=p.progress().slimeLevels().get(type);
         if(!DevelopmentRules.upgrades(p)||rank==null||rank>=DevelopmentRules.MAX_RANK)throw new SaveFailure("Улучшение недоступно.");
-        commit(p.develop(debit(p,new Wallet(DevelopmentRules.upgradeCost(rank),0,0)),p.progress().upgrade(type),p.meta()));
+        commit(p.develop(debit(p,new Wallet(Oak.upgrade(p,rank),0,0)),p.progress().upgrade(type),p.meta()));
     }
     public void claimSpecies(long revision,DefenderType type){
         var p=development(revision);
@@ -168,7 +189,7 @@ public final class ProfileService {
         if(!DevelopmentRules.incubator(p)||kind==null||!kind.available())
             throw new SaveFailure("Кокон недоступен.");
         var inventory=p.incubator();
-        var funds=debit(p,new Wallet(kind.cost,0,0));
+        var funds=debit(p,new Wallet(Oak.cocoon(p,kind),0,0));
         commit(p.transact(funds,p.progress(),p.meta(),inventory.change(kind,1,inventory.slot())));
     }
     public void startCocoon(long revision,Cocoon kind){
@@ -202,7 +223,7 @@ public final class ProfileService {
         if(lab.job()!=null)throw new SaveFailure("Лаборатория занята.");
         if(lab.full(recipe))throw new SaveFailure("Запас заполнен.");
         if(recipe!=Recipe.COMPOST&&lab.essence()<recipe.cost)throw new SaveFailure("Не хватает эссенции.");
-        var wallet=recipe==Recipe.COMPOST?debit(p,new Wallet(0,recipe.cost,0)):p.wallet();
+        var wallet=recipe==Recipe.COMPOST?debit(p,new Wallet(0,Oak.compost(p),0)):p.wallet();
         long now=clock.getAsLong();
         if(now<0||now>Long.MAX_VALUE-recipe.duration())throw new SaveFailure("Проверьте часы устройства.");
         var job=new Laboratory.Job(Math.addExact(revision,1),recipe,now+recipe.duration());

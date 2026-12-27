@@ -8,8 +8,8 @@ android {
         minSdk 26
         targetSdk 36
         manifestPlaceholders = [gameLabel: '@string/app_name']
-        versionCode 15
-        versionName '0.15.0-dev'
+        versionCode 16
+        versionName '0.16.0-dev'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     // Hosted runners issue ephemeral debug keys. Keep these APKs separate from local saves.

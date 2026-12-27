@@ -384,4 +384,88 @@ public class DevelopmentTest {
         assertEquals(2,(int)p().progress().slimeLevels().get(EMBER));
         assertEquals(1,(int)p().progress().slimeLevels().get(FIRE_SLIME));
     }
+    @Test public void oakRequiresFinalAndResetsOnlyRunProgress()throws Exception{
+        assertThrows(ProfileService.SaveFailure.class,()->s.rebirth(rev()));
+        assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.COMBAT));
+        winThrough(12);s.claimSpecies(rev(),PRISM);s.upgrade(rev(),PRISM);
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
+        s.startRecipe(rev(),Recipe.COMPOST);s.setReducedMotion(true);s.setLargeText(true);
+        var run=s.beginCampaign("quiet_path");
+        assertThrows(ProfileService.SaveFailure.class,()->s.rebirth(rev()));
+        s.abandon(run);
+        var old=p();s.rebirth(old.revision());
+        assertThrows(ProfileService.SaveFailure.class,()->s.rebirth(old.revision()));
+        assertThrows(ProfileService.SaveFailure.class,()->s.rebirth(rev()));
+        assertEquals(old.nextRunSeq(),p().nextRunSeq());assertEquals(1,p().epoch());
+        assertEquals(old.progress().unlocked(),p().progress().unlocked());
+        assertEquals(1,p().progress().slimeLevels().get(PRISM).intValue());
+        assertTrue(p().progress().clearedLevelIds().isEmpty());assertTrue(p().progress().bestStars().isEmpty());
+        assertEquals(new Wallet(150,0,20),p().wallet());assertTrue(p().largeText()&&p().reducedMotion());
+        assertEquals(Incubator.empty(),p().incubator());assertEquals(Laboratory.legacy(0),p().laboratory());
+        assertTrue(ProfileService.endlessUnlocked(p())&&ProfileService.challengeUnlocked(p()));
+        assertTrue(DevelopmentRules.elixir(p())&&DevelopmentRules.upgrades(p()));
+        assertEquals(p(),new SaveRepository(dir).open(false).profile());
+    }
+    @Test public void prerequisitesAndOneTimePurchasesPersist(){
+        winThrough(12);s.rebirth(rev());
+        assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.ALCHEMY));
+        long before=rev();s.learn(before,Oak.MAGIC);
+        assertThrows(ProfileService.SaveFailure.class,()->s.learn(before,Oak.COMBAT));
+        assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.MAGIC));
+        s.learn(rev(),Oak.ALCHEMY);assertTrue(DevelopmentRules.alchemy(p()));
+        assertFalse(Oak.MASTERY.available(p()));s.learn(rev(),Oak.AURA);
+        assertTrue(Oak.MASTERY.available(p()));assertEquals(7,p().wallet().wisdomSeeds());
+        assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.MASTERY));
+        s.learn(rev(),Oak.COMBAT);assertEquals(4,p().wallet().wisdomSeeds());
+        assertEquals(p(),new SaveRepository(dir).open(false).profile());
+        winThrough(12);s.rebirth(rev());s.learn(rev(),Oak.MASTERY);
+        assertEquals(57,Oak.upgrade(p(),1));s.upgrade(rev(),FIRE_SLIME);
+        assertEquals(93,p().wallet().gold());assertEquals(12,p().wallet().wisdomSeeds());
+    }
+    @Test public void allOakBranchesReachableAndEconomyUsesQuotedValues(){
+        for(int i=0;i<6;i++){winThrough(12);s.rebirth(rev());}
+        for(var node:Oak.values())s.learn(rev(),node);
+        assertEquals(15,p().meta().legacyRanks().size());
+        assertEquals(175,p().wallet().gold());assertEquals(20,Oak.mana(p()));assertEquals(3,Oak.heart(p()));
+        assertEquals(1.1,Oak.damage(p()),.00001);assertEquals(1.05,Oak.aura(p()),.00001);
+        win(CampaignLevel.QUIET_PATH);assertEquals(263,p().wallet().gold());assertEquals(1,p().wallet().biomass());
+        s.buyCocoon(rev(),Cocoon.MEADOW);assertEquals(173,p().wallet().gold());
+        winThrough(5);assertEquals(15,p().wallet().biomass());s.startRecipe(rev(),Recipe.COMPOST);
+        assertEquals(0,p().wallet().biomass());assertEquals(p(),new SaveRepository(dir).open(false).profile());
+    }
+    @Test public void everyEraMapAndWaveHasValidRoutes()throws Exception{
+        String data=Files.readString(Path.of("../assets/levels/waves.json"));
+        for(var level:CampaignLevel.values()){
+            var base=LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+level.id+".json")));
+            var original=WaveSource.fixed(WaveCatalog.parse(data,base.waveIds()));
+            for(var era:Era.values()){
+                var layout=era.layout(base);var source=era.waves(layout,original);
+                assertTrue(layout.grid().routeCount()>=(era==Era.MAGIC||era==Era.DUSK&&level.number()>=4?3:era==Era.SPRING?1:2));
+                for(int i=0;i<source.count();i++){
+                    var schedule=source.wave(i).schedule();
+                    assertEquals(original.wave(i).schedule().size()+era.ordinal(),schedule.size());
+                    for(var spawn:schedule)assertTrue(spawn.routeIndex()<layout.grid().routeCount());
+                }
+            }
+        }
+    }
+    @Test public void completeCampaignThenActuallyWinAutumnOpener()throws Exception{
+        allTwelveLevelsActuallyWinnableWithNoPermanentSpending();
+        s.rebirth(rev());s.learn(rev(),Oak.COMBAT);s.learn(rev(),Oak.DMG1);
+        var run=s.beginCampaign("quiet_path");var era=Era.of(run.epoch());assertEquals(Era.AUTUMN,era);
+        var layout=era.layout(LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json"))));
+        var source=era.waves(layout,WaveSource.fixed(WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),layout.waveIds())));
+        var board=new PreparationBoard(layout.grid(),layout.startingMana()+Oak.mana(p()),p().progress().unlocked());
+        var links=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
+        var sim=new BattleSimulation(board,layout.heartHP(),source,links,42,p().progress().slimeLevels(),false,null,Oak.damage(p()),Oak.aura(p()),era);
+        assertEquals(1.2,source.hpMultiplier(0),.001);
+        assertEquals(FIRE_SLIME.damage()*1.05,sim.damage(FIRE_SLIME),.001);
+        for(var c:List.of(new Cell(3,0),new Cell(4,1),new Cell(5,3)))assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,c));
+        for(int i=0;i<source.count();i++){
+            assertTrue(sim.start());
+            for(int tick=0;tick<12000&&sim.phase()==PreparationBoard.Phase.RUNNING;tick++)sim.step();
+        }
+        assertEquals(PreparationBoard.Phase.VICTORY,sim.phase());
+        s.finishCampaign(run,sim);assertEquals(1,p().progress().clearedLevelIds().size());
+    }
 }

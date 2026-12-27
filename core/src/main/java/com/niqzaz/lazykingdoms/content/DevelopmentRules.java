@@ -35,10 +35,10 @@ public final class DevelopmentRules {
         // Rank is permanent profile progression; battleLevel is a local copy in this battle only.
         return type.damage()*(1+.08*(rank-1))*BATTLE_LEVEL_MULTIPLIER[battleLevel];
     }
-    public static boolean upgrades(Profile p){return CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
-    public static boolean incubator(Profile p){return CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
+    public static boolean upgrades(Profile p){return p.epoch()>0||CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
+    public static boolean incubator(Profile p){return p.epoch()>0||CampaignLevel.TWO_TURNS.available(p.progress().clearedLevelIds());}
     public static boolean alchemy(Profile p){return p.meta().legacyRanks().getOrDefault("alchemy",0)>0;}
-    public static boolean elixir(Profile p){return CampaignLevel.STONE_STREAM.available(p.progress().clearedLevelIds());}
+    public static boolean elixir(Profile p){return p.epoch()>0||CampaignLevel.STONE_STREAM.available(p.progress().clearedLevelIds());}
     public static List<DefenderType> nextPair(Profile p){
         var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);
         return cleared.contains(next.id)?List.of():next.unlocks;
@@ -46,6 +46,6 @@ public final class DevelopmentRules {
     /** Optional story rewards work retroactively without changing old save invariants. */
     public static boolean claimable(Profile p,DefenderType type){
         return type!=null&&type.specialist()&&!p.progress().unlocked().contains(type)
-                &&p.progress().clearedLevelIds().contains(CampaignLevel.values()[type.rewardLevel()-1].id);
+                &&(p.epoch()>0||p.progress().clearedLevelIds().contains(CampaignLevel.values()[type.rewardLevel()-1].id));
     }
 }
