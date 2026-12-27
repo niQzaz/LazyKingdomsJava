@@ -505,7 +505,7 @@ public class DevelopmentTest {
         for(int i=0;i<2;i++){s.background(true);clock.addAndGet(180000L);s.background(false);}
         assertEquals(1,p().meta().pendingIdleGold());
     }
-    @Test public void cappedWalletRetainsUnpaidIncomeAndQuest(){
+    @Test public void cappedWalletRetainsUnpaidIncomeAndQuest()throws Exception{
         var clock=new java.util.concurrent.atomic.AtomicLong(5000L);
         s=new ProfileService(new SaveRepository(dir),clock::get);s.open(false,false);winThrough(1);
         fund(Wallet.GOLD_CAP-1,0);s.background(true);clock.addAndGet(3600000L);s.background(false);
