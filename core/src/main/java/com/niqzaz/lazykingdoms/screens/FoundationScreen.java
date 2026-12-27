@@ -8,7 +8,7 @@ import com.niqzaz.lazykingdoms.profile.ProfileService;
 import com.niqzaz.lazykingdoms.profile.Profile;
 import com.niqzaz.lazykingdoms.content.*;
 import java.util.*;
-import java.util.function.BiConsumer;
+import com.niqzaz.lazykingdoms.battle.BattleLoadout;
 import com.niqzaz.lazykingdoms.profile.SaveRepository;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -36,8 +36,13 @@ public final class FoundationScreen extends ScreenAdapter {
     private final Runnable retryLoad,resetProfile;
     private boolean resetConfirm;
     private String error="";
-    private final BiConsumer<CampaignLevel,Boolean> openPreparation;
-    @FunctionalInterface public interface OpenMode {void open(Profile.Mode mode,String mapId,long seed,boolean elixir);}
+    @FunctionalInterface public interface OpenMode {void open(Profile.Mode mode,String mapId,long seed,boolean elixir,BattleLoadout loadout);}
+    private final BattleLoadout preferredLoadout;
+    private final EnumSet<DefenderType> draft=EnumSet.noneOf(DefenderType.class);
+    private Profile.Mode draftMode;
+    private String draftMap;
+    private long draftSeed;
+    private boolean draftElixir;
     private final OpenMode openMode;
     private final Runnable openSynergyTest;
     private CampaignLevel endlessMap=CampaignLevel.QUIET_PATH;
@@ -54,9 +59,9 @@ public final class FoundationScreen extends ScreenAdapter {
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BiConsumer<CampaignLevel,Boolean> openPreparation,OpenMode openMode,Runnable openSynergyTest,Runnable retryLoad,Runnable resetProfile) {
+    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BattleLoadout preferredLoadout,OpenMode openMode,Runnable openSynergyTest,Runnable retryLoad,Runnable resetProfile) {
         this.style = style;
-        this.openPreparation = openPreparation;this.openMode=openMode;this.openSynergyTest=openSynergyTest;
+        this.preferredLoadout=preferredLoadout;this.openMode=openMode;this.openSynergyTest=openSynergyTest;
         this.profiles=profiles;this.loaded=loaded;this.retryLoad=retryLoad;this.resetProfile=resetProfile;
         largeText=loaded.ready()&&profiles.snapshot().largeText();
         input = new InputMultiplexer(new InputAdapter() {
@@ -175,6 +180,7 @@ public final class FoundationScreen extends ScreenAdapter {
             case COLLECTION -> renderCollection(root);
             case WORKSHOP -> renderWorkshop(root);
             case MODES -> renderModes(root);
+            case LOADOUT -> renderLoadout(root);
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
                 heading(root, "Настройки");
@@ -200,7 +206,81 @@ public final class FoundationScreen extends ScreenAdapter {
             }
         }
     }
-    private void begin(CampaignLevel level,boolean elixir){dirty=true;openPreparation.accept(level,elixir);}
+    private void begin(CampaignLevel level,boolean elixir){chooseLoadout(Profile.Mode.CAMPAIGN,level.id,0,elixir);}
+    private void chooseLoadout(Profile.Mode mode,String map,long seed,boolean elixir){
+        var owned=profiles.snapshot().progress().unlocked();
+        draft.clear();
+        draft.addAll(preferredLoadout!=null&&preferredLoadout.availableTo(owned)
+                ?preferredLoadout.types():BattleLoadout.defaults(owned).types());
+        draftMode=mode;draftMap=map;draftSeed=seed;draftElixir=elixir;
+        error="";navigation.loadout();dirty=true;
+    }
+    private int selectedCount(boolean flowers){return (int)draft.stream().filter(t->t.flower()==flowers).count();}
+    private void toggleDraft(DefenderType type){
+        error="";
+        if(!profiles.snapshot().progress().unlocked().contains(type))error="Этот вид ещё закрыт.";
+        else if(!draft.remove(type)){
+            int cap=type.flower()?BattleLoadout.MAX_FLOWERS:BattleLoadout.MAX_SLIMES;
+            if(selectedCount(type.flower())>=cap)error="Все места заняты. Сначала уберите один вид.";
+            else draft.add(type);
+        }
+        dirty=true;
+    }
+    private void renderLoadout(Table root){
+        var p=profiles.snapshot();
+        String mission=switch(draftMode){
+            case CAMPAIGN->CampaignLevel.byId(draftMap).title;
+            case ENDLESS->"Endless · "+CampaignLevel.byId(draftMap).title;
+            case CHALLENGE->"Код "+draftSeed;
+        };
+        navTitle(root,"Отряд",mission);
+        Table columns=new Table();
+        for(boolean flowerGroup:new boolean[]{false,true}){
+            Table group=new Table();
+            int count=selectedCount(flowerGroup);
+            int cap=flowerGroup?BattleLoadout.MAX_FLOWERS:BattleLoadout.MAX_SLIMES;
+            group.add(named(flowerGroup?"loadout-flowers":"loadout-slimes",
+                    (flowerGroup?"Цветы":"Слаймы")+"  "+count+" / "+cap,.75f,false))
+                    .colspan(3).left().padBottom(10).row();
+            int i=0;
+            for(var type:DefenderType.values()){
+                if(type.flower()!=flowerGroup)continue;
+                boolean owned=p.progress().unlocked().contains(type),chosen=draft.contains(type);
+                String name=type.flower()?type.title().substring("Цветок ".length()):type.title();
+                String state=chosen?"В отряде":owned?"Добавить":"Закрыт";
+                var card=style.card(name+"\n"+state,chosen,owned,.49f);
+                card.setName("loadout-"+type.id());
+                var icon=style.defenderIcon(type);
+                icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+                if(!owned)icon.setColor(1,1,1,.45f);
+                var caption=card.getLabel();card.clearChildren();card.pad(6);
+                card.add(icon).size(50).padBottom(4).row();card.add(caption).expandX().fillX();
+                card.addListener(new ClickListener(){
+                    @Override public void clicked(InputEvent event,float x,float y){
+                        if(!dirty&&displayed==Navigation.Destination.LOADOUT&&navigation.destination()==displayed)toggleDraft(type);
+                    }
+                });
+                group.add(card).width(174).height(137).pad(4);
+                if(++i%3==0)group.row();
+            }
+            columns.add(group).top().padRight(flowerGroup?0:28);
+        }
+        root.add(columns).expandY().top().row();
+        String message=!error.isEmpty()?error:selectedCount(false)==0?"Выберите хотя бы одного слайма."
+                :draftElixir?"Эликсир: +20 маны при входе в бой.":"Коснитесь карточки, чтобы добавить или убрать вид.";
+        root.add(named("loadout-feedback",message,.64f,false)).width(1160).height(55).row();
+        Table actions=new Table();
+        actions.add(compact("loadout-auto","Автовыбор",false,()->{
+            draft.clear();draft.addAll(BattleLoadout.defaults(profiles.snapshot().progress().unlocked()).types());error="";dirty=true;
+        })).width(290).height(90).padRight(18);
+        actions.add(compact("loadout-play","В бой",selectedCount(false)>0,()->{
+            if(selectedCount(false)==0){error="Выберите хотя бы одного слайма.";dirty=true;return;}
+            var chosen=new BattleLoadout(draft);
+            if(!chosen.availableTo(profiles.snapshot().progress().unlocked())){error="В отряде закрытый вид.";dirty=true;return;}
+            dirty=true;openMode.open(draftMode,draftMap,draftSeed,draftElixir,chosen);
+        })).width(360).height(90);
+        root.add(actions);
+    }
     private void navigateHome(){developmentMessage="";error="";confirmHatch=false;navigation.back();}
     private void navTitle(Table root,String title,String funds){
         Table bar=new Table();
@@ -239,7 +319,7 @@ public final class FoundationScreen extends ScreenAdapter {
             if(useElixir)detail.add(named("elixir-warning","Расходуется при входе, даже при уходе.",.60f,true)).width(520).padBottom(8).row();
         }
         if(!error.isEmpty())detail.add(named("mapError",error,.59f,true)).width(520).padBottom(8).row();
-        detail.add(compact("play-level","В бой",true,()->begin(chosenLevel,useElixir))).width(360).height(102).left().row();
+        detail.add(compact("play-level","Выбрать отряд",true,()->begin(chosenLevel,useElixir))).width(360).height(102).left().row();
         panel.add(detail).expand().top().left();root.add(panel).width(1160).expand().top();
     }
     private void renderModes(Table root){
@@ -256,7 +336,7 @@ public final class FoundationScreen extends ScreenAdapter {
         endless.add(arrows).left().padBottom(8).row();
         endless.add(named("endless-record","Рекорд: "+p.meta().bestEndless().getOrDefault(endlessMap.id,0)+" волн",.70f,false)).width(550).padBottom(8).row();
         endless.add(named("endless-rules","Награда от 3 волн. Финиш между волнами; предел 1000.",.64f,true)).width(550).padBottom(9).row();
-        endless.add(compact("play-endless","Начать Endless",true,()->{dirty=true;openMode.open(Profile.Mode.ENDLESS,endlessMap.id,0,modeElixir);})).width(520).height(96).left().row();
+        endless.add(compact("play-endless","Отряд для Endless",true,()->chooseLoadout(Profile.Mode.ENDLESS,endlessMap.id,0,modeElixir))).width(520).height(96).left().row();
         challenge.add(style.label("Испытание по коду",.94f,false)).width(550).left().padBottom(8).row();
         if(!p.progress().clearedLevelIds().contains(CampaignLevel.GROVE_DEPTHS.id)){
             challenge.add(named("challenge-lock","Победите на уровне 6, чтобы открыть испытания по коду.",.72f,true)).width(550).padBottom(12).row();
@@ -269,7 +349,7 @@ public final class FoundationScreen extends ScreenAdapter {
             int best=p.meta().challengeBest().getOrDefault(ChallengeGenerator.key(challengeSeed),0);
             challenge.add(named("challenge-record",best==0?"Рекорд: нет":"Рекорд: "+best+" HP",.70f,false)).width(550).padBottom(8).row();
             challenge.add(named("challenge-rules","3 волны. Один код — одна карта и состав волн.",.64f,true)).width(550).padBottom(9).row();
-            challenge.add(compact("play-challenge","Начать испытание",true,()->{dirty=true;openMode.open(Profile.Mode.CHALLENGE,ChallengeGenerator.LEVEL_ID,challengeSeed,modeElixir);})).width(520).height(96).left().row();
+            challenge.add(compact("play-challenge","Отряд для испытания",true,()->chooseLoadout(Profile.Mode.CHALLENGE,ChallengeGenerator.LEVEL_ID,challengeSeed,modeElixir))).width(520).height(96).left().row();
         }
         panel.add(endless).top().padRight(25);panel.add(challenge).top();root.add(panel).width(1160).expandY().top().row();
         if(p.meta().elixirCount()>0&&DevelopmentRules.elixir(p)){

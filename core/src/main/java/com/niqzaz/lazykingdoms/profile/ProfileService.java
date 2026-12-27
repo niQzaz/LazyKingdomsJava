@@ -1,6 +1,7 @@
 package com.niqzaz.lazykingdoms.profile;
 
 import com.niqzaz.lazykingdoms.battle.BattleSimulation;
+import com.niqzaz.lazykingdoms.battle.BattleLoadout;
 import com.niqzaz.lazykingdoms.battle.PreparationBoard.Phase;
 import com.niqzaz.lazykingdoms.content.*;
 import java.util.*;
@@ -35,6 +36,16 @@ public final class ProfileService {
     }
     public void setLargeText(boolean value){var p=snapshot();if(p.largeText()!=value)commit(p.settings(value,p.reducedMotion()));}
     public void setReducedMotion(boolean value){var p=snapshot();if(p.reducedMotion()!=value)commit(p.settings(p.largeText(),value));}
+    /** Playable modes share this guard before an attempt ID or consumable is committed. */
+    public Profile.Run beginSelected(Profile.Mode mode,String map,long seed,boolean elixir,BattleLoadout loadout){
+        if(loadout==null||!loadout.availableTo(snapshot().progress().unlocked()))
+            throw new SaveFailure("В отряде есть недоступные виды. Выберите состав заново.");
+        return switch(mode){
+            case CAMPAIGN -> beginCampaign(map,elixir);
+            case ENDLESS -> beginEndless(map,elixir);
+            case CHALLENGE -> beginChallenge(seed,elixir);
+        };
+    }
     public Profile.Run beginCampaign(String levelId){return beginCampaign(levelId,false);}
     public Profile.Run beginCampaign(String levelId,boolean useElixir){
         var p=snapshot();

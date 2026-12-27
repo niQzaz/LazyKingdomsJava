@@ -7,6 +7,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.niqzaz.lazykingdoms.screens.FoundationScreen;
+import com.niqzaz.lazykingdoms.battle.BattleLoadout;
 import com.niqzaz.lazykingdoms.screens.PreparationScreen;
 import com.niqzaz.lazykingdoms.content.*;
 import com.niqzaz.lazykingdoms.profile.*;
@@ -28,6 +29,7 @@ public final class LazyKingdomsGame extends Game {
     private String selectedMap;
     private long selectedSeed;
     private boolean selectedElixir;
+    private BattleLoadout selectedLoadout,lastLoadout;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
     public LazyKingdomsGame(Path testDirectory){this.testDirectory=testDirectory;}
@@ -43,8 +45,8 @@ public final class LazyKingdomsGame extends Game {
         setScreen(homeScreen());
     }
     private FoundationScreen homeScreen(){
-        return new FoundationScreen(menuStyle,profiles,loaded,(level,elixir)->{selectedMode=Profile.Mode.CAMPAIGN;selectedMap=level.id;selectedElixir=elixir;pending=Target.PREPARATION;},
-                (mode,map,seed,elixir)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,
+        return new FoundationScreen(menuStyle,profiles,loaded,lastLoadout,
+                (mode,map,seed,elixir,loadout)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;selectedLoadout=loadout;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,
                 ()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
     }
     @Override public void render(){
@@ -52,7 +54,7 @@ public final class LazyKingdomsGame extends Game {
             Target target=pending;pending=null;Screen old=getScreen();Screen next=null;
             try{
                 if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
-                    loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);next=homeScreen();
+                    loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);lastLoadout=null;next=homeScreen();
                     Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
                 }else if(target==Target.HOME||target==Target.MODES_HOME){
                     loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);next=menu;
@@ -66,13 +68,10 @@ public final class LazyKingdomsGame extends Game {
                         waves=!lab&&selectedMode==Profile.Mode.ENDLESS?new EndlessWaves():
                             WaveSource.fixed(WaveCatalog.parse(Gdx.files.internal("levels/waves.json").readString("UTF-8"),level.waveIds()));
                     }
-                    Profile.Run run=lab?null:switch(selectedMode){
-                        case CAMPAIGN->profiles.beginCampaign(level.id(),selectedElixir);
-                        case ENDLESS->profiles.beginEndless(level.id(),selectedElixir);
-                        case CHALLENGE->profiles.beginChallenge(selectedSeed,selectedElixir);
-                    };
+                    Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);
+                    if(!lab)lastLoadout=selectedLoadout;
                     profiles.clearNotice();
-                    next=new PreparationScreen(menuStyle,()->pending=lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,level,profiles,run,waves,fallback);
+                    next=new PreparationScreen(menuStyle,()->pending=lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,level,profiles,run,waves,fallback,lab?null:selectedLoadout);
                 }
             }catch(ProfileService.SaveFailure e){
                 if(old instanceof FoundationScreen menu)menu.showError(e.getMessage());else throw e;

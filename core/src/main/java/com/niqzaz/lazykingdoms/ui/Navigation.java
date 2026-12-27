@@ -2,11 +2,17 @@ package com.niqzaz.lazykingdoms.ui;
 
 /** Pure Java routes. No platform input, rendering, or persistence. */
 public final class Navigation {
-    public enum Destination { HOME, LEVEL_PREVIEW, MAP, COLLECTION, WORKSHOP, MODES, SETTINGS, EXIT_CONFIRM }
+    public enum Destination { HOME, LEVEL_PREVIEW, LOADOUT, MAP, COLLECTION, WORKSHOP, MODES, SETTINGS, EXIT_CONFIRM }
     private Destination destination = Destination.HOME;
+    private Destination loadoutOrigin = Destination.HOME;
     public Destination destination() { return destination; }
     public void start() {
         if (destination == Destination.HOME) destination = Destination.LEVEL_PREVIEW;
+    }
+    public void loadout(){
+        if(destination==Destination.HOME||destination==Destination.MAP||destination==Destination.MODES){
+            loadoutOrigin=destination;destination=Destination.LOADOUT;
+        }
     }
     public void map(){destination=Destination.MAP;}
     public void collection(){destination=Destination.COLLECTION;}
@@ -16,7 +22,7 @@ public final class Navigation {
         if (destination == Destination.HOME) destination = Destination.SETTINGS;
     }
     public void back() {
-        destination = destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
+        destination = destination == Destination.LOADOUT ? loadoutOrigin : destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
     }
     public boolean canExit() { return destination == Destination.EXIT_CONFIRM; }
 }

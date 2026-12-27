@@ -74,7 +74,15 @@ final class FoundationSmoke extends ApplicationAdapter {
         game.render();
         switch(step++){
             // ---------------------------------------------------------- LK-07 regression (quiet path)
-            case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");click("Начать");}
+            case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");
+                click("Начать");game.render();text("loadout-slimes","1 / 6");text("loadout-flowers","1 / 3");
+                byte[] before=profileBytes();
+                click("loadout-dark_slime");game.render();text("loadout-feedback","закрыт");
+                click("loadout-fire_slime");game.render();text("loadout-slimes","0 / 6");
+                click("loadout-play");game.render();text("loadout-feedback","хотя бы одного");
+                sameProfile(before);shot("loadout-no-slime");
+                back();game.render();require("Начать");sameProfile(before);
+                enterDefault("Начать");}
             case 1 -> {mana(140);shot("board-empty");click("fire");}
             case 2 -> {shot("card-selected");text("selected","Огонь");text("selected","40 маны");cell(0,1);}
             case 3 -> {mana(140);text("feedback","На дороге");cell(2,0);}
@@ -99,7 +107,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 22 -> {shot("board-wide");Gdx.graphics.setWindowedMode(1000,650);}
             case 23 -> {mana(95);shot("compact-resized");require("slimes-tab");require("flowers-tab");cell(1,0);}
             case 24 -> {text("feedback","Цветок природы");shot("flower-inspect-compact");click("remove");}
-            case 25 -> {mana(107);restart();game.render();click("Начать");game.render();mana(140);shot("compact-empty");click("fire");}
+            case 25 -> {mana(107);restart();game.render();enterDefault("Начать");game.render();mana(140);shot("compact-empty");click("fire");}
             case 26 -> cell(2,0);
             case 27 -> click("fire");
             case 28 -> cell(3,3);
@@ -378,7 +386,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             // ---------------------------------------------------------- campaign map, repeat, development
             case 114 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-after-garden");click("Карта");}
             case 115 -> {require("locked-hill_roots");text("levelReward","90 золота");shot("campaign-map");click("level-quiet_path");}
-            case 116 -> {text("levelReward","20 золота");click("play-level");}
+            case 116 -> {text("levelReward","20 золота");enterDefault("play-level");}
             case 117 -> {mana(140);click("fire");}
             case 118 -> cell(2,0);
             case 119 -> click("fire");
@@ -398,7 +406,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 133 -> {shot("collection-flowers");click("Назад");}
             case 134 -> {text("wallet","Золото: 190");restart();}
             case 135 -> {text("wallet","Золото: 190");text("progress","Открыто видов: 4");shot("cold-restart");click("Продолжить");}
-            case 136 -> {text("levelReward","90 золота");click("play-level");}
+            case 136 -> {text("levelReward","90 золота");enterDefault("play-level");}
             case 137 -> {mana(140);text("title","Два поворота");click("fire");}
             case 138 -> {text("feedback","25,92");shot("boosted-damage-in-battle");cell(2,0);}
             case 139 -> click("start");
@@ -418,16 +426,33 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 153 -> {text("elixir-stock","1 / 3");text("developmentMessage","Эликсир готов");shot("elixir-crafted");click("Назад");}
             case 154 -> {text("wallet","Золото: 570");click("Карта");}
             case 155 -> {click("elixir-toggle");}
-            case 156 -> {text("elixir-warning","Расходуется");shot("elixir-selected");click("play-level");}
-            case 157 -> {mana(160);text("feedback","Эликсир");shot("elixir-in-battle");restart();}
+            case 156 -> {text("elixir-warning","Расходуется");shot("elixir-selected");
+                byte[] before=profileBytes();
+                click("play-level");game.render();text("loadout-feedback","Эликсир");
+                text("loadout-slimes","6 / 6");text("loadout-flowers","3 / 3");
+                click("loadout-dark_flower");game.render();text("loadout-feedback","Все места");
+                shot("loadout-full");
+                click("loadout-nature_flower");game.render();click("loadout-dark_flower");game.render();
+                text("loadout-flowers","3 / 3");sameProfile(before);
+                back();game.render();text("elixir-warning","Расходуется");sameProfile(before);
+                click("play-level");game.render();
+                click("loadout-water_slime");game.render();click("loadout-nature_flower");game.render();
+                click("loadout-dark_flower");game.render();shot("loadout-custom");click("loadout-play");}
+            case 157 -> {mana(160);text("feedback","Эликсир");
+                if(board().unlocked(DefenderType.WATER_SLIME)||board().unlocked(DefenderType.NATURE_FLOWER)||!board().unlocked(DefenderType.DARK_FLOWER))
+                    throw new IllegalStateException("Attempt roster differs from selected cards");
+                if(stage().getRoot().findActor("water_slime")!=null||stage().getRoot().findActor("nature_flower")!=null)
+                    throw new IllegalStateException("Excluded card visible in battle");
+                shot("elixir-in-battle");restart();}
             case 158 -> {text("wallet","Золото: 570");click("Развитие");}
             case 159 -> click("workshop-tab");
             case 160 -> {text("elixir-stock","0 / 3");shot("elixir-consumed-after-restart");click("Назад");}
             case 161 -> click("Испытания");
             case 162 -> {text("endless-record","Рекорд: 0");text("challenge-record","Рекорд: нет");shot("modes");click("next-map");}
             case 163 -> {text("endless-map","Два поворота");click("previous-map");}
-            case 164 -> {text("endless-map","Тихая тропа");click("play-endless");}
-            case 165 -> {mana(140);text("title","Endless");click("fire");}
+            case 164 -> {text("endless-map","Тихая тропа");click("play-endless");game.render();
+                click("loadout-water_slime");game.render();shot("loadout-endless");click("loadout-play");}
+            case 165 -> {mana(140);text("title","Endless");if(board().unlocked(DefenderType.WATER_SLIME))throw new IllegalStateException("Endless ignored selection");click("fire");}
             case 166 -> cell(2,0);
             case 167 -> click("fire");
             case 168 -> cell(3,3);
@@ -448,7 +473,9 @@ final class FoundationSmoke extends ApplicationAdapter {
                 var grid=ChallengeGenerator.generate(challengeSeed).grid();challengeCells=new ArrayList<>();
                 for(int x=0;x<grid.width();x++)for(int y=0;y<grid.height();y++){var c=new Cell(x,y);if(grid.buildable(c))challengeCells.add(c);}
                 challengeCells.sort(Comparator.<Cell>comparingLong(c->-grid.route().stream().filter(r->Math.hypot(c.col()-r.col(),c.row()-r.row())<=FIRE_SLIME.radius()).count()).thenComparingInt(Cell::col).thenComparingInt(Cell::row));
-                click("play-challenge");
+                click("play-challenge");game.render();
+                text("loadout-slimes","5 / 6");shot("loadout-challenge-preset");
+                click("loadout-play");
             }
             case 182 -> {mana(140);text("title",Long.toString(challengeSeed));shot("challenge-map");click("fire");}
             case 183 -> challengeCell(0);
@@ -465,7 +492,9 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 194 -> challengeCell(4);
             case 195 -> click("start");
             case 196 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +45");text("feedback",Long.toString(challengeSeed));shot("challenge-result");click("retry");}}
-            case 197 -> {mana(140);text("title",Long.toString(challengeSeed));shot("challenge-repeat");restart();}
+            case 197 -> {mana(140);text("title",Long.toString(challengeSeed));
+                if(board().unlocked(DefenderType.WATER_SLIME))throw new IllegalStateException("Retry lost roster");
+                shot("challenge-repeat");restart();}
             case 198 -> {text("wallet","Золото: 630");click("Испытания");}
             case 199 -> {
                 text("endless-record","Рекорд: 3");shot("endless-record-restart");click("Назад");
@@ -742,6 +771,16 @@ final class FoundationSmoke extends ApplicationAdapter {
     private Vector2 actorPoint(String name){
         Actor actor=require(name);
         return stage().stageToScreenCoordinates(actor.localToStageCoordinates(new Vector2(actor.getWidth()/2,actor.getHeight()/2)));
+    }
+    private byte[] profileBytes(){
+        try{return Files.readAllBytes(saveDir.resolve("profile.json"));}
+        catch(IOException e){throw new IllegalStateException(e);}
+    }
+    private void sameProfile(byte[] before){
+        if(!Arrays.equals(before,profileBytes()))throw new IllegalStateException("Loadout screen wrote profile before start");
+    }
+    private void enterDefault(String button){
+        click(button);game.render();require("loadout-play");shot("loadout-"+step);click("loadout-play");
     }
     private void click(String name){
         if(name.equals("fire"))name="fire_slime";

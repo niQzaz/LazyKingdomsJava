@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.niqzaz.lazykingdoms.battle.PlacementGesture;
+import com.niqzaz.lazykingdoms.battle.BattleLoadout;
 import com.niqzaz.lazykingdoms.battle.PlacementSelection;
 import com.niqzaz.lazykingdoms.battle.BattleSimulation;
 import com.niqzaz.lazykingdoms.battle.Synergies;
@@ -60,6 +61,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private final boolean lab;
     private final ProfileService profiles;
     private Profile.Run run;
+    private final BattleLoadout loadout;
     private Profile.Receipt receipt;
     private String saveError="";
     private static final DefenderType[] SLIMES={DefenderType.FIRE_SLIME,DefenderType.WATER_SLIME,DefenderType.ELECTRIC_SLIME,DefenderType.NATURE_SLIME,DefenderType.DARK_SLIME,DefenderType.LIGHT_SLIME};
@@ -86,8 +88,8 @@ public final class PreparationScreen extends ScreenAdapter {
     private Synergies.RevisionCache auraCache;
     private String previewKey="",previewCache="";
 
-    public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback) {
-        this.style=style; this.home=home; this.level=level;lab=level.id().equals("synergy_garden");this.profiles=profiles;this.run=run;
+    public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback,BattleLoadout loadout) {
+        this.style=style; this.home=home; this.level=level;lab=level.id().equals("synergy_garden");this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
         // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
         renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies-v2.json").readString("UTF-8"));
@@ -126,7 +128,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private boolean endless(){return !lab&&run.mode()==Profile.Mode.ENDLESS;}
     private boolean challenge(){return !lab&&run.mode()==Profile.Mode.CHALLENGE;}
     private void reset() {
-        Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):profiles.snapshot().progress().unlocked();
+        Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):loadout.types();
         // The reward-free test garden exposes all forms without boosting base damage.
         var formRanks=new java.util.EnumMap<DefenderType,Integer>(DefenderType.class);
         if(lab){
@@ -468,11 +470,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private void retryBattle(){
         if(lab){reset();return;}
         if(receipt==null)return;
-        try{run=switch(run.mode()){
-            case CAMPAIGN->profiles.beginCampaign(level.id());
-            case ENDLESS->profiles.beginEndless(level.id(),false);
-            case CHALLENGE->profiles.beginChallenge(run.seed(),false);
-        };reset();}
+        try{run=profiles.beginSelected(run.mode(),level.id(),run.seed(),false,loadout);reset();}
         catch(ProfileService.SaveFailure e){saveError=e.getMessage();dirty=true;}
     }
     private String rewardText(){
@@ -567,8 +565,10 @@ public final class PreparationScreen extends ScreenAdapter {
         if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
         int columns=panels?2:6;
         float cardW=(width-6*(columns-1))/columns,cardH=panels?104:130;
-        for(int i=0;i<types.length;i++){
-            var type=types[i];
+        int slot=0;
+        for(var type:types){
+            if(!board.unlocked(type))continue;
+            int i=slot++;
             String title=type.flower()?switch(type){
                 case NATURE_FLOWER->"Природа";case ELECTRIC_FLOWER->"Молния";case LIGHT_FLOWER->"Свет";
                 case WATER_FLOWER->"Вода";case FIRE_FLOWER->"Огонь";case DARK_FLOWER->"Тьма";default->type.title();
@@ -587,6 +587,7 @@ public final class PreparationScreen extends ScreenAdapter {
             card.clearChildren();card.pad(4);card.add(icon).size(panels?34:42).row();card.add(caption).expandX().fillX();
             if(!affordable)icon.setColor(1f,1f,1f,unlocked?.70f:.45f);
         }
+        if(slot==0)label("empty-roster","Нет в отряде",.48f,x,y,width,panels?300:130);
     }
     private void startWave() {
         if(selection.target()!=null)selection.clearPreview();

@@ -14,6 +14,12 @@ public class FoundationTest {
         nav.back();
         assertEquals(Navigation.Destination.HOME, nav.destination());
     }
+    @Test public void loadoutBackReturnsToOrigin() {
+        var nav=new Navigation();
+        nav.loadout();nav.loadout();nav.back();assertEquals(Navigation.Destination.HOME,nav.destination());
+        nav.map();nav.loadout();nav.back();assertEquals(Navigation.Destination.MAP,nav.destination());
+        nav.modes();nav.loadout();nav.back();assertEquals(Navigation.Destination.MODES,nav.destination());
+    }
     @Test public void settingsReturnToHome() {
         Navigation nav = new Navigation();
         nav.settings();
