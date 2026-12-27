@@ -75,7 +75,12 @@ final class FoundationSmoke extends ApplicationAdapter {
         switch(step++){
             // ---------------------------------------------------------- LK-07 regression (quiet path)
             case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");
-                click("Начать");game.render();text("loadout-slimes","1 / 6");text("loadout-flowers","1 / 3");
+                click("Начать");game.render();text("loadout-slimes","1 / 6");text("loadout-flowers","1 / 3");shot("loadout-starter");
+                for(String name:List.of("loadout-dark_slime","loadout-dark_flower","loadout-play","loadout-auto")){
+                    var point=actorPoint(name);
+                    if(point.x<0||point.x>=Gdx.graphics.getWidth()||point.y<0||point.y>=Gdx.graphics.getHeight())
+                        throw new IllegalStateException("Loadout control off-screen: "+name+" "+point);
+                }
                 byte[] before=profileBytes();
                 click("loadout-dark_slime");game.render();text("loadout-feedback","закрыт");
                 click("loadout-fire_slime");game.render();text("loadout-slimes","0 / 6");

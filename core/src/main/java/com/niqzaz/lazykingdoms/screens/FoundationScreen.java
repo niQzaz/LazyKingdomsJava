@@ -239,22 +239,26 @@ public final class FoundationScreen extends ScreenAdapter {
             Table group=new Table();
             int count=selectedCount(flowerGroup);
             int cap=flowerGroup?BattleLoadout.MAX_FLOWERS:BattleLoadout.MAX_SLIMES;
-            group.add(named(flowerGroup?"loadout-flowers":"loadout-slimes",
-                    (flowerGroup?"Цветы":"Слаймы")+"  "+count+" / "+cap,.75f,false))
-                    .colspan(3).left().padBottom(10).row();
+            Label countLabel=style.label((flowerGroup?"Цветы":"Слаймы")+"  "+count+" / "+cap,.75f,false);
+            countLabel.setName(flowerGroup?"loadout-flowers":"loadout-slimes");
+            countLabel.setAlignment(Align.left);
+            // The group's header has an explicit size: an unconstrained wrapped label can
+            // report an excessive preferred height and push the bottom action out of the viewport.
+            group.add(countLabel).colspan(3).width(546).height(48).left().padBottom(10).row();
             int i=0;
             for(var type:DefenderType.values()){
                 if(type.flower()!=flowerGroup)continue;
                 boolean owned=p.progress().unlocked().contains(type),chosen=draft.contains(type);
                 String name=type.flower()?type.title().substring("Цветок ".length()):type.title();
                 String state=chosen?"В отряде":owned?"Добавить":"Закрыт";
-                var card=style.card(name+"\n"+state,chosen,owned,.49f);
+                String stats=owned?type.cost()+" маны"+(type.flower()?"":" · Ур. "+p.progress().slimeLevels().get(type)):"";
+                var card=style.card(name+"\n"+state+(owned?"\n"+stats:""),chosen,owned,.44f);
                 card.setName("loadout-"+type.id());
                 var icon=style.defenderIcon(type);
                 icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
                 if(!owned)icon.setColor(1,1,1,.45f);
                 var caption=card.getLabel();card.clearChildren();card.pad(6);
-                card.add(icon).size(50).padBottom(4).row();card.add(caption).expandX().fillX();
+                card.add(icon).size(46).padBottom(3).row();card.add(caption).expandX().fillX();
                 card.addListener(new ClickListener(){
                     @Override public void clicked(InputEvent event,float x,float y){
                         if(!dirty&&displayed==Navigation.Destination.LOADOUT&&navigation.destination()==displayed)toggleDraft(type);
