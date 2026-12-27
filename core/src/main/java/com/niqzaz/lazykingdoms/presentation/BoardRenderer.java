@@ -495,6 +495,7 @@ public final class BoardRenderer implements Disposable {
             Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             float x = (float) point.col(), y = rows - (float) point.row();
             float frac = e.maxHp() <= 0 ? 0 : (float) Math.max(0, Math.min(1, e.hp() / e.maxHp()));
+            if(e.boss()!=null){drawBossBars(e,x,y);continue;}
             shapes.setColor(INK); shapes.rect(x - BAR_WIDTH / 2f, y + BAR_CENTER - BAR_HEIGHT / 2f, BAR_WIDTH, BAR_HEIGHT);
             if (frac > 0.004f) {
                 shapes.setColor(CORE); shapes.rect(x - BAR_WIDTH / 2f + .024f, y + BAR_CENTER - .025f, (BAR_WIDTH - .05f) * frac, .05f);
@@ -523,7 +524,7 @@ public final class BoardRenderer implements Disposable {
         if (ghostRingVisible) drawBadges(ghostX, ghostY - GROUND_OFFSET, ghostLinks, badgeSize, ghostAlpha);
         if (burnIcon != null) {
             for (var e : battle.enemies()) {
-                if (!e.burning()) continue;
+                if (!e.burning()||e.boss()!=null) continue;
                 Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
                 drawCentered(burnIcon, (float) point.col() + 0.335f, rows - (float) point.row() + BAR_CENTER, BURN_ICON_SIZE, 1f);
             }
@@ -781,13 +782,63 @@ public final class BoardRenderer implements Disposable {
     }
 
     private void drawProceduralEnemy(BattleSimulation.EnemyView e, float x, float y) {
+        if(e.boss()!=null){drawBossEnemy(e,x,y);return;}
         float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
         shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
         shapes.setColor(switch (e.type()) {
-            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK;
+            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS -> GOLD;
         });
         shapes.circle(x, y, radius, 20);
         shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);
+    }
+
+    // Distinct procedural fallback for the root giant; the shield changes silhouette, not just colour.
+    private void drawBossEnemy(BattleSimulation.EnemyView e,float x,float y){
+        if(e.boss().shielded()){
+            shapes.setColor(.16f,.31f,.37f,.92f);shapes.circle(x,y,.455f,32);
+            shapes.setColor(.68f,.84f,.90f,.8f);shapes.circle(x,y,.418f,32);
+            shapes.setColor(.24f,.44f,.50f,.85f);shapes.circle(x,y,.378f,32);
+        }
+        shapes.setColor(INK);
+        shapes.triangle(x-.30f,y+.08f,x-.43f,y+.32f,x-.12f,y+.21f);
+        shapes.triangle(x+.30f,y+.08f,x+.43f,y+.32f,x+.12f,y+.21f);
+        shapes.triangle(x-.29f,y-.10f,x-.34f,y-.34f,x-.06f,y-.26f);
+        shapes.triangle(x+.29f,y-.10f,x+.34f,y-.34f,x+.06f,y-.26f);
+        shapes.circle(x,y,.315f,30);
+        shapes.setColor(.47f,.29f,.19f,1f);shapes.circle(x,y,.28f,28);
+        shapes.setColor(.72f,.49f,.24f,1f);shapes.circle(x,y+.045f,.21f,26);
+        shapes.setColor(NATURE);
+        shapes.triangle(x-.05f,y+.19f,x-.27f,y+.36f,x+.06f,y+.31f);
+        shapes.triangle(x+.05f,y+.19f,x+.27f,y+.36f,x-.06f,y+.31f);
+        shapes.setColor(INK);shapes.circle(x-.10f,y+.065f,.048f,12);shapes.circle(x+.10f,y+.065f,.048f,12);
+        shapes.setColor(GOLD);shapes.circle(x-.10f,y+.065f,.025f,10);shapes.circle(x+.10f,y+.065f,.025f,10);
+        if(e.boss().shielded()){
+            // A solid shield-shaped plate below the eyes.
+            shapes.setColor(INK);shapes.rect(x-.107f,y-.14f,.214f,.12f);
+            shapes.triangle(x-.107f,y-.14f,x+.107f,y-.14f,x,y-.245f);
+            shapes.setColor(CREAM);shapes.rect(x-.077f,y-.135f,.154f,.092f);
+            shapes.triangle(x-.077f,y-.135f,x+.077f,y-.135f,x,y-.211f);
+        }else{
+            // Exposed core: outlined diamond rather than a plate.
+            shapes.setColor(INK);shapes.triangle(x-.105f,y-.12f,x,y+.005f,x+.105f,y-.12f);
+            shapes.triangle(x-.105f,y-.12f,x,y-.245f,x+.105f,y-.12f);
+            shapes.setColor(GOLD);shapes.triangle(x-.077f,y-.12f,x,y-.031f,x+.077f,y-.12f);
+            shapes.triangle(x-.077f,y-.12f,x,y-.209f,x+.077f,y-.12f);
+        }
+    }
+    private void drawBossBars(BattleSimulation.EnemyView e,float x,float y){
+        float hp=(float)(e.hp()/e.maxHp());
+        shapes.setColor(INK);shapes.rect(x-.38f,y+.385f,.76f,.105f);
+        shapes.setColor(CORE);shapes.rect(x-.355f,y+.410f,.71f*hp,.055f);
+        // Separate phase countdown: four segments represent the four seconds.
+        shapes.setColor(INK);shapes.rect(x-.34f,y-.49f,.68f,.085f);
+        float remaining=e.boss().ticksRemaining()/(float)BattleSimulation.BOSS_PHASE_TICKS*4f;
+        shapes.setColor(e.boss().shielded()?CREAM:GOLD);
+        for(int i=0;i<4;i++){
+            float fraction=Math.max(0,Math.min(1,remaining-i));
+            if(fraction>0)shapes.rect(x-.32f+i*.166f,y-.47f,.14f*fraction,.045f);
+        }
+        if(e.burning()){shapes.setColor(FIRE_LIGHT);shapes.circle(x+.35f,y+.30f,.065f,14);}
     }
 
     private void drawProceduralProjectile(DefenderType type, float x, float y) {
@@ -903,10 +954,11 @@ public final class BoardRenderer implements Disposable {
         for (var e : battle.enemies()) {
             Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
             float x = (float) point.col(), y = grid.height() - (float) point.row();
+            if(e.boss()!=null){drawBossEnemy(e,x,y);drawBossBars(e,x,y);continue;}
             float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
             shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
             shapes.setColor(switch (e.type()) {
-                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK;
+                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS -> GOLD;
             });
             shapes.circle(x, y, radius, 20);
             shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);

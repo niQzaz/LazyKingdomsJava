@@ -18,7 +18,10 @@ import static com.niqzaz.lazykingdoms.battle.Synergies.Effect;
  */
 public final class BattleSimulation {
     public static final int TICKS_PER_SECOND=30, MAX_ACTIVE=80, MAX_PROJECTILES=240, MAX_PULSES=64, MAX_HITS=64, PROJECTILE_LIFETIME_TICKS=90;
-    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning,int routeIndex) {}
+    /** First boss alternates a shield and an exposed window; each lasts four simulation seconds. */
+    public static final int BOSS_PHASE_TICKS=4*TICKS_PER_SECOND;
+    public record BossState(boolean shielded,int ticksRemaining) {}
+    public record EnemyView(long id,EnemyType type,double distance,double hp,double maxHp,boolean burning,int routeIndex,BossState boss) {}
     /** {@code sourceId} is the firing unit id; read-only visual data (attack animation trigger). */
     public record ProjectileView(long id,DefenderType type,double x,double y,long targetId,int ticksLeft,long sourceId) {}
     public record Pulse(Effect effect,double col,double row,int ticks) {}
@@ -35,9 +38,14 @@ public final class BattleSimulation {
                            int shotsFired,int impacts,int lostProjectiles,int totalFlightTicks,double overkill,
                            double damageDealt,Map<DefenderType,Double> damageByDefender) {}
     private static final class Enemy {
-        final long id; final EnemyType type; final double maxHp; final int routeIndex;
+        final long id; final EnemyType type; final double maxHp; final int routeIndex,spawnTick;
         double distance,hp,burnDamage;int burnTicks;DefenderType burnSource;
-        Enemy(long id,WaveCatalog.Spawn spawn,double multiplier) {this.id=id;type=spawn.type();routeIndex=spawn.routeIndex();hp=maxHp=type.hp*multiplier;}
+        Enemy(long id,WaveCatalog.Spawn spawn,double multiplier,int spawnTick) {
+            this.id=id;type=spawn.type();routeIndex=spawn.routeIndex();hp=maxHp=type.hp*multiplier;this.spawnTick=spawnTick;
+        }
+        // Use the actual spawn tick (not the scheduled tick if the active-enemy cap delayed spawn).
+        boolean shielded(int tick){return type==EnemyType.BOSS&&((tick-spawnTick)/BOSS_PHASE_TICKS)%2==0;}
+        BossState bossState(int tick){return type==EnemyType.BOSS?new BossState(shielded(tick),BOSS_PHASE_TICKS-(tick-spawnTick)%BOSS_PHASE_TICKS):null;}
     }
     private static final class Projectile {
         final long id,sourceId; final DefenderType type; final long targetId;
@@ -141,7 +149,7 @@ public final class BattleSimulation {
     public Snapshot snapshot() {
         int remaining=wave==0?nextWaveSize():schedule.size()-spawnIndex+enemies.size();
         return new Snapshot(wave,waves.count(),heart,kills,leaks,remaining,tick,
-                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0,e.routeIndex)).toList(),
+                enemies.stream().map(e->new EnemyView(e.id,e.type,e.distance,Math.max(0,e.hp),e.maxHp,e.burnTicks>0,e.routeIndex,e.bossState(tick))).toList(),
                 projectiles.stream().map(p->new ProjectileView(p.id,p.type,p.x,p.y,p.targetId,p.ticksLeft,p.sourceId)).toList(),
                 List.copyOf(pulses),List.copyOf(hits),Map.copyOf(effects),phase()==Phase.DEFEAT?0:pendingGold,rewardGold(),healed,
                 shotsFired,impacts,lostProjectiles,totalFlightTicks,overkill,damageDealt,Map.copyOf(damageByType));
@@ -169,7 +177,7 @@ public final class BattleSimulation {
         hits.replaceAll(h->new Hit(h.id,h.source,h.col,h.row,h.damage,h.crit,h.ticks-1));hits.removeIf(h->h.ticks<=0);
         // 1. Spawn.
         while(spawnIndex<schedule.size()&&schedule.get(spawnIndex).tick()<=tick&&enemies.size()<MAX_ACTIVE)
-            enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++),multiplier));
+            enemies.add(new Enemy(nextId++,schedule.get(spawnIndex++),multiplier,tick));
         // 2. Movement and escapes. A heart arrival in this tick precedes projectile impacts.
         for(var it=enemies.iterator();it.hasNext();) {
             var e=it.next();e.distance+=e.type.speed/TICKS_PER_SECOND;
@@ -322,6 +330,9 @@ public final class BattleSimulation {
         pulses.add(new Pulse(effect,col,row,12));
     }
     private double hit(Enemy e,double damage,DefenderType source){
+        // Resolve defence at damage application, not at launch. This covers direct, critical,
+        // ignite, chain and explosion uniformly; metrics/overkill/healing use mitigated damage.
+        if(e.shielded(tick))damage*=.5;
         double actual=Math.min(e.hp,damage);
         if(damage>e.hp)overkill+=damage-e.hp;
         e.hp-=actual;

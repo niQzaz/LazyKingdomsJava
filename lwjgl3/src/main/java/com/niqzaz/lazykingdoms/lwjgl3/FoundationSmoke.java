@@ -686,6 +686,88 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 237 -> {
                 sameProfile(routeProfileBefore);require("Тест маршрутов");
                 Gdx.app.log("V4-03C","Smoke PASS: all previous modes plus simultaneous 2/3 entries, shared heart, rejected placement on secondary route, pause, compact resize, victory and reward-free retry.");
+                for(String name:List.of("Настройки","Тест синергий","Тест маршрутов","Тест босса")){
+                    var button=(com.badlogic.gdx.scenes.scene2d.ui.TextButton)require(name);
+                    if(button.getLabel().getPrefWidth()>button.getWidth()-8)throw new IllegalStateException("Lab menu text clipped: "+name);
+                    var point=actorPoint(name);
+                    if(point.x<0||point.x>=Gdx.graphics.getWidth()||point.y<0||point.y>=Gdx.graphics.getHeight())
+                        throw new IllegalStateException("Lab menu control off-screen: "+name);
+                }
+                shot("v4d-home");click("Тест босса");
+            }
+            case 238 -> {
+                text("title","Корень-исполин");text("next","Босс");text("feedback","Щит 4 с");mana(320);routeHudFits();
+                if(!battle().nextWaveEntryCounts().equals(List.of(1,4)))throw new IllegalStateException("Boss encounter routes");
+                shot("v4d-boss-prep");
+                for(var c:List.of(new Cell(3,2),new Cell(3,4),new Cell(5,2),new Cell(6,2),new Cell(8,2),new Cell(5,4)))
+                    placeNow("fire_slime",c.col(),c.row());
+                placeNow("nature_flower",5,1);placeNow("nature_flower",6,4);mana(30);click("start");waitStart=System.nanoTime();
+            }
+            case 239 -> {
+                var boss=liveBoss();
+                if(boss==null||battle().snapshot().tick()<12){
+                    if(System.nanoTime()-waitStart>5_000_000_000L)throw new IllegalStateException("Boss didn't spawn");
+                    step--;
+                }else{
+                    if(!boss.boss().shielded()||boss.routeIndex()!=0||boss.maxHp()!=600)
+                        throw new IllegalStateException("Initial boss phase is wrong");
+                    text("remaining","Щит (-50%)");shot("v4d-shield");
+                    click("pause");game.render();routePaused=battle().snapshot();
+                }
+            }
+            case 240 -> {
+                if(!routePaused.equals(battle().snapshot()))throw new IllegalStateException("Boss timer advanced on pause");
+                text("feedback","Щит (-50%)");shot("v4d-boss-paused");
+                click("resume");game.render();click("speed");waitStart=System.nanoTime();
+            }
+            case 241 -> {
+                var boss=liveBoss();
+                if(boss==null)throw new IllegalStateException("Boss died before exposed phase");
+                if(boss.boss().shielded()){
+                    if(System.nanoTime()-waitStart>12_000_000_000L)throw new IllegalStateException("Boss did not expose core");
+                    step--;
+                }else{
+                    text("remaining","Уязвим (100%)");shot("v4d-exposed");
+                    Gdx.graphics.setWindowedMode(1000,650);
+                }
+            }
+            case 242 -> {routeHudFits();text("remaining","Уязвим (100%)");shot("v4d-compact-exposed");}
+            case 243 -> {
+                var boss=liveBoss();
+                if(boss==null)throw new IllegalStateException("Boss died before renewed shield");
+                if(!boss.boss().shielded()){
+                    if(System.nanoTime()-waitStart>15_000_000_000L)throw new IllegalStateException("Boss shield did not return");
+                    step--;
+                }else{
+                    text("remaining","Щит (-50%)");shot("v4d-renewed-shield");Gdx.graphics.setWindowedMode(1280,720);
+                    waitStart=System.nanoTime();
+                }
+            }
+            case 244 -> {
+                if(!awaitActor("retry"))step--;
+                else{
+                    var s=battle().snapshot();
+                    if(battle().phase()!=PreparationBoard.Phase.VICTORY||s.kills()!=5||s.leaks()!=0||s.heart()!=20)
+                        throw new IllegalStateException("Boss encounter accounting "+s);
+                    sameProfile(routeProfileBefore);shot("v4d-boss-victory");click("retry");
+                }
+            }
+            case 245 -> {
+                mana(320);if(!board().snapshot().units().isEmpty()||battle().snapshot().wave()!=0)throw new IllegalStateException("Boss retry not reset");
+                shot("v4d-retry-prep");placeNow("nature_flower",5,1);click("start");game.render();click("speed");waitStart=System.nanoTime();
+            }
+            case 246 -> {
+                if(!awaitActor("retry"))step--;
+                else{
+                    var s=battle().snapshot();
+                    if(battle().phase()!=PreparationBoard.Phase.VICTORY||s.kills()!=0||s.leaks()!=5||s.heart()!=8)
+                        throw new IllegalStateException("Boss arrival was not exactly 8 HP plus four escorts "+s);
+                    sameProfile(routeProfileBefore);shot("v4d-boss-leaked");click("exit");
+                }
+            }
+            case 247 -> {
+                sameProfile(routeProfileBefore);require("Тест босса");
+                Gdx.app.log("V4-03D","Smoke PASS: boss shield, exposed phase, pause, resize, shield returns, victory at 20 HP, leak at 8 HP, retry, no profile write.");
                 Gdx.app.exit();
             }
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));
@@ -773,6 +855,9 @@ final class FoundationSmoke extends ApplicationAdapter {
         return auraFor(col,row).links().stream().map(l->l.rule().id()).collect(java.util.stream.Collectors.joining(","));
     }
 
+    private BattleSimulation.EnemyView liveBoss(){
+        return battle().snapshot().enemies().stream().filter(e->e.boss()!=null).findFirst().orElse(null);
+    }
     private void routeHudFits(){
         Actor slow=require("slow");
         for(String name:List.of("title","mana")){

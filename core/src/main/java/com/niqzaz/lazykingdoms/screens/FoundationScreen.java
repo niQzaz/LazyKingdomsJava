@@ -44,7 +44,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private long draftSeed;
     private boolean draftElixir;
     private final OpenMode openMode;
-    private final Runnable openSynergyTest,openRouteTest;
+    private final Runnable openSynergyTest,openRouteTest,openBossTest;
     private CampaignLevel endlessMap=CampaignLevel.QUIET_PATH;
     private long challengeSeed=new Random().nextInt((int)ChallengeGenerator.MAX_SEED+1);
     private boolean modeElixir;
@@ -59,9 +59,9 @@ public final class FoundationScreen extends ScreenAdapter {
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BattleLoadout preferredLoadout,OpenMode openMode,Runnable openSynergyTest,Runnable openRouteTest,Runnable retryLoad,Runnable resetProfile) {
+    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BattleLoadout preferredLoadout,OpenMode openMode,Runnable openSynergyTest,Runnable openRouteTest,Runnable openBossTest,Runnable retryLoad,Runnable resetProfile) {
         this.style = style;
-        this.preferredLoadout=preferredLoadout;this.openMode=openMode;this.openSynergyTest=openSynergyTest;this.openRouteTest=openRouteTest;
+        this.preferredLoadout=preferredLoadout;this.openMode=openMode;this.openSynergyTest=openSynergyTest;this.openRouteTest=openRouteTest;this.openBossTest=openBossTest;
         this.profiles=profiles;this.loaded=loaded;this.retryLoad=retryLoad;this.resetProfile=resetProfile;
         largeText=loaded.ready()&&profiles.snapshot().largeText();
         input = new InputMultiplexer(new InputAdapter() {
@@ -171,9 +171,10 @@ public final class FoundationScreen extends ScreenAdapter {
                     content.add(development).left().padBottom(10).row();
                 }
                 Table other=new Table();other.left();
-                other.add(action("Настройки",false,()->{error="";navigation.settings();})).width(300).height(98).padRight(12);
-                other.add(action("Тест синергий",false,()->{dirty=true;openSynergyTest.run();})).width(350).height(98).padRight(12);
-                other.add(action("Тест маршрутов",false,()->{dirty=true;openRouteTest.run();})).width(350).height(98);
+                other.add(action("Настройки",false,()->{error="";navigation.settings();})).width(235).height(98).padRight(10);
+                other.add(testAction("Тест синергий",openSynergyTest)).width(270).height(98).padRight(10);
+                other.add(testAction("Тест маршрутов",openRouteTest)).width(280).height(98).padRight(10);
+                other.add(testAction("Тест босса",openBossTest)).width(240).height(98);
                 content.add(other).left();
                 root.add(content).expand().center();
             }
@@ -458,6 +459,11 @@ public final class FoundationScreen extends ScreenAdapter {
         label.setWrap(true);
         label.setAlignment(Align.left);
         return label;
+    }
+    private TextButton testAction(String value,Runnable open) {
+        TextButton button=action(value,false,()->{dirty=true;open.run();});
+        button.getLabel().setFontScale(.50f);
+        return button;
     }
     private TextButton action(String value, boolean primary, Runnable callback) {
         TextButton button = style.button(value, primary);

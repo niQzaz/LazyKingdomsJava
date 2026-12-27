@@ -23,7 +23,7 @@ public final class LazyKingdomsGame extends Game {
     private SaveRepository.Loaded loaded;
     private final Path testDirectory;
     private boolean legacyLargeText;
-    private enum Target { HOME, MODES_HOME, PREPARATION, SYNERGY_TEST, ROUTE_TEST, RELOAD, RESET_CORRUPT }
+    private enum Target { HOME, MODES_HOME, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
     private Profile.Mode selectedMode=Profile.Mode.CAMPAIGN;
     private String selectedMap;
@@ -46,7 +46,7 @@ public final class LazyKingdomsGame extends Game {
     }
     private FoundationScreen homeScreen(){
         return new FoundationScreen(menuStyle,profiles,loaded,lastLoadout,
-                (mode,map,seed,elixir,loadout)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;selectedLoadout=loadout;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,()->pending=Target.ROUTE_TEST,
+                (mode,map,seed,elixir,loadout)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;selectedLoadout=loadout;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,()->pending=Target.ROUTE_TEST,()->pending=Target.BOSS_TEST,
                 ()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
     }
     @Override public void render(){
@@ -60,14 +60,15 @@ public final class LazyKingdomsGame extends Game {
                     loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);next=menu;
                 }else{
                     boolean routeTest=target==Target.ROUTE_TEST;
-                    boolean lab=routeTest||target==Target.SYNERGY_TEST;
+                    boolean bossTest=target==Target.BOSS_TEST;
+                    boolean lab=routeTest||bossTest||target==Target.SYNERGY_TEST;
                     LevelLayout level;WaveSource waves;boolean fallback=false;
                     if(!lab&&selectedMode==Profile.Mode.CHALLENGE){
                         var plan=ChallengeGenerator.generate(selectedSeed);level=plan.layout();waves=WaveSource.fixed(plan.waves());fallback=plan.fallback();
                     }else{
-                        level=LevelLayout.parse(Gdx.files.internal(routeTest?"levels/junction_garden.json":lab?"levels/synergy_garden.json":"levels/"+selectedMap+".json").readString("UTF-8"));
+                        level=LevelLayout.parse(Gdx.files.internal(bossTest?"levels/boss_garden.json":routeTest?"levels/junction_garden.json":lab?"levels/synergy_garden.json":"levels/"+selectedMap+".json").readString("UTF-8"));
                         waves=!lab&&selectedMode==Profile.Mode.ENDLESS?new EndlessWaves():
-                            WaveSource.fixed(WaveCatalog.parse(Gdx.files.internal(routeTest?"levels/junction_waves.json":"levels/waves.json").readString("UTF-8"),level.waveIds()));
+                            WaveSource.fixed(WaveCatalog.parse(Gdx.files.internal(bossTest?"levels/boss_waves.json":routeTest?"levels/junction_waves.json":"levels/waves.json").readString("UTF-8"),level.waveIds()));
                     }
                     Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);
                     if(!lab)lastLoadout=selectedLoadout;

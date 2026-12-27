@@ -125,6 +125,8 @@ public final class PreparationScreen extends ScreenAdapter {
             }
         },stage,new BoardInput());
     }
+    private boolean bossTest(){return lab&&level.id().equals("boss_garden");}
+    private String labTitle(){return bossTest()?"Корень-исполин":level.grid().routeCount()>1?"Развилка":"Тестовый сад";}
     private boolean endless(){return !lab&&run.mode()==Profile.Mode.ENDLESS;}
     private boolean challenge(){return !lab&&run.mode()==Profile.Mode.CHALLENGE;}
     private void reset() {
@@ -143,7 +145,7 @@ public final class PreparationScreen extends ScreenAdapter {
         receipt=null;saveError="";
         flowerTab=false;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
-        feedback=lab?level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
+        feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир: +20 стартовой маны. Выбери защитника.":"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
@@ -617,6 +619,15 @@ public final class PreparationScreen extends ScreenAdapter {
         if(preferred>label.getWidth()-8)
             label.setFontScale(maxScale*(label.getWidth()-8)/preferred);
     }
+    /** True simulation state, including on pause; no renderer-side clock. */
+    private String bossStatus(BattleSimulation.Snapshot snap){
+        var boss=snap.enemies().stream().filter(e->e.boss()!=null).findFirst().orElse(null);
+        if(boss==null)return "";
+        var b=boss.boss();
+        int seconds=(b.ticksRemaining()+BattleSimulation.TICKS_PER_SECOND-1)/BattleSimulation.TICKS_PER_SECOND;
+        return "Босс: "+(int)Math.ceil(boss.hp())+" / "+(int)boss.maxHp()+" HP   |   "
+                +(b.shielded()?"Щит (-50%)":"Уязвим (100%)")+" · "+seconds+" с";
+    }
     private void updateLabels() {
         var snap=battle.snapshot();
         String value="Мана: "+board.mana()+"   Сердце: "+snap.heart();
@@ -627,8 +638,13 @@ public final class PreparationScreen extends ScreenAdapter {
         if(effectsLabel!=null){value=effectSummary(snap);if(!effectsLabel.getText().toString().equals(value))effectsLabel.setText(value);}
         if(remaining!=null) {
             value="Осталось врагов: "+snap.remaining()+"   Побеждено: "+snap.kills()+(lab?"   Жила: "+snap.pendingGold():"");
-            if(lab)value+="\n"+projectileDiagnostics(snap);
-            if(!remaining.getText().toString().equals(value))remaining.setText(value);
+            String boss=bossStatus(snap);
+            if(!boss.isEmpty())value=boss+"\n"+value;
+            else if(lab)value+="\n"+projectileDiagnostics(snap);
+            if(!remaining.getText().toString().equals(value)){
+                remaining.setText(value);
+                if(!boss.isEmpty()||bossTest())fitHudLabel(remaining,.68f);
+            }
         }
     }
     private String entrySummary(){
@@ -647,9 +663,9 @@ public final class PreparationScreen extends ScreenAdapter {
         if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,156));
         else if(phase==Phase.PREP&&wide)stage.addActor(panel("feedback-panel",w/2-360,104,720,60));
         button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,lab?120:150,96,this::back);
-        if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
+        if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
-        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?level.grid().routeCount()>1?"Развилка   ":"Тестовый сад   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
+        String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?labTitle()+"   ":CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
         boolean showSlow=lab&&!leaveConfirm&&(phase==Phase.PREP||phase==Phase.RUNNING||phase==Phase.PAUSED);
         float titleX=lab?274:174,titleW=lab?(showSlow?w-680:w-554):w-444;
         Label title=label("title",header,challenge()?.57f:.68f,titleX,660,titleW,48);
@@ -692,7 +708,9 @@ public final class PreparationScreen extends ScreenAdapter {
                 button("exit","В меню",false,w/2+6,8,248,100,this::exit);
             }
         } else if(phase==Phase.PAUSED) {
-            label("feedback","Бой на паузе",.65f,20,111,w-40,48);
+            String boss=bossStatus(snap);
+            Label pauseText=label("feedback",boss.isEmpty()?"Бой на паузе":"Бой на паузе  |  "+boss,boss.isEmpty()?.65f:.53f,20,111,w-40,48);
+            if(!boss.isEmpty())fitHudLabel(pauseText,.53f);
             button("resume","Продолжить",true,w/2-254,8,248,100,()->{battle.resume();dirty=true;});
             button("leave","Выйти",false,w/2+6,8,248,100,this::back);
         } else if(phase==Phase.RUNNING) {
@@ -748,7 +766,7 @@ public final class PreparationScreen extends ScreenAdapter {
                         button("flowers-tab","Цветы",flowerTab,12,18,172,54,()->{flowerTab=true;dirty=true;});
                         cards(flowerTab?FLOWERS:SLIMES,194,8,w-206,false);
                     } else {
-                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";}).collect(java.util.stream.Collectors.joining(", "));
+                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";}).collect(java.util.stream.Collectors.joining(", "));
                         label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
                     }
                 }

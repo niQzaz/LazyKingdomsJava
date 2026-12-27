@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "waves": [
+    {
+      "id": "boss_encounter",
+      "manaReward": 0,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "boss",
+          "count": 1,
+          "startTick": 0,
+          "intervalTicks": 1
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 4,
+          "startTick": 0,
+          "intervalTicks": 45
+        }
+      ]
+    }
+  ]
+}
