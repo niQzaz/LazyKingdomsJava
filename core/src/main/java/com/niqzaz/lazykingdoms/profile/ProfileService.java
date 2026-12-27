@@ -28,6 +28,8 @@ public final class ProfileService {
             try{abandon(profile.activeRun());notice+=(notice.isEmpty()?"":"\n")+"Незавершённый бой отменён без награды.";}
             catch(SaveFailure e){profile=null;return new SaveRepository.Loaded(SaveRepository.LoadStatus.IO,null,"Не удалось закрыть незавершённый бой. Повторите сохранение.");}
         }
+        try{background(false);}
+        catch(SaveFailure e){profile=null;return new SaveRepository.Loaded(SaveRepository.LoadStatus.IO,null,"Не удалось обновить доход. Повторите загрузку.");}
         return new SaveRepository.Loaded(loaded.status(),profile,notice);
     }
     public Profile snapshot(){if(profile==null)throw new SaveFailure("Профиль не загружен.");return profile;}
@@ -155,6 +157,30 @@ public final class ProfileService {
     }
     public static boolean endlessMap(Profile p,CampaignLevel level){
         return p.epoch()>0||p.progress().clearedLevelIds().contains(level.id);
+    }
+    public void tips(long revision,boolean enabled){
+        var p=development(revision);
+        commit(p.develop(p.wallet(),p.progress(),Garden.flag(p.meta(),Garden.SKIP,!enabled)));
+    }
+    public void claimGoal(long revision,Garden.Goal goal){
+        var p=development(revision);
+        if(goal==null||!goal.ready(p))throw new SaveFailure("Награда пока недоступна.");
+        var grant=p.wallet().grant(new Wallet(goal.gold,0,0));
+        if(grant.overflow().gold()!=0)throw new SaveFailure("Сначала потратьте часть золота.");
+        commit(p.develop(grant.balance(),p.progress(),Garden.flag(p.meta(),goal.key,true)));
+    }
+    public void claimIdle(long revision){
+        var p=development(revision);var m=p.meta();
+        var grant=p.wallet().grant(new Wallet(m.pendingIdleGold(),0,0));
+        if(grant.credited().gold()==0)throw new SaveFailure("Нет дохода или кошелёк заполнен.");
+        var next=Garden.update(m,null,false,m.lastIdleHighWater(),m.backgroundIntervalStart(),
+                grant.overflow().gold(),m.idleRemainder());
+        commit(p.develop(grant.balance(),p.progress(),next));
+    }
+    public void background(boolean leaving){
+        if(profile==null)return;
+        var p=profile;var m=Garden.interval(p,clock.getAsLong(),leaving);
+        if(m!=p.meta())commit(p.develop(p.wallet(),p.progress(),m));
     }
     public void learn(long revision,Oak node){
         var p=development(revision);

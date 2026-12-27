@@ -468,4 +468,58 @@ public class DevelopmentTest {
         assertEquals(PreparationBoard.Phase.VICTORY,sim.phase());
         s.finishCampaign(run,sim);assertEquals(1,p().progress().clearedLevelIds().size());
     }
+    @Test public void goalsPayOnlyOnceAcrossReloadAndRebirth(){
+        var goal=Garden.Goal.FIRST;
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(rev(),goal));
+        winThrough(1);long balance=p().wallet().gold(),before=rev();
+        s.claimGoal(before,goal);assertEquals(balance+25,p().wallet().gold());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(before,goal));
+        assertTrue(s.open(false,false).ready());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(rev(),goal));
+        winThrough(12);s.rebirth(rev());assertTrue(goal.claimed(p()));
+        assertTrue(Garden.Goal.FOREST.ready(p()));assertTrue(Garden.Goal.REBIRTH.ready(p()));
+        assertTrue(Garden.Goal.TEAM.ready(p()));assertFalse(Garden.Goal.HATCH.ready(p()));
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
+        assertTrue(Garden.Goal.HATCH.ready(p()));assertFalse(Garden.Goal.ENDLESS.ready(p()));
+    }
+    @Test public void skipAndRestoreTipsBeforeFirstVictory(){
+        assertTrue(Garden.teach(p()));s.tips(rev(),false);s.open(false,false);
+        assertFalse(Garden.teach(p()));s.tips(rev(),true);assertTrue(Garden.teach(p()));
+        winThrough(1);assertFalse(Garden.teach(p()));
+    }
+    @Test public void awayGoldSurvivesColdStartAndCapsAtEightHours(){
+        var clock=new java.util.concurrent.atomic.AtomicLong(10000L);
+        s=new ProfileService(new SaveRepository(dir),clock::get);s.open(false,false);
+        long before=rev();s.background(true);assertEquals(before,rev());
+        winThrough(1);s.background(true);clock.addAndGet(36000000L);s.background(true);
+        s.open(false,false);assertEquals(80,p().meta().pendingIdleGold());long ready=rev();
+        s.background(false);assertEquals(ready,rev());s.claimIdle(ready);
+        assertEquals(310,p().wallet().gold());assertThrows(ProfileService.SaveFailure.class,()->s.claimIdle(ready));
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimIdle(rev()));
+    }
+    @Test public void clockRollbackAndFractionalMinutesCannotMintExtraGold(){
+        var clock=new java.util.concurrent.atomic.AtomicLong(10000000L);
+        s=new ProfileService(new SaveRepository(dir),clock::get);s.open(false,false);winThrough(1);
+        s.background(true);clock.set(0);s.background(false);
+        s.background(true);clock.set(10000000L);s.background(false);assertEquals(0,p().meta().pendingIdleGold());
+        for(int i=0;i<2;i++){s.background(true);clock.addAndGet(180000L);s.background(false);}
+        assertEquals(1,p().meta().pendingIdleGold());
+    }
+    @Test public void cappedWalletRetainsUnpaidIncomeAndQuest(){
+        var clock=new java.util.concurrent.atomic.AtomicLong(5000L);
+        s=new ProfileService(new SaveRepository(dir),clock::get);s.open(false,false);winThrough(1);
+        fund(Wallet.GOLD_CAP-1,0);s.background(true);clock.addAndGet(3600000L);s.background(false);
+        s.claimIdle(rev());assertEquals(9,p().meta().pendingIdleGold());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(rev(),Garden.Goal.FIRST));
+        assertTrue(Garden.Goal.FIRST.ready(p()));
+        s.upgrade(rev(),FIRE_SLIME);s.claimIdle(rev());assertEquals(0,p().meta().pendingIdleGold());
+    }
+    @Test public void activeBattleRetainsItsIdentityAcrossAwayInterval(){
+        var clock=new java.util.concurrent.atomic.AtomicLong(5000L);
+        s=new ProfileService(new SaveRepository(dir),clock::get);s.open(false,false);winThrough(1);
+        var run=s.beginCampaign("quiet_path");s.background(true);clock.addAndGet(3600000L);s.background(false);
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimIdle(rev()));
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(rev(),Garden.Goal.FIRST));
+        assertEquals(run,p().activeRun());s.abandon(run);assertEquals(10,p().meta().pendingIdleGold());
+    }
 }

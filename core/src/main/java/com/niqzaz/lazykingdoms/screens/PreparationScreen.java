@@ -134,6 +134,9 @@ public final class PreparationScreen extends ScreenAdapter {
             }
         },stage,new BoardInput());
     }
+    private boolean firstLesson(){
+        return !lab&&run.mode()==Profile.Mode.CAMPAIGN&&com.niqzaz.lazykingdoms.profile.Garden.teach(profiles.snapshot());
+    }
     private Era era(){return !lab&&run.mode()==Profile.Mode.CAMPAIGN?Era.of(run.epoch()):Era.SPRING;}
     private boolean bossTest(){return lab&&level.id().equals("boss_garden");}
     private String labTitle(){return bossTest()?"Корень-исполин":level.grid().routeCount()>1?"Развилка":"Тестовый сад";}
@@ -158,7 +161,7 @@ public final class PreparationScreen extends ScreenAdapter {
         receipt=null;saveError="";
         flowerTab=false;extraPage=false;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
-        feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:"Выбери защитника, затем свободную клетку.";
+        feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
@@ -314,6 +317,10 @@ public final class PreparationScreen extends ScreenAdapter {
         else if(quote!=null&&quote.merge())feedback="Улучшено: "+quote.type().title()+" до Ур. "+quote.toLevel()+", урон "+formatDamage(battle.damage(quote.type(),quote.toLevel()))+".";
         else feedback="Защитник размещён.";
         if(placed!=null)feedback+=" "+effectText(placed.id());
+        if(firstLesson()&&placed!=null&&battle.snapshot().wave()==0){
+            boolean linked=auraCache.resolve(board).values().stream().anyMatch(a->!a.links().isEmpty());
+            feedback+=linked?" Начните волну.":placed.type().flower()?" Рядом нужен Огневик.":" Рядом нужен цветок природы.";
+        }
         dirty=true;
     }
     private String effectText(long id) {

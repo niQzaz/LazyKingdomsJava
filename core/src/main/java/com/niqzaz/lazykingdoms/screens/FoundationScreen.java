@@ -6,6 +6,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.niqzaz.lazykingdoms.profile.ProfileService;
 import com.niqzaz.lazykingdoms.profile.Profile;
+import com.niqzaz.lazykingdoms.profile.Garden;
 import com.niqzaz.lazykingdoms.content.*;
 import java.util.*;
 import com.niqzaz.lazykingdoms.battle.BattleLoadout;
@@ -61,6 +62,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private boolean dirty = true;
 
     public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BattleLoadout preferredLoadout,OpenMode openMode,Runnable openSynergyTest,Runnable openRouteTest,Runnable openBossTest,Runnable retryLoad,Runnable resetProfile) {
+        garden=new GardenMenu(this,style,profiles,navigation);
         this.style = style;
         this.preferredLoadout=preferredLoadout;this.openMode=openMode;this.openSynergyTest=openSynergyTest;this.openRouteTest=openRouteTest;this.openBossTest=openBossTest;
         this.profiles=profiles;this.loaded=loaded;this.retryLoad=retryLoad;this.resetProfile=resetProfile;
@@ -92,7 +94,7 @@ public final class FoundationScreen extends ScreenAdapter {
         }
     }
     @Override public void pause() { stage.cancelTouchFocus(); }
-    @Override public void resume() { bounds = null; updateViewport(); }
+    @Override public void resume() { dirty=true;bounds = null; updateViewport(); }
     @Override public void resize(int width, int height) { updateViewport(); }
 
     private void updateViewport() {
@@ -116,19 +118,92 @@ public final class FoundationScreen extends ScreenAdapter {
         openModes();
     }
     public void showError(String message){error=message;dirty=true;}
+    private final GardenMenu garden;
+    private Label status;
+    private long lastStatus;
+    void refresh(){dirty=true;}
+    private void updateStatus(){
+        if(status==null)return;
+        long now=System.currentTimeMillis();
+        if(now/1000==lastStatus)return;
+        lastStatus=now/1000;
+        var p=profiles.snapshot();var slot=p.incubator().slot();var job=p.laboratory().job();
+        StringJoiner tasks=new StringJoiner("   /   ");
+        if(slot!=null)tasks.add("Кокон "+timeLeft(slot.secondsLeft(now)));
+        if(job!=null)tasks.add(job.recipe().title+" "+timeLeft(job.secondsLeft(now)));
+        status.setText(tasks.length()>0?tasks.toString():Garden.teach(p)?"Огонь + цветок природы = Поджог":
+            DevelopmentRules.upgrades(p)?"Вне игры сад приносит 10 золота в час, до 80.":"Защитите сердце сада.");
+    }
+    private String timeLeft(long seconds){return seconds==0?"готов":((seconds+59)/60)+" мин";}
+    private void home(Table root){
+        var p=profiles.snapshot();var era=Era.of(p.epoch());
+        var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);
+        boolean started=p.epoch()>0||!cleared.isEmpty();
+        Table header=new Table(),main=new Table(),left=new Table(),right=new Table(),footer=new Table();
+        header.add(style.label("LazyKingdoms",1.06f,false)).left().expandX();
+        header.add(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,.64f,false)).width(692);
+        root.add(header).width(1160).height(80).row();
+        String note=error.isEmpty()?profiles.notice():error;
+        if(!note.isEmpty())root.add(named("notice",note,.51f,false)).width(1160).height(62).row();
+        Table scene=new Table();
+        var fire=style.defenderIcon(DefenderType.FIRE_SLIME);
+        if(!Motion.reduced()){
+            var up=com.badlogic.gdx.scenes.scene2d.actions.Actions.moveBy(0,7,.88f,com.badlogic.gdx.math.Interpolation.sine);
+            var down=com.badlogic.gdx.scenes.scene2d.actions.Actions.moveBy(0,-7,.88f,com.badlogic.gdx.math.Interpolation.sine);
+            fire.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.forever(com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence(up,down)));
+        }
+        scene.add(fire).size(112).padRight(10);
+        scene.add(style.defenderIcon(DefenderType.NATURE_FLOWER)).size(86).padRight(22);
+        scene.add(named("objective",Oak.finished(p)?"Кампания пройдена":next.number()+". "+next.title,.78f,false)).width(355);
+        left.add(scene).width(610).height(128).row();
+        left.add(named("progress","Пройдено уровней: "+cleared.size()+" / 12   Открыто видов: "+p.progress().unlocked().size(),.54f,true)).width(610).height(52).row();
+        status=named("garden-status","",.54f,false);lastStatus=-1;
+        left.add(status).width(610).height(68).row();
+        String play=started?"Продолжить":"Начать";
+        left.add(compact(play,play,true,()->{
+            if(started){chosenLevel=next;useElixir=null;navigation.map();}else begin(next,null);
+        })).size(610,102).padTop(8).row();
+        Table extra=new Table();
+        if(started){
+            extra.add(compact("Карта","Карта",false,()->{chosenLevel=next;useElixir=null;navigation.map();})).size(220,84).padRight(10);
+            long income=p.meta().pendingIdleGold();
+            if(income>0)extra.add(compact("idle","Собрать +"+income+" золота",true,()->{
+                try{profiles.claimIdle(p.revision());error="";}catch(ProfileService.SaveFailure e){error=e.getMessage();}dirty=true;
+            })).size(380,84);
+            else if(ProfileService.endlessUnlocked(p))extra.add(compact("Испытания","Испытания",false,this::openModes)).size(380,84);
+            else extra.add(named("modes-locked","Испытания после уровня 5",.51f,true)).size(380,84);
+        }else extra.add(compact("lesson","Как играть",false,garden::tutorial)).size(610,84);
+        left.add(extra).padTop(10);
+        int ready=Garden.ready(p);
+        if(started)right.add(compact("Развитие","Развитие",false,()->{developmentMessage="";navigation.collection();})).size(486,88).padBottom(12).row();
+        right.add(compact("quests","Задания"+(ready>0?"   +"+ready:""),ready>0,garden::journal)).size(486,88).padBottom(12).row();
+        right.add(compact("guide","Справочник",false,navigation::guide)).size(486,88).padBottom(12).row();
+        right.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{developmentMessage="";navigation.oak();})).size(486,88).row();
+        main.add(left).padRight(58);main.add(right);
+        root.add(main).width(1160).height(456).row();
+        footer.add(compact("Настройки","Настройки",false,()->{error="";navigation.settings();})).size(300,76).padRight(12);
+        if(started)footer.add(compact("lesson","Как играть",false,garden::tutorial)).size(300,76).padRight(12);
+        if(ProfileService.endlessUnlocked(p)&&p.meta().pendingIdleGold()>0)
+            footer.add(compact("Испытания","Испытания",false,this::openModes)).size(300,76).padRight(12);
+        footer.add(compact("labs","Тесты",false,navigation::tests)).size(202,76);
+        root.add(footer).left();
+    }
     private void rebuild() {
+        status=null;
         displayed = navigation.destination();
         dirty = false;
         countdown=null;
         stage.clear();
         Table root = new Table();
         root.setFillParent(true);
-        root.pad(36);
+        root.pad(displayed==Navigation.Destination.HOME?12:30);
         stage.addActor(root);
         if(!loaded.ready()){
             heading(root,resetConfirm?"Создать новый профиль?":"Сохранение недоступно");
             Label reason=body(resetConfirm?"Старый прогресс не будет загружен. Исходные файлы останутся в папке восстановления.":loaded.notice());
             reason.setName("recoveryReason");root.add(reason).width(900).padBottom(24).row();
+            if(!resetConfirm&&loaded.status()==SaveRepository.LoadStatus.CORRUPT)
+                root.add(named("recovery-help","Повторите чтение. Новый профиль начнётся с первого уровня. Повреждённые файлы сохранятся отдельно.",.58f,true)).width(960).height(96).row();
             if(resetConfirm){
                 root.add(action("Создать новый",true,resetProfile)).width(580).height(112).padBottom(16).row();
                 root.add(action("Отмена",false,()->{resetConfirm=false;dirty=true;})).width(580).height(112);
@@ -141,48 +216,15 @@ public final class FoundationScreen extends ScreenAdapter {
             return;
         }
         switch (displayed) {
-            case HOME -> {
-                Table content = new Table();
-                var p=profiles.snapshot();var wallet=p.wallet();
-                Label title=style.label("LazyKingdoms",1.25f,false);
-                content.add(title).left().padBottom(8).row();
-                // Contextual wallet: mana in battle; biomass in workshop; seeds explained in development.
-                var era=Era.of(p.epoch());
-                Label funds=style.label("Золото: "+wallet.gold()+"     "+era.numeral+" · "+era.title,.72f,false);
-                funds.setName("wallet");content.add(funds).width(1060).left().padBottom(6).row();
-                Label progress=body("Пройдено уровней: "+p.progress().clearedLevelIds().size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size());
-                progress.setName("progress");content.add(progress).width(1060).left().padBottom(12).row();
-                String message=!error.isEmpty()?error:profiles.notice();
-                if(!message.isEmpty()){
-                    Label note=style.label(message,.58f,false);note.setName("notice");note.setWrap(true);
-                    content.add(note).width(1060).left().padBottom(10).row();
-                }
-                var next=CampaignLevel.next(p.progress().clearedLevelIds());
-                boolean started=p.epoch()>0||!p.progress().clearedLevelIds().isEmpty();
-                Table buttons=new Table();buttons.left();
-                buttons.add(action(started?"Продолжить":"Начать",true,()->{
-                    if(started){chosenLevel=next;useElixir=null;navigation.map();}
-                    else begin(next,null);
-                })).width(456).height(108).padRight(14);
-                if(started)buttons.add(action("Карта",false,()->{chosenLevel=next;useElixir=null;navigation.map();})).width(290).height(108);
-                buttons.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{
-                    developmentMessage="";navigation.oak();
-                })).width(320).height(108).padLeft(12);
-                content.add(buttons).left().padBottom(10).row();
-                if(started){
-                    Table development=new Table();development.left();
-                    development.add(action("Развитие",false,()->{developmentMessage="";navigation.collection();})).width(456).height(104).padRight(14);
-                    if(ProfileService.endlessUnlocked(p))
-                        development.add(action("Испытания",false,this::openModes)).width(290).height(104);
-                    content.add(development).left().padBottom(10).row();
-                }
-                Table other=new Table();other.left();
-                other.add(action("Настройки",false,()->{error="";navigation.settings();})).width(235).height(98).padRight(10);
-                other.add(testAction("Тест синергий",openSynergyTest)).width(270).height(98).padRight(10);
-                other.add(testAction("Тест маршрутов",openRouteTest)).width(280).height(98).padRight(10);
-                other.add(testAction("Тест босса",openBossTest)).width(240).height(98);
-                content.add(other).left();
-                root.add(content).expand().center();
+            case HOME -> home(root);
+            case GUIDE -> garden.guide(root);
+            case LESSON -> garden.steps(root);
+            case JOURNAL -> garden.goals(root);
+            case TESTS -> {
+                navTitle(root,"Тестовые сады","Без наград");
+                root.add(testAction("Тест синергий",openSynergyTest)).size(680,110).padBottom(15).row();
+                root.add(testAction("Тест маршрутов",openRouteTest)).size(680,110).padBottom(15).row();
+                root.add(testAction("Тест босса",openBossTest)).size(680,110);
             }
             case OAK -> renderOak(root);
             case REBIRTH -> renderRebirth(root);
@@ -193,7 +235,7 @@ public final class FoundationScreen extends ScreenAdapter {
             case LOADOUT -> renderLoadout(root);
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
-                heading(root, "Настройки");
+                navTitle(root,"Настройки","Профиль на устройстве");
                 root.add(body("Увеличивает пояснения в меню.")).width(880).padBottom(26).row();
                 if(!error.isEmpty())root.add(body(error)).width(880).padBottom(12).row();
                 root.add(action(largeText ? "Крупный текст: вкл." : "Крупный текст: выкл.", true, () -> {
@@ -207,7 +249,15 @@ public final class FoundationScreen extends ScreenAdapter {
                     catch(ProfileService.SaveFailure e){Motion.setReduced(profiles.snapshot().reducedMotion());error=e.getMessage();}
                     dirty=true;
                 })).width(650).height(112).padBottom(16).row();
-                root.add(action("Назад", false, navigation::back)).width(456).height(132);
+                var p=profiles.snapshot();
+                if(!DevelopmentRules.upgrades(p)){
+                    boolean on=Garden.teach(p);
+                    root.add(compact("tips","Подсказки первого боя: "+(on?"вкл.":"выкл."),false,()->{
+                        try{profiles.tips(p.revision(),!on);error="";}catch(ProfileService.SaveFailure e){error=e.getMessage();}
+                        dirty=true;
+                    })).size(700,84).row();
+                }
+                root.add(named("save-info","Автосохранение после каждого действия в профиле. Если основной файл повреждён, игра проверит резервную копию при запуске.",.55f,true)).size(1060,98).row();
             }
             case EXIT_CONFIRM -> {
                 heading(root, "Выйти из игры?");
@@ -311,17 +361,17 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(actions);
     }
     private void navigateHome(){developmentMessage="";error="";confirmPurchase=false;navigation.back();}
-    private void navTitle(Table root,String title,String funds){
+    void navTitle(Table root,String title,String funds){
         Table bar=new Table();
         bar.add(action("Назад",false,this::navigateHome)).width(184).height(88).padRight(20);
         bar.add(style.label(title,1.02f,false)).expandX().left();
         bar.add(style.label(funds,.70f,false)).right();
         root.add(bar).width(1160).padBottom(14).row();
     }
-    private Label named(String name,String value,float scale,boolean muted){
+    Label named(String name,String value,float scale,boolean muted){
         Label l=style.label(value,scale,muted);l.setName(name);l.setWrap(true);return l;
     }
-    private TextButton compact(String name,String title,boolean primary,Runnable task){
+    TextButton compact(String name,String title,boolean primary,Runnable task){
         var b=action(title,primary,task);b.setName(name);b.getLabel().setFontScale(.65f);b.getLabel().setWrap(true);return b;
     }
     private Oak selectedNode=Oak.COMBAT;
@@ -734,7 +784,7 @@ public final class FoundationScreen extends ScreenAdapter {
     @Override public void render(float delta) {
         updateViewport();
         if (dirty || displayed != navigation.destination()) rebuild();
-        updateTimer();
+        updateTimer();updateStatus();
         ScreenUtils.clear(MenuStyle.BACKGROUND);
         viewport.apply();
         stage.act(Math.min(delta, 1f/15f));

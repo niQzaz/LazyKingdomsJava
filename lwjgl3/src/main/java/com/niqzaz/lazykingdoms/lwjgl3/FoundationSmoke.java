@@ -77,6 +77,14 @@ final class FoundationSmoke extends ApplicationAdapter {
         switch(step++){
             // ---------------------------------------------------------- LK-07 regression (quiet path)
             case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");
+                shot("v409-home");click("lesson");game.render();text("step-title","Огневик");click("advance");game.render();
+                text("step-title","Поджог");shot("v409-lesson");click("skip");game.render();click("Настройки");game.render();
+                text("tips","выкл.");click("tips");game.render();text("tips","вкл.");click("Назад");game.render();
+                click("guide");game.render();text("pair-fire_nature","Поджог");shot("v409-guide");
+                for(String type:List.of("water","electric","light","dark","nature")){
+                    click("guide-"+type+"_slime");game.render();
+                }
+                click("enemies");game.render();text("enemy-GOLEM","голем");shot("v409-enemies");back();game.render();
                 click("Начать");game.render();text("loadout-slimes","1 / 6");text("loadout-flowers","1 / 3");shot("loadout-starter");
                 for(String name:List.of("loadout-dark_slime","loadout-dark_flower","loadout-play","loadout-auto")){
                     var point=actorPoint(name);
@@ -90,10 +98,10 @@ final class FoundationSmoke extends ApplicationAdapter {
                 sameProfile(before);shot("loadout-no-slime");
                 back();game.render();require("Начать");sameProfile(before);
                 enterDefault("Начать");}
-            case 1 -> {mana(140);shot("board-empty");click("fire");}
+            case 1 -> {mana(140);text("feedback","поворота");shot("board-empty");click("fire");}
             case 2 -> {shot("card-selected");text("selected","Огонь");text("selected","40 маны");cell(0,1);}
             case 3 -> {mana(140);text("feedback","На дороге");cell(2,0);}
-            case 4 -> {mana(100);text("feedback","Защитник размещён");click("flower");}
+            case 4 -> {mana(100);text("feedback","Защитник размещён");text("feedback","цветок природы");click("flower");}
             case 5 -> {text("selected","Цветок природы");cell(2,0);}
             case 6 -> {mana(100);text("feedback","занята");cell(1,0);}
             case 7 -> {mana(75);text("feedback","Поджог");shot("placed");cell(2,0);}
@@ -140,7 +148,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 48 -> {require("Меньше анимаций: выкл.");if(Motion.reduced())throw new IllegalStateException("Reduced motion toggle did not reset");back();}
             case 49 -> {require("Продолжить");back();}
             case 50 -> {require("Выйти");click("Остаться");}
-            case 51 -> {require("Продолжить");click("Тест синергий");}
+            case 51 -> {require("Продолжить");click("labs");game.render();click("Тест синергий");}
 
             // ---------------------------------------------------------- test garden: cards, reset, wide layout
             case 52 -> {
@@ -541,7 +549,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 199 -> {
                 text("endless-record","Рекорд: 3");shot("endless-record-restart");click("Назад");
             }
-            case 200 -> {text("wallet","Золото: 610");click("Тест синергий");}
+            case 200 -> {text("wallet","Золото: 610");click("labs");game.render();click("Тест синергий");}
 
             // ---------------------------------------------------------- LK-07A.3a.1 visuals, inspection, direct drag
             case 201 -> {
@@ -655,7 +663,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 shot("lk31-asset-fallback");
                 routeProfileBefore=profileBytes();click("back");
             }
-            case 226 -> {sameProfile(routeProfileBefore);shot("v4c-home");click("Тест маршрутов");}
+            case 226 -> {sameProfile(routeProfileBefore);shot("v4c-home");click("labs");game.render();click("Тест маршрутов");}
             case 227 -> {
                 text("title","Развилка");mana(360);text("next","Входы:");
                 if(board().grid().routeCount()!=3||!battle().nextWaveEntryCounts().equals(List.of(4,4,0)))
@@ -719,9 +727,9 @@ final class FoundationSmoke extends ApplicationAdapter {
                 click("back");
             }
             case 237 -> {
-                sameProfile(routeProfileBefore);require("Тест маршрутов");
+                sameProfile(routeProfileBefore);require("Настройки");click("labs");game.render();require("Тест маршрутов");
                 Gdx.app.log("V4-03C","Smoke PASS: all previous modes plus simultaneous 2/3 entries, shared heart, rejected placement on secondary route, pause, compact resize, victory and reward-free retry.");
-                for(String name:List.of("Настройки","Тест синергий","Тест маршрутов","Тест босса")){
+                for(String name:List.of("Назад","Тест синергий","Тест маршрутов","Тест босса")){
                     var button=(com.badlogic.gdx.scenes.scene2d.ui.TextButton)require(name);
                     if(button.getLabel().getPrefWidth()>button.getWidth()-8)throw new IllegalStateException("Lab menu text clipped: "+name);
                     var point=actorPoint(name);
@@ -801,7 +809,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 }
             }
             case 247 -> {
-                sameProfile(routeProfileBefore);require("Тест босса");
+                sameProfile(routeProfileBefore);require("Настройки");click("labs");game.render();require("Тест босса");
                 Gdx.app.log("V4-03D","Smoke PASS: boss shield, exposed phase, pause, resize, shield returns, victory at 20 HP, leak at 8 HP, retry, no profile write.");
                 click("Тест синергий");
             }
@@ -823,6 +831,10 @@ final class FoundationSmoke extends ApplicationAdapter {
                 }
             }
             case 250 -> {
+                shot("v409-advanced");click("quests");game.render();shot("v409-quests");
+                click("take-quest_first");game.render();text("quest-status","25");text("state-quest_first","Получено");
+                restart();game.render();text("wallet","Золото: 675");click("quests");game.render();text("state-quest_first","Получено");
+                back();game.render();Gdx.app.log("V4-09","Smoke PASS: lesson, skip, tips, guide, enemies, claim and reload.");
                 byte[] prior=profileBytes();
                 click("oak");game.render();shot("v408-oak");click("rebirth");game.render();
                 text("next-era","Осеннее");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
