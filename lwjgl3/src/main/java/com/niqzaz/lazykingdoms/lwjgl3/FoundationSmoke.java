@@ -439,7 +439,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 149 -> click("workshop-tab");
             case 150 -> {
                 text("tier-COMMON","60%");shot("v405-shop");byte[] before=profileBytes();
-                click("offer-ROYAL");game.render();text("tier-LEGENDARY","10%");
+                click("offer-ROYAL");game.render();text("tier-LEGENDARY","10%");shot("v405-royal");
                 click("hatch");game.render();click("cancel-hatch");game.render();sameProfile(before);
                 click("offer-MAGIC");game.render();text("tier-RARE","23%");
                 click("offer-MEADOW");game.render();click("hatch");}
@@ -524,11 +524,11 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 197 -> {mana(140);text("title",Long.toString(challengeSeed));
                 if(board().unlocked(DefenderType.WATER_SLIME))throw new IllegalStateException("Retry lost roster");
                 shot("challenge-repeat");restart();}
-            case 198 -> {text("wallet","Золото: 630");click("Испытания");}
+            case 198 -> {text("wallet","Золото: 610");click("Испытания");}
             case 199 -> {
                 text("endless-record","Рекорд: 3");shot("endless-record-restart");click("Назад");
             }
-            case 200 -> {text("wallet","Золото: 630");click("Тест синергий");}
+            case 200 -> {text("wallet","Золото: 610");click("Тест синергий");}
 
             // ---------------------------------------------------------- LK-07A.3a.1 visuals, inspection, direct drag
             case 201 -> {

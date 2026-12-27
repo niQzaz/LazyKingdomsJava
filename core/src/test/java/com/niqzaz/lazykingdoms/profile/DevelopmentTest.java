@@ -158,6 +158,17 @@ public class DevelopmentTest {
         assertEquals(paid,service.snapshot());fault.set(null);service.startCocoon(paid.revision(),Cocoon.MEADOW);
         assertEquals(1,service.snapshot().meta().incubatorCounter());
     }
+    @Test public void failedClaimCanRetryWithoutLosingReward()throws Exception{
+        winThrough(1);readySlot(WATER_SLIME);var old=p();
+        var fault=new AtomicReference<>(SaveRepository.Checkpoint.TEMP_FLUSHED);
+        var service=new ProfileService(new SaveRepository(dir,point->{if(fault.get()==point)throw new IOException("Injected");}));
+        assertTrue(service.open(false,false).ready());
+        assertThrows(ProfileService.SaveFailure.class,()->service.claimCocoon(old.revision()));
+        assertEquals(old,service.snapshot());fault.set(SaveRepository.Checkpoint.PRIMARY_REPLACED);
+        assertEquals(10,service.claimCocoon(old.revision()).creditedBiomass());
+        assertTrue(s.open(false,false).ready());assertEquals(10,p().wallet().biomass());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimCocoon(rev()));
+    }
     @Test public void boostedAttackAndBurnAreRealSimulationValues()throws Exception{
         var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
         var synergies=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));

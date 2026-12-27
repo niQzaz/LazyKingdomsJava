@@ -494,15 +494,16 @@ public final class FoundationScreen extends ScreenAdapter {
             button.getLabel().setFontScale(.56f);
             list.add(button).width(350).height(94).padBottom(9).row();
         }
-        details.add(named("odds","Редкость  /  биомасса за повтор  /  виды",.56f,true)).width(775).padBottom(6).row();
+        details.add(named("odds","Редкость и шанс   /   за повтор   /   виды",.56f,true)).width(775).padBottom(6).row();
         for(var tier:DefenderType.Rarity.values()){
             var species=Cocoon.pool(tier);
             int chance=offer.percent(tier);
             String each=species.size()>1?" (по "+String.format(Locale.ROOT,"%.2f",chance/(double)species.size()).replace(".",",")+"%)":"";
             String names=String.join(", ",species.stream().map(DefenderType::speciesName).toList());
             var line=new Table();
-            line.add(named("tier-"+tier,tier.title+" "+chance+"%   +"+Cocoon.biomass(tier),.52f,false)).width(310).left();
-            line.add(named("pool-"+tier,names+each,.46f,true)).width(465).left();
+            line.add(named("tier-"+tier,tier.title+" "+chance+"%",.5f,false)).width(255).left();
+            line.add(named("duplicate-"+tier,"+"+Cocoon.biomass(tier),.5f,false)).width(90).left();
+            line.add(named("pool-"+tier,names+each,.45f,true)).width(430).left();
             details.add(line).height(55).row();
         }
         panel.add(list).top().padRight(25);panel.add(details).top().row();
@@ -531,7 +532,7 @@ public final class FoundationScreen extends ScreenAdapter {
             String title=kind.title+" / "+inventory.count(kind);
             if(slot==null&&inventory.count(kind)>0)
                 stock.add(compact("start-"+kind.name(),title+"   Начать",true,()->perform(
-                        ()->profiles.startCocoon(p.revision(),kind),"Таймер работает и при закрытой игре."))).width(525).height(88).padBottom(8).row();
+                        ()->profiles.startCocoon(p.revision(),kind),"Кокон отправлен в инкубатор."))).width(525).height(88).padBottom(8).row();
             else stock.add(named("stock-"+kind.name(),title+"   "+duration(kind),.62f,true)).width(525).height(88).padBottom(8).row();
         }
         if(slot==null){
