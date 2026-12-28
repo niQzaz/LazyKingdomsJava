@@ -433,7 +433,7 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Доход сада, награды текущих заданий, биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
         boolean pending=p.incubator().slot()!=null||p.laboratory().job()!=null||p.meta().pendingIdleGold()>0;
         int goalGold=Garden.readyGold(p);
-        String warning=goalGold>0?"Задания: "+goalGold+" золота сгорит при сбросе. Заберите и потратьте до перерождения.":pending?"Есть незабранные ресурсы или таймеры. Вернитесь за ними до сброса.":"Отменить перерождение после подтверждения нельзя.";
+        String warning=goalGold>0?(pending?"Есть таймеры и задания: ":"Задания: ")+goalGold+" золота сгорит при сбросе. Заберите до перерождения.":pending?"Есть незабранные ресурсы или таймеры. Вернитесь за ними до сброса.":"Отменить перерождение после подтверждения нельзя.";
         root.add(named("reset-status",developmentMessage.isEmpty()?warning:developmentMessage,.56f,true)).width(1160).height(58).row();
         Table actions=new Table();
         actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(goalGold>0?260:400).height(92).padRight(20);

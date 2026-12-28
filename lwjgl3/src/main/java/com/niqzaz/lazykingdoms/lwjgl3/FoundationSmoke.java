@@ -839,8 +839,8 @@ final class FoundationSmoke extends ApplicationAdapter {
                 back();game.render();Gdx.app.log("V4-09","Smoke PASS: lesson, skip, tips, guide, enemies, claim and reload.");
                 byte[] prior=profileBytes();
                 click("oak");game.render();shot("v408-oak");click("rebirth");game.render();
-                text("next-era","Осеннее");text("reset-status","таймеры");shot("v410-confirm");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
-                click("rebirth");game.render();click("confirm-reset");game.render();text("oak-message","20");
+                text("next-era","Осеннее");text("reset-status","таймеры");text("reset-status","задания");require("claim-reset-goals");shot("v410-confirm");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
+                click("rebirth");game.render();click("claim-reset-goals");game.render();text("reset-status","Золото получено");click("confirm-reset");game.render();text("oak-message","20");
                 click("oak-buy");game.render();text("oak-lock","Уже открыто");shot("v408-owned");restart();
             }
             case 251 -> {
