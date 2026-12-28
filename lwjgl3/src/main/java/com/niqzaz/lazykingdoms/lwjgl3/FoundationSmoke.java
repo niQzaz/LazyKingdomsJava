@@ -84,7 +84,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 for(String type:List.of("water","electric","light","dark","nature")){
                     click("guide-"+type+"_slime");game.render();
                 }
-                click("enemies");game.render();text("enemy-GOLEM","голем");shot("v409-enemies");back();game.render();
+                click("enemies");game.render();text("enemy-GOLEM","голем");text("enemy-WARDEN","страж");fitsLabel("enemy-WARDEN");shot("v411-enemies");shot("v409-enemies");back();game.render();
                 click("Начать");game.render();text("loadout-slimes","1 / 6");text("loadout-flowers","1 / 3");shot("loadout-starter");
                 for(String name:List.of("loadout-dark_slime","loadout-dark_flower","loadout-play","loadout-auto")){
                     var point=actorPoint(name);
@@ -409,6 +409,9 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 115 -> {require("locked-hill_roots");text("levelReward","90 золота");shot("campaign-map");
                 byte[] before=profileBytes();click("region-next");game.render();click("region-next");game.render();
                 click("locked-thorn_front");game.render();text("map-locked","уровень 11");shot("v407-locked");
+                click("region-next");game.render();click("locked-crosswind");game.render();text("map-locked","уровень 12");shot("v411-first-locked");
+                click("region-next");game.render();click("locked-shield_gorge");game.render();text("map-locked","уровень 17");shot("v411-last-locked");
+                click("region-prev");game.render();click("region-prev");game.render();
                 click("region-prev");game.render();click("region-prev");game.render();sameProfile(before);click("level-quiet_path");}
             case 116 -> {text("levelReward","20 золота");enterDefault("play-level");}
             case 117 -> {mana(140);click("fire");}
@@ -468,6 +471,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 text("lab-clock","Осталось");shot("v406-timer");click("Назад");}
             case 154 -> {text("wallet","Золото: 550");click("Карта");}
             case 155 -> {
+                click("region-prev");game.render();click("region-prev");game.render();click("level-thorn_front");game.render();
                 text("levelUnlock","Терновый голем");shot("v407-forest");
                 click("region-prev");game.render();click("level-grove_heart");game.render();
                 text("levelUnlock","Корень-исполин");shot("v407-root");
@@ -500,7 +504,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 161 -> click("Испытания");
             case 162 -> {text("endless-record","Рекорд: 0");text("challenge-record","Рекорд: нет");shot("modes");click("next-map");}
             case 163 -> {text("endless-map","Два поворота");click("previous-map");game.render();
-                click("previous-map");game.render();text("endless-map","Терновый рубеж");text("endless-rules","Босс");
+                click("previous-map");game.render();text("endless-map","Щитовое ущелье");text("endless-rules","Босс");
                 shot("v407-endless");click("next-map");System.out.println("[V4-07] Smoke PASS: region gates, bosses, forest deployment and Endless selection.");}
             case 164 -> {text("endless-map","Тихая тропа");click("play-endless");game.render();
                 click("loadout-water_slime");game.render();shot("loadout-endless");click("loadout-play");}
@@ -844,7 +848,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 click("oak-buy");game.render();text("oak-lock","Уже открыто");shot("v408-owned");restart();
             }
             case 251 -> {
-                text("wallet","Осеннее");text("progress","0 / 12");shot("v408-home");
+                text("wallet","Осеннее");text("progress","0 / "+CampaignLevel.values().length);shot("v408-home");
                 click("Карта");game.render();shot("v408-map");click("play-level");game.render();click("loadout-play");
             }
             case 252 -> {
@@ -1105,7 +1109,21 @@ final class FoundationSmoke extends ApplicationAdapter {
         cells.sort(Comparator.comparingLong(c->-grid.routes().stream().flatMap(List::stream)
                 .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()));
         boolean opening=board().snapshot().units().isEmpty();
-        if(opening){
+        if(journeyLevel>=13){
+            Cell aura;
+            if(opening){
+                aura=cells.stream().max(Comparator.comparingDouble(c->cells.stream()
+                        .filter(other->!other.equals(c)&&Synergies.adjacent(c,other))
+                        .mapToDouble(other->grid.routes().stream().flatMap(List::stream)
+                                .filter(r->Math.hypot(r.col()-other.col(),r.row()-other.row())<=FIRE_SLIME.radius()).count())
+                        .boxed().sorted(Comparator.reverseOrder()).limit(3).mapToDouble(n->n).sum())).orElseThrow();
+                placeNow("electric_flower",aura.col(),aura.row());
+            }else aura=board().snapshot().units().stream().filter(u->u.type()==DefenderType.ELECTRIC_FLOWER)
+                    .findFirst().orElseThrow().cell();
+            cells.sort(Comparator.comparingLong(c->-grid.routes().stream().flatMap(List::stream)
+                    .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()
+                    -(Synergies.adjacent(c,aura)?6:0)));
+        }else if(opening){
             var fire=cells.get(0);
             placeNow("fire",fire.col(),fire.row());
             var flower=cells.stream().filter(c->Synergies.adjacent(c,fire)).findFirst().orElseThrow();
@@ -1116,15 +1134,28 @@ final class FoundationSmoke extends ApplicationAdapter {
             }
         }
         for(var c:cells)if(board().mana()>=40&&board().at(c)==null)placeNow("fire",c.col(),c.row());
-        if(opening&&journeyLevel==12)shot("v410-final-field");
+        if(opening&&journeyLevel>=13)shot("v411-map-"+journeyLevel);
         tapThrough("start");if(opening)tapThrough("speed");
         // Feed elapsed frames through the actual screen. All fixed simulation ticks still execute.
-        for(int frame=0;frame<1200&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++)
+        boolean sawShield=false,sawOpen=false;
+        for(int frame=0;frame<1200&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++){
             game.getScreen().render(.25f);
+            if(journeyLevel==CampaignLevel.SHIELD_GORGE.number()){
+                var boss=liveBoss();
+                if(boss!=null&&boss.type()==EnemyType.WARDEN){
+                    if(boss.boss().shielded()&&!sawShield){sawShield=true;shot("v411-warden-shield");}
+                    if(!boss.boss().shielded()&&!sawOpen){sawOpen=true;shot("v411-warden-open");}
+                }
+            }
+        }
+        if(journeyLevel==CampaignLevel.SHIELD_GORGE.number()&&battle().snapshot().wave()==battle().snapshot().waveCount()
+                &&battle().phase()==PreparationBoard.Phase.VICTORY&&(!sawShield||!sawOpen))
+            throw new IllegalStateException("Missing final guardian phases");
         if(battle().phase()==PreparationBoard.Phase.PREP)return;
         if(battle().phase()!=PreparationBoard.Phase.VICTORY)throw new IllegalStateException("Journey lost on "+journeyLevel);
         require("next-map");
         Gdx.app.log("ALPHA","Map "+journeyLevel+" won, heart "+battle().snapshot().heart());
+        if(journeyLevel>=13)shot("v411-win-"+journeyLevel);
         if(journeyLevel==1)firstShoppingTrip();
         else if(journeyLevel<=4)tapThrough("exit","Развитие","upgrade","Назад","Карта","play-level","loadout-play");
         else if(journeyLevel<CampaignLevel.values().length)tapThrough("next-map","play-level","loadout-play");

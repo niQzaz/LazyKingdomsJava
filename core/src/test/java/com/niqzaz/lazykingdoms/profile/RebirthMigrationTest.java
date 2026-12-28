@@ -75,6 +75,33 @@ public class RebirthMigrationTest {
         assertEquals(CampaignLevel.HILL_ROOTS,CampaignLevel.next(p.progress().clearedLevelIds()));
         assertEquals(p,service().snapshot());
     }
+    @Test public void completedOldProfileCanContinueAllSixMapsOrRebirth()throws Exception{
+        var old=migrated("v4-12");var s=service();
+        assertEquals(CampaignLevel.CROSSWIND,CampaignLevel.next(s.snapshot().progress().clearedLevelIds()));
+        long seeds=s.snapshot().wallet().wisdomSeeds();
+        for(var level:CampaignLevel.values())if(level.crystal()){
+            var run=s.beginCampaign(level.id);var receipt=s.settle(run,Profile.Status.VICTORY,0);
+            assertEquals(receipt,s.settle(run,Profile.Status.VICTORY,0));
+            assertEquals("thorn_front",s.snapshot().progress().rebirthEarnedAt());
+            assertEquals(seeds,s.snapshot().wallet().wisdomSeeds());
+        }
+        assertTrue(CampaignLevel.completed(s.snapshot().progress().clearedLevelIds()));
+        assertEquals(18,s.snapshot().progress().clearedLevelIds().size());
+        s=service();s.rebirth(s.snapshot().revision());
+        assertEquals(seeds+20,service().snapshot().wallet().wisdomSeeds());
+        assertEquals(old.epoch()+1,service().snapshot().epoch());
+        assertNull(service().snapshot().progress().rebirthEarnedAt());
+    }
+    @Test public void newCycleEarnsOnlyTheEighteenthMap()throws Exception{
+        var old=migrated("v4-11");var s=service();
+        for(var level:CampaignLevel.values())if(level.number()>=12){
+            var run=s.beginCampaign(level.id);s.settle(run,Profile.Status.VICTORY,0);
+            assertEquals(level==CampaignLevel.SHIELD_GORGE,Oak.finished(s.snapshot()));
+        }
+        assertEquals("shield_gorge",s.snapshot().progress().rebirthEarnedAt());
+        assertEquals(old.wallet().wisdomSeeds(),s.snapshot().wallet().wisdomSeeds());
+        assertEquals(s.snapshot(),service().snapshot());
+    }
     @Test public void corruptedMigratedPrimaryRecoversExactOldBackup()throws Exception{
         var p=migrated("v4-12");Files.writeString(primary(),"corrupted");
         var recovered=new SaveRepository(dir).open(false);

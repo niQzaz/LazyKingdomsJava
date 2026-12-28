@@ -101,7 +101,10 @@ public final class PreparationScreen extends ScreenAdapter {
         this.style=style; this.home=home; this.nextMap=nextMap; this.level=level;lab=run==null;this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
         // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
         renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
-        if(!lab&&run.mode()!=Profile.Mode.CHALLENGE)renderer.forest(CampaignLevel.byId(level.id()).forest());
+        if(!lab&&run.mode()!=Profile.Mode.CHALLENGE){
+            var region=CampaignLevel.byId(level.id());
+            renderer.forest(region.forest());renderer.crystal(region.crystal());
+        }
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies-v2.json").readString("UTF-8"));
         this.waves=waves;this.fallback=fallback;
         reset();
@@ -653,8 +656,8 @@ public final class PreparationScreen extends ScreenAdapter {
         if(boss==null)return "";
         var b=boss.boss();
         int seconds=(b.ticksRemaining()+BattleSimulation.TICKS_PER_SECOND-1)/BattleSimulation.TICKS_PER_SECOND;
-        return (boss.type()==EnemyType.GOLEM?"Голем: ":"Босс: ")+(int)Math.ceil(boss.hp())+" / "+(int)boss.maxHp()+" HP   |   "
-                +(b.shielded()?"Щит (-50%)":boss.type()==EnemyType.GOLEM?"Рывок (100%)":"Уязвим (100%)")+" · "+seconds+" с";
+        return (boss.type()==EnemyType.GOLEM?"Голем: ":boss.type()==EnemyType.WARDEN?"Страж: ":"Босс: ")+(int)Math.ceil(boss.hp())+" / "+(int)boss.maxHp()+" HP   |   "
+                +(b.shielded()?"Щит (-"+boss.type().shieldReductionPercent()+"%)":boss.type()==EnemyType.GOLEM?"Рывок (100%)":"Уязвим (100%)")+" · "+seconds+" с";
     }
     private void updateLabels() {
         var snap=battle.snapshot();
@@ -805,7 +808,7 @@ public final class PreparationScreen extends ScreenAdapter {
                         button("flowers-tab","Цветы",flowerTab,12,lab?5:18,172,lab?45:54,()->{flowerTab=true;dirty=true;});
                         cards(flowerTab?FLOWERS:slimeCards(),194,8,w-206,false);
                     } else {
-                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";case GOLEM->"Голем";case ELITE->"Элита";}).collect(java.util.stream.Collectors.joining(", "));
+                        String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";case GOLEM->"Голем";case WARDEN->"Страж";case ELITE->"Элита";}).collect(java.util.stream.Collectors.joining(", "));
                         label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
                     }
                 }

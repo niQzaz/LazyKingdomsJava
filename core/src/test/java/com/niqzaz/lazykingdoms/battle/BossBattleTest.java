@@ -147,7 +147,7 @@ public class BossBattleTest {
             var old=LevelLayout.parse(Files.readString(dir.resolve(map.id+".json")));
             var bosses=WaveCatalog.parse(Files.readString(dir.resolve("waves.json")),old.waveIds()).stream()
                     .flatMap(w->w.groups().stream()).map(WaveCatalog.Group::type).filter(EnemyType::boss).toList();
-            assertEquals(map.number()==8?List.of(BOSS):map.number()==12?List.of(GOLEM):List.of(),bosses);
+            assertEquals(map.number()==8?List.of(BOSS):map.number()==12?List.of(GOLEM):map.number()==18?List.of(WARDEN):List.of(),bosses);
         }
         for(int i=0;i<EndlessWaves.MAX_WAVES;i++)assertTrue(new EndlessWaves().wave(i).groups().stream().noneMatch(g->g.type()==BOSS));
         assertTrue(ChallengeGenerator.generate(42).waves().stream().flatMap(w->w.groups().stream()).noneMatch(g->g.type()==BOSS));
@@ -161,6 +161,20 @@ public class BossBattleTest {
         advanceTo(sim,180);e=sim.snapshot().enemies().get(0);
         assertTrue(e.boss().shielded());assertEquals(4.5,e.distance(),1e-8);
         finish(sim);assertEquals(8,sim.snapshot().heart());
+    }
+    @Test public void crystalWardenHasStrongerShieldAndFourSecondWindows(){
+        var b=board(grid(32,false));place(b,FIRE_SLIME,0,1);
+        var sim=battle(b,20,wave(new WaveCatalog.Group(WARDEN,1,0,1)),empty(),true);
+        assertTrue(sim.start());sim.step();
+        assertEquals(1250-24*.35,sim.snapshot().enemies().get(0).hp(),1e-8);
+        assertEquals(new BattleSimulation.BossState(true,119),sim.snapshot().enemies().get(0).boss());
+        advanceTo(sim,120);assertEquals(new BattleSimulation.BossState(false,120),sim.snapshot().enemies().get(0).boss());
+        var hp=sim.snapshot().enemies().get(0).hp();sim.step();
+        assertEquals(24,hp-sim.snapshot().enemies().get(0).hp(),1e-8);
+        advanceTo(sim,240);assertTrue(sim.snapshot().enemies().get(0).boss().shielded());
+        var leak=board(grid(4,false));place(leak,NATURE_FLOWER,0,1);
+        var lost=battle(leak,20,wave(new WaveCatalog.Group(WARDEN,1,0,1)),empty(),false);
+        assertTrue(lost.start());finish(lost);assertEquals(6,lost.snapshot().heart());assertEquals(1,lost.snapshot().leaks());
     }
     @Test public void endlessDistributesEveryPackAndAlternatesBosses(){
         for(int entries:new int[]{2,3}){

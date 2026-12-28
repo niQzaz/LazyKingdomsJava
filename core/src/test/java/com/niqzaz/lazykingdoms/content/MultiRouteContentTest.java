@@ -10,7 +10,7 @@ public class MultiRouteContentTest {
     @Test public void authoredMapsPreserveV1AndNewLevelLoadsAllEntries()throws Exception{
         for(var level:CampaignLevel.values()){
             var old=LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+level.id+".json")));
-            int entries=switch(level.number()){case 8,9,11->2;case 10,12->3;default->1;};
+            int entries=switch(level.number()){case 8,9,11,13,14,15,17,18->2;case 10,12,16->3;default->1;};
             assertEquals(entries,old.grid().routeCount());
             var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),old.waveIds());
             for(var wave:waves){

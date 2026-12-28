@@ -75,7 +75,18 @@ public class AlphaJourneyTest {
             .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()));
         if(policy==Policy.SCATTER)Collections.shuffle(cells,new Random(seed));
         int ticks=0;
-        if(policy==Policy.JOURNEY||support){
+        if(policy==Policy.JOURNEY&&level.crystal()){
+            // Late region teaches a chain hub. Place a flower next to the two best firing cells.
+            var aura=cells.stream().max(Comparator.comparingDouble(c->cells.stream()
+                    .filter(other->!other.equals(c)&&Synergies.adjacent(c,other))
+                    .mapToDouble(other->grid.routes().stream().flatMap(List::stream)
+                        .filter(r->Math.hypot(r.col()-other.col(),r.row()-other.row())<=FIRE_SLIME.radius()).count())
+                    .boxed().sorted(Comparator.reverseOrder()).limit(3).mapToDouble(n->n).sum())).orElseThrow();
+            assertEquals(PreparationBoard.Outcome.OK,board.place(ELECTRIC_FLOWER,aura));
+            cells.sort(Comparator.comparingLong(c->-grid.routes().stream().flatMap(List::stream)
+                    .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()
+                    -(Synergies.adjacent(c,aura)?6:0)));
+        }else if(policy==Policy.JOURNEY||support){
             Cell first=cells.stream().filter(c->cells.stream().anyMatch(other->!other.equals(c)&&Synergies.adjacent(c,other))).findFirst().orElse(cells.get(0));
             assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,first));
             Cell flower=cells.stream().filter(c->!c.equals(first)&&Synergies.adjacent(c,first)).findFirst().orElse(null);
@@ -99,11 +110,13 @@ public class AlphaJourneyTest {
         return new Result(sim,ticks,board.snapshot().units().size());
     }
     private void victory(CampaignLevel level,Recipe active){
-        var roster=new BattleLoadout(level.number()==1?Set.of(FIRE_SLIME,NATURE_FLOWER):Set.of(FIRE_SLIME,NATURE_FLOWER,WATER_SLIME));
+        var roster=new BattleLoadout(level.number()==1?Set.of(FIRE_SLIME,NATURE_FLOWER):level.crystal()?Set.of(FIRE_SLIME,ELECTRIC_FLOWER,WATER_SLIME):Set.of(FIRE_SLIME,NATURE_FLOWER,WATER_SLIME));
         var run=service.beginSelected(Profile.Mode.CAMPAIGN,level.id,0,active,roster);
         var result=play(level,Era.of(run.epoch()),Policy.JOURNEY,run.seed(),roster,active);
-        var sim=result.battle();assertEquals(level.id,Phase.VICTORY,sim.phase());
+        var sim=result.battle();assertEquals(level.id+" "+Era.of(run.epoch())+" HP="+sim.snapshot().heart()+" wave="+sim.snapshot().wave()+" leaks="+sim.snapshot().leaks(),Phase.VICTORY,sim.phase());
         var receipt=service.finishRun(run,sim);long revision=rev();
+        System.out.printf("JOURNEY %s %02d %s HP=%d gold=%d rank=%d seed=%d%n",Era.of(run.epoch()),level.number(),
+                level.id,sim.snapshot().heart(),p().wallet().gold(),p().progress().slimeLevels().get(FIRE_SLIME),run.seed());
         assertEquals(receipt,service.finishRun(run,sim));assertEquals(revision,rev());
         clock.addAndGet(result.ticks()*1000L/30);
         System.out.printf("PLAY %d %s hp=%d ticks=%d units=%d gold=%d biomass=%d%n",run.epoch(),level.id,
@@ -132,12 +145,13 @@ public class AlphaJourneyTest {
                 }
                 case TWO_TURNS,HILL_ROOTS,STONE_STREAM -> service.upgrade(rev(),FIRE_SLIME);
                 case ANCIENT_GATE -> {recipe(Recipe.COMPOST);recipe(Recipe.POWER);}
+                case THORN_FRONT -> assertEquals(1483,p().wallet().gold());
                 default -> {}
             }
         }
         assertEquals(5,(int)p().progress().slimeLevels().get(FIRE_SLIME));
         assertEquals(0,p().laboratory().count(Recipe.POWER));
-        assertEquals(1483,p().wallet().gold());
+        assertEquals(2883,p().wallet().gold());
         var owned=p().progress().unlocked();long finalRevision=rev();
         service.rebirth(finalRevision);load();
         assertThrows(ProfileService.SaveFailure.class,()->service.rebirth(finalRevision));
@@ -242,6 +256,7 @@ public class AlphaJourneyTest {
             int wins=0,perfect=0,total=0,ticks=0;
             StringJoiner details=new StringJoiner(",");
             for(var level:CampaignLevel.values()){
+                if(level.number()>12)break;
                 int clears=0;
                 for(int i=0;i<(policy==Policy.SCATTER?12:1);i++){
                     var r=play(level,era,policy,1000+i,roster,null);
@@ -265,7 +280,7 @@ public class AlphaJourneyTest {
             var policy=switch(style){case "HOLD"->Policy.ONLY_START;case "SCATTER"->Policy.SCATTER;default->Policy.FIRE;};
             int attempts=0,wins=0,perfect=0;var detail=new StringJoiner(",");
             for(var level:CampaignLevel.values()){
-                if(level.number()<4)continue;
+                if(level.number()<4||level.number()>12)continue;
                 int passed=0;
                 for(int seed=0;seed<(policy==Policy.SCATTER?12:1);seed++){
                     var sim=play(level,Era.SPRING,policy,1000+seed,roster,null,cap,style.equals("IGNITE")).battle();

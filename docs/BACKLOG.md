@@ -125,3 +125,5 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 | V4-10 · темп | 0.19.0-dev: ACCEPTED владельцем; 293 JVM, desktop/Art smoke, APK; PR #10 merged. [Отчёт](V4_10_BALANCE.md) |
 | V4-10A · пилот | 0.20.0-dev: ACCEPTED владельцем, три пилота, 295 JVM, desktop/Art smoke, APK, критерий 3/3; PR #11 merged. [Отчёт](V4_10A_PILOT.md) |
 | V4-10B · сохранения | 0.21.0-dev: ACCEPTED владельцем, 302/302 JVM в CI, 7/7 с условным уровнем 13, FoundationSmoke, ArtSmoke, APK. [Отчёт](V4_10B_SAVES.md); PR #12 merged. |
+
+| V4-11A · кампания | 0.22.0-dev: IMPLEMENTED_UNVERIFIED. 18 карт, 3 региона, 3 босса; 307/307 JVM локально, 72/72 сквозные победы, 25 волн Endless. [Отчёт](V4_11A_CAMPAIGN.md); hosted CI и физическая приёмка открыты. |

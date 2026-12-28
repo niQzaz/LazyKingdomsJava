@@ -25,6 +25,14 @@ public enum Era {
         cells.addAll(g.route().subList(index,g.route().size()));
         return cells;
     }
+    private static List<Cell> across(Grid g,int row,int start,int join){
+        var cells=new ArrayList<Cell>();
+        for(int x=start;x!=join;x+=Integer.signum(join-start))cells.add(new Cell(x,row));
+        int index=g.route().indexOf(new Cell(join,row));
+        if(index<1)throw new IllegalArgumentException("Invalid junction");
+        cells.addAll(g.route().subList(index,g.route().size()));
+        return cells;
+    }
     public LevelLayout layout(LevelLayout base){
         if(this==SPRING)return base;
         var level=CampaignLevel.byId(base.id());
@@ -50,6 +58,11 @@ public enum Era {
             case ANCIENT_GATE -> fork(g,6,0,2);
             case GROVE_HEART,FOREST_POST -> fork(g,7,0,3);
             case MIST_GLADE -> fork(g,6,0,1);
+            case CROSSWIND -> across(g,1,9,7);
+            case CONFLUENCE -> fork(g,3,0,1);
+            case ECHO_GARDENS -> fork(g,7,0,2);
+            case MOON_TERRACES -> fork(g,5,0,4);
+            case SHIELD_GORGE -> fork(g,5,0,1);
             default -> throw new IllegalArgumentException("Missing third gate");
         });
         return new LevelLayout(base.id(),Grid.withRoutes(g.width(),g.height(),paths,g.blocked()),

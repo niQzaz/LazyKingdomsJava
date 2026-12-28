@@ -86,6 +86,38 @@ public class ModesTest {
         assertEquals(gold,service.snapshot().wallet().gold());assertEquals(Integer.valueOf(cleared),service.snapshot().meta().bestEndless().get("quiet_path"));
         assertEquals(ABANDONED,service.snapshot().lastSettlement().status());
     }
+    @Test public void crystalEndlessTwentyFiveWavesSettlesAndPersistsOnlyOnce()throws Exception{
+        unlock(CampaignLevel.values().length);var p=service.snapshot();
+        while(p.progress().slimeLevels().get(FIRE_SLIME)<DevelopmentRules.MAX_RANK){
+            service.upgrade(p.revision(),FIRE_SLIME);p=service.snapshot();
+        }
+        var map=CampaignLevel.CRYSTAL_CASCADE;
+        long gold=p.wallet().gold();
+        var run=service.beginEndless(map.id,false);
+        var layout=LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+map.id+".json")));
+        var source=new EndlessWaves(layout.grid().routeCount());
+        var f=fight(layout,source,run.seed());var grid=layout.grid();var cells=coverage(grid);
+        java.util.function.ToDoubleFunction<Cell> score=c->grid.routes().stream().flatMap(List::stream)
+                .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count();
+        var aura=cells.stream().max(Comparator.comparingDouble(c->cells.stream()
+                .filter(other->!other.equals(c)&&Synergies.adjacent(c,other))
+                .mapToDouble(score).boxed().sorted(Comparator.reverseOrder()).limit(3).mapToDouble(n->n).sum())).orElseThrow();
+        assertEquals(PreparationBoard.Outcome.OK,f.board.place(ELECTRIC_FLOWER,aura));
+        cells.remove(aura);
+        cells.sort(Comparator.<Cell>comparingDouble(c->score.applyAsDouble(c)+(Synergies.adjacent(c,aura)?6:0)).reversed());
+        for(int i=0;i<25;i++){
+            for(var c:cells)if(f.board.mana()>=FIRE_SLIME.cost()&&f.board.at(c)==null)
+                assertEquals(PreparationBoard.Outcome.OK,f.board.place(FIRE_SLIME,c));
+            wave(f,false);assertEquals(Phase.PREP,f.sim.phase());
+        }
+        assertTrue(f.sim.finishEndless());assertEquals(25,f.sim.clearedWaves());
+        System.out.printf("EXPANSION endless actual cleared=%d hp=%d rank=%d%n",f.sim.clearedWaves(),f.sim.snapshot().heart(),p.progress().slimeLevels().get(FIRE_SLIME));
+        var receipt=service.finishRun(run,f.sim);assertEquals(100,receipt.credited().gold());
+        assertEquals(receipt,service.finishRun(run,f.sim));assertEquals(gold+100,service.snapshot().wallet().gold());
+        assertTrue(service.open(false,false).ready());
+        assertEquals(Integer.valueOf(25),service.snapshot().meta().bestEndless().get(map.id));
+        assertEquals(gold+100,service.snapshot().wallet().gold());
+    }
     @Test public void belowThresholdAndChallengeReplay()throws Exception{
         unlock(6);var e=service.beginEndless("quiet_path",false);assertEquals(0,service.settleSpecial(e,DEFEAT,2,0,0).credited().gold());assertTrue(service.snapshot().meta().bestEndless().isEmpty());
         var run=service.beginChallenge(42,false);var f=challenge(run);

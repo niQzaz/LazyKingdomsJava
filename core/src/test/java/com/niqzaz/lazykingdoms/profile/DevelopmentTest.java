@@ -32,7 +32,7 @@ public class DevelopmentTest {
             assertTrue(p().progress().unlocked().containsAll(level.unlocks));
             assertEquals(receipt,s.settle(run,VICTORY,0));
         }
-        assertEquals(12,p().progress().unlocked().size());assertEquals(45,p().wallet().biomass());
+        assertEquals(12,p().progress().unlocked().size());assertEquals(75,p().wallet().biomass());
         var retry=s.beginCampaign(CampaignLevel.STONE_STREAM.id);var receipt=s.settle(retry,VICTORY,0);
         assertEquals(35,receipt.credited().gold());assertEquals(0,receipt.credited().biomass());
     }
@@ -341,6 +341,7 @@ public class DevelopmentTest {
         String waveData=Files.readString(Path.of("../assets/levels/waves.json"));
         var synergy=SynergyCatalog.parse(Files.readString(Path.of("../assets/content/synergies-v2.json")));
         for(var level:CampaignLevel.values()){
+            if(level.number()>12)break; // Keep the original no-upgrade, pure-fire benchmark.
             var layout=LevelLayout.parse(Files.readString(Path.of("../assets/levels/"+level.id+".json")));
             assertEquals(level.id,layout.id());var waves=WaveCatalog.parse(waveData,layout.waveIds());
             var run=s.beginCampaign(level.id);var board=new PreparationBoard(layout.grid(),layout.startingMana(),p().progress().unlocked());
@@ -389,7 +390,7 @@ public class DevelopmentTest {
     @Test public void oakRequiresFinalAndResetsOnlyRunProgress()throws Exception{
         assertThrows(ProfileService.SaveFailure.class,()->s.rebirth(rev()));
         assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.COMBAT));
-        winThrough(12);s.claimSpecies(rev(),PRISM);s.upgrade(rev(),PRISM);
+        winThrough(CampaignLevel.values().length);s.claimSpecies(rev(),PRISM);s.upgrade(rev(),PRISM);
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
         s.startRecipe(rev(),Recipe.COMPOST);s.setReducedMotion(true);s.setLargeText(true);
         var run=s.beginCampaign("quiet_path");
@@ -409,7 +410,7 @@ public class DevelopmentTest {
         assertEquals(p(),new SaveRepository(dir).open(false).profile());
     }
     @Test public void prerequisitesAndOneTimePurchasesPersist(){
-        winThrough(12);s.rebirth(rev());
+        winThrough(CampaignLevel.values().length);s.rebirth(rev());
         assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.ALCHEMY));
         long before=rev();s.learn(before,Oak.MAGIC);
         assertThrows(ProfileService.SaveFailure.class,()->s.learn(before,Oak.COMBAT));
@@ -420,12 +421,12 @@ public class DevelopmentTest {
         assertThrows(ProfileService.SaveFailure.class,()->s.learn(rev(),Oak.MASTERY));
         s.learn(rev(),Oak.COMBAT);assertEquals(4,p().wallet().wisdomSeeds());
         assertEquals(p(),new SaveRepository(dir).open(false).profile());
-        winThrough(12);s.rebirth(rev());s.learn(rev(),Oak.MASTERY);
+        winThrough(CampaignLevel.values().length);s.rebirth(rev());s.learn(rev(),Oak.MASTERY);
         assertEquals(57,Oak.upgrade(p(),1));s.upgrade(rev(),FIRE_SLIME);
         assertEquals(93,p().wallet().gold());assertEquals(12,p().wallet().wisdomSeeds());
     }
     @Test public void allOakBranchesReachableAndEconomyUsesQuotedValues(){
-        for(int i=0;i<6;i++){winThrough(12);s.rebirth(rev());}
+        for(int i=0;i<6;i++){winThrough(CampaignLevel.values().length);s.rebirth(rev());}
         for(var node:Oak.values())s.learn(rev(),node);
         assertEquals(15,p().meta().legacyRanks().size());
         assertEquals(175,p().wallet().gold());assertEquals(20,Oak.mana(p()));assertEquals(3,Oak.heart(p()));
@@ -453,6 +454,7 @@ public class DevelopmentTest {
     }
     @Test public void completeCampaignThenActuallyWinAutumnOpener()throws Exception{
         allTwelveLevelsActuallyWinnableWithNoPermanentSpending();
+        for(var level:CampaignLevel.values())if(level.number()>12)win(level); // Full real-play extension covered by AlphaJourneyTest.
         s.rebirth(rev());s.learn(rev(),Oak.COMBAT);s.learn(rev(),Oak.DMG1);
         var run=s.beginCampaign("quiet_path");var era=Era.of(run.epoch());assertEquals(Era.AUTUMN,era);
         var layout=era.layout(LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json"))));
@@ -478,14 +480,14 @@ public class DevelopmentTest {
         assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(before,goal));
         assertTrue(s.open(false,false).ready());
         assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(rev(),goal));
-        winThrough(12);s.rebirth(rev());assertTrue(goal.claimed(p()));
+        winThrough(CampaignLevel.values().length);s.rebirth(rev());assertTrue(goal.claimed(p()));
         assertTrue(Garden.Goal.FOREST.claimed(p()));assertTrue(Garden.Goal.REBIRTH.ready(p()));
         assertTrue(Garden.Goal.TEAM.claimed(p()));assertFalse(Garden.Goal.HATCH.ready(p()));
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
         assertTrue(Garden.Goal.HATCH.ready(p()));assertFalse(Garden.Goal.ENDLESS.ready(p()));
     }
     @Test public void claimAllBeforeResetIsAtomicAndCannotBeDelayedForProfit(){
-        winThrough(12);long gold=p().wallet().gold();int goals=Garden.readyGold(p());assertTrue(goals>0);
+        winThrough(CampaignLevel.values().length);long gold=p().wallet().gold();int goals=Garden.readyGold(p());assertTrue(goals>0);
         var old=p();s.claimReadyGoals(rev());assertEquals(gold+goals,p().wallet().gold());
         assertThrows(ProfileService.SaveFailure.class,()->s.claimReadyGoals(old.revision()));
         assertEquals(0,Garden.readyGold(p()));

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "id": "moon_terraces",
+  "width": 10,
+  "height": 6,
+  "routes": [
+    [
+      {
+        "col": 0,
+        "row": 0
+      },
+      {
+        "col": 1,
+        "row": 0
+      },
+      {
+        "col": 2,
+        "row": 0
+      },
+      {
+        "col": 3,
+        "row": 0
+      },
+      {
+        "col": 3,
+        "row": 1
+      },
+      {
+        "col": 3,
+        "row": 2
+      },
+      {
+        "col": 3,
+        "row": 3
+      },
+      {
+        "col": 3,
+        "row": 4
+      },
+      {
+        "col": 4,
+        "row": 4
+      },
+      {
+        "col": 5,
+        "row": 4
+      },
+      {
+        "col": 6,
+        "row": 4
+      },
+      {
+        "col": 7,
+        "row": 4
+      },
+      {
+        "col": 8,
+        "row": 4
+      },
+      {
+        "col": 9,
+        "row": 4
+      }
+    ],
+    [
+      {
+        "col": 0,
+        "row": 5
+      },
+      {
+        "col": 1,
+        "row": 5
+      },
+      {
+        "col": 2,
+        "row": 5
+      },
+      {
+        "col": 3,
+        "row": 5
+      },
+      {
+        "col": 4,
+        "row": 5
+      },
+      {
+        "col": 5,
+        "row": 5
+      },
+      {
+        "col": 6,
+        "row": 5
+      },
+      {
+        "col": 7,
+        "row": 5
+      },
+      {
+        "col": 7,
+        "row": 4
+      },
+      {
+        "col": 8,
+        "row": 4
+      },
+      {
+        "col": 9,
+        "row": 4
+      }
+    ]
+  ],
+  "blocked": [
+    {
+      "col": 1,
+      "row": 2
+    },
+    {
+      "col": 6,
+      "row": 1
+    },
+    {
+      "col": 8,
+      "row": 3
+    }
+  ],
+  "startingMana": 200,
+  "heartHP": 20,
+  "waveIds": [
+    "moon_terraces_1",
+    "moon_terraces_2",
+    "moon_terraces_3",
+    "moon_terraces_4",
+    "moon_terraces_5"
+  ]
+}

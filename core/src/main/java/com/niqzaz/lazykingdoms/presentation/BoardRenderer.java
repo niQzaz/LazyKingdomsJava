@@ -87,7 +87,7 @@ public final class BoardRenderer implements Disposable {
     public static final Color FLASH_INVALID = INVALID, FLASH_VALID = NATURE;
 
     /** Procedural-only renderer kept for tests and for a registry that failed to load. */
-    private boolean forest;
+    private boolean forest,crystal;
     private int season;
     private static final Color[][] SEASONS={
         {},{Color.valueOf("AE683C"),Color.valueOf("C48148")},
@@ -98,10 +98,12 @@ public final class BoardRenderer implements Disposable {
     private static final Color RUST=new Color(.83f,.26f,.16f,1);
     private static final Color MOSS=new Color(.31f,.57f,.42f,1),FERN=new Color(.37f,.64f,.48f,1);
     public void forest(boolean enabled){forest=enabled;}
+    private static final Color CRYSTAL_LO=Color.valueOf("465E77"),CRYSTAL_HI=Color.valueOf("59758D");
+    public void crystal(boolean enabled){crystal=enabled;}
     private Color grass(int row,int col){
         boolean even=(row+col)%2==0;
         if(season!=0)return SEASONS[season][even?0:1];
-        return forest?(even?MOSS:FERN):(even?GRASS:GRASS_ALT);
+        return crystal?(even?CRYSTAL_LO:CRYSTAL_HI):forest?(even?MOSS:FERN):(even?GRASS:GRASS_ALT);
     }
     public BoardRenderer() { this(AssetRegistry.empty(), false, null); }
 
@@ -803,7 +805,7 @@ public final class BoardRenderer implements Disposable {
         float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
         shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
         shapes.setColor(switch (e.type()) {
-            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS,GOLEM -> GOLD; case ELITE -> RUST;
+            case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS,GOLEM,WARDEN -> GOLD; case ELITE -> RUST;
         });
         shapes.circle(x, y, radius, 20);
         shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);
@@ -822,7 +824,7 @@ public final class BoardRenderer implements Disposable {
         shapes.triangle(x-.29f,y-.10f,x-.34f,y-.34f,x-.06f,y-.26f);
         shapes.triangle(x+.29f,y-.10f,x+.34f,y-.34f,x+.06f,y-.26f);
         shapes.circle(x,y,.315f,30);
-        boolean thorn=e.type()==EnemyType.GOLEM;
+        boolean thorn=e.type()==EnemyType.GOLEM,warden=e.type()==EnemyType.WARDEN;
         if(thorn){
             shapes.setColor(INK);
             for(int side=-1;side<=1;side+=2){
@@ -830,11 +832,11 @@ public final class BoardRenderer implements Disposable {
                 shapes.triangle(x+side*.19f,y-.06f,x+side*.44f,y-.12f,x+side*.23f,y-.21f);
             }
         }
-        if(thorn)shapes.setColor(.18f,.34f,.28f,1f);else shapes.setColor(.47f,.29f,.19f,1f);
+        if(warden)shapes.setColor(.21f,.31f,.48f,1f);else if(thorn)shapes.setColor(.18f,.34f,.28f,1f);else shapes.setColor(.47f,.29f,.19f,1f);
         shapes.circle(x,y,.28f,28);
-        if(thorn)shapes.setColor(.47f,.62f,.35f,1f);else shapes.setColor(.72f,.49f,.24f,1f);
+        if(warden)shapes.setColor(.53f,.73f,.87f,1f);else if(thorn)shapes.setColor(.47f,.62f,.35f,1f);else shapes.setColor(.72f,.49f,.24f,1f);
         shapes.circle(x,y+.045f,.21f,26);
-        shapes.setColor(NATURE);
+        shapes.setColor(warden?CRYSTAL_HI:NATURE);
         shapes.triangle(x-.05f,y+.19f,x-.27f,y+.36f,x+.06f,y+.31f);
         shapes.triangle(x+.05f,y+.19f,x+.27f,y+.36f,x-.06f,y+.31f);
         shapes.setColor(INK);shapes.circle(x-.10f,y+.065f,.048f,12);shapes.circle(x+.10f,y+.065f,.048f,12);
@@ -998,7 +1000,7 @@ public final class BoardRenderer implements Disposable {
             float radius = e.type() == EnemyType.HEAVY ? .27f : .19f;
             shapes.setColor(INK); shapes.circle(x, y, radius + .035f, 20);
             shapes.setColor(switch (e.type()) {
-                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS,GOLEM -> GOLD; case ELITE -> RUST;
+                case ORDINARY -> CREAM; case FAST -> GOLD; case HEAVY -> DesignTokens.MUTED_VIOLET; case SPECIALIST -> DARK; case BOSS,GOLEM,WARDEN -> GOLD; case ELITE -> RUST;
             });
             shapes.circle(x, y, radius, 20);
             shapes.setColor(INK); shapes.circle(x - .065f, y + .035f, .028f, 10); shapes.circle(x + .065f, y + .035f, .028f, 10);

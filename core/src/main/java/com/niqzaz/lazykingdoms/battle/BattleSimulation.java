@@ -374,7 +374,7 @@ public final class BattleSimulation {
         // Resolve defence at damage application, not at launch. This covers direct, critical,
         // ignite, chain and explosion uniformly; metrics/overkill/healing use mitigated damage.
         if(tick<e.exposedUntil)damage*=1.15;
-        if(e.shielded(tick))damage*=.5;
+        if(e.shielded(tick))damage*=(100-e.type.shieldReductionPercent())/100.0;
         double actual=Math.min(e.hp,damage);
         if(damage>e.hp)overkill+=damage-e.hp;
         e.hp-=actual;

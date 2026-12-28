@@ -132,3 +132,6 @@ PreparationBoardTest 25 (14 new): same-type merge in place, stable ID/order, cum
 
 ### V4-10B
 `RebirthMigrationTest`: фиксированные v4 fixtures, миграция v5, сохранение backup, восстановление, fault injection на всех checkpoint, запрет досрочного и двойного сброса, 48 путей эпох, стабильные ID/открытия. Для проверки расширения использован изолированный временный enum с картой 13 без включения содержимого. Сценарий настоящего обновления пакета Android отдельно от Lab.
+
+### V4-11A
+Расширить матрицу до 72 вариантов маршрутов/расписаний и пройти все четырьмя эпохами с настоящим профилем. AlphaJourneyTest, RebirthMigrationTest, ExpansionBalanceTest, ModesTest, BossBattleTest, MultiRouteContentTest. FoundationSmoke: 5 страниц карты, запертые карты 13/18, справочник WARDEN, реальный путь до новой осени, снимки 6 новых полей/побед и фаз Стража. Физическое устройство и реальная миграция отдельно.

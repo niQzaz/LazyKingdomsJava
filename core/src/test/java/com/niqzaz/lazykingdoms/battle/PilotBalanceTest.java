@@ -164,7 +164,7 @@ public class PilotBalanceTest {
         try{return Files.readString(ASSETS.resolve(name));}catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
     }
     @Test public void isolatedStablePilotContent(){
-        assertEquals(12,CampaignLevel.values().length);
+        assertEquals(18,CampaignLevel.values().length);
         assertEquals(3,PilotMap.values().length);
         Set<String> waveIds=new HashSet<>();
         for(var p:PilotMap.values()){
