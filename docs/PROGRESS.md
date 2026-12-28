@@ -267,3 +267,10 @@
 Ветка feature/v4-09-garden. Коммиты 957bf72, 9ad20bf и e973bf3. Исправлены объявление исключения тестовой фикстуры и маршрут ArtSmoke после переноса тестовых боёв. [Финальный CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52165007215) прошёл. Команды ./gradlew --no-daemon :core:compileJava :core:test :lwjgl3:classes :android:assembleDebug и :lwjgl3:run с --args="--smoke" и --args="--art-smoke" под Xvfb. Все 282 теста из 30 наборов прошли, проверены zipalign и apksigner.
 
 На ПК проверены урок и пропуск, возврат подсказок, выбор всех стихий, справочник врагов, выдача золота и отметка после перезапуска, восстановление из резервной копии и повреждение обоих файлов. Проверены снимки главного экрана, урока, заданий и справочника. Тесты времени используют управляемые часы, включая холодный старт, откат, лимит и неполный сбор.
+
+## 28.12.2026 · [ALPHA](ALPHA_AUDIT.md)
+
+V4-09 принят владельцем на устройстве и влит в main через PR #9. ALPHA прошла сквозной desktop-маршрут и 288 JVM-тестов. Android v18 ожидает проверки.
+
+## 28.12.2026 · V4-10 · 0.19.0-dev
+От ALPHA в отдельной ветке feature/v4-10-economy-balance. Повтор исходного сравнения, новая выдача маны, сглаживание III–IV, ознакомительные циклы лаборатории и инкубатора и защита наград от переноса через сброс. [Результаты и ограничения](V4_10_BALANCE.md). Финальный код `c4ba87d063c6cfb7a77a28f7ee2a1388ab406440`, [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52230284007) SUCCESS: 293/293 JVM, FoundationSmoke, ArtSmoke, APK, apksigner и zipalign. [Архив QA](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52230284007/artifacts/18023808559). Оба предупреждения и высота текста проверены. APK SHA256 `66ee281aebecc246977fb51c3ab788bfdb56170784c78ffb56062f0c60c62782`. VERIFIED, ручная приёмка Android не выставлена, main не изменён.

@@ -23,7 +23,8 @@ public final class Garden {
         }
         public int progress(Profile p){
             return Math.min(target,switch(this){
-                case FIRST,FOREST -> p.epoch()>0?target:p.progress().clearedLevelIds().size();
+                case FIRST,FOREST -> p.epoch()>0?target:(int)Arrays.stream(CampaignLevel.values())
+                        .filter(l->p.progress().clearedLevelIds().contains(l.id)).count();
                 case TEAM -> p.progress().slimeLevels().size();
                 case HATCH -> p.meta().incubatorCounter()>0?1:0;
                 case ENDLESS -> Collections.max(p.meta().bestEndless().isEmpty()?List.of(0):p.meta().bestEndless().values());
@@ -37,6 +38,15 @@ public final class Garden {
         return p.epoch()==0&&p.progress().clearedLevelIds().isEmpty()&&!p.meta().tutorialFlags().contains(SKIP);
     }
     public static int ready(Profile p){return (int)Arrays.stream(Goal.values()).filter(q->q.ready(p)).count();}
+    /** Earned one-time gold belongs to the current epoch, including unclaimed goals. */
+    public static int readyGold(Profile p){
+        return Arrays.stream(Goal.values()).filter(g->g.ready(p)).mapToInt(g->g.gold).sum();
+    }
+    static Profile.Meta settleBeforeRebirth(Profile p){
+        var meta=p.meta();
+        for(var goal:Goal.values())if(goal.ready(p))meta=flag(meta,goal.key,true);
+        return meta;
+    }
     static Profile.Meta update(Profile.Meta m,String flag,boolean on,long high,Long start,long pending,long remainder){
         var flags=new HashSet<>(m.tutorialFlags());
         if(flag!=null){if(on)flags.add(flag);else flags.remove(flag);}

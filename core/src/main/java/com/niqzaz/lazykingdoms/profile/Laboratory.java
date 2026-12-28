@@ -8,7 +8,7 @@ import static com.niqzaz.lazykingdoms.content.DevelopmentRules.ELIXIR_CAP;
 public record Laboratory(int essence, Map<Recipe,Integer> stock, Job job) {
     public record Job(long id,Recipe recipe,long endsAt){
         public Job {
-            if(id<1||recipe==null||endsAt<recipe.duration())throw new IllegalArgumentException("Invalid job");
+            if(id<1||recipe==null||endsAt<(recipe==Recipe.COMPOST?1:recipe==Recipe.RESONANCE?recipe.minutes:2)*60000L)throw new IllegalArgumentException("Invalid job");
         }
         public long secondsLeft(long now){
             return (Math.min(recipe.duration(),Math.max(0,endsAt-Math.max(0,now)))+999)/1000;

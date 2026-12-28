@@ -51,7 +51,8 @@ public final class FoundationScreen extends ScreenAdapter {
     private Recipe modeElixir;
     private CampaignLevel chosenLevel;
     private Recipe useElixir;
-    private boolean flowers,draftSpecialists;
+    private boolean flowers;
+    private int draftPage;
     private DefenderType chosenType=DefenderType.FIRE_SLIME;
     private String developmentMessage="";
     private boolean confirmPurchase;
@@ -111,6 +112,12 @@ public final class FoundationScreen extends ScreenAdapter {
         viewport.apply(true);
     }
 
+    public void openNext(){
+        var p=profiles.snapshot();
+        if(Oak.finished(p))navigation.oak();
+        else{chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());useElixir=null;navigation.map();}
+        dirty=true;
+    }
     public void openModes(){navigation.modes();dirty=true;}
     public void restoreModes(Profile.Mode mode,String map,long seed){
         if(mode==Profile.Mode.ENDLESS)endlessMap=CampaignLevel.byId(map);
@@ -124,7 +131,7 @@ public final class FoundationScreen extends ScreenAdapter {
     void refresh(){dirty=true;}
     private void updateStatus(){
         if(status==null)return;
-        long now=System.currentTimeMillis();
+        long now=profiles.now();
         if(now/1000==lastStatus)return;
         lastStatus=now/1000;
         var p=profiles.snapshot();var slot=p.incubator().slot();var job=p.laboratory().job();
@@ -175,7 +182,8 @@ public final class FoundationScreen extends ScreenAdapter {
         }else extra.add(compact("lesson","Как играть",false,garden::tutorial)).size(610,84);
         left.add(extra).padTop(10);
         int ready=Garden.ready(p);
-        if(started)right.add(compact("Развитие","Развитие",false,()->{developmentMessage="";navigation.collection();})).size(486,88).padBottom(12).row();
+        int gifts=(int)Arrays.stream(DefenderType.values()).filter(t->DevelopmentRules.claimable(p,t)).count();
+        if(started)right.add(compact("Развитие",gifts>0?"Развитие · подарки: "+gifts:"Развитие",false,()->{developmentMessage="";navigation.collection();})).size(486,88).padBottom(12).row();
         right.add(compact("quests","Задания"+(ready>0?"   +"+ready:""),ready>0,garden::journal)).size(486,88).padBottom(12).row();
         right.add(compact("guide","Справочник",false,navigation::guide)).size(486,88).padBottom(12).row();
         right.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{developmentMessage="";navigation.oak();})).size(486,88).row();
@@ -272,13 +280,14 @@ public final class FoundationScreen extends ScreenAdapter {
         draft.clear();
         draft.addAll(preferredLoadout!=null&&preferredLoadout.availableTo(owned)
                 ?preferredLoadout.types():BattleLoadout.defaults(owned).types());
-        draftSpecialists=draft.stream().anyMatch(DefenderType::specialist);draftMode=mode;draftMap=map;draftSeed=seed;draftElixir=elixir;
+        draftPage=draft.stream().mapToInt(RosterPages::index).max().orElse(0);draftMode=mode;draftMap=map;draftSeed=seed;draftElixir=elixir;
         error="";navigation.loadout();dirty=true;
     }
     private int selectedCount(boolean flowers){return (int)draft.stream().filter(t->t.flower()==flowers).count();}
     private void toggleDraft(DefenderType type){
         error="";
-        if(!profiles.snapshot().progress().unlocked().contains(type))error="Этот вид ещё закрыт."+(type.specialist()?" Заберите в коллекции после уровня "+type.rewardLevel()+".":"");
+        if(!profiles.snapshot().progress().unlocked().contains(type))error=DevelopmentRules.claimable(profiles.snapshot(),type)?"Вид закрыт. Заберите бесплатно в разделе Развитие / Особые.":
+                "Этот вид ещё закрыт."+(type.specialist()?" Заберите в коллекции после уровня "+type.rewardLevel()+".":"");
         else if(!draft.remove(type)){
             int cap=type.flower()?BattleLoadout.MAX_FLOWERS:BattleLoadout.MAX_SLIMES;
             if(selectedCount(type.flower())>=cap)error="Все места заняты. Сначала уберите один вид.";
@@ -308,8 +317,8 @@ public final class FoundationScreen extends ScreenAdapter {
             else{
                 Table header=new Table();
                 header.add(countLabel).width(260).left();
-                var page=compact("loadout-page",draftSpecialists?"Базовые  1/2":"Особые  2/2",false,()->{
-                    draftSpecialists=!draftSpecialists;error="";dirty=true;
+                var page=compact("loadout-page",RosterPages.next(draftPage),false,()->{
+                    draftPage=(draftPage+1)%RosterPages.count();error="";dirty=true;
                 });
                 page.getLabel().setFontScale(.51f);
                 header.add(page).width(278).height(54);
@@ -317,7 +326,7 @@ public final class FoundationScreen extends ScreenAdapter {
             }
             int i=0;
             for(var type:DefenderType.values()){
-                if(type.flower()!=flowerGroup||(!flowerGroup&&type.specialist()!=draftSpecialists))continue;
+                if(type.flower()!=flowerGroup||(!flowerGroup&&RosterPages.index(type)!=draftPage))continue;
                 boolean owned=p.progress().unlocked().contains(type),chosen=draft.contains(type);
                 String name=type.flower()?type.title().substring("Цветок ".length()):type.speciesName();
                 String state=chosen?"В отряде":owned?"Добавить":"Закрыт";
@@ -346,11 +355,12 @@ public final class FoundationScreen extends ScreenAdapter {
         }
         root.add(columns).expandY().top().row();
         String message=!error.isEmpty()?error:selectedCount(false)==0?"Выберите хотя бы одного слайма."
-                :draftElixir!=null?"Эликсир "+draftElixir.title+" / "+draftElixir.effect:"Коснитесь карточки, чтобы добавить или убрать вид.";
+                :draftElixir!=null?"Эликсир "+draftElixir.title+" / "+draftElixir.effect:selectedCount(true)==0?"В отряде нет цветов. Без них не сработают синергии.":
+                "Коснитесь карточки, чтобы добавить или убрать вид.";
         root.add(named("loadout-feedback",message,.64f,false)).width(1160).height(55).row();
         Table actions=new Table();
         actions.add(compact("loadout-auto","Автовыбор",false,()->{
-            draftSpecialists=false;draft.clear();draft.addAll(BattleLoadout.defaults(profiles.snapshot().progress().unlocked()).types());error="";dirty=true;
+            draftPage=0;draft.clear();draft.addAll(BattleLoadout.defaults(profiles.snapshot().progress().unlocked()).types());error="";dirty=true;
         })).width(290).height(90).padRight(18);
         actions.add(compact("loadout-play","В бой",selectedCount(false)>0,()->{
             if(selectedCount(false)==0){error="Выберите хотя бы одного слайма.";dirty=true;return;}
@@ -410,7 +420,7 @@ public final class FoundationScreen extends ScreenAdapter {
         if(Oak.finished(p))detail.add(compact("rebirth","Перерождение  +"+Oak.seeds(p)+" сем.",true,()->{
             developmentMessage="";navigation.rebirth();
         })).width(530).height(94).row();
-        else detail.add(named("oak-goal","Пройдите уровень 12, чтобы переродиться и получить семена.",.6f,true)).width(550).height(100).row();
+        else detail.add(named("oak-goal","Пройдите уровень "+CampaignLevel.finale().number()+", чтобы переродиться и получить семена.",.6f,true)).width(550).height(100).row();
         body.add(list).top().padRight(44);body.add(detail).top();
         root.add(body).width(1160).top();
     }
@@ -420,13 +430,18 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.70f,false)).width(1160).height(69).row();
         root.add(named("era-rules",(now==next?"Повтор эпохи. ":"")+next.rules,.62f,true)).width(1160).height(82).row();
         root.add(named("keep","Останутся все виды, семена, узлы дуба, рекорды испытаний и сада, настройки и доступ к режимам.",.64f,false)).width(1160).height(94).row();
-        root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
-        root.add(named("reset-status",developmentMessage.isEmpty()?"Отменить перерождение после подтверждения нельзя.":developmentMessage,.56f,true)).width(1160).height(58).row();
+        root.add(named("reset","Заново с уровня 1, виды ур. 1, без звёзд. Останется "+Oak.initialGold(p)+" золота. Пропадут доход сада, награды заданий, биомасса, эссенция, эликсиры, коконы и таймеры.",.62f,false)).width(1160).height(128).row();
+        boolean pending=p.incubator().slot()!=null||p.laboratory().job()!=null||p.meta().pendingIdleGold()>0;
+        int goalGold=Garden.readyGold(p);
+        String warning=goalGold>0?(pending?"Есть таймеры и задания: ":"Задания: ")+goalGold+" зол. пропадут при сбросе.":pending?"Есть незабранные ресурсы или таймеры.":"Отменить перерождение после подтверждения нельзя.";
+        root.add(named("reset-status",developmentMessage.isEmpty()?warning:developmentMessage,.56f,true)).width(1160).height(58).row();
         Table actions=new Table();
-        actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(400).height(92).padRight(30);
+        actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(goalGold>0?260:400).height(92).padRight(20);
+        if(goalGold>0)actions.add(compact("claim-reset-goals","Забрать "+goalGold+" зол.",false,()->perform(
+                ()->profiles.claimReadyGoals(p.revision()),"Золото получено. Отмените сброс, чтобы потратить его."))).width(350).height(92).padRight(20);
         actions.add(compact("confirm-reset","Переродиться",true,()->perform(()->{
             profiles.rebirth(p.revision());chosenLevel=null;useElixir=null;navigation.back();
-        },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(580).height(92);
+        },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(goalGold>0?480:580).height(92);
         root.add(actions);
     }
     private void turnPage(int delta){
@@ -466,7 +481,7 @@ public final class FoundationScreen extends ScreenAdapter {
             panel.add(detail).expand().top().left();root.add(panel).width(1160).expand().top();return;
         }
         if(!cleared||!chosenLevel.objective().isEmpty()){
-            String unlock=p.epoch()>0&&chosenLevel.number()<=5?Era.of(p.epoch()).rules:chosenLevel.unlocks.isEmpty()?chosenLevel.objective():"Откроется: "+chosenLevel.unlocks.get(0).title()+" и "+chosenLevel.unlocks.get(1).title()+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
+            String unlock=p.epoch()>0&&chosenLevel.number()<=5?Era.of(p.epoch()).rules:chosenLevel.unlocks.isEmpty()?chosenLevel.objective():"Откроется: "+String.join(" и ",chosenLevel.unlocks.stream().map(DefenderType::title).toList())+(chosenLevel==CampaignLevel.TWILIGHT_GARDEN?" + Endless.":".");
             detail.add(named("levelUnlock",unlock,.58f,true)).width(520).left().padBottom(10).row();
         }
         if(cleared)detail.add(named("map-stars","Звёзды: "+p.progress().stars(chosenLevel.id)+"/3. Для трёх не допускайте прорывов.",.52f,true)).width(520).padBottom(8).row();
@@ -547,6 +562,7 @@ public final class FoundationScreen extends ScreenAdapter {
             boolean extra=first.specialist();
             String tab=first.flower()?"flowers":extra?"specials":"slimes";
             String title=first.flower()?"Цветы":extra?"Особые":"Базовые";
+            if(extra&&Arrays.stream(DefenderType.values()).anyMatch(t->DevelopmentRules.claimable(p,t)))title+=" +";
             var button=compact(tab,title,first.flower()==flowers&&extra==chosenType.specialist(),()->{
                 flowers=first.flower();chosenType=first;developmentMessage="";dirty=true;
             });
@@ -554,9 +570,10 @@ public final class FoundationScreen extends ScreenAdapter {
             category.add(button).width(156).height(70).padRight(6);
         }
         list.add(category).colspan(2).padBottom(8).row();
+        int page=RosterPages.index(chosenType);
         int i=0;
         for(var type:DefenderType.values()){
-            if(type.flower()!=flowers||type.specialist()!=chosenType.specialist())continue;
+            if(type.flower()!=flowers||RosterPages.index(type)!=page)continue;
             boolean owned=p.progress().unlocked().contains(type);
             String name=flowers?type.title().substring("Цветок ".length()):type.speciesName();
             String state=owned?(flowers?"Открыт":"Ур. "+p.progress().slimeLevels().get(type))
@@ -565,6 +582,13 @@ public final class FoundationScreen extends ScreenAdapter {
             tile.getLabel().setFontScale(.51f);
             list.add(tile).width(238).height(94).padRight(8).padBottom(8);
             if(++i%2==0)list.row();
+        }
+        if(page>0&&RosterPages.count()>2){
+            if(i%2!=0)list.row();
+            int next=page+1==RosterPages.count()?1:page+1;
+            list.add(compact("special-next","Особые "+page+" / "+(RosterPages.count()-1)+"   Далее",false,()->{
+                chosenType=RosterPages.slimes(next).get(0);developmentMessage="";dirty=true;
+            })).colspan(2).size(480,64);
         }
         panel.add(list).top().padRight(26);
         var t=chosenType;boolean owned=p.progress().unlocked().contains(t);
@@ -616,13 +640,14 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(panel).width(1160).expand().top().row();
         root.add(named("developmentMessage",developmentMessage,.56f,false)).width(1160).height(44).left();
     }
-    private static String duration(Cocoon kind){
-        return kind.minutes<60?kind.minutes+" мин":kind.minutes/60+" ч";
+    private static String duration(Profile p,Cocoon kind){
+        int minutes=DevelopmentRules.cocoonMinutes(p,kind);
+        return minutes<60?minutes+" мин":minutes/60+" ч";
     }
     private void renderShop(Table panel,Profile p){
         Table list=new Table(),details=new Table();
         for(var kind:Cocoon.values()){
-            var button=compact("offer-"+kind.name(),kind.title+"\n"+Oak.cocoon(p,kind)+" золота / "+duration(kind),kind==offer,()->{
+            var button=compact("offer-"+kind.name(),kind.title+"\n"+Oak.cocoon(p,kind)+" золота / "+duration(p,kind),kind==offer,()->{
                 offer=kind;confirmPurchase=false;developmentMessage="";dirty=true;
             });
             button.getLabel().setFontScale(.56f);
@@ -665,16 +690,16 @@ public final class FoundationScreen extends ScreenAdapter {
         for(var kind:Cocoon.values()){
             String title=kind.title+" / "+inventory.count(kind);
             if(slot==null&&inventory.count(kind)>0)
-                stock.add(compact("start-"+kind.name(),title+"   Начать",true,()->perform(
+                stock.add(compact("start-"+kind.name(),title+"   "+duration(p,kind)+" / Старт",true,()->perform(
                         ()->profiles.startCocoon(p.revision(),kind),"Кокон отправлен в инкубатор."))).width(525).height(88).padBottom(8).row();
-            else stock.add(named("stock-"+kind.name(),title+"   "+duration(kind),.62f,true)).width(525).height(88).padBottom(8).row();
+            else stock.add(named("stock-"+kind.name(),title+"   "+duration(p,kind),.62f,true)).width(525).height(88).padBottom(8).row();
         }
         if(slot==null){
             current.add(named("slot","Ячейка свободна",.78f,false)).width(565).row();
             current.add(named("hint","Купите кокон в магазине и выберите его в запасе. Одновременно растёт один слайм.",.62f,true)).width(565).padTop(18).row();
         }else{
             current.add(named("slot",slot.kind().title+" кокон",.8f,false)).width(565).row();
-            if(slot.ready(System.currentTimeMillis())){
+            if(slot.ready(profiles.now())){
                 current.add(compact("claim-cocoon","Забрать слайма",true,()->{
                     try{
                         var h=profiles.claimCocoon(p.revision());
@@ -693,7 +718,7 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void updateTimer(){
         if(countdown==null)return;
-        var p=profiles.snapshot();long now=System.currentTimeMillis();
+        var p=profiles.snapshot();long now=profiles.now();
         long left=page==WorkshopPage.ELIXIR?p.laboratory().job().secondsLeft(now):p.incubator().slot().secondsLeft(now);
         if(left==0){dirty=true;return;}
         if(left!=lastSecond){
@@ -713,10 +738,10 @@ public final class FoundationScreen extends ScreenAdapter {
         }
         var r=selectedRecipe;
         detail.add(named("lab-essence","Эссенция: "+lab.essence(),.68f,true)).width(660).height(46).row();
-        detail.add(named("recipe-title",r.title+"   /   "+r.minutes+" мин",.76f,false)).width(660).height(57).row();
+        detail.add(named("recipe-title",r.title+"   /   "+DevelopmentRules.recipeMinutes(p,r)+" мин",.76f,false)).width(660).height(57).row();
         detail.add(named("recipe-cost","Нужно: "+Oak.price(p,r),.61f,true)).width(660).height(42).row();
         detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
-        boolean ready=job!=null&&job.secondsLeft(System.currentTimeMillis())==0;
+        boolean ready=job!=null&&job.secondsLeft(profiles.now())==0;
         if(job!=null){
             detail.add(named("lab-current",(ready?"Готово: ":"В работе: ")+job.recipe().title,.62f,true)).width(660).height(50).row();
             if(ready){

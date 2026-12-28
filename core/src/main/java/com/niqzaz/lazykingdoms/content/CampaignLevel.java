@@ -35,6 +35,9 @@ public enum CampaignLevel {
             default -> "";
         };
     }
+    public static CampaignLevel finale(){
+        var all=values();return all[all.length-1];
+    }
     public static int stars(int leaks){return leaks==0?3:leaks<=2?2:1;}
     public boolean available(Set<String> cleared){return ordinal()==0||cleared.contains(values()[ordinal()-1].id);}
     public int gold(boolean first){return first?80+10*ordinal()+((this==GROVE_HEART||this==THORN_FRONT)?50:0):20+5*ordinal();}
@@ -42,6 +45,6 @@ public enum CampaignLevel {
     public static CampaignLevel byId(String id){for(var l:values())if(l.id.equals(id))return l;throw new IllegalArgumentException("Unknown campaign level "+id);}
     public static CampaignLevel next(Set<String> cleared){
         for(var l:values())if(l.available(cleared)&&!cleared.contains(l.id))return l;
-        return values()[values().length-1];
+        return finale();
     }
 }

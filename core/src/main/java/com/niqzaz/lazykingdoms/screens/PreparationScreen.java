@@ -39,6 +39,7 @@ import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.content.Recipe;
 import com.niqzaz.lazykingdoms.content.Oak;
 import com.niqzaz.lazykingdoms.content.Era;
+import com.niqzaz.lazykingdoms.content.RosterPages;
 import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
 import com.niqzaz.lazykingdoms.ui.BattleLayout;
 import com.niqzaz.lazykingdoms.ui.DesignTokens;
@@ -53,7 +54,7 @@ import java.util.HashSet;
 /** LK-07A.3a: two-tap instant placement, hold-to-preview forecast, fixed-tick combat view. */
 public final class PreparationScreen extends ScreenAdapter {
     private final MenuStyle style;
-    private final Runnable home;
+    private final Runnable home,nextMap;
     private final LevelLayout level;
     private PreparationBoard board;
     private PlacementSelection selection;
@@ -67,12 +68,11 @@ public final class PreparationScreen extends ScreenAdapter {
     private final BattleLoadout loadout;
     private Profile.Receipt receipt;
     private String saveError="";
-    private static final DefenderType[] SLIMES={DefenderType.FIRE_SLIME,DefenderType.WATER_SLIME,DefenderType.ELECTRIC_SLIME,DefenderType.NATURE_SLIME,DefenderType.DARK_SLIME,DefenderType.LIGHT_SLIME};
     private static final DefenderType[] FLOWERS={DefenderType.NATURE_FLOWER,DefenderType.ELECTRIC_FLOWER,DefenderType.LIGHT_FLOWER,DefenderType.WATER_FLOWER,DefenderType.FIRE_FLOWER,DefenderType.DARK_FLOWER};
-    private boolean flowerTab,wide,extraPage;
-    private static final DefenderType[] SPECIALS=java.util.Arrays.stream(DefenderType.values()).filter(DefenderType::specialist).toArray(DefenderType[]::new);
+    private boolean flowerTab,wide;
+    private int labPage;
     private DefenderType[] slimeCards(){
-        if(lab)return extraPage?SPECIALS:SLIMES;
+        if(lab)return RosterPages.slimes(labPage).toArray(DefenderType[]::new);
         return java.util.Arrays.stream(DefenderType.values()).filter(t->!t.flower()&&board.unlocked(t)).toArray(DefenderType[]::new);
     }
     private Label feedbackLabel,effectsLabel;
@@ -96,8 +96,8 @@ public final class PreparationScreen extends ScreenAdapter {
     private Synergies.RevisionCache auraCache;
     private String previewKey="",previewCache="";
 
-    public PreparationScreen(MenuStyle style,Runnable home,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback,BattleLoadout loadout) {
-        this.style=style; this.home=home; this.level=level;lab=run==null;this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
+    public PreparationScreen(MenuStyle style,Runnable home,Runnable nextMap,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback,BattleLoadout loadout) {
+        this.style=style; this.home=home; this.nextMap=nextMap; this.level=level;lab=run==null;this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
         // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
         renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
         if(!lab&&run.mode()!=Profile.Mode.CHALLENGE)renderer.forest(CampaignLevel.byId(level.id()).forest());
@@ -159,9 +159,12 @@ public final class PreparationScreen extends ScreenAdapter {
         battle=new BattleSimulation(board,level.heartHP()+(lab?0:Oak.heart(profile)),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir(),
                 lab?1:Oak.damage(profile),lab?1:Oak.aura(profile),era());
         receipt=null;saveError="";
-        flowerTab=false;extraPage=false;
+        flowerTab=false;labPage=0;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
         feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
+        if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&era()==Era.SPRING
+                &&CampaignLevel.byId(level.id()).number()>=4&&!run.consumableUsed())
+            feedback="Часть маны придёт после первых двух волн. Усиливайте сад между волнами.";
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
@@ -585,7 +588,7 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void cards(DefenderType[] types,float x,float y,float width,boolean panels){
         if(panels&&lab&&!types[0].flower())
-            button("lab-page",extraPage?"Базовые":"Особые",false,x,539,width,63,()->{cancelSelection();extraPage=!extraPage;dirty=true;});
+            button("lab-page",RosterPages.count()>2?RosterPages.next(labPage):labPage>0?"Базовые":"Особые",false,x,539,width,63,()->{cancelSelection();labPage=(labPage+1)%RosterPages.count();dirty=true;});
         else if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
         int columns=panels?2:6;
         float cardW=(width-6*(columns-1))/columns,cardH=panels?104:130;
@@ -729,8 +732,16 @@ public final class PreparationScreen extends ScreenAdapter {
                 if(lab)result+="   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap);
                 else result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 label("feedback",result,.46f,20,111,w-40,48);
-                button("retry",challenge()?"Тот же код":"Повторить",true,w/2-254,8,248,100,this::retryBattle);
-                button("exit","В меню",false,w/2+6,8,248,100,this::exit);
+                if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&phase==Phase.VICTORY){
+                    boolean complete=Oak.finished(profiles.snapshot());
+                    button("exit","В меню",false,w/2-440,8,228,100,this::exit);
+                    button("retry","Повторить",false,w/2-200,8,272,100,this::retryBattle);
+                    String goal=complete?"К дубу":"К уровню "+CampaignLevel.next(profiles.snapshot().progress().clearedLevelIds()).number();
+                    button("next-map",goal,true,w/2+86,8,354,100,()->{leaving=true;nextMap.run();});
+                }else{
+                    button("retry",challenge()?"Тот же код":"Повторить",true,w/2-254,8,248,100,this::retryBattle);
+                    button("exit","В меню",false,w/2+6,8,248,100,this::exit);
+                }
             }
         } else if(phase==Phase.PAUSED) {
             String boss=bossStatus(snap);
@@ -787,8 +798,8 @@ public final class PreparationScreen extends ScreenAdapter {
                 default -> {
                     if(lab&&wide)label("asset-status",style.assetStatus(),DesignTokens.FONT_SMALL,12,52,208,88);
                     if(!wide){
-                        button("slimes-tab","Слаймы",!flowerTab&&!extraPage,12,lab?101:84,172,lab?45:54,()->{extraPage=false;flowerTab=false;dirty=true;});
-                        if(lab)button("lab-page","Особые",!flowerTab&&extraPage,12,53,172,45,()->{extraPage=true;flowerTab=false;dirty=true;});
+                        button("slimes-tab","Слаймы",!flowerTab&&labPage==0,12,lab?101:84,172,lab?45:54,()->{labPage=0;flowerTab=false;dirty=true;});
+                        if(lab)button("lab-page","Особые",!flowerTab&&labPage>0,12,53,172,45,()->{labPage=flowerTab||labPage+1>=RosterPages.count()?1:labPage+1;flowerTab=false;dirty=true;});
                         button("flowers-tab","Цветы",flowerTab,12,lab?5:18,172,lab?45:54,()->{flowerTab=true;dirty=true;});
                         cards(flowerTab?FLOWERS:slimeCards(),194,8,w-206,false);
                     } else {
@@ -808,7 +819,10 @@ public final class PreparationScreen extends ScreenAdapter {
         if(!leaveConfirm)battle.advance(delta*(slow?0.5f:1f),speed);
         if(previous!=battle.phase()) {
             dirty=true;cancelGesture();selection.cancel();clearFlash();
-            if(battle.phase()==Phase.PREP)feedback=battle.canFinishEndless()?"Волна пройдена. +35 маны. Финиш или следующая волна.":"Волна пройдена. +35 маны. Можно объединять слаймов.";
+            if(battle.phase()==Phase.PREP){
+                int reward=waves.wave(battle.clearedWaves()-1).manaReward();
+                feedback="Волна пройдена. +"+reward+" маны. "+(battle.canFinishEndless()?"Финиш или следующая волна.":"Усильте оборону.");
+            }
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
         if(dirty) rebuild();

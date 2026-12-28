@@ -9,8 +9,8 @@ import static com.niqzaz.lazykingdoms.content.WaveCatalog.*;
 public enum Era {
     SPRING("I","Расцвет","Обычные волны и пути."),
     AUTUMN("II","Осеннее пробуждение","Враги крепче на 20%. От двух входов, +1 враг в волне."),
-    DUSK("III","Искажение","Враги крепче на 40%, +2 в волне. С уровня 4 три входа и элита."),
-    MAGIC("IV","Зачарованное царство","Враги крепче на 60%, +3 в волне. Три входа, элита с уровня 4. Прорыв наносит ещё 1 урон.");
+    DUSK("III","Искажение","Враги крепче на 30%, +2 в волне. С уровня 4 три входа и элита."),
+    MAGIC("IV","Зачарованное царство","Враги крепче на 50%, +3 в волне. Три входа, элита с уровня 4. Прорыв наносит ещё 1 урон.");
 
     public final String numeral,title,rules;
     Era(String numeral,String title,String rules){this.numeral=numeral;this.title=title;this.rules=rules;}
@@ -61,7 +61,7 @@ public enum Era {
         boolean elite=this.ordinal()>=2&&CampaignLevel.byId(layout.id()).number()>=4;
         return new WaveSource(){
             public int count(){return source.count();}
-            public double hpMultiplier(int i){return 1+Era.this.ordinal()*.2;}
+            public double hpMultiplier(int i){return switch(Era.this){case AUTUMN -> 1.2;case DUSK -> 1.3;case MAGIC -> 1.5;default -> 1;};}
             public Wave wave(int i){
                 var base=source.wave(i);
                 var groups=new ArrayList<>(base.groups());

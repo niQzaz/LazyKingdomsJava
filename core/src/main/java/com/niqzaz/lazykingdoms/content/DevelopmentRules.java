@@ -20,6 +20,16 @@ public final class DevelopmentRules {
         };
     }
     private DevelopmentRules(){}
+    public static final String FIRST_COMPOST = "intro_compost_started", FIRST_ELIXIR = "intro_elixir_started";
+    public static boolean introCompost(Profile p){return p.epoch()==0&&!p.meta().tutorialFlags().contains(FIRST_COMPOST);}
+    public static boolean introElixir(Profile p,Recipe r){return r!=Recipe.COMPOST&&r!=Recipe.RESONANCE&&p.epoch()==0&&!p.meta().tutorialFlags().contains(FIRST_ELIXIR);}
+    public static int recipeMinutes(Profile p,Recipe r){
+        if(r==Recipe.COMPOST&&introCompost(p))return 1;
+        return introElixir(p,r)?2:r.minutes;
+    }
+    public static int cocoonMinutes(Profile p,Cocoon c){
+        return p.epoch()==0&&p.meta().incubatorCounter()==0&&c==Cocoon.MEADOW?3:c.minutes;
+    }
     public static int upgradeCost(int rank){
         if(rank<1||rank>=MAX_RANK)throw new IllegalArgumentException("Invalid rank");
         // Integer ceil of exactly 60*(5/4)^(rank-1), avoiding floating-point rounding.

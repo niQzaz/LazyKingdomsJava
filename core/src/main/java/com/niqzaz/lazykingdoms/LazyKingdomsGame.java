@@ -23,7 +23,7 @@ public final class LazyKingdomsGame extends Game {
     private SaveRepository.Loaded loaded;
     private final Path testDirectory;
     private boolean legacyLargeText;
-    private enum Target { HOME, MODES_HOME, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, RELOAD, RESET_CORRUPT }
+    private enum Target { HOME, MODES_HOME, NEXT_MAP, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
     private Profile.Mode selectedMode=Profile.Mode.CAMPAIGN;
     private String selectedMap;
@@ -32,7 +32,11 @@ public final class LazyKingdomsGame extends Game {
     private BattleLoadout selectedLoadout,lastLoadout;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
-    public LazyKingdomsGame(Path testDirectory){this.testDirectory=testDirectory;}
+    public LazyKingdomsGame(Path testDirectory){this(testDirectory,System::currentTimeMillis);}
+    private final java.util.function.LongSupplier clock;
+    public LazyKingdomsGame(Path testDirectory,java.util.function.LongSupplier clock){
+        this.testDirectory=testDirectory;this.clock=clock;
+    }
     @Override public void create() {
         assets=new AssetManager();assets.load("ui/nunito.fnt",BitmapFont.class);assets.finishLoading();
         BitmapFont font=assets.get("ui/nunito.fnt",BitmapFont.class);
@@ -40,7 +44,7 @@ public final class LazyKingdomsGame extends Game {
         menuStyle=new MenuStyle(font);
         legacyLargeText=Gdx.app.getPreferences("lazykingdoms-ui").getBoolean("largeText",false);
         Path path=testDirectory==null?Gdx.files.local("lazykingdoms-profile").file().toPath():testDirectory;
-        profiles=new ProfileService(new SaveRepository(path));loaded=profiles.open(legacyLargeText,false);
+        profiles=new ProfileService(new SaveRepository(path),clock);loaded=profiles.open(legacyLargeText,false);
         Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
         setScreen(homeScreen());
     }
@@ -65,8 +69,11 @@ public final class LazyKingdomsGame extends Game {
                 if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
                     loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);lastLoadout=null;next=homeScreen();
                     Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
-                }else if(target==Target.HOME||target==Target.MODES_HOME){
-                    loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);next=menu;
+                }else if(target==Target.HOME||target==Target.MODES_HOME||target==Target.NEXT_MAP){
+                    loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();
+                    if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);
+                    if(target==Target.NEXT_MAP)menu.openNext();
+                    next=menu;
                 }else{
                     boolean routeTest=target==Target.ROUTE_TEST;
                     boolean bossTest=target==Target.BOSS_TEST;
@@ -81,13 +88,13 @@ public final class LazyKingdomsGame extends Game {
                     }
                     if(!lab&&selectedMode==Profile.Mode.CAMPAIGN){
                         Era era=Era.of(profiles.snapshot().epoch());
-                        level=era.layout(level);
-                        waves=era.waves(level,waves);
+                        var paced=CampaignPacing.prepare(era,level,waves);
+                        level=paced.layout();waves=paced.waves();
                     }
                     Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);
                     if(!lab)lastLoadout=selectedLoadout;
                     profiles.clearNotice();
-                    next=new PreparationScreen(menuStyle,()->pending=lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,level,profiles,run,waves,fallback,lab?null:selectedLoadout);
+                    next=new PreparationScreen(menuStyle,()->pending=lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,()->pending=Target.NEXT_MAP,level,profiles,run,waves,fallback,lab?null:selectedLoadout);
                 }
             }catch(ProfileService.SaveFailure e){
                 if(old instanceof FoundationScreen menu)menu.showError(e.getMessage());else throw e;

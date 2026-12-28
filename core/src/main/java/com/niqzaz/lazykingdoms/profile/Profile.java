@@ -15,7 +15,10 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
              meta,incubator,Laboratory.legacy(meta.elixirCount()));
     }
     Profile labChange(Wallet funds,Laboratory lab){
-        var next=meta.inventory(lab.count(Recipe.ABUNDANCE),meta.incubatorCounter());
+        return labChange(funds,lab,meta);
+    }
+    Profile labChange(Wallet funds,Laboratory lab,Meta updated){
+        var next=updated.inventory(lab.count(Recipe.ABUNDANCE),updated.incubatorCounter());
         return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,
                 funds,progress,largeText,reducedMotion,next,incubator,lab);
     }
@@ -106,7 +109,7 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                        long lastIdleHighWater,Long backgroundIntervalStart,int backgroundRateSnapshot,long pendingIdleGold,long idleRemainder) {
         public Meta {
             bestEndless=boundedMap(bestEndless,256,1000);challengeBest=boundedMap(challengeBest,256,1_000_000);
-            legacyRanks=boundedMap(legacyRanks,32,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
+            legacyRanks=boundedMap(legacyRanks,96,3);artifactUnlocks=ids(artifactUnlocks,64);tutorialFlags=ids(tutorialFlags,128);
             if(elixirCount<0||elixirCount>3||incubatorCounter<0||lastIdleHighWater<0||
                     (backgroundIntervalStart!=null&&(backgroundIntervalStart<0||backgroundRateSnapshot<=0))||
                     (backgroundIntervalStart==null&&backgroundRateSnapshot!=0)||backgroundRateSnapshot<0||backgroundRateSnapshot>100_000||

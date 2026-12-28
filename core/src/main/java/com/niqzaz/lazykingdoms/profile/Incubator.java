@@ -7,7 +7,7 @@ import com.niqzaz.lazykingdoms.content.*;
 public record Incubator(Map<Cocoon,Integer> stock,Slot slot) {
     public record Slot(int recipe,Cocoon kind,DefenderType result,long endsAt){
         public Slot {
-            if(recipe!=1||kind==null||result==null||result.flower()||endsAt<kind.minutes*60000L)
+            if(recipe!=1||kind==null||result==null||result.flower()||endsAt<(kind==Cocoon.MEADOW?3:kind.minutes)*60000L)
                 throw new IllegalArgumentException("Invalid incubation");
         }
         public boolean ready(long now){return now>=endsAt;}

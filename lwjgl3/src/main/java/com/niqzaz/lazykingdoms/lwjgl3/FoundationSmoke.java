@@ -423,8 +423,10 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 126 -> {if(!awaitActor("start"))step--;else click("fire");}
             case 127 -> cell(5,3);
             case 128 -> click("start");
-            case 129 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");click("exit");}}
-            case 130 -> {text("wallet","Золото: 250");click("Развитие");}
+            case 129 -> {if(!awaitActor("retry"))step--;else {text("feedback","Золото: +20");text("feedback","Всего: 250");shot("repeat-result");text("next-map","К уровню 2");shot("v410-victory");
+                byte[] saved=profileBytes();click("next-map");game.render();text("levelReward","90 золота");
+                shot("v410-next");sameProfile(saved);click("Назад");}}
+            case 130 -> {text("wallet","Золото: 250");text("Развитие","подарки");shot("v410-gifts");click("Развитие");}
             case 131 -> {
                 click("specials");game.render();text("rarity","Необычная");require("claim");shot("v404-claim");
                 click("type-eclipse");game.render();text("rarity","Легендарная");text("unlockCondition","уровня 6");shot("v404-locked");
@@ -484,7 +486,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 click("play-level");game.render();
                 click("loadout-water_slime");game.render();click("loadout-nature_flower");game.render();
                 click("loadout-dark_flower");game.render();shot("loadout-custom");click("loadout-play");}
-            case 157 -> {mana(280);text("title","Терновый рубеж");shot("v407-field");text("feedback","Эликсир");
+            case 157 -> {mana(140);text("title","Терновый рубеж");shot("v407-field");text("feedback","Эликсир");
                 if(board().unlocked(DefenderType.WATER_SLIME)||board().unlocked(DefenderType.NATURE_FLOWER)||!board().unlocked(DefenderType.DARK_FLOWER))
                     throw new IllegalStateException("Attempt roster differs from selected cards");
                 if(stage().getRoot().findActor("water_slime")!=null||stage().getRoot().findActor("nature_flower")!=null)
@@ -837,8 +839,8 @@ final class FoundationSmoke extends ApplicationAdapter {
                 back();game.render();Gdx.app.log("V4-09","Smoke PASS: lesson, skip, tips, guide, enemies, claim and reload.");
                 byte[] prior=profileBytes();
                 click("oak");game.render();shot("v408-oak");click("rebirth");game.render();
-                text("next-era","Осеннее");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
-                click("rebirth");game.render();click("confirm-reset");game.render();text("oak-message","20");
+                text("next-era","Осеннее");text("reset-status","таймеры");text("reset-status","задания");require("claim-reset-goals");fitsLabel("reset-status");shot("v410-confirm");shot("v408-confirm");click("cancel-reset");game.render();sameProfile(prior);
+                click("rebirth");game.render();click("claim-reset-goals");game.render();text("reset-status","Золото получено");fitsLabel("reset-status");shot("v410-claimed");click("confirm-reset");game.render();text("oak-message","20");
                 click("oak-buy");game.render();text("oak-lock","Уже открыто");shot("v408-owned");restart();
             }
             case 251 -> {
@@ -849,8 +851,9 @@ final class FoundationSmoke extends ApplicationAdapter {
                 mana(145);text("title","II");
                 if(board().grid().routeCount()!=2)throw new IllegalStateException("Missing autumn entrance");
                 shot("v408-autumn");Gdx.app.log("V4-08","Smoke PASS: cancel, rebirth, oak purchase, reload and autumn deployment.");
-                Gdx.app.exit();
+                freshJourney();
             }
+            case 253 -> {playJourneyWave();step--;}
             default -> throw new IllegalStateException("Unexpected smoke state "+(step-1));
         }
     }
@@ -985,6 +988,75 @@ final class FoundationSmoke extends ApplicationAdapter {
         Gdx.input.getInputProcessor().touchUp(Math.round(p.x),Math.round(p.y),0,Input.Buttons.LEFT);
     }
 
+    // No profile fixtures or settlement calls here. Every game command goes through the input processor.
+    private long gardenClock=1_800_000_000_000L;
+    private int journeyLevel;
+    private void bootJourney(){
+        game.dispose();
+        game=new LazyKingdomsGame(saveDir,()->gardenClock);
+        game.create();game.resize(Gdx.graphics.getWidth(),Gdx.graphics.getHeight());game.render();
+    }
+    private void tapThrough(String... buttons){
+        for(String button:buttons){click(button);game.render();}
+    }
+    private void freshJourney(){
+        try{saveDir=Files.createTempDirectory("lk-alpha-player-");}
+        catch(IOException e){throw new IllegalStateException(e);}
+        bootJourney();text("wallet","Золото: 150");tapThrough("lesson","advance","advance","advance","advance");
+        tapThrough("Начать","loadout-play");journeyLevel=1;
+    }
+    private void firstShoppingTrip(){
+        tapThrough("exit","quests","take-quest_first","Назад","Развитие","upgrade","workshop-tab",
+                "offer-MEADOW","hatch","confirm-hatch","incubator-tab","start-MEADOW");
+        text("countdown","Осталось");tapThrough("Назад");text("wallet","Золото: 95");
+        game.pause();gardenClock+=1_800_000L;bootJourney();
+        tapThrough("idle","Развитие","incubator-tab","claim-cocoon","Назад","quests","take-quest_hatch","Назад");
+        text("wallet","Золото: 130");shot("v410-reloaded");tapThrough("Карта","play-level","loadout-auto","loadout-play");
+        if(!board().unlocked(DefenderType.WATER_SLIME))throw new IllegalStateException("Missing water after auto selection");
+    }
+    private void playJourneyWave(){
+        var grid=board().grid();
+        var cells=new ArrayList<Cell>();
+        for(int x=0;x<grid.width();x++)for(int y=0;y<grid.height();y++){
+            Cell c=new Cell(x,y);if(grid.buildable(c))cells.add(c);
+        }
+        cells.sort(Comparator.comparingLong(c->-grid.routes().stream().flatMap(List::stream)
+                .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()));
+        boolean opening=board().snapshot().units().isEmpty();
+        if(opening){
+            var fire=cells.get(0);
+            placeNow("fire",fire.col(),fire.row());
+            var flower=cells.stream().filter(c->Synergies.adjacent(c,fire)).findFirst().orElseThrow();
+            placeNow("flower",flower.col(),flower.row());
+            if(journeyLevel>1){
+                var water=cells.stream().filter(c->board().at(c)==null).findFirst().orElseThrow();
+                placeNow("water_slime",water.col(),water.row());
+            }
+        }
+        for(var c:cells)if(board().mana()>=40&&board().at(c)==null)placeNow("fire",c.col(),c.row());
+        if(opening&&journeyLevel==12)shot("v410-final-field");
+        tapThrough("start");if(opening)tapThrough("speed");
+        // Feed elapsed frames through the actual screen. All fixed simulation ticks still execute.
+        for(int frame=0;frame<1200&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++)
+            game.getScreen().render(.25f);
+        if(battle().phase()==PreparationBoard.Phase.PREP)return;
+        if(battle().phase()!=PreparationBoard.Phase.VICTORY)throw new IllegalStateException("Journey lost on "+journeyLevel);
+        require("next-map");
+        Gdx.app.log("ALPHA","Map "+journeyLevel+" won, heart "+battle().snapshot().heart());
+        if(journeyLevel==1)firstShoppingTrip();
+        else if(journeyLevel<=4)tapThrough("exit","Развитие","upgrade","Назад","Карта","play-level","loadout-play");
+        else if(journeyLevel<CampaignLevel.values().length)tapThrough("next-map","play-level","loadout-play");
+        else{
+            text("next-map","К дубу");shot("v410-final");tapThrough("next-map","rebirth","confirm-reset");
+            text("oak-message","20");tapThrough("oak-buy","Назад");bootJourney();
+            text("wallet","Осеннее");text("progress","0 / "+CampaignLevel.values().length);
+            tapThrough("Карта","play-level","loadout-play");mana(145);
+            if(board().grid().routeCount()!=2)throw new IllegalStateException("Missing autumn road after journey");
+            shot("v410-autumn");Gdx.app.log("ALPHA","Smoke PASS: one fresh profile, tutorial, purchase, incubation, reload, upgrade, squad, campaign, oak, autumn");
+            Gdx.app.exit();return;
+        }
+        journeyLevel++;
+    }
     private void placeNow(String card,int col,int row){click(card);game.render();cell(col,row);game.render();}
 
     private void openWorkshopFixture(){
@@ -1018,6 +1090,10 @@ final class FoundationSmoke extends ApplicationAdapter {
         String actual=item instanceof com.badlogic.gdx.scenes.scene2d.ui.TextButton button
                 ?button.getText().toString():((Label)item).getText().toString();
         if(!actual.contains(part))throw new IllegalStateException("Expected "+part+" in "+actual+" at step "+step);
+    }
+    private void fitsLabel(String name){
+        Label label=(Label)require(name);
+        if(label.getPrefHeight()>label.getHeight()+1f)throw new IllegalStateException("Clipped label "+name);
     }
     private void mana(int value){text("mana","Мана: "+value+" ");}
     private void back(){Gdx.input.getInputProcessor().keyDown(Input.Keys.ESCAPE);}
