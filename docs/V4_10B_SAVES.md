@@ -15,3 +15,6 @@
 - Ручная приёмка: проверить кампанию 12 уровней, бой, Дуб, перерождение и перезапуск; не удалять предыдущую Lab и не устанавливать поверх основного приложения. Не начинать V4-11A до приёмки.
 
 Первый hosted CI 52279418827: build/JVM, ArtSmoke, APK verify PASS; FoundationSmoke FAIL на искусственном профиле 12/12 без нового поля права (Missing actor: rebirth). Обновлён только тестовый fixture desktop; production-логика и APK-код не затронуты. Запущена полная повторная проверка.
+
+## Итог CI
+VERIFIED: финальный код `d9458991eb9965bfa706808b6615bb9e58434554`, [CI 52280355174](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52280355174) SUCCESS (302/302 JVM XML, 0 ошибок/пропусков; FoundationSmoke включая чистый цикл до осени, ArtSmoke, APK apksigner/zipalign/aapt). [Архив QA](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52280355174/artifacts/18044896318), ZIP SHA-256 `7a54418278774d997db1b7675e53d88c51389a52e12d6451216c532531df6f4c`, APK `LazyKingdoms-Lab-0.21.0-dev.apk`, SHA-256 `f4f15513dd391470c4660e7ecde3536f407ce1e996064f52591bf597bcb8784e`, applicationId `com.niqzaz.lazykingdoms.lab.v21`, versionCode 21. Архив и APK CRC проверены; просмотрены кадры победы, Дуба, подтверждения и осени. Android-приёмка/перенос реального профиля отдельно не заявлены; ветка не merged, V4-11A не начат.
