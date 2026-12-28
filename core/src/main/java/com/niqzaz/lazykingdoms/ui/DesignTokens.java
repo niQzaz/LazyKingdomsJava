@@ -15,34 +15,34 @@ public final class DesignTokens {
     private DesignTokens() {}
 
     // ---- Surfaces & text -------------------------------------------------------------------
-    public static final Color BACKGROUND=Color.valueOf("263B2D");
-    public static final Color INK=Color.valueOf("2E241C");
-    public static final Color PARCHMENT=Color.valueOf("F3E6C9");
-    public static final Color MUTED_TEXT=Color.valueOf("CFC3A5");
+    public static final Color BACKGROUND=Color.valueOf("0B232B");
+    public static final Color INK=Color.valueOf("382012");
+    public static final Color PARCHMENT=Color.valueOf("FFF1CE");
+    public static final Color MUTED_TEXT=Color.valueOf("D3DCCF");
     /** Dark stained-wood panel behind HUD and bottom bars. */
-    public static final Color PANEL=Color.valueOf("33291F");
-    public static final Color PANEL_EDGE=Color.valueOf("5B4631");
+    public static final Color PANEL=Color.valueOf("102E35");
+    public static final Color PANEL_EDGE=Color.valueOf("A18252");
 
     // ---- Buttons & cards -------------------------------------------------------------------
     /** Warm ochre primary call to action (Start wave, Move, Continue). */
-    public static final Color CTA=Color.valueOf("D6A36B"), CTA_PRESSED=Color.valueOf("B88550"), CTA_HOVER=Color.valueOf("E3B782");
-    public static final Color CTA_EDGE=Color.valueOf("8E6236");
+    public static final Color CTA=Color.valueOf("F3B951"), CTA_PRESSED=Color.valueOf("D99739"), CTA_HOVER=Color.valueOf("FAD783");
+    public static final Color CTA_EDGE=Color.valueOf("FFE199");
     /** Calm forest secondary action (Back, Sell, Cancel). */
-    public static final Color SECONDARY=Color.valueOf("405F42"), SECONDARY_PRESSED=Color.valueOf("304B33"), SECONDARY_HOVER=Color.valueOf("52754C");
-    public static final Color SECONDARY_EDGE=Color.valueOf("2A3D2A");
+    public static final Color SECONDARY=Color.valueOf("20484A"), SECONDARY_PRESSED=Color.valueOf("123339"), SECONDARY_HOVER=Color.valueOf("326062");
+    public static final Color SECONDARY_EDGE=Color.valueOf("B2925A");
     /** Selected card: soft teal fill + cream edge + caption; never colour alone. */
     public static final Color CARD_SELECTED=Color.valueOf("83BDC2"), CARD_SELECTED_PRESSED=Color.valueOf("69A2A8"), CARD_SELECTED_HOVER=Color.valueOf("9BCDD1");
     public static final Color CARD_SELECTED_EDGE=Color.valueOf("E7F4EE");
     /** Locked or unaffordable card/button: muted wood with readable warm-grey text. */
-    public static final Color DISABLED=Color.valueOf("4B4339"), DISABLED_EDGE=Color.valueOf("3A332B");
-    public static final Color DISABLED_TEXT=Color.valueOf("A99E8A");
+    public static final Color DISABLED=Color.valueOf("253C40"), DISABLED_EDGE=Color.valueOf("65736B");
+    public static final Color DISABLED_TEXT=Color.valueOf("C1C5B3");
     /** Board interaction highlight (outline/range/focus). */
     public static final Color SELECTED=Color.valueOf("548BBD"), SELECTED_PRESSED=Color.valueOf("3F739F"), SELECTED_HOVER=Color.valueOf("68A0D2");
     public static final Color WARNING=Color.valueOf("B34F46");
     public static final Color OK=Color.valueOf("72B77A");
 
     // ---- Map cells, defenders & elements ---------------------------------------------------
-    public static final Color GRASS=Color.valueOf("A8C77B"), GRASS_ALT=Color.valueOf("B3CD86"), GRASS_EDGE=Color.valueOf("739453");
+    public static final Color GRASS=Color.valueOf("A8C77B"), GRASS_ALT=Color.valueOf("B3CD86"), GRASS_EDGE=Color.valueOf("66816A");
     public static final Color PATH=Color.valueOf("D9BB85"), PATH_EDGE=Color.valueOf("A98B5B");
     public static final Color AVAILABLE=Color.valueOf("D5E5AE"), INVALID=Color.valueOf("C9584B");
     public static final Color FIRE=Color.valueOf("D96A3A"), FIRE_LIGHT=Color.valueOf("F7B55D"), FLOWER=Color.valueOf("F8E7AB");

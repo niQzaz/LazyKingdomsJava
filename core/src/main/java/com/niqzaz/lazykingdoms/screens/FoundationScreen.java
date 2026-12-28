@@ -148,55 +148,60 @@ public final class FoundationScreen extends ScreenAdapter {
         var p=profiles.snapshot();var era=Era.of(p.epoch());
         var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);
         boolean started=p.epoch()>0||!cleared.isEmpty();
-        Table header=new Table(),main=new Table(),left=new Table(),right=new Table(),footer=new Table();
-        header.add(style.label("LazyKingdoms",1.06f,false)).left().expandX();
-        header.add(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,.64f,false)).width(692);
-        root.add(header).width(1160).height(80).row();
-        String note=error.isEmpty()?profiles.notice():error;
-        if(!note.isEmpty())root.add(named("notice",note,.51f,false)).width(1160).height(62).row();
-        Table scene=new Table();
-        var fire=style.defenderIcon(DefenderType.FIRE_SLIME);
-        if(!Motion.reduced()){
-            var up=com.badlogic.gdx.scenes.scene2d.actions.Actions.moveBy(0,7,.88f,com.badlogic.gdx.math.Interpolation.sine);
-            var down=com.badlogic.gdx.scenes.scene2d.actions.Actions.moveBy(0,-7,.88f,com.badlogic.gdx.math.Interpolation.sine);
-            fire.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.forever(com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence(up,down)));
-        }
-        scene.add(fire).size(112).padRight(10);
-        scene.add(style.defenderIcon(DefenderType.NATURE_FLOWER)).size(86).padRight(22);
-        scene.add(named("objective",CampaignLevel.completed(cleared)?"Кампания пройдена":next.number()+". "+next.title,.70f,false)).width(355);
-        left.add(scene).width(610).height(128).row();
-        left.add(named("progress","Карта: "+cleared.size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size(),.54f,true)).width(610).height(52).row();
-        status=named("garden-status","",.54f,false);lastStatus=-1;
-        left.add(status).width(610).height(68).row();
+        // Fixed virtual canvas inside the safe FitViewport. Leave the palace and mascot visible.
+        put(style.title(),32,530,580,176);
+        var panel=style.panel();
+        panel.getColor().a=.93f;
+        put(panel,40,132,564,386);
+        put(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,.53f,false),70,452,510,50);
+        var objective=named("objective",CampaignLevel.completed(cleared)?"Кампания пройдена":next.number()+". "+next.title,.76f,false);
+        objective.setColor(com.badlogic.gdx.graphics.Color.valueOf("FFCF77"));
+        put(objective,70,397,510,54);
+        put(named("progress","Карта: "+cleared.size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size(),.48f,true),70,354,510,44);
+        status=named("garden-status","",.46f,false);lastStatus=-1;
+        put(status,70,300,510,56);
         String play=started?"Продолжить":"Начать";
-        left.add(compact(play,play,true,()->{
+        put(compact(play,play,true,()->{
             if(started){chosenLevel=next;useElixir=null;navigation.map();}else begin(next,null);
-        })).size(610,102).padTop(8).row();
-        Table extra=new Table();
+        }),62,222,520,76);
         if(started){
-            extra.add(compact("Карта","Карта",false,()->{chosenLevel=next;useElixir=null;navigation.map();})).size(220,84).padRight(10);
+            put(compact("Карта","Карта",false,()->{chosenLevel=next;useElixir=null;navigation.map();}),62,146,184,68);
             long income=p.meta().pendingIdleGold();
-            if(income>0)extra.add(compact("idle","Собрать +"+income+" золота",true,()->{
+            if(income>0)put(compact("idle","Собрать +"+income+" золота",true,()->{
                 try{profiles.claimIdle(p.revision());error="";}catch(ProfileService.SaveFailure e){error=e.getMessage();}dirty=true;
-            })).size(380,84);
-            else if(ProfileService.endlessUnlocked(p))extra.add(compact("Испытания","Испытания",false,this::openModes)).size(380,84);
-            else extra.add(named("modes-locked","Испытания после уровня 5",.51f,true)).size(380,84);
-        }else extra.add(compact("lesson","Как играть",false,garden::tutorial)).size(610,84);
-        left.add(extra).padTop(10);
+            }),256,146,326,68);
+            else if(ProfileService.endlessUnlocked(p))put(compact("Испытания","Испытания",false,this::openModes),256,146,326,68);
+            else put(named("modes-locked","Испытания после уровня 5",.47f,true),262,146,312,68);
+        }else put(compact("lesson","Как играть",false,garden::tutorial),62,146,520,68);
         int ready=Garden.ready(p);
         int gifts=(int)Arrays.stream(DefenderType.values()).filter(t->DevelopmentRules.claimable(p,t)).count();
-        if(started)right.add(compact("Развитие",gifts>0?"Развитие · подарки: "+gifts:"Развитие",false,()->{developmentMessage="";navigation.collection();})).size(486,88).padBottom(12).row();
-        right.add(compact("quests","Задания"+(ready>0?"   +"+ready:""),ready>0,garden::journal)).size(486,88).padBottom(12).row();
-        right.add(compact("guide","Справочник",false,navigation::guide)).size(486,88).padBottom(12).row();
-        right.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{developmentMessage="";navigation.oak();})).size(486,88).row();
-        main.add(left).padRight(58);main.add(right);
-        root.add(main).width(1160).height(456).row();
-        footer.add(compact("Настройки","Настройки",false,()->{error="";navigation.settings();})).size(300,76).padRight(12);
-        if(started)footer.add(compact("lesson","Как играть",false,garden::tutorial)).size(300,76).padRight(12);
+        var dock=new java.util.ArrayList<TextButton>();
+        if(started)dock.add(compact("Развитие",gifts>0?"Развитие · подарки: "+gifts:"Развитие",false,()->{developmentMessage="";navigation.collection();}));
+        dock.add(compact("quests","Задания"+(ready>0?"  +"+ready:""),ready>0,garden::journal));
+        dock.add(compact("guide","Справочник",false,navigation::guide));
+        dock.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{developmentMessage="";navigation.oak();}));
+        if(started)dock.add(compact("lesson","Как играть",false,garden::tutorial));
         if(ProfileService.endlessUnlocked(p)&&p.meta().pendingIdleGold()>0)
-            footer.add(compact("Испытания","Испытания",false,this::openModes)).size(300,76).padRight(12);
-        footer.add(compact("labs","Тесты",false,navigation::tests)).size(202,76);
-        root.add(footer).left();
+            dock.add(compact("Испытания","Испытания",false,this::openModes));
+        dock.add(compact("Настройки","Настройки",false,()->{error="";navigation.settings();}));
+        float step=1210f/dock.size();
+        for(int i=0;i<dock.size();i++){
+            var item=dock.get(i);
+            item.getLabel().setFontScale(dock.size()>5?.48f:.57f);
+            put(item,40+i*step,24,step-10,84);
+        }
+        var labs=compact("labs","Тесты",false,navigation::tests);
+        labs.getLabel().setFontScale(.49f);
+        put(labs,1092,636,148,64);
+        String note=error.isEmpty()?profiles.notice():error;
+        if(!note.isEmpty()){
+            put(style.panel(),624,512,612,112);
+            put(named("notice",note,.49f,false),644,518,574,100);
+        }
+    }
+    private void put(com.badlogic.gdx.scenes.scene2d.Actor actor,float x,float y,float w,float h){
+        actor.setBounds(x,y,w,h);
+        stage.addActor(actor);
     }
     private void rebuild() {
         status=null;
@@ -258,19 +263,22 @@ public final class FoundationScreen extends ScreenAdapter {
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
                 navTitle(root,"Настройки","Профиль на устройстве");
-                root.add(body("Увеличивает пояснения в меню.")).width(880).padBottom(26).row();
+                Table mix=new Table();
+                mix.add(compact("music","Музыка: "+(style.audio.music()?"вкл.":"выкл."),false,()->{style.audio.toggleMusic();dirty=true;})).size(340,80).padRight(12);
+                mix.add(compact("effects","Звуки: "+(style.audio.effects()?"вкл.":"выкл."),false,()->{style.audio.toggleEffects();dirty=true;})).size(340,80);
+                root.add(mix).padBottom(12).row();
                 if(!error.isEmpty())root.add(body(error)).width(880).padBottom(12).row();
                 root.add(action(largeText ? "Крупный текст: вкл." : "Крупный текст: выкл.", true, () -> {
                     try{profiles.setLargeText(!largeText);largeText=profiles.snapshot().largeText();error="";}
                     catch(ProfileService.SaveFailure e){error=e.getMessage();}
                     dirty=true;
-                })).width(650).height(112).padBottom(16).row();
+                })).width(692).height(82).padBottom(12).row();
                 root.add(action(Motion.reduced() ? "Меньше анимаций: вкл." : "Меньше анимаций: выкл.", true, () -> {
                     boolean next=!Motion.reduced();
                     try{profiles.setReducedMotion(next);Motion.setReduced(profiles.snapshot().reducedMotion());error="";}
                     catch(ProfileService.SaveFailure e){Motion.setReduced(profiles.snapshot().reducedMotion());error=e.getMessage();}
                     dirty=true;
-                })).width(650).height(112).padBottom(16).row();
+                })).width(692).height(82).padBottom(12).row();
                 var p=profiles.snapshot();
                 if(!DevelopmentRules.upgrades(p)){
                     boolean on=Garden.teach(p);
@@ -826,6 +834,7 @@ public final class FoundationScreen extends ScreenAdapter {
         updateTimer();updateStatus();
         ScreenUtils.clear(MenuStyle.BACKGROUND);
         viewport.apply();
+        style.backdrop(stage,loaded.ready()&&displayed==Navigation.Destination.HOME);
         stage.act(Math.min(delta, 1f/15f));
         stage.draw();
     }

@@ -77,8 +77,14 @@ final class FoundationSmoke extends ApplicationAdapter {
         switch(step++){
             // ---------------------------------------------------------- LK-07 regression (quiet path)
             case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");
-                shot("v409-home");click("lesson");game.render();text("step-title","Огневик");click("advance");game.render();
+                fitsLabel("progress");fitsLabel("wallet");fitsLabel("objective");shot("v409-home");click("lesson");game.render();text("step-title","Огневик");click("advance");game.render();
                 text("step-title","Поджог");shot("v409-lesson");click("skip");game.render();click("Настройки");game.render();
+                shot("v411b-settings");
+                for(String control:List.of("music","effects")){
+                    String initial=((com.badlogic.gdx.scenes.scene2d.ui.TextButton)require(control)).getText().toString();
+                    click(control);game.render();text(control,initial.contains("выкл.")?"вкл.":"выкл.");
+                    click(control);game.render();text(control,initial);
+                }
                 text("tips","выкл.");click("tips");game.render();text("tips","вкл.");click("Назад");game.render();
                 click("guide");game.render();text("pair-fire_nature","Поджог");shot("v409-guide");
                 for(String type:List.of("water","electric","light","dark","nature")){

@@ -45,6 +45,7 @@ import com.niqzaz.lazykingdoms.presentation.BoardRenderer;
 import com.niqzaz.lazykingdoms.ui.BattleLayout;
 import com.niqzaz.lazykingdoms.ui.DesignTokens;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
+import com.niqzaz.lazykingdoms.ui.GardenAudio.Cue;
 import com.niqzaz.lazykingdoms.ui.Motion;
 import com.niqzaz.lazykingdoms.ui.SafeBounds;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
@@ -60,6 +61,8 @@ public final class PreparationScreen extends ScreenAdapter {
     private PreparationBoard board;
     private PlacementSelection selection;
     private BattleSimulation battle;
+    private long soundedHit;
+    private boolean bossPresent;
     private final WaveSource waves;
     private final boolean fallback;
     private final Synergies synergies;
@@ -100,7 +103,7 @@ public final class PreparationScreen extends ScreenAdapter {
     public PreparationScreen(MenuStyle style,Runnable home,Runnable nextMap,LevelLayout level,ProfileService profiles,Profile.Run run,WaveSource waves,boolean fallback,BattleLoadout loadout) {
         this.style=style; this.home=home; this.nextMap=nextMap; this.level=level;lab=run==null;this.profiles=profiles;this.run=run;this.loadout=lab?null:java.util.Objects.requireNonNull(loadout);
         // LK-ART-01.2: approved manner-B artwork; -Dlk.legacyRender=true keeps the procedural look for comparison.
-        renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font());
+        renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font(),style.story);
         if(!lab&&run.mode()!=Profile.Mode.CHALLENGE){
             var region=CampaignLevel.byId(level.id());
             renderer.forest(region.forest());renderer.crystal(region.crystal());
@@ -161,6 +164,7 @@ public final class PreparationScreen extends ScreenAdapter {
         previewKey="";previewCache="";
         selection=new PlacementSelection(board);
         gesture=new PlacementGesture(board,selection);
+        soundedHit=0;bossPresent=false;
         battle=new BattleSimulation(board,level.heartHP()+(lab?0:Oak.heart(profile)),waves,synergies,lab?PilotMap.SEED:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir(),
                 lab?1:Oak.damage(profile),lab?1:Oak.aura(profile),era());
         receipt=null;saveError="";
@@ -848,7 +852,20 @@ public final class PreparationScreen extends ScreenAdapter {
         }
         // Visual time (idle loops, attack one-shots, 360 ms activation flash) freezes with pause/overlays.
         float visualDelta=!leaveConfirm&&(battle.phase()==Phase.RUNNING||battle.phase()==Phase.PREP)?Math.min(delta,0.1f):0f;
-        renderer.draw(world,board,selection,preview,battle.snapshot(),synergies,flashCell,flashValid,visualDelta);
+        var frame=battle.snapshot();
+        if(previous==Phase.RUNNING){
+            boolean boss=false;
+            for(var enemy:frame.enemies())if(enemy.boss()!=null)boss=true;
+            if(boss&&!bossPresent)style.audio.play(Cue.BOSS);
+            bossPresent=boss;
+            for(var hit:frame.hits())if(hit.id()>soundedHit){
+                soundedHit=hit.id();
+                style.audio.play(Cue.HIT);
+            }
+            if(battle.phase()==Phase.VICTORY)style.audio.play(Cue.WIN);
+        }
+        ui.apply();style.backdrop(stage,false);
+        renderer.draw(world,board,selection,preview,frame,synergies,flashCell,flashValid,visualDelta);
         ui.apply();stage.act(Math.min(delta,1f/15f));stage.draw();
     }
     @Override public void dispose() { renderer.dispose();stage.dispose(); }

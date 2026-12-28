@@ -61,8 +61,8 @@ public final class LazyKingdomsGame extends Game {
             else Gdx.app.error("Garden",failure.getMessage());
         }
     }
-    @Override public void pause(){super.pause();accrue(true);}
-    @Override public void resume(){accrue(false);super.resume();}
+    @Override public void pause(){if(menuStyle!=null)menuStyle.audio.pause();super.pause();accrue(true);}
+    @Override public void resume(){accrue(false);super.resume();if(menuStyle!=null)menuStyle.audio.resume();}
     @Override public void render(){
         if(pending!=null){
             Target target=pending;pending=null;Screen old=getScreen();Screen next=null;

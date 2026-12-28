@@ -18,6 +18,7 @@ import com.niqzaz.lazykingdoms.content.EnemyType;
 import com.niqzaz.lazykingdoms.ui.AssetRegistry;
 import com.niqzaz.lazykingdoms.ui.DesignTokens;
 import com.niqzaz.lazykingdoms.ui.Motion;
+import com.niqzaz.lazykingdoms.ui.StoryAtlas;
 import com.niqzaz.lazykingdoms.world.BoardCoordinates;
 import com.niqzaz.lazykingdoms.world.Cell;
 import com.niqzaz.lazykingdoms.world.Grid;
@@ -62,6 +63,7 @@ public final class BoardRenderer implements Disposable {
 
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final AssetRegistry registry;
+    private final StoryAtlas story;
     private final BoardArt art;
     private final SpriteBatch batch;
     private final BitmapFont font;
@@ -113,6 +115,10 @@ public final class BoardRenderer implements Disposable {
      * @param font       shared font for floating damage numbers; {@code null} disables the numbers
      */
     public BoardRenderer(AssetRegistry registry, boolean artEnabled, BitmapFont font) {
+        this(registry,artEnabled,font,null);
+    }
+    public BoardRenderer(AssetRegistry registry, boolean artEnabled, BitmapFont font,StoryAtlas story) {
+        this.story=artEnabled?story:null;
         this.registry = registry == null ? AssetRegistry.empty() : registry;
         this.font = font;
         this.legacy = !artEnabled || this.registry.size() == 0;
@@ -299,7 +305,17 @@ public final class BoardRenderer implements Disposable {
                         : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
                 shapes.setColor(allowed ? AVAILABLE : grass(row,col));
                 shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
-                if (grid.blocked().contains(cell)) { shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f); }
+                if (story==null && grid.blocked().contains(cell)) { shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f); }
+            }
+            if(story!=null){
+                endShapes();
+                batch.begin();lastBatchPasses++;
+                batch.setColor(1,1,1,forest||crystal||season!=0?.18f:.39f);
+                batch.draw(story.turf,0,0,grid.width(),grid.height());
+                for(Cell rock:grid.blocked())drawCentered(story.rocks(),rock.col()+.5f,rows-rock.row()-.5f,.92f,1);
+                batch.setColor(Color.WHITE);
+                batch.end();
+                beginShapes(ShapeRenderer.ShapeType.Filled);
             }
             if (selecting && candidate != null && grid.contains(candidate)) {
                 float cy = rows - 1 - candidate.row();
@@ -307,6 +323,7 @@ public final class BoardRenderer implements Disposable {
                 shapes.rect(candidate.col() + 0.05f, cy + 0.05f, 0.90f, 0.90f);
             }
             road(grid, PATH_EDGE, .82f);
+            road(grid, CREAM, .74f);
             road(grid, PATH, .69f);
             drawRoadArrows(grid);
             endShapes();
@@ -436,16 +453,31 @@ public final class BoardRenderer implements Disposable {
         beginShapes(ShapeRenderer.ShapeType.Filled);
         for (var e : battle.enemies()) {
             Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
+            if(story!=null){
+                float x=(float)point.col(), y=rows-(float)point.row();
+                shapes.setColor(DesignTokens.SHADOW);
+                shapes.ellipse(x-.27f,y-.27f,.54f,.16f,18);
+                if(e.boss()!=null&&e.boss().shielded()){
+                    shapes.setColor(.18f,.58f,.88f,.8f);shapes.circle(x,y,.48f,36);
+                    shapes.setColor(.77f,1f,1f,1f);shapes.circle(x,y,.445f,36);
+                    shapes.setColor(.18f,.43f,.58f,1f);shapes.circle(x,y,.41f,36);
+                }
+                continue;
+            }
             if (e.type() == EnemyType.ORDINARY && enemyArt != null) continue;
             drawProceduralEnemy(e, (float) point.col(), rows - (float) point.row());
         }
         endShapes();
-        if (enemyArt != null) {
+        if (story!=null || enemyArt != null) {
             batch.begin(); lastBatchPasses++;
             for (var e : battle.enemies()) {
                 Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
                 float x = (float) point.col(), y = rows - (float) point.row();
-                if (e.type() == EnemyType.ORDINARY) drawGrounded(enemyArt, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
+                if(story!=null){
+                    float size=e.boss()!=null?.91f:e.type()==EnemyType.HEAVY||e.type()==EnemyType.ELITE?.72f:.59f;
+                    float bob=reduced?0f:.032f*(float)Math.sin(visualTime*9+e.distance()*2);
+                    drawCentered(story.enemy(e.type()),x,y+bob,size,1f);
+                }else if (e.type() == EnemyType.ORDINARY) drawGrounded(enemyArt, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
             }
             batch.end();
         }
@@ -587,6 +619,10 @@ public final class BoardRenderer implements Disposable {
         return art.animation(animation);
     }
     private void drawGrounded(TextureRegion region, float groundX, float groundY, float sizeCells, float alpha, float scale) {
+        if(story!=null && story.isHero(region)){
+            drawCentered(region,groundX,groundY+GROUND_OFFSET,.79f*scale,alpha);
+            return;
+        }
         float w = sizeCells * scale;
         batch.setColor(1f, 1f, 1f, alpha);
         batch.draw(region, groundX - PIVOT_X * w, groundY - PIVOT_Y * w, w, w);
@@ -600,7 +636,7 @@ public final class BoardRenderer implements Disposable {
 
     private TextureRegion unitRegion(PreparationBoard.Unit unit, int shownLevel, Map<Long, Synergies.ActiveAuras> resolved, boolean reduced) {
         if (unit.type().flower()) {
-            if (unit.type() != DefenderType.NATURE_FLOWER) return null;
+            if (unit.type() != DefenderType.NATURE_FLOWER) return story==null?null:story.hero(unit.type());
             boolean combined = false, active = false;
             for (var auras : resolved.values()) {
                 if (auras == null) continue;
@@ -626,12 +662,12 @@ public final class BoardRenderer implements Disposable {
 
     private TextureRegion ghostRegion(DefenderType type, int level, boolean reduced) {
         if (type == null) return null;
-        if (type.flower()) return type == DefenderType.NATURE_FLOWER ? sprite("flower_nature_idle") : null;
+        if (type.flower()) return type == DefenderType.NATURE_FLOWER ? sprite("flower_nature_idle") : story==null?null:story.hero(type);
         return slimeRegion(type, -1, level, reduced);
     }
 
     private TextureRegion slimeRegion(DefenderType type, long unitId, int level, boolean reduced) {
-        if (type != DefenderType.FIRE_SLIME) return null;
+        if (type != DefenderType.FIRE_SLIME) return story==null?null:story.hero(type);
         if (level <= 1) {
             TextureRegion[] attack = frames("attack_once7");
             Float start = unitId > 0 ? attackStart.get(unitId) : null;

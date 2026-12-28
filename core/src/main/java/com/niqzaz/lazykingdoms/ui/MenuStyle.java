@@ -28,7 +28,32 @@ public final class MenuStyle implements Disposable {
     public static final Color BACKGROUND = DesignTokens.BACKGROUND;
     private static final int PATCH_SIZE = 64, PATCH_RADIUS = 16;
     private final Array<Texture> textures = new Array<>();
+    public final StoryAtlas story=new StoryAtlas();
+    public final GardenAudio audio = new GardenAudio();
     private final BitmapFont font;
+    private final Texture valley=illustration("valley.jpg"), title=illustration("title.png");
+    private final NinePatchDrawable frame=panelDrawable();
+
+    private Texture illustration(String file){
+        Texture texture=new Texture(Gdx.files.internal("story/"+file));
+        texture.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);
+        textures.add(texture);
+        return texture;
+    }
+    public Image title(){return new Image(new TextureRegionDrawable(new TextureRegion(title)),com.badlogic.gdx.utils.Scaling.fit);}
+    public void backdrop(com.badlogic.gdx.scenes.scene2d.Stage stage,boolean home){
+        var batch=stage.getBatch();
+        batch.setProjectionMatrix(stage.getCamera().combined);
+        batch.begin();
+        float w=stage.getWidth(),h=stage.getHeight();
+        float scale=Math.max(w/valley.getWidth(),h/valley.getHeight());
+        float width=scale*valley.getWidth(),height=scale*valley.getHeight();
+        float tint=home?1f:.21f;
+        batch.setColor(tint,tint,tint,1);
+        batch.draw(valley,(w-width)/2,(h-height)/2,width,height);
+        batch.setColor(Color.WHITE);
+        batch.end();
+    }
     private final EnumMap<DefenderType,TextureRegionDrawable> icons=new EnumMap<>(DefenderType.class);
     private final TextButton.TextButtonStyle primary;
     private final TextButton.TextButtonStyle secondary;
@@ -75,11 +100,16 @@ public final class MenuStyle implements Disposable {
     private TextButton styled(String value, TextButton.TextButtonStyle style, float scale) {
         TextButton button = new TextButton(value, style);
         button.getLabel().setFontScale(scale);
+        button.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener(){
+            @Override public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent event,float x,float y){
+                if(!button.isDisabled())audio.play(GardenAudio.Cue.CLICK);
+            }
+        });
         return button;
     }
     /** Rounded dark-wood panel drawn behind HUD and bottom action bars. */
     public Image panel() {
-        Image image = new Image(panelDrawable());
+        Image image = new Image(frame);
         image.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
         return image;
     }
@@ -112,6 +142,7 @@ public final class MenuStyle implements Disposable {
 
     public Image defenderIcon(DefenderType type){
         var drawable=icons.computeIfAbsent(type,t->{
+            if(story.hero(t)!=null)return new TextureRegionDrawable(story.hero(t));
             String assetId = defenderAssetId(t);
             var resolved = registry.resolve(assetId, MenuStyle::internalExists);
             if (resolved.isPresent() && resolved.get().present()) {
@@ -212,7 +243,16 @@ public final class MenuStyle implements Disposable {
             pixels.setColor(0, 0, 0, 0);
             pixels.fill();
             fillRoundRect(pixels, 0, 0, size, size, radius, edge);
-            fillRoundRect(pixels, border, border, size - 2 * border, size - 2 * border, Math.max(1, radius - border), fill);
+            fillRoundRect(pixels, border, border, size-2*border,size-2*border,radius-border,fill.cpy().lerp(Color.BLACK,.42f));
+            fillRoundRect(pixels, 3,3,size-6,size-10,radius-3,fill.cpy().lerp(Color.WHITE,.24f));
+            fillRoundRect(pixels, 4,5,size-8,size-13,radius-4,fill);
+            for(int y=6;y<size-9;y++){
+                float amount=(y-6f)/(size-15);
+                for(int x=4;x<size-4;x++)if(pixels.getPixel(x,y)==Color.rgba8888(fill)){
+                    pixels.drawPixel(x,y,Color.rgba8888(fill.cpy().lerp(amount<.5f?Color.WHITE:Color.BLACK,
+                        amount<.5f?.15f*(1-amount*2):.15f*(amount*2-1))));
+                }
+            }
             Texture texture = new Texture(pixels);
             texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             textures.add(texture);
@@ -240,6 +280,8 @@ public final class MenuStyle implements Disposable {
     }
 
     @Override public void dispose() {
+        story.dispose();
+        audio.dispose();
         for (Texture texture : textures) texture.dispose();
         textures.clear();
     }
