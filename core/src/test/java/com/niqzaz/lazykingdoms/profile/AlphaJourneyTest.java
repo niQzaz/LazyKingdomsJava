@@ -39,7 +39,7 @@ public class AlphaJourneyTest {
             layouts.put(level,map);waves.put(level,WaveSource.fixed(WaveCatalog.parse(data,map.waveIds())));
         }
     }
-    enum Policy { JOURNEY, ONLY_START, FIRE, SCATTER, RANK5 }
+    enum Policy { CHAIN, BURN, JOURNEY, ONLY_START, FIRE, SCATTER, RANK5 }
     private record Result(BattleSimulation battle,int ticks,int count){}
     private Result play(CampaignLevel level,Era era,Policy policy,long seed,BattleLoadout roster,Recipe active){
         return play(level,era,policy,seed,roster,active,-1,false);
@@ -64,7 +64,7 @@ public class AlphaJourneyTest {
             assertEquals(Era.SPRING,era);
             source=WaveSource.fixed(adjusted);
         }
-        var ranks=policy==Policy.JOURNEY?p().progress().slimeLevels():Map.of(FIRE_SLIME,policy==Policy.RANK5?5:1);
+        var ranks=policy==Policy.JOURNEY?p().progress().slimeLevels():Map.of(FIRE_SLIME,policy==Policy.RANK5||policy==Policy.CHAIN||policy==Policy.BURN?5:1);
         var board=new PreparationBoard(grid,map.startingMana()-withheld+Oak.mana(p())+(active==Recipe.ABUNDANCE?DevelopmentRules.ELIXIR_MANA:0),roster.types(),ranks);
         var sim=new BattleSimulation(board,map.heartHP()+Oak.heart(p()),source,links,seed,ranks,false,active,Oak.damage(p()),Oak.aura(p()),era);
         List<Cell> cells=new ArrayList<>();
@@ -75,14 +75,14 @@ public class AlphaJourneyTest {
             .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()));
         if(policy==Policy.SCATTER)Collections.shuffle(cells,new Random(seed));
         int ticks=0;
-        if(policy==Policy.JOURNEY&&level.crystal()){
+        if((policy==Policy.JOURNEY&&level.crystal())||policy==Policy.CHAIN||policy==Policy.BURN){
             // Late region teaches a chain hub. Place a flower next to the two best firing cells.
             var aura=cells.stream().max(Comparator.comparingDouble(c->cells.stream()
                     .filter(other->!other.equals(c)&&Synergies.adjacent(c,other))
                     .mapToDouble(other->grid.routes().stream().flatMap(List::stream)
                         .filter(r->Math.hypot(r.col()-other.col(),r.row()-other.row())<=FIRE_SLIME.radius()).count())
                     .boxed().sorted(Comparator.reverseOrder()).limit(3).mapToDouble(n->n).sum())).orElseThrow();
-            assertEquals(PreparationBoard.Outcome.OK,board.place(ELECTRIC_FLOWER,aura));
+            assertEquals(PreparationBoard.Outcome.OK,board.place(policy==Policy.BURN?NATURE_FLOWER:ELECTRIC_FLOWER,aura));
             cells.sort(Comparator.comparingLong(c->-grid.routes().stream().flatMap(List::stream)
                     .filter(r->Math.hypot(r.col()-c.col(),r.row()-c.row())<=FIRE_SLIME.radius()).count()
                     -(Synergies.adjacent(c,aura)?6:0)));
@@ -220,7 +220,18 @@ public class AlphaJourneyTest {
             int withheld=before-after;
             for(int i=0;i<original.count();i++){
                 var a=original.wave(i);var b=paced.waves().wave(i);
-                assertEquals(a.groups(),b.groups());assertEquals(original.hpMultiplier(i),paced.waves().hpMultiplier(i),0);
+                assertEquals(a.id(),b.id());
+                boolean springOpening=era==Era.SPRING && i==0;
+                WaveCatalog.Group expected=springOpening?switch(level){
+                    case GROVE_DEPTHS -> new WaveCatalog.Group(EnemyType.FAST,18,0,9,0);
+                    case THREE_BROOKS -> new WaveCatalog.Group(EnemyType.ELITE,4,0,90,0);
+                    case MIST_GLADE -> new WaveCatalog.Group(EnemyType.FAST,24,0,8,0);
+                    case ECHO_GARDENS,MOON_TERRACES -> new WaveCatalog.Group(EnemyType.ELITE,5,0,90,0);
+                    default -> null;
+                }:null;
+                assertEquals(expected==null?a.groups():List.of(expected),b.groups());
+                double scale=springOpening&&level==CampaignLevel.MOON_TERRACES?1.1:1;
+                assertEquals(original.hpMultiplier(i)*scale,paced.waves().hpMultiplier(i),0);
                 assertEquals(i==0?withheld/2:i==1?withheld-withheld/2:0,b.manaReward()-a.manaReward());
                 if(i<original.count()-1){before+=a.manaReward();after+=b.manaReward();}
             }
@@ -249,10 +260,24 @@ public class AlphaJourneyTest {
         }
         assertEquals(4,p().epoch());
     }
+    @Test public void sameCellsRewardDifferentFlowersForRushAndSpacedElites(){
+        var roster=new BattleLoadout(Set.of(FIRE_SLIME,NATURE_FLOWER,ELECTRIC_FLOWER));
+        for(var level:List.of(CampaignLevel.GROVE_DEPTHS,CampaignLevel.THREE_BROOKS,
+                CampaignLevel.MIST_GLADE,CampaignLevel.MOON_TERRACES)){
+            var chain=play(level,Era.SPRING,Policy.CHAIN,1000,roster,null).battle();
+            var burn=play(level,Era.SPRING,Policy.BURN,1000,roster,null).battle();
+            assertEquals(level.id,Phase.VICTORY,chain.phase());
+            assertEquals(level.id,Phase.VICTORY,burn.phase());
+            int advantage=chain.snapshot().heart()-burn.snapshot().heart();
+            boolean rush=level==CampaignLevel.GROVE_DEPTHS||level==CampaignLevel.MIST_GLADE;
+            assertTrue(level.id,rush?advantage>0:advantage<0);
+        }
+    }
+
     @Test public void comparePlacementPolicies(){
         var roster=new BattleLoadout(Set.of(FIRE_SLIME));
         for(var era:Era.values())for(var policy:Policy.values()){
-            if(policy==Policy.JOURNEY)continue;
+            if(policy==Policy.JOURNEY||policy==Policy.CHAIN||policy==Policy.BURN)continue;
             int wins=0,perfect=0,total=0,ticks=0;
             StringJoiner details=new StringJoiner(",");
             for(var level:CampaignLevel.values()){

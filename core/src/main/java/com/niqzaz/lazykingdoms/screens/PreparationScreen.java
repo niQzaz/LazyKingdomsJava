@@ -175,7 +175,14 @@ public final class PreparationScreen extends ScreenAdapter {
         feedback=lab?pilot()!=null?pilot().hint:bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
         if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&era()==Era.SPRING
                 &&CampaignLevel.byId(level.id()).number()>=4&&!run.consumableUsed())
-            feedback="Часть маны придёт после первых двух волн. Усиливайте сад между волнами.";
+            feedback=switch(CampaignLevel.byId(level.id())){
+                case GROVE_DEPTHS -> "Быстрые бегут стаей. Цепная молния заденет соседей.";
+                case THREE_BROOKS -> "Элита идёт по одному через вход 1. Сосредоточьте огонь.";
+                case MIST_GLADE -> "Сначала стая из входа 1. Позже понадобятся обе дороги.";
+                case ECHO_GARDENS -> "Сначала элита из входа 1, затем группы с двух сторон.";
+                case MOON_TERRACES -> "У элиты первой волны на 10% больше здоровья. Вход 1.";
+                default -> "Часть маны придёт после первых двух волн. Усиливайте сад между волнами.";
+            };
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();
