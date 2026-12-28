@@ -35,6 +35,7 @@ import com.niqzaz.lazykingdoms.battle.PreparationBoard;
 import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.content.LevelLayout;
 import com.niqzaz.lazykingdoms.content.CampaignLevel;
+import com.niqzaz.lazykingdoms.content.PilotMap;
 import com.niqzaz.lazykingdoms.content.DevelopmentRules;
 import com.niqzaz.lazykingdoms.content.Recipe;
 import com.niqzaz.lazykingdoms.content.Oak;
@@ -138,16 +139,17 @@ public final class PreparationScreen extends ScreenAdapter {
         return !lab&&run.mode()==Profile.Mode.CAMPAIGN&&com.niqzaz.lazykingdoms.profile.Garden.teach(profiles.snapshot());
     }
     private Era era(){return !lab&&run.mode()==Profile.Mode.CAMPAIGN?Era.of(run.epoch()):Era.SPRING;}
+    private PilotMap pilot(){return lab?PilotMap.find(level.id()):null;}
     private boolean bossTest(){return lab&&level.id().equals("boss_garden");}
-    private String labTitle(){return bossTest()?"Корень-исполин":level.grid().routeCount()>1?"Развилка":"Тестовый сад";}
+    private String labTitle(){return pilot()!=null?pilot().title:bossTest()?"Корень-исполин":level.grid().routeCount()>1?"Развилка":"Тестовый сад";}
     private boolean endless(){return !lab&&run.mode()==Profile.Mode.ENDLESS;}
     private boolean challenge(){return !lab&&run.mode()==Profile.Mode.CHALLENGE;}
     private void reset() {
-        Set<DefenderType> unlocked=lab?Set.of(DefenderType.values()):loadout.types();
+        Set<DefenderType> unlocked=pilot()!=null?PilotMap.ROSTER:lab?Set.of(DefenderType.values()):loadout.types();
         // The reward-free test garden exposes all forms without boosting base damage.
         var formRanks=new java.util.EnumMap<DefenderType,Integer>(DefenderType.class);
         if(lab){
-            for(var type:unlocked)if(!type.flower())formRanks.put(type,DevelopmentRules.MAX_RANK);
+            if(pilot()==null)for(var type:unlocked)if(!type.flower())formRanks.put(type,DevelopmentRules.MAX_RANK);
         }else formRanks.putAll(profiles.snapshot().progress().slimeLevels());
         var profile=lab?null:profiles.snapshot();
         renderer.season(era().ordinal());
@@ -156,12 +158,12 @@ public final class PreparationScreen extends ScreenAdapter {
         previewKey="";previewCache="";
         selection=new PlacementSelection(board);
         gesture=new PlacementGesture(board,selection);
-        battle=new BattleSimulation(board,level.heartHP()+(lab?0:Oak.heart(profile)),waves,synergies,lab?42L:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir(),
+        battle=new BattleSimulation(board,level.heartHP()+(lab?0:Oak.heart(profile)),waves,synergies,lab?PilotMap.SEED:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir(),
                 lab?1:Oak.damage(profile),lab?1:Oak.aura(profile),era());
         receipt=null;saveError="";
         flowerTab=false;labPage=0;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
-        feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
+        feedback=lab?pilot()!=null?pilot().hint:bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
         if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&era()==Era.SPRING
                 &&CampaignLevel.byId(level.id()).number()>=4&&!run.consumableUsed())
             feedback="Часть маны придёт после первых двух волн. Усиливайте сад между волнами.";
@@ -689,7 +691,7 @@ public final class PreparationScreen extends ScreenAdapter {
         if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,156));
         else if(phase==Phase.PREP&&wide)stage.addActor(panel("feedback-panel",w/2-360,104,720,60));
         button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,lab?120:150,96,this::back);
-        if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
+        if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=pilot()!=null?pilot().hint:bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
         String header=endless()?"Endless: волна "+shown:challenge()?"Код "+run.seed()+"  "+shown+"/3":(lab?labTitle()+"   ":era().numeral+" · "+CampaignLevel.byId(level.id()).title+"   ")+shown+"/"+snap.waveCount();
         boolean showSlow=lab&&!leaveConfirm&&(phase==Phase.PREP||phase==Phase.RUNNING||phase==Phase.PAUSED);

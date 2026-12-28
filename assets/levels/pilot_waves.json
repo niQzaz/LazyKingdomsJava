@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 2,
+  "waves": [
+    {
+      "id": "pilot_crosswind_1",
+      "manaReward": 40,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 14
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 14
+        }
+      ]
+    },
+    {
+      "id": "pilot_crosswind_2",
+      "manaReward": 40,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 12,
+          "startTick": 0,
+          "intervalTicks": 10
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 12,
+          "startTick": 0,
+          "intervalTicks": 10
+        }
+      ]
+    },
+    {
+      "id": "pilot_crosswind_3",
+      "manaReward": 0,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "fast",
+          "count": 16,
+          "startTick": 0,
+          "intervalTicks": 8
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 16,
+          "startTick": 0,
+          "intervalTicks": 8
+        }
+      ]
+    },
+    {
+      "id": "pilot_confluence_1",
+      "manaReward": 40,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 18
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 18
+        }
+      ]
+    },
+    {
+      "id": "pilot_confluence_2",
+      "manaReward": 40,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 28
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "ordinary",
+          "count": 12,
+          "startTick": 0,
+          "intervalTicks": 12
+        }
+      ]
+    },
+    {
+      "id": "pilot_confluence_3",
+      "manaReward": 0,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 24
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 6,
+          "startTick": 30,
+          "intervalTicks": 20
+        }
+      ]
+    },
+    {
+      "id": "pilot_shield_1",
+      "manaReward": 40,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "ordinary",
+          "count": 6,
+          "startTick": 0,
+          "intervalTicks": 24
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 0,
+          "intervalTicks": 15
+        }
+      ]
+    },
+    {
+      "id": "pilot_shield_2",
+      "manaReward": 40,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "heavy",
+          "count": 5,
+          "startTick": 0,
+          "intervalTicks": 36
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 9,
+          "startTick": 0,
+          "intervalTicks": 15
+        }
+      ]
+    },
+    {
+      "id": "pilot_shield_3",
+      "manaReward": 0,
+      "groups": [
+        {
+          "routeIndex": 0,
+          "enemyId": "boss",
+          "count": 1,
+          "startTick": 0,
+          "intervalTicks": 1
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "heavy",
+          "count": 5,
+          "startTick": 120,
+          "intervalTicks": 36
+        },
+        {
+          "routeIndex": 1,
+          "enemyId": "fast",
+          "count": 8,
+          "startTick": 300,
+          "intervalTicks": 12
+        }
+      ]
+    }
+  ]
+}
