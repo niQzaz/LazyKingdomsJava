@@ -33,6 +33,13 @@ public final class MenuStyle implements Disposable {
     private final BitmapFont font;
     private final Texture valley=illustration("valley.jpg"), title=illustration("title.png");
     private final NinePatchDrawable frame=panelDrawable();
+    private final Texture landscapes=illustration("regions.jpg");
+    private final TextureRegion[] regions={
+        new TextureRegion(landscapes,0,14,940,528),
+        new TextureRegion(landscapes,0,571,940,528),
+        new TextureRegion(landscapes,0,1128,940,528)
+    };
+    private final TextureRegion cover=new TextureRegion(valley);
 
     private Texture illustration(String file){
         Texture texture=new Texture(Gdx.files.internal("story/"+file));
@@ -42,15 +49,21 @@ public final class MenuStyle implements Disposable {
     }
     public Image title(){return new Image(new TextureRegionDrawable(new TextureRegion(title)),com.badlogic.gdx.utils.Scaling.fit);}
     public void backdrop(com.badlogic.gdx.scenes.scene2d.Stage stage,boolean home){
+        paint(stage,cover,home?1f:.21f);
+    }
+    public void landscape(com.badlogic.gdx.scenes.scene2d.Stage stage,int region){
+        paint(stage,regions[region],.63f);
+    }
+    private void paint(com.badlogic.gdx.scenes.scene2d.Stage stage, TextureRegion art,float tint){
         var batch=stage.getBatch();
         batch.setProjectionMatrix(stage.getCamera().combined);
         batch.begin();
         float w=stage.getWidth(),h=stage.getHeight();
-        float scale=Math.max(w/valley.getWidth(),h/valley.getHeight());
-        float width=scale*valley.getWidth(),height=scale*valley.getHeight();
-        float tint=home?1f:.21f;
+        float scale=Math.max(w/art.getRegionWidth(),h/art.getRegionHeight());
+        float width=scale*art.getRegionWidth(),height=scale*art.getRegionHeight();
+
         batch.setColor(tint,tint,tint,1);
-        batch.draw(valley,(w-width)/2,(h-height)/2,width,height);
+        batch.draw(art,(w-width)/2,(h-height)/2,width,height);
         batch.setColor(Color.WHITE);
         batch.end();
     }

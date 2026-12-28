@@ -61,6 +61,7 @@ public final class PreparationScreen extends ScreenAdapter {
     private PreparationBoard board;
     private PlacementSelection selection;
     private BattleSimulation battle;
+    private int scenery;
     private long soundedHit;
     private boolean bossPresent;
     private final WaveSource waves;
@@ -106,6 +107,7 @@ public final class PreparationScreen extends ScreenAdapter {
         renderer=new BoardRenderer(style.registry(),!Boolean.getBoolean("lk.legacyRender"),style.font(),style.story);
         if(!lab&&run.mode()!=Profile.Mode.CHALLENGE){
             var region=CampaignLevel.byId(level.id());
+            scenery=region.crystal()?2:region.forest()?1:0;
             renderer.forest(region.forest());renderer.crystal(region.crystal());
         }
         synergies=SynergyCatalog.parse(Gdx.files.internal("content/synergies-v2.json").readString("UTF-8"));
@@ -598,7 +600,10 @@ public final class PreparationScreen extends ScreenAdapter {
     private void cards(DefenderType[] types,float x,float y,float width,boolean panels){
         if(panels&&lab&&!types[0].flower())
             button("lab-page",RosterPages.count()>2?RosterPages.next(labPage):labPage>0?"Базовые":"Особые",false,x,539,width,63,()->{cancelSelection();labPage=(labPage+1)%RosterPages.count();dirty=true;});
-        else if(panels)label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
+        else if(panels){
+            stage.addActor(panel(types[0].flower()?"flower-heading":"slime-heading",x,540,width,62));
+            label(types[0].flower()?"flowers-title":"slimes-title",types[0].flower()?"Цветы":"Слаймы",.53f,x,548,width,48);
+        }
         int columns=panels?2:6;
         float cardW=(width-6*(columns-1))/columns,cardH=panels?104:130;
         int slot=0;
@@ -696,7 +701,9 @@ public final class PreparationScreen extends ScreenAdapter {
                 ||selection.mode()==PlacementSelection.Mode.DRAGGING||selection.mode()==PlacementSelection.Mode.SELECTED));
         stage.addActor(panel("hud-panel",8,608,w-16,104));
         if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,156));
-        else if(phase==Phase.PREP&&wide)stage.addActor(panel("feedback-panel",w/2-360,104,720,60));
+        else if(phase==Phase.PREP){
+            stage.addActor(panel("feedback-panel",8,4,w-16,wide?156:198));
+        }
         button("back",battle.canFinishEndless()&&!leaveConfirm&&selection.mode()==PlacementSelection.Mode.IDLE?"Финиш":"Назад",false,16,612,lab?120:150,96,this::back);
         if(lab&&!leaveConfirm)button("reset","Сброс",false,142,612,120,96,()->{reset();feedback=pilot()!=null?pilot().hint:bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка сброшена.":"Тестовый сад сброшен.";dirty=true;});
         int shown=phase==Phase.PREP?Math.min(snap.wave()+1,snap.waveCount()):snap.wave();
@@ -864,7 +871,7 @@ public final class PreparationScreen extends ScreenAdapter {
             }
             if(battle.phase()==Phase.VICTORY)style.audio.play(Cue.WIN);
         }
-        ui.apply();style.backdrop(stage,false);
+        ui.apply();style.landscape(stage,scenery);
         renderer.draw(world,board,selection,preview,frame,synergies,flashCell,flashValid,visualDelta);
         ui.apply();stage.act(Math.min(delta,1f/15f));stage.draw();
     }
