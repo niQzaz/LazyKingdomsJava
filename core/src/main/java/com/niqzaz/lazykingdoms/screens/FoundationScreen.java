@@ -141,7 +141,7 @@ public final class FoundationScreen extends ScreenAdapter {
         if(slot!=null)tasks.add("Кокон · "+timeLeft(slot.secondsLeft(now)));
         if(job!=null)tasks.add(job.recipe().title+" · "+timeLeft(job.secondsLeft(now)));
         status.setText(tasks.length()>0?tasks.toString():Garden.teach(p)?"Огонь + цветок природы = Поджог":
-            DevelopmentRules.upgrades(p)?"Вне игры сад приносит 10 золота в час, до 80.":"Защитите сердце сада.");
+            DevelopmentRules.upgrades(p)?"Доход сада · 10 золота в час, до 80":"Защитите сердце сада.");
     }
     private String timeLeft(long seconds){return seconds==0?"готово":((seconds+59)/60)+" мин";}
     private void home(Table root){
@@ -153,7 +153,7 @@ public final class FoundationScreen extends ScreenAdapter {
         var panel=style.panel();
         panel.getColor().a=.93f;
         put(panel,40,132,564,386);
-        put(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,.53f,false),70,452,510,50);
+        put(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,era.title.length()>12?.44f:.53f,false),70,452,510,50);
         var objective=named("objective",CampaignLevel.completed(cleared)?"Кампания пройдена":next.number()+". "+next.title,.76f,false);
         objective.setColor(com.badlogic.gdx.graphics.Color.valueOf("FFCF77"));
         put(objective,70,397,510,54);
@@ -171,12 +171,12 @@ public final class FoundationScreen extends ScreenAdapter {
                 try{profiles.claimIdle(p.revision());error="";}catch(ProfileService.SaveFailure e){error=e.getMessage();}dirty=true;
             }),256,146,326,68);
             else if(ProfileService.endlessUnlocked(p))put(compact("Испытания","Испытания",false,this::openModes),256,146,326,68);
-            else put(named("modes-locked","Испытания после уровня 5",.47f,true),262,146,312,68);
+            else put(named("modes-locked","Испытания после 5-й карты",.42f,true),262,146,312,68);
         }else put(compact("lesson","Как играть",false,garden::tutorial),62,146,520,68);
         int ready=Garden.ready(p);
         int gifts=(int)Arrays.stream(DefenderType.values()).filter(t->DevelopmentRules.claimable(p,t)).count();
         var dock=new java.util.ArrayList<TextButton>();
-        if(started)dock.add(compact("Развитие",gifts>0?"Развитие · подарки: "+gifts:"Развитие",false,()->{developmentMessage="";navigation.collection();}));
+        if(started)dock.add(compact("Развитие",gifts>0?"Развитие\nподарки: "+gifts:"Развитие",false,()->{developmentMessage="";navigation.collection();}));
         dock.add(compact("quests","Задания"+(ready>0?"  +"+ready:""),ready>0,garden::journal));
         dock.add(compact("guide","Справочник",false,navigation::guide));
         dock.add(compact("oak",Oak.finished(p)?"Перерождение":"Древний дуб",Oak.finished(p),()->{developmentMessage="";navigation.oak();}));
@@ -187,7 +187,7 @@ public final class FoundationScreen extends ScreenAdapter {
         float step=1210f/dock.size();
         for(int i=0;i<dock.size();i++){
             var item=dock.get(i);
-            item.getLabel().setFontScale(dock.size()>5?.48f:.57f);
+            item.getLabel().setFontScale(dock.size()>6?.44f:dock.size()>5?.47f:.57f);
             put(item,40+i*step,24,step-10,84);
         }
         var labs=compact("labs","Тесты",false,navigation::tests);

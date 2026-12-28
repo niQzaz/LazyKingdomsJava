@@ -296,7 +296,7 @@ public final class BoardRenderer implements Disposable {
             endShapes();
         } else {
             beginShapes(ShapeRenderer.ShapeType.Filled);
-            shapes.setColor(EDGE); shapes.rect(0, 0, grid.width(), grid.height());
+            shapes.setColor(story==null?EDGE:DesignTokens.BACKGROUND); shapes.rect(0, 0, grid.width(), grid.height());
             for (int row = 0; row < rows; row++) for (int col = 0; col < grid.width(); col++) {
                 Cell cell = new Cell(col, row);
                 float y = rows - 1 - row;
@@ -304,7 +304,8 @@ public final class BoardRenderer implements Disposable {
                         ? board.canPlace(selection.type(), cell) == OK
                         : selection.movingSelection() && board.canDrop(selection.unitId(), cell) == OK;
                 shapes.setColor(allowed ? AVAILABLE : grass(row,col));
-                shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
+                if(story==null)shapes.rect(col + 0.025f, y + 0.025f, 0.95f, 0.95f);
+                else gardenTile(col,y);
                 if (story==null && grid.blocked().contains(cell)) { shapes.setColor(INK); shapes.rect(col + .21f, y + .21f, .58f, .58f); }
             }
             if(story!=null){
@@ -1122,6 +1123,20 @@ public final class BoardRenderer implements Disposable {
             case WILDFIRE -> Color.ORANGE; case GROVE -> Color.LIME; case SPORE -> Color.OLIVE; case STORM -> Color.ROYAL;
             case PLASMA -> Color.MAGENTA; case SOLAR_FLARE -> Color.YELLOW; case WITHER -> Color.BROWN; case SHADOW_BIND -> Color.PURPLE;
         };
+    }
+    // The inset changes only the paint. Touch targets still occupy the full cell.
+    private void gardenTile(float x,float y){
+        shapes.rect(x+.125f,y+.032f,.75f,.936f);
+        shapes.rect(x+.032f,y+.125f,.936f,.75f);
+        for(int i=0;i<4;i++){
+            float cx=x+((i&1)==0?.125f:.875f);
+            float cy=y+(i<2?.125f:.875f);
+            shapes.circle(cx,cy,.093f,12);
+        }
+        shapes.setColor(1f,.97f,.78f,.23f);
+        shapes.rect(x+.13f,y+.93f,.74f,.028f);
+        shapes.setColor(.05f,.09f,.14f,.19f);
+        shapes.rect(x+.13f,y+.04f,.74f,.04f);
     }
     private void road(Grid grid, Color color, float width) {
         shapes.setColor(color);
