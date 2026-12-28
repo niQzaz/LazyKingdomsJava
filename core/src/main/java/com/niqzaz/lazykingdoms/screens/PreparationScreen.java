@@ -735,7 +735,7 @@ public final class PreparationScreen extends ScreenAdapter {
                 else result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 label("feedback",result,.46f,20,111,w-40,48);
                 if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&phase==Phase.VICTORY){
-                    boolean complete=Oak.finished(profiles.snapshot());
+                    boolean complete=CampaignLevel.completed(profiles.snapshot().progress().clearedLevelIds());
                     button("exit","В меню",false,w/2-440,8,228,100,this::exit);
                     button("retry","Повторить",false,w/2-200,8,272,100,this::retryBattle);
                     String goal=complete?"К дубу":"К уровню "+CampaignLevel.next(profiles.snapshot().progress().clearedLevelIds()).number();

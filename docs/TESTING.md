@@ -129,3 +129,6 @@ PreparationBoardTest 25 (14 new): same-type merge in place, stable ID/order, cum
 - Подпись: положительный прогон `scripts/sign-dev-apk.ps1` с JDK 17 (probe на debug APK) — `POS_EXIT=0`, `apksigner 0.9`, v2/v3 true, cert `4f3156…`, package/version проверены; отрицательный прогон с `-JavaHome` JRE 8 и пустыми `LK_JAVA_HOME`/`JAVA_HOME` — `NEG_EXIT=1`, сообщение `apksigner requires JDK 17+. Tried: … (Java 8); java on PATH: … (Java 8)…`, выходной APK не создан. `.sh`-версия не запускалась (bash в окружении не проверялся).
 - Android: см. `docs/PROGRESS.md` (раздел `.3a.1`) и `evidence/lk07a3a1/apk-verify.txt`.
 - Not run: Android device/emulator, CI, PR/push, second-model review, screen recording, Figma asset import, Phase 1 reference-game research, owner manual acceptance.
+
+### V4-10B
+`RebirthMigrationTest`: фиксированные v4 fixtures, миграция v5, сохранение backup, восстановление, fault injection на всех checkpoint, запрет досрочного и двойного сброса, 48 путей эпох, стабильные ID/открытия. Для проверки расширения использован изолированный временный enum с картой 13 без включения содержимого. Сценарий настоящего обновления пакета Android отдельно от Lab.
