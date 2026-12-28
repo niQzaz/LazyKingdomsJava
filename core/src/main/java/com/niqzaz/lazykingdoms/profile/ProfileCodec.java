@@ -4,6 +4,7 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.content.CampaignLevel;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
@@ -81,6 +82,7 @@ public final class ProfileCodec {
             put(o,"laboratory",data);
         }
         if(version>=4)put(o,"bestStars",ints(p.progress().bestStars()));
+        if(version>=5)put(o,"rebirthEarnedAt",p.progress().rebirthEarnedAt()==null?nil():new JsonValue(p.progress().rebirthEarnedAt()));
         return o;
     }
     private static Laboratory readLab(JsonValue data){
@@ -117,7 +119,11 @@ public final class ProfileCodec {
         var all=new HashSet<>(slime);all.addAll(flower);
         var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);
         intMap(o,"slimeLevels").forEach((k,v)->levels.put(DefenderType.fromId(k),v));
-        var progress=new Profile.Progress(all,levels,strSet(o,"clearedLevelIds"),version<4?Map.of():intMap(o,"bestStars"));
+        var cleared=strSet(o,"clearedLevelIds");
+        // V1–V4 shipped before levels beyond Thorn Front. Never infer from the live catalog's last entry.
+        String earned=version<5?(cleared.contains(CampaignLevel.THORN_FRONT.id)?CampaignLevel.THORN_FRONT.id:null):
+                req(o,"rebirthEarnedAt").isNull()?null:string(o,"rebirthEarnedAt");
+        var progress=new Profile.Progress(all,levels,cleared,version<4?Map.of():intMap(o,"bestStars"),earned);
         var start=req(o,"backgroundIntervalStart");
         var meta=new Profile.Meta(intMap(o,"bestEndless"),intMap(o,"challengeBest"),intMap(o,"legacyRanks"),
                 strSet(o,"artifactUnlocks"),strSet(o,"tutorialFlags"),integer(o,"elixirCount"),number(o,"incubatorCounter"),

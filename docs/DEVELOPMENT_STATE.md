@@ -170,3 +170,8 @@ V4-10 ACCEPTED по сообщению владельца о работе v19; P
 
 ### V4-10A · ACCEPTED
 Владелец подтвердил работу Lab 0.20.0-dev («Всё работает, переходи к следующему этапу»). V4-10A ACCEPTED, [PR #11](https://github.com/niQzaz/LazyKingdomsJava/pull/11) merged, SHA `f9d2edc171406f19d6033932ddca2c7fc8520aaa`. Отдельная проверка переноса существующего профиля не заявлена. Следующий этап V4-10B.
+
+## V4-10B · 0.21.0-dev
+Отдельная ветка feature/v4-10b-saves. Схема v5, устойчивое право на перерождение, раздельная навигация. 302/302 локальных JVM, 7/7 в изолированном каталоге с условной картой 13. [Контракт и проверка](V4_10B_SAVES.md). IMPLEMENTED_UNVERIFIED до hosted CI; физическая приёмка ожидается. Кампания 12 карт, V4-11A не начат.
+
+VERIFIED: финальный код `d9458991eb9965bfa706808b6615bb9e58434554`, [CI 52280355174](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52280355174) SUCCESS (302/302 JVM XML, 0 ошибок/пропусков; FoundationSmoke включая чистый цикл до осени, ArtSmoke, APK apksigner/zipalign/aapt). [Архив QA](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52280355174/artifacts/18044896318), ZIP SHA-256 `7a54418278774d997db1b7675e53d88c51389a52e12d6451216c532531df6f4c`, APK `LazyKingdoms-Lab-0.21.0-dev.apk`, SHA-256 `f4f15513dd391470c4660e7ecde3536f407ce1e996064f52591bf597bcb8784e`, applicationId `com.niqzaz.lazykingdoms.lab.v21`, versionCode 21. Архив и APK CRC проверены; просмотрены кадры победы, Дуба, подтверждения и осени. Android-приёмка/перенос реального профиля отдельно не заявлены; ветка не merged, V4-11A не начат.

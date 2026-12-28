@@ -115,7 +115,7 @@ public final class FoundationScreen extends ScreenAdapter {
 
     public void openNext(){
         var p=profiles.snapshot();
-        if(Oak.finished(p))navigation.oak();
+        if(CampaignLevel.completed(p.progress().clearedLevelIds()))navigation.oak();
         else{chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());useElixir=null;navigation.map();}
         dirty=true;
     }
@@ -163,7 +163,7 @@ public final class FoundationScreen extends ScreenAdapter {
         }
         scene.add(fire).size(112).padRight(10);
         scene.add(style.defenderIcon(DefenderType.NATURE_FLOWER)).size(86).padRight(22);
-        scene.add(named("objective",Oak.finished(p)?"Кампания пройдена":next.number()+". "+next.title,.70f,false)).width(355);
+        scene.add(named("objective",CampaignLevel.completed(cleared)?"Кампания пройдена":next.number()+". "+next.title,.70f,false)).width(355);
         left.add(scene).width(610).height(128).row();
         left.add(named("progress","Карта: "+cleared.size()+" / "+CampaignLevel.values().length+"   Открыто видов: "+p.progress().unlocked().size(),.54f,true)).width(610).height(52).row();
         status=named("garden-status","",.54f,false);lastStatus=-1;

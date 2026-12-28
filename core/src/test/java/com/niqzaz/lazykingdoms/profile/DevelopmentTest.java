@@ -129,7 +129,7 @@ public class DevelopmentTest {
     @Test public void migrateCanonicalV1()throws Exception{
         winThrough(1);s.setReducedMotion(true);s.claimSpecies(rev(),EMBER);var old=p();
         var file=dir.resolve("profile.json");String v2=Files.readString(file);
-        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":4","\"schemaVersion\":1")+"}";
+        String body=v2.substring(0,v2.indexOf(",\"incubator\":")).replace("\"schemaVersion\":5","\"schemaVersion\":1")+"}";
         byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
         assertTrue(s.open(false,false).ready());assertEquals(old.migrated(),p());
@@ -213,7 +213,7 @@ public class DevelopmentTest {
         winThrough(3);fund(100,20);timed();produce(Recipe.COMPOST);produce(Recipe.ABUNDANCE);
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
         var old=p();var file=dir.resolve("profile.json");String raw=Files.readString(file);
-        String body=raw.substring(0,raw.indexOf(",\"laboratory\":")).replace("\"schemaVersion\":4","\"schemaVersion\":2")+"}";
+        String body=raw.substring(0,raw.indexOf(",\"laboratory\":")).replace("\"schemaVersion\":5","\"schemaVersion\":2")+"}";
         byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
         timed();assertEquals(old.revision()+1,rev());assertEquals(old.incubator(),p().incubator());
@@ -290,7 +290,7 @@ public class DevelopmentTest {
         winThrough(6);fund(300,40);timed();
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);s.startRecipe(rev(),Recipe.COMPOST);
         var old=p();var file=dir.resolve("profile.json");String raw=Files.readString(file);
-        String body=raw.substring(0,raw.indexOf(",\"bestStars\":")).replace("\"schemaVersion\":4","\"schemaVersion\":3")+"}";
+        String body=raw.substring(0,raw.indexOf(",\"bestStars\":")).replace("\"schemaVersion\":5","\"schemaVersion\":3")+"}";
         byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Files.writeString(file,body.substring(0,body.length()-1)+",\"checksum\":\""+HexFormat.of().formatHex(hash)+"\"}");
         timed();assertEquals(old.migrated(),p());assertEquals(CampaignLevel.ANCIENT_GATE,CampaignLevel.next(p().progress().clearedLevelIds()));

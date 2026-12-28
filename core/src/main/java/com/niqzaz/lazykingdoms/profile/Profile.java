@@ -1,6 +1,7 @@
 package com.niqzaz.lazykingdoms.profile;
 
 import com.niqzaz.lazykingdoms.content.DefenderType;
+import com.niqzaz.lazykingdoms.content.CampaignLevel;
 import java.util.*;
 import com.niqzaz.lazykingdoms.content.Recipe;
 import static com.niqzaz.lazykingdoms.content.DefenderType.*;
@@ -35,7 +36,7 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                    Receipt lastSettlement,Wallet wallet,Progress progress,boolean largeText,Meta meta) {
         this(profileId,revision,epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,false,meta);
     }
-    public static final int SCHEMA_VERSION=4;
+    public static final int SCHEMA_VERSION=5;
     public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE }
     public enum Status { VICTORY, DEFEAT, ABANDONED }
     public record Run(long runSeq,Mode mode,String levelId,long seed,long epoch,Recipe elixir) {
@@ -62,7 +63,10 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
                 throw new IllegalArgumentException("Invalid receipt");
         }
     }
-    public record Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds,Map<String,Integer> bestStars) {
+    public record Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds,Map<String,Integer> bestStars,String rebirthEarnedAt) {
+        public Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds,Map<String,Integer> bestStars){
+            this(unlocked,slimeLevels,clearedLevelIds,bestStars,null);
+        }
         public Progress(Set<DefenderType> unlocked,Map<DefenderType,Integer> slimeLevels,Set<String> clearedLevelIds){
             this(unlocked,slimeLevels,clearedLevelIds,Map.of());
         }
@@ -70,13 +74,15 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
         Progress rate(String id,int score){
             if(score<=stars(id))return this;
             var next=new HashMap<>(bestStars);next.put(id,score);
-            return new Progress(unlocked,slimeLevels,clearedLevelIds,next);
+            return new Progress(unlocked,slimeLevels,clearedLevelIds,next,rebirthEarnedAt);
         }
         public Progress {
             unlocked=Set.copyOf(unlocked);slimeLevels=Map.copyOf(slimeLevels);clearedLevelIds=ids(clearedLevelIds,256);
             bestStars=boundedMap(bestStars,256,3);
             if(!clearedLevelIds.containsAll(bestStars.keySet())||bestStars.containsValue(0))
                 throw new IllegalArgumentException("Invalid campaign rating");
+            if(rebirthEarnedAt!=null&&(!clearedLevelIds.contains(rebirthEarnedAt)||!CampaignLevel.byId(rebirthEarnedAt).rebirthMilestone()))
+                throw new IllegalArgumentException("Invalid rebirth entitlement");
             if(!unlocked.containsAll(Set.of(FIRE_SLIME,NATURE_FLOWER))||
                     !slimeLevels.keySet().equals(unlocked.stream().filter(t->!t.flower()).collect(java.util.stream.Collectors.toSet()))||
                     slimeLevels.values().stream().anyMatch(v->v<1||v>10))throw new IllegalArgumentException("Invalid unlocked/rank set");
@@ -89,18 +95,21 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
             var next=EnumSet.copyOf(unlocked);next.addAll(award);
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
             for(var t:next)if(!t.flower())levels.putIfAbsent(t,1);
-            return new Progress(next,levels,clearedLevelIds,bestStars);
+            return new Progress(next,levels,clearedLevelIds,bestStars,rebirthEarnedAt);
         }
         Progress upgrade(DefenderType t){
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
-            levels.put(t,levels.get(t)+1);return new Progress(unlocked,levels,clearedLevelIds,bestStars);
+            levels.put(t,levels.get(t)+1);return new Progress(unlocked,levels,clearedLevelIds,bestStars,rebirthEarnedAt);
         }
         Progress clear(String level,Set<DefenderType> award){
             var next=EnumSet.copyOf(unlocked);next.addAll(award);
             var levels=new EnumMap<DefenderType,Integer>(DefenderType.class);levels.putAll(slimeLevels);
             for(var t:next)if(!t.flower())levels.putIfAbsent(t,1);
             var cleared=new HashSet<>(clearedLevelIds);cleared.add(level);
-            return new Progress(next,levels,cleared,bestStars);
+            // Award only on a newly cleared current finale; keep previously earned rights.
+            String earned=rebirthEarnedAt;
+            if(earned==null&&!clearedLevelIds.contains(level)&&CampaignLevel.finale().id.equals(level))earned=level;
+            return new Progress(next,levels,cleared,bestStars,earned);
         }
     }
     /** Persistent records and oak purchases. Existing v4 saves use the same fields. */
