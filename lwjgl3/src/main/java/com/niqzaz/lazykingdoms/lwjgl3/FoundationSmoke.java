@@ -851,6 +851,9 @@ final class FoundationSmoke extends ApplicationAdapter {
                 mana(145);text("title","II");
                 if(board().grid().routeCount()!=2)throw new IllegalStateException("Missing autumn entrance");
                 shot("v408-autumn");Gdx.app.log("V4-08","Smoke PASS: cancel, rebirth, oak purchase, reload and autumn deployment.");
+                // Leave the unstarted autumn run before recording immutable pilot baseline.
+                tapThrough("back","labs");shot("v410a-menu");
+                pilotSmoke();
                 freshJourney();
             }
             case 253 -> {playJourneyWave();step--;}
@@ -998,6 +1001,85 @@ final class FoundationSmoke extends ApplicationAdapter {
     }
     private void tapThrough(String... buttons){
         for(String button:buttons){click(button);game.render();}
+    }
+    private void pilotSmoke(){
+        byte[] before=profileBytes();
+        for(String name:List.of("Тест синергий","Тест маршрутов","Тест босса",
+                PilotMap.CROSSWIND.title,PilotMap.CONFLUENCE.title,PilotMap.SHIELD.title)){
+            var b=(com.badlogic.gdx.scenes.scene2d.ui.TextButton)require(name);
+            var point=actorPoint(name);
+            if(b.getLabel().getPrefWidth()>b.getWidth()-8||point.x<0||point.x>=Gdx.graphics.getWidth()
+                    ||point.y<0||point.y>=Gdx.graphics.getHeight())throw new IllegalStateException("Pilot menu clipping "+name);
+        }
+        for(var pilot:PilotMap.values()){
+            tapThrough(pilot.title);text("title",pilot.title);mana(160);routeHudFits();
+            if(board().grid().routeCount()!=2||battle().snapshot().waveCount()!=3||!board().unlocked(DefenderType.BUBBLE)
+                    ||board().unlocked(DefenderType.ECLIPSE))throw new IllegalStateException("Pilot setup "+pilot.id);
+            shot("v410a-"+pilot.id+"-prep");
+            // These exact legal rank-1 layouts are independently exercised by the JVM balance study.
+            switch(pilot){
+                case CROSSWIND -> {
+                    placeNow("electric_flower",6,3);placeNow("fire_slime",6,2);
+                    placeNow("fire_slime",5,4);placeNow("fire_slime",6,4);
+                }
+                case CONFLUENCE -> {
+                    placeNow("electric_flower",5,1);placeNow("fire_slime",5,2);
+                    placeNow("fire_slime",6,2);placeNow("fire_slime",4,2);
+                }
+                case SHIELD -> {
+                    placeNow("electric_flower",7,3);placeNow("fire_slime",6,3);
+                    tapThrough("lab-page");placeNow("prism",7,2);tapThrough("lab-page");placeNow("fire_slime",6,2);
+                }
+            }
+            Cell existing=pilot==PilotMap.CROSSWIND?new Cell(6,2):pilot==PilotMap.CONFLUENCE?new Cell(5,2):new Cell(6,3);
+            if(board().quote(FIRE_SLIME,existing).outcome()!=PreparationBoard.Outcome.FORM_LOCKED)
+                throw new IllegalStateException("Pilot rank-one form guard");
+            for(int w=0;w<3;w++){
+                if(w==1){
+                    if(pilot==PilotMap.SHIELD)placeNow("fire_slime",4,3);
+                    else{tapThrough("lab-page");placeNow("bubble",5,pilot==PilotMap.CROSSWIND?2:4);tapThrough("lab-page");}
+                }else if(w==2){
+                    if(pilot==PilotMap.SHIELD)placeNow("fire_slime",3,3);
+                    else if(pilot==PilotMap.CROSSWIND)placeNow("electric_slime",8,4);
+                    else placeNow("electric_slime",4,1);
+                }
+                shot("v410a-"+pilot.id+"-wave-"+(w+1));tapThrough("start");
+                if(w==0)tapThrough("speed");
+                boolean shield=false,exposed=false,slow=false;
+                for(int frame=0;frame<1200&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++){
+                    game.getScreen().render(.25f);
+                    if(pilot==PilotMap.SHIELD&&w==2){
+                        var boss=liveBoss();
+                        if(boss!=null&&boss.boss().shielded()&&!shield){shield=true;text("remaining","Щит");shot("v410a-shield-active");}
+                        if(boss!=null&&!boss.boss().shielded()&&!exposed){exposed=true;text("remaining","Уязвим");shot("v410a-shield-exposed");}
+                    }
+                    if(pilot==PilotMap.CONFLUENCE&&w==1&&!slow&&battle().snapshot().enemies().stream().anyMatch(BattleSimulation.EnemyView::slowed)){
+                        slow=true;shot("v410a-slow-active");
+                    }
+                }
+                if(pilot==PilotMap.SHIELD&&w==2&&(!shield||!exposed))throw new IllegalStateException("Missing boss phases in pilot");
+                if(pilot==PilotMap.CONFLUENCE&&w==1&&!slow)throw new IllegalStateException("Missing slow effect in pilot");
+                if(battle().phase()!=(w==2?PreparationBoard.Phase.VICTORY:PreparationBoard.Phase.PREP))
+                    throw new IllegalStateException("Pilot battle failed "+pilot.id+" wave "+w);
+                sameProfile(before);
+            }
+            shot("v410a-"+pilot.id+"-victory");require("retry");
+            if(stage().getRoot().findActor("next-map")!=null)throw new IllegalStateException("Pilot opened campaign");
+            tapThrough("retry");mana(160);
+            if(!board().snapshot().units().isEmpty()||battle().snapshot().wave()!=0)throw new IllegalStateException("Pilot retry retained state");
+            sameProfile(before);
+            if(pilot==PilotMap.CROSSWIND){
+                placeNow("electric_flower",6,3);
+                for(int w=0;w<3&&battle().phase()==PreparationBoard.Phase.PREP;w++){
+                    tapThrough("start");if(w==0)tapThrough("speed");
+                    for(int frame=0;frame<1200&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++)game.getScreen().render(.25f);
+                }
+                if(battle().phase()!=PreparationBoard.Phase.DEFEAT)throw new IllegalStateException("Pilot loss did not occur");
+                sameProfile(before);shot("v410a-defeat");tapThrough("retry");mana(160);
+            }
+            tapThrough("back");require(pilot.title);sameProfile(before);
+        }
+        Gdx.app.log("V4-10A","Pilot smoke PASS: three completed maps, slow and boss phases, loss, retry, return to test menu, unchanged profile.");
     }
     private void freshJourney(){
         try{saveDir=Files.createTempDirectory("lk-alpha-player-");}

@@ -23,13 +23,14 @@ public final class LazyKingdomsGame extends Game {
     private SaveRepository.Loaded loaded;
     private final Path testDirectory;
     private boolean legacyLargeText;
-    private enum Target { HOME, MODES_HOME, NEXT_MAP, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, RELOAD, RESET_CORRUPT }
+    private enum Target { HOME, MODES_HOME, TESTS_HOME, NEXT_MAP, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, PILOT_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
     private Profile.Mode selectedMode=Profile.Mode.CAMPAIGN;
     private String selectedMap;
     private long selectedSeed;
     private Recipe selectedElixir;
     private BattleLoadout selectedLoadout,lastLoadout;
+    private PilotMap selectedPilot;
     public LazyKingdomsGame(){this(null);}
     /** Desktop smoke supplies an isolated temp directory, never touching real player saves. */
     public LazyKingdomsGame(Path testDirectory){this(testDirectory,System::currentTimeMillis);}
@@ -51,7 +52,7 @@ public final class LazyKingdomsGame extends Game {
     private FoundationScreen homeScreen(){
         return new FoundationScreen(menuStyle,profiles,loaded,lastLoadout,
                 (mode,map,seed,elixir,loadout)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;selectedLoadout=loadout;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,()->pending=Target.ROUTE_TEST,()->pending=Target.BOSS_TEST,
-                ()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
+                pilot->{selectedPilot=pilot;pending=Target.PILOT_TEST;},()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
     }
     private void accrue(boolean leaving){
         try{profiles.background(leaving);}
@@ -69,17 +70,22 @@ public final class LazyKingdomsGame extends Game {
                 if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
                     loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);lastLoadout=null;next=homeScreen();
                     Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
-                }else if(target==Target.HOME||target==Target.MODES_HOME||target==Target.NEXT_MAP){
+                }else if(target==Target.HOME||target==Target.MODES_HOME||target==Target.TESTS_HOME||target==Target.NEXT_MAP){
                     loaded=new SaveRepository.Loaded(SaveRepository.LoadStatus.READY,profiles.snapshot(),profiles.notice());var menu=homeScreen();
                     if(target==Target.MODES_HOME)menu.restoreModes(selectedMode,selectedMap,selectedSeed);
                     if(target==Target.NEXT_MAP)menu.openNext();
+                    if(target==Target.TESTS_HOME)menu.openTests();
                     next=menu;
                 }else{
                     boolean routeTest=target==Target.ROUTE_TEST;
                     boolean bossTest=target==Target.BOSS_TEST;
-                    boolean lab=routeTest||bossTest||target==Target.SYNERGY_TEST;
+                    boolean pilotTest=target==Target.PILOT_TEST;
+                    boolean lab=routeTest||bossTest||pilotTest||target==Target.SYNERGY_TEST;
                     LevelLayout level;WaveSource waves;boolean fallback=false;
-                    if(!lab&&selectedMode==Profile.Mode.CHALLENGE){
+                    if(pilotTest){
+                        var setup=selectedPilot.load(path->Gdx.files.internal(path).readString("UTF-8"));
+                        level=setup.layout();waves=setup.waves();
+                    }else if(!lab&&selectedMode==Profile.Mode.CHALLENGE){
                         var plan=ChallengeGenerator.generate(selectedSeed);level=plan.layout();waves=WaveSource.fixed(plan.waves());fallback=plan.fallback();
                     }else{
                         level=LevelLayout.parse(Gdx.files.internal(bossTest?"levels/boss_garden.json":routeTest?"levels/junction_garden.json":lab?"levels/synergy_garden.json":"levels/"+selectedMap+".json").readString("UTF-8"));
@@ -94,7 +100,7 @@ public final class LazyKingdomsGame extends Game {
                     Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);
                     if(!lab)lastLoadout=selectedLoadout;
                     profiles.clearNotice();
-                    next=new PreparationScreen(menuStyle,()->pending=lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,()->pending=Target.NEXT_MAP,level,profiles,run,waves,fallback,lab?null:selectedLoadout);
+                    next=new PreparationScreen(menuStyle,()->pending=pilotTest?Target.TESTS_HOME:lab||run.mode()==Profile.Mode.CAMPAIGN?Target.HOME:Target.MODES_HOME,()->pending=Target.NEXT_MAP,level,profiles,run,waves,fallback,lab?null:selectedLoadout);
                 }
             }catch(ProfileService.SaveFailure e){
                 if(old instanceof FoundationScreen menu)menu.showError(e.getMessage());else throw e;

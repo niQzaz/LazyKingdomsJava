@@ -46,6 +46,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private Recipe draftElixir;
     private final OpenMode openMode;
     private final Runnable openSynergyTest,openRouteTest,openBossTest;
+    private final java.util.function.Consumer<PilotMap> openPilot;
     private CampaignLevel endlessMap=CampaignLevel.QUIET_PATH;
     private long challengeSeed=new Random().nextInt((int)ChallengeGenerator.MAX_SEED+1);
     private Recipe modeElixir;
@@ -62,10 +63,10 @@ public final class FoundationScreen extends ScreenAdapter {
     private boolean largeText;
     private boolean dirty = true;
 
-    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BattleLoadout preferredLoadout,OpenMode openMode,Runnable openSynergyTest,Runnable openRouteTest,Runnable openBossTest,Runnable retryLoad,Runnable resetProfile) {
+    public FoundationScreen(MenuStyle style,ProfileService profiles,SaveRepository.Loaded loaded,BattleLoadout preferredLoadout,OpenMode openMode,Runnable openSynergyTest,Runnable openRouteTest,Runnable openBossTest,java.util.function.Consumer<PilotMap> openPilot,Runnable retryLoad,Runnable resetProfile) {
         garden=new GardenMenu(this,style,profiles,navigation);
         this.style = style;
-        this.preferredLoadout=preferredLoadout;this.openMode=openMode;this.openSynergyTest=openSynergyTest;this.openRouteTest=openRouteTest;this.openBossTest=openBossTest;
+        this.preferredLoadout=preferredLoadout;this.openMode=openMode;this.openSynergyTest=openSynergyTest;this.openRouteTest=openRouteTest;this.openBossTest=openBossTest;this.openPilot=openPilot;
         this.profiles=profiles;this.loaded=loaded;this.retryLoad=retryLoad;this.resetProfile=resetProfile;
         largeText=loaded.ready()&&profiles.snapshot().largeText();
         input = new InputMultiplexer(new InputAdapter() {
@@ -118,6 +119,7 @@ public final class FoundationScreen extends ScreenAdapter {
         else{chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());useElixir=null;navigation.map();}
         dirty=true;
     }
+    public void openTests(){navigation.tests();dirty=true;}
     public void openModes(){navigation.modes();dirty=true;}
     public void restoreModes(Profile.Mode mode,String map,long seed){
         if(mode==Profile.Mode.ENDLESS)endlessMap=CampaignLevel.byId(map);
@@ -230,9 +232,21 @@ public final class FoundationScreen extends ScreenAdapter {
             case JOURNAL -> garden.goals(root);
             case TESTS -> {
                 navTitle(root,"Тестовые сады","Без наград");
-                root.add(testAction("Тест синергий",openSynergyTest)).size(680,110).padBottom(15).row();
-                root.add(testAction("Тест маршрутов",openRouteTest)).size(680,110).padBottom(15).row();
-                root.add(testAction("Тест босса",openBossTest)).size(680,110);
+                Table tests=new Table();
+                tests.add(named("old-tests","Механики",.64f,true)).width(550).height(60).row();
+                tests.add(testAction("Тест синергий",openSynergyTest)).size(550,100).padBottom(12).row();
+                tests.add(testAction("Тест маршрутов",openRouteTest)).size(550,100).padBottom(12).row();
+                tests.add(testAction("Тест босса",openBossTest)).size(550,100);
+                Table pilots=new Table();
+                pilots.add(named("pilot-header","Новые карты · ранг 1",.64f,true)).width(550).height(60).row();
+                for(var pilot:PilotMap.values()){
+                    pilots.add(testAction(pilot.title,()->openPilot.accept(pilot))).size(550,100).padBottom(12).row();
+                }
+                Table groups=new Table();
+                groups.add(tests).top().padRight(32);groups.add(pilots).top();
+                root.add(groups).width(1160).row();
+                root.add(named("pilot-note","Пилоты: мана 160 + 40 + 40. Сюжетные виды, без бонусов дуба.",.60f,true))
+                        .width(1100).height(76);
             }
             case OAK -> renderOak(root);
             case REBIRTH -> renderRebirth(root);
