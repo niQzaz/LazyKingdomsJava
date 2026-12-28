@@ -274,3 +274,6 @@ V4-09 принят владельцем на устройстве и влит в
 
 ## 28.12.2026 · V4-10 · 0.19.0-dev
 От ALPHA в отдельной ветке feature/v4-10-economy-balance. Повтор исходного сравнения, новая выдача маны, сглаживание III–IV, ознакомительные циклы лаборатории и инкубатора и защита наград от переноса через сброс. [Результаты и ограничения](V4_10_BALANCE.md). Финальный код `c4ba87d063c6cfb7a77a28f7ee2a1388ab406440`, [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52230284007) SUCCESS: 293/293 JVM, FoundationSmoke, ArtSmoke, APK, apksigner и zipalign. [Архив QA](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52230284007/artifacts/18023808559). Оба предупреждения и высота текста проверены. APK SHA256 `66ee281aebecc246977fb51c3ab788bfdb56170784c78ffb56062f0c60c62782`. VERIFIED, ручная приёмка Android не выставлена, main не изменён.
+
+### V4-10 · ACCEPTED
+Владелец сообщил «Всё работает, можешь переходить к следующему этапу» после вручения APK 0.19.0-dev. [PR #10](https://github.com/niQzaz/LazyKingdomsJava/pull/10) объединён с main, merge SHA `761ba761fa871de50292dad78ee82cd68460d2f9`. Приёмка относится к v19; отдельная матрица Android/поэлементная проверка v18 и перенос профиля не заявлены. Следующий этап — V4-10A.

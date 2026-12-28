@@ -122,6 +122,6 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 | V4-08 · Наследие | VERIFIED. 15 узлов, Резонанс, перерождение, четыре эпохи. Проверить баланс, устройство и необходимость дополнительных ячеек. |
 | V4-09 · хаб | VERIFIED. Хаб, урок, 6 заданий, справочник, доход в фоне и восстановление. 282 JVM, desktop smoke, APK. |
 | ALPHA · проверка | 288 JVM и desktop до осени пройдены. Проверить v18 на Android. |
-| V4-10 · темп | 0.19.0-dev: VERIFIED (293 JVM, desktop/Art smoke, APK); физическая Android-приёмка открыта. [Отчёт](V4_10_BALANCE.md) |
+| V4-10 · темп | 0.19.0-dev: ACCEPTED владельцем; 293 JVM, desktop/Art smoke, APK; PR #10 merged. [Отчёт](V4_10_BALANCE.md) |
 | V4-10A · пилот | Три карты, две роли. Не начат. |
 | V4-10B · сохранения | Перенос права на перерождение при расширении. Не начат. |
