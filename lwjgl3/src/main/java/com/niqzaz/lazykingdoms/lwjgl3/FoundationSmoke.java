@@ -1148,7 +1148,8 @@ final class FoundationSmoke extends ApplicationAdapter {
             var ranks=new EnumMap<DefenderType,Integer>(DefenderType.class);
             for(var t:DefenderType.values())if(!t.flower())ranks.put(t,1);
             var ids=new HashSet<String>();for(var l:CampaignLevel.values())ids.add(l.id);
-            var progress=new Profile.Progress(Set.of(DefenderType.values()),ranks,ids);
+            // Synthetic complete current campaign: production settlement writes the same milestone.
+            var progress=new Profile.Progress(Set.of(DefenderType.values()),ranks,ids,Map.of(),CampaignLevel.finale().id);
             var advanced=new Profile(old.profileId(),old.revision()+1,0,1,null,null,new Wallet(650,10,0),progress,false,false,Profile.Meta.initial(),
                     new Incubator(java.util.Map.of(),new Incubator.Slot(1,Cocoon.MEADOW,FIRE_SLIME,1800000L)),
                     new Laboratory(0,java.util.Map.of(),new Laboratory.Job(1,Recipe.ABUNDANCE,2700000L)));
