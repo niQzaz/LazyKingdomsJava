@@ -155,3 +155,7 @@ LazyKingdoms-Lab-0.16.0-dev.apk (16), feature/v4-08-legacy, код 3b671c2. [CI 
 LazyKingdoms-Lab-0.17.0-dev.apk, код 17, отдельный пакет com.niqzaz.lazykingdoms.lab.v17 с новым профилем. [CI 52165007215](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52165007215) прошёл на e973bf3. SHA-256 `19ad3b24f2c6c02228141418b9ca8141dbdeff057d9875ffc8e93e4cbd16bdda`.
 
 ALPHA ещё не принята. На устройстве проверить чтение урока, касания, паузу и возврат через 6 минут после первой победы (+1 золото), завершение процесса в фоне, повторный сбор задания и полный путь до осенней эпохи через магазин и инкубатор. Отдельно оценить темп выдачи золота перед V4-10.
+
+## 28.12.2026 · [ALPHA](ALPHA_AUDIT.md)
+
+0.18.0-dev · feature/v4-alpha-playthrough · 198f02a · CI 52168221323. Пакет com.niqzaz.lazykingdoms.lab.v18, новый профиль. SHA-256 5131662057c0ab629e31b01a5567118f2cf313662eb9d7b62a6782c7f164eed0. Устройство проверено только для 0.17.
