@@ -166,4 +166,4 @@ feature/v4-10-economy-balance от 66d7ce1. См. [отчёт V4-10](V4_10_BALAN
 V4-10 ACCEPTED по сообщению владельца о работе v19; PR #10 в main. Отдельная проверка миграции реального профиля и матрицы устройств остаётся открытой.
 
 ## V4-10A · 0.20.0-dev
-Отдельная ветка feature/v4-10a-pilot. Три карты только в «Тестах», не CampaignLevel; [результаты](V4_10A_PILOT.md). 295 JVM локально; CI/устройство открыты. После приёмки — V4-10B.
+Отдельная ветка feature/v4-10a-pilot. Три карты только в «Тестах», не CampaignLevel; [результаты](V4_10A_PILOT.md). VERIFIED 295 JVM, FoundationSmoke, ArtSmoke, APK. [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52271267021), [артефакт](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52271267021/artifacts/18041585174), код `d546e1860de79f091ce29f735293ad0561b9cecc`, APK SHA256 `41077d0e7ae9bafb30db297956f4ee2d01304026c7c08d47ba4a25a78eabc0ec`; Android-приёмка открыта. После приёмки — V4-10B.
