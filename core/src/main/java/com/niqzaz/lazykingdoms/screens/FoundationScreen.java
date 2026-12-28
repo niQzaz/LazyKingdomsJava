@@ -430,15 +430,15 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.70f,false)).width(1160).height(69).row();
         root.add(named("era-rules",(now==next?"Повтор эпохи. ":"")+next.rules,.62f,true)).width(1160).height(82).row();
         root.add(named("keep","Останутся все виды, семена, узлы дуба, рекорды испытаний и сада, настройки и доступ к режимам.",.64f,false)).width(1160).height(94).row();
-        root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Доход сада, награды текущих заданий, биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
+        root.add(named("reset","Заново с уровня 1, виды ур. 1, без звёзд. Останется "+Oak.initialGold(p)+" золота. Пропадут доход сада, награды заданий, биомасса, эссенция, эликсиры, коконы и таймеры.",.62f,false)).width(1160).height(128).row();
         boolean pending=p.incubator().slot()!=null||p.laboratory().job()!=null||p.meta().pendingIdleGold()>0;
         int goalGold=Garden.readyGold(p);
-        String warning=goalGold>0?(pending?"Есть таймеры и задания: ":"Задания: ")+goalGold+" золота сгорит при сбросе. Заберите до перерождения.":pending?"Есть незабранные ресурсы или таймеры. Вернитесь за ними до сброса.":"Отменить перерождение после подтверждения нельзя.";
+        String warning=goalGold>0?(pending?"Есть таймеры и задания: ":"Задания: ")+goalGold+" зол. пропадут при сбросе.":pending?"Есть незабранные ресурсы или таймеры.":"Отменить перерождение после подтверждения нельзя.";
         root.add(named("reset-status",developmentMessage.isEmpty()?warning:developmentMessage,.56f,true)).width(1160).height(58).row();
         Table actions=new Table();
         actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(goalGold>0?260:400).height(92).padRight(20);
         if(goalGold>0)actions.add(compact("claim-reset-goals","Забрать "+goalGold+" зол.",false,()->perform(
-                ()->profiles.claimReadyGoals(p.revision()),"Золото получено. Можно отменить сброс и потратить его."))).width(350).height(92).padRight(20);
+                ()->profiles.claimReadyGoals(p.revision()),"Золото получено. Отмените сброс, чтобы потратить его."))).width(350).height(92).padRight(20);
         actions.add(compact("confirm-reset","Переродиться",true,()->perform(()->{
             profiles.rebirth(p.revision());chosenLevel=null;useElixir=null;navigation.back();
         },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(goalGold>0?480:580).height(92);
