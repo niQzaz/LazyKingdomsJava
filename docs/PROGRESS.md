@@ -300,3 +300,7 @@ VERIFIED: код `9ef5ccf3d81b21466e798c0767b6182f22d93cba`, [CI 52287534829](ht
 ## V4-11B · 0.23.0-dev · VERIFIED в CI
 
 [Код](https://github.com/niQzaz/LazyKingdomsJava/commit/d44765c6de59ca88f585d18532ebfaa4bea558b2) в feature/v4-11b-storybook. Новая обложка, нижнее меню, палитра и панели, три пейзажа, фактура клеток, иллюстрации всех видов и врагов, музыка и четыре звуковых события. [CI 52361085890](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52361085890) SUCCESS. FoundationSmoke от чистого профиля до осени, настройки обоих каналов, две раскладки, ArtSmoke 27 состояний, проверка APK v2 и выравнивания. [Архив](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52361085890/artifacts/18076559177). Lab v23, com.niqzaz.lazykingdoms.lab.v23, SHA-256 APK `414e9365c09d7f85e31d7303fee6ebfe99bba63c9b4506f4ae843463de6c4ff1`. Физическая приёмка открыта. В CI аудиовыход отключён. Перед BETA проверить читаемость, звук, восстановление после фона и производительность на Android.
+
+## V4-12A · 0.24.0-dev · VERIFIED в CI
+
+[Тактика первой эпохи](V4_12A_TACTICS.md) · feature/v4-12a-tactics · 6ee414a. [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52392219275) SUCCESS, 308/308, FoundationSmoke, ArtSmoke, APK v24. Проверить на Android первый вход и подсказки на картах 6, 10, 11, 15, 17. Физическая приёмка и слияние открыты.
