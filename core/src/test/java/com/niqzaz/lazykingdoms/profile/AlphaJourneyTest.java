@@ -42,13 +42,17 @@ public class AlphaJourneyTest {
     enum Policy { JOURNEY, ONLY_START, FIRE, SCATTER, RANK5 }
     private record Result(BattleSimulation battle,int ticks,int count){}
     private Result play(CampaignLevel level,Era era,Policy policy,long seed,BattleLoadout roster,Recipe active){
-        return play(level,era,policy,seed,roster,active,999,false);
+        return play(level,era,policy,seed,roster,active,-1,false);
     }
     private Result play(CampaignLevel level,Era era,Policy policy,long seed,BattleLoadout roster,Recipe active,int startCap,boolean support){
         var map=era.layout(layouts.get(level));var grid=map.grid();
         var source=era.waves(map,waves.get(level));
         // Test-only experiment. The first two wave rewards refund the exact withheld amount.
-        int withheld=Math.max(0,map.startingMana()-startCap);
+        if(startCap<0){
+            var setup=CampaignPacing.prepare(era,layouts.get(level),waves.get(level));
+            map=setup.layout();source=setup.waves();
+        }
+        int withheld=startCap<0?0:Math.max(0,map.startingMana()-startCap);
         if(withheld>0){
             var adjusted=new ArrayList<WaveCatalog.Wave>();
             assertTrue(source.count()>=3);
@@ -61,7 +65,7 @@ public class AlphaJourneyTest {
             source=WaveSource.fixed(adjusted);
         }
         var ranks=policy==Policy.JOURNEY?p().progress().slimeLevels():Map.of(FIRE_SLIME,policy==Policy.RANK5?5:1);
-        var board=new PreparationBoard(grid,map.startingMana()-withheld+Oak.mana(p()),roster.types(),ranks);
+        var board=new PreparationBoard(grid,map.startingMana()-withheld+Oak.mana(p())+(active==Recipe.ABUNDANCE?DevelopmentRules.ELIXIR_MANA:0),roster.types(),ranks);
         var sim=new BattleSimulation(board,map.heartHP()+Oak.heart(p()),source,links,seed,ranks,false,active,Oak.damage(p()),Oak.aura(p()),era);
         List<Cell> cells=new ArrayList<>();
         for(int x=0;x<grid.width();x++)for(int y=0;y<grid.height();y++){
@@ -72,10 +76,10 @@ public class AlphaJourneyTest {
         if(policy==Policy.SCATTER)Collections.shuffle(cells,new Random(seed));
         int ticks=0;
         if(policy==Policy.JOURNEY||support){
-            Cell first=cells.get(0);
+            Cell first=cells.stream().filter(c->cells.stream().anyMatch(other->!other.equals(c)&&Synergies.adjacent(c,other))).findFirst().orElse(cells.get(0));
             assertEquals(PreparationBoard.Outcome.OK,board.place(FIRE_SLIME,first));
-            Cell flower=cells.stream().filter(c->Synergies.adjacent(c,first)).findFirst().orElseThrow();
-            assertEquals(PreparationBoard.Outcome.OK,board.place(NATURE_FLOWER,flower));
+            Cell flower=cells.stream().filter(c->!c.equals(first)&&Synergies.adjacent(c,first)).findFirst().orElse(null);
+            if(flower!=null)assertEquals(PreparationBoard.Outcome.OK,board.place(NATURE_FLOWER,flower));
             if(roster.types().contains(WATER_SLIME)){
                 var water=cells.stream().filter(c->board.at(c)==null).findFirst().orElseThrow();
                 assertEquals(PreparationBoard.Outcome.OK,board.place(WATER_SLIME,water));
@@ -101,12 +105,13 @@ public class AlphaJourneyTest {
         var sim=result.battle();assertEquals(level.id,Phase.VICTORY,sim.phase());
         var receipt=service.finishRun(run,sim);long revision=rev();
         assertEquals(receipt,service.finishRun(run,sim));assertEquals(revision,rev());
+        clock.addAndGet(result.ticks()*1000L/30);
         System.out.printf("PLAY %d %s hp=%d ticks=%d units=%d gold=%d biomass=%d%n",run.epoch(),level.id,
                 sim.snapshot().heart(),result.ticks(),result.count(),p().wallet().gold(),p().wallet().biomass());
     }
     private void recipe(Recipe recipe){
         service.startRecipe(rev(),recipe);var job=p().laboratory().job();
-        clock.addAndGet(recipe.duration());load();service.claimRecipe(rev(),job.id());
+        clock.set(job.endsAt());load();service.claimRecipe(rev(),job.id());
         assertThrows(ProfileService.SaveFailure.class,()->service.claimRecipe(rev(),job.id()));
     }
     @Test public void firstLaunchToAutumnOnOneProfile(){
@@ -149,6 +154,87 @@ public class AlphaJourneyTest {
         assertEquals(23,(int)p().meta().challengeBest().get(ChallengeGenerator.key(42)));
         assertEquals(3,(int)p().meta().bestEndless().get("quiet_path"));
     }
+    @Test public void introductoryProductionRunsDuringNormalCampaignWithoutWaiting(){
+        boolean hatched=false,used=false;
+        for(var level:CampaignLevel.values()){
+            Recipe active=level==CampaignLevel.FOREST_POST?Recipe.POWER:null;
+            if(active!=null){assertEquals(1,p().laboratory().count(active));used=true;}
+            victory(level,active);
+            if(level==CampaignLevel.QUIET_PATH){
+                service.claimGoal(rev(),Garden.Goal.FIRST);
+                service.buyCocoon(rev(),Cocoon.MEADOW);
+                service.startCocoon(rev(),Cocoon.MEADOW);
+                assertEquals(180,p().incubator().slot().secondsLeft(clock.get()));
+                service.upgrade(rev(),FIRE_SLIME);
+            }
+            if(!hatched&&p().incubator().slot()!=null&&p().incubator().slot().ready(clock.get())){
+                load();service.claimCocoon(rev());hatched=true;
+            }
+            if(level==CampaignLevel.TWILIGHT_GARDEN){
+                assertTrue(hatched);assertEquals(10,Oak.compost(p()));
+                service.startRecipe(rev(),Recipe.COMPOST);
+                assertEquals(60,p().laboratory().job().secondsLeft(clock.get()));
+            }
+            if(level==CampaignLevel.GROVE_DEPTHS){
+                var job=p().laboratory().job();assertEquals(0,job.secondsLeft(clock.get()));
+                service.claimRecipe(rev(),job.id());
+                service.startRecipe(rev(),Recipe.POWER);
+                assertEquals(120,p().laboratory().job().secondsLeft(clock.get()));
+            }
+            if(level==CampaignLevel.GROVE_HEART){
+                load();var job=p().laboratory().job();assertEquals(0,job.secondsLeft(clock.get()));
+                service.claimRecipe(rev(),job.id());
+            }
+            if(level.number()>1&&p().progress().slimeLevels().get(FIRE_SLIME)<5
+                    &&p().wallet().gold()>=Oak.upgrade(p(),p().progress().slimeLevels().get(FIRE_SLIME)))
+                service.upgrade(rev(),FIRE_SLIME);
+        }
+        assertTrue(hatched&&used);assertEquals(0,p().laboratory().count(Recipe.POWER));
+        assertEquals(20,Oak.compost(p()));assertEquals(30,DevelopmentRules.recipeMinutes(p(),Recipe.POWER));
+        assertEquals(30,DevelopmentRules.cocoonMinutes(p(),Cocoon.MEADOW));
+        assertTrue(Oak.finished(p()));
+    }
+
+    @Test public void campaignPacingConservesManaAndChangesOnlySpringCampaign(){
+        for(var era:Era.values())for(var level:CampaignLevel.values()){
+            var base=layouts.get(level);var ordinary=era.layout(base);var original=era.waves(ordinary,waves.get(level));
+            var paced=CampaignPacing.prepare(era,base,waves.get(level));
+            assertEquals(ordinary.grid().routes(),paced.layout().grid().routes());
+            assertEquals(original.count(),paced.waves().count());
+            int before=ordinary.startingMana(),after=paced.layout().startingMana();
+            assertEquals(era==Era.SPRING&&level.number()>=4?Math.min(120,before):before,after);
+            int withheld=before-after;
+            for(int i=0;i<original.count();i++){
+                var a=original.wave(i);var b=paced.waves().wave(i);
+                assertEquals(a.groups(),b.groups());assertEquals(original.hpMultiplier(i),paced.waves().hpMultiplier(i),0);
+                assertEquals(i==0?withheld/2:i==1?withheld-withheld/2:0,b.manaReward()-a.manaReward());
+                if(i<original.count()-1){before+=a.manaReward();after+=b.manaReward();}
+            }
+            assertEquals(before,after);
+        }
+    }
+
+    @Test public void activePolicyPassesAllFourEpochsWithoutReplays(){
+        for(var era:Era.values()){
+            assertEquals(era,Era.of(p().epoch()));
+            for(var level:CampaignLevel.values()){
+                victory(level,null);
+                // Spend on real upgrades (not injected stats); diversify spare budget into water.
+                for(var t:List.of(FIRE_SLIME,WATER_SLIME)){
+                    Integer rank=p().progress().slimeLevels().get(t);
+                    if(rank!=null&&rank<DevelopmentRules.MAX_RANK&&p().wallet().gold()>=Oak.upgrade(p(),rank))
+                        service.upgrade(rev(),t);
+                }
+            }
+            assertTrue(Oak.finished(p()));
+            // Permanent perks bought in priority order with earned seeds only.
+            if(Garden.readyGold(p())>0)service.claimReadyGoals(rev());
+            service.rebirth(rev());load();
+            for(var node:List.of(Oak.COMBAT,Oak.DMG1,Oak.HEART,Oak.MANA,Oak.DMG2,Oak.MAGIC,Oak.AURA))
+                if(node.available(p())&&p().wallet().wisdomSeeds()>=node.cost)service.learn(rev(),node);
+        }
+        assertEquals(4,p().epoch());
+    }
     @Test public void comparePlacementPolicies(){
         var roster=new BattleLoadout(Set.of(FIRE_SLIME));
         for(var era:Era.values())for(var policy:Policy.values()){
@@ -166,6 +252,9 @@ public class AlphaJourneyTest {
                 }
                 details.add(String.valueOf(clears));
             }
+            if(era==Era.SPRING&&policy==Policy.ONLY_START)assertTrue(wins<12);
+            if(era==Era.SPRING&&policy==Policy.FIRE)assertEquals(12,wins);
+            if(policy==Policy.RANK5)assertEquals(12,wins);
             System.out.printf("PROBE %s %s %d/%d perfect=%d ticks=%d perMap=%s%n",era,policy,wins,total,perfect,ticks,details);
         }
     }

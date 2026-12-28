@@ -170,6 +170,13 @@ public final class ProfileService {
         if(grant.overflow().gold()!=0)throw new SaveFailure("Сначала потратьте часть золота.");
         commit(p.develop(grant.balance(),p.progress(),Garden.flag(p.meta(),goal.key,true)));
     }
+    public void claimReadyGoals(long revision){
+        var p=development(revision);
+        int gold=Garden.readyGold(p);
+        var grant=p.wallet().grant(new Wallet(gold,0,0));
+        if(gold==0||grant.overflow().gold()!=0)throw new SaveFailure("Нет наград или сначала потратьте часть золота.");
+        commit(p.develop(grant.balance(),p.progress(),Garden.settleBeforeRebirth(p)));
+    }
     public void claimIdle(long revision){
         var p=development(revision);var m=p.meta();
         var grant=p.wallet().grant(new Wallet(m.pendingIdleGold(),0,0));
@@ -199,7 +206,7 @@ public final class ProfileService {
         var reset=new Profile.Progress(p.progress().unlocked(),levels,Set.of());
         var wallet=new Wallet(Oak.initialGold(p),0,p.wallet().wisdomSeeds()+Oak.seeds(p));
         commit(new Profile(p.profileId(),Math.addExact(revision,1),p.epoch()+1,p.nextRunSeq(),null,
-                p.lastSettlement(),wallet,reset,p.largeText(),p.reducedMotion(),p.meta().reborn(),Incubator.empty()));
+                p.lastSettlement(),wallet,reset,p.largeText(),p.reducedMotion(),Garden.settleBeforeRebirth(p).reborn(),Incubator.empty()));
     }
     public void upgrade(long revision,DefenderType type){
         var p=development(revision);Integer rank=p.progress().slimeLevels().get(type);
@@ -224,7 +231,7 @@ public final class ProfileService {
         if(inventory.slot()!=null)throw new SaveFailure("Ячейка занята.");
         if(kind==null||inventory.count(kind)==0||!kind.available())throw new SaveFailure("Нет доступного кокона.");
         long counter=p.meta().incubatorCounter();
-        long now=clock.getAsLong(),duration=kind.minutes*60000L;
+        long now=clock.getAsLong(),duration=DevelopmentRules.cocoonMinutes(p,kind)*60000L;
         if(now<0||now>Long.MAX_VALUE-duration||counter==Long.MAX_VALUE)throw new SaveFailure("Проверьте часы устройства.");
         // The same profile and counter give the same roll even after a failed disk write.
         long seed=UUID.fromString(p.profileId()).getMostSignificantBits() ^ (counter*0x9E3779B97F4A7C15L);
@@ -251,10 +258,13 @@ public final class ProfileService {
         if(lab.full(recipe))throw new SaveFailure("Запас заполнен.");
         if(recipe!=Recipe.COMPOST&&lab.essence()<recipe.cost)throw new SaveFailure("Не хватает эссенции.");
         var wallet=recipe==Recipe.COMPOST?debit(p,new Wallet(0,Oak.compost(p),0)):p.wallet();
-        long now=clock.getAsLong();
-        if(now<0||now>Long.MAX_VALUE-recipe.duration())throw new SaveFailure("Проверьте часы устройства.");
-        var job=new Laboratory.Job(Math.addExact(revision,1),recipe,now+recipe.duration());
-        commit(p.labChange(wallet,lab.start(job)));
+        long now=clock.getAsLong(),duration=DevelopmentRules.recipeMinutes(p,recipe)*60000L;
+        if(now<0||now>Long.MAX_VALUE-duration)throw new SaveFailure("Проверьте часы устройства.");
+        var job=new Laboratory.Job(Math.addExact(revision,1),recipe,now+duration);
+        var meta=p.meta();
+        if(recipe==Recipe.COMPOST&&DevelopmentRules.introCompost(p))meta=Garden.flag(meta,DevelopmentRules.FIRST_COMPOST,true);
+        if(DevelopmentRules.introElixir(p,recipe))meta=Garden.flag(meta,DevelopmentRules.FIRST_ELIXIR,true);
+        commit(p.labChange(wallet,lab.start(job),meta));
     }
     public void claimRecipe(long revision,long jobId){
         var p=development(revision);var lab=p.laboratory();var job=lab.job();

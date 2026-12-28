@@ -159,3 +159,6 @@ ALPHA ещё не принята. На устройстве проверить �
 ## 28.12.2026 · [ALPHA](ALPHA_AUDIT.md)
 
 0.18.0-dev · feature/v4-alpha-playthrough · 198f02a · CI 52168221323. Пакет com.niqzaz.lazykingdoms.lab.v18, новый профиль. SHA-256 5131662057c0ab629e31b01a5567118f2cf313662eb9d7b62a6782c7f164eed0. Устройство проверено только для 0.17.
+
+## V4-10 · 0.19.0-dev
+feature/v4-10-economy-balance от 66d7ce1. См. [отчёт V4-10](V4_10_BALANCE.md). Локальная проверка 293 JVM; CI, APK и Android-приёмка отслеживаются отдельно. Следующий этап V4-10A, не начат.

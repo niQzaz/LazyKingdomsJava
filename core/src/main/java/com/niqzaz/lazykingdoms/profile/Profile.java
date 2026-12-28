@@ -15,7 +15,10 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
              meta,incubator,Laboratory.legacy(meta.elixirCount()));
     }
     Profile labChange(Wallet funds,Laboratory lab){
-        var next=meta.inventory(lab.count(Recipe.ABUNDANCE),meta.incubatorCounter());
+        return labChange(funds,lab,meta);
+    }
+    Profile labChange(Wallet funds,Laboratory lab,Meta updated){
+        var next=updated.inventory(lab.count(Recipe.ABUNDANCE),updated.incubatorCounter());
         return new Profile(profileId,Math.addExact(revision,1),epoch,nextRunSeq,activeRun,lastSettlement,
                 funds,progress,largeText,reducedMotion,next,incubator,lab);
     }

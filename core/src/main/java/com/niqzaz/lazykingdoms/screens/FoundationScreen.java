@@ -430,15 +430,18 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.70f,false)).width(1160).height(69).row();
         root.add(named("era-rules",(now==next?"Повтор эпохи. ":"")+next.rules,.62f,true)).width(1160).height(82).row();
         root.add(named("keep","Останутся все виды, семена, узлы дуба, рекорды испытаний и сада, настройки и доступ к режимам.",.64f,false)).width(1160).height(94).row();
-        root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Доход сада, биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
+        root.add(named("reset","Заново с уровня 1. Звёзды исчезнут, виды вернутся на ур. 1. Останется "+Oak.initialGold(p)+" золота. Доход сада, награды текущих заданий, биомасса, эссенция, эликсиры, коконы и таймеры пропадут.",.62f,false)).width(1160).height(128).row();
         boolean pending=p.incubator().slot()!=null||p.laboratory().job()!=null||p.meta().pendingIdleGold()>0;
-        String warning=pending?"Есть незабранные ресурсы или таймеры. Вернитесь за ними до сброса.":"Отменить перерождение после подтверждения нельзя.";
+        int goalGold=Garden.readyGold(p);
+        String warning=goalGold>0?"Задания: "+goalGold+" золота сгорит при сбросе. Заберите и потратьте до перерождения.":pending?"Есть незабранные ресурсы или таймеры. Вернитесь за ними до сброса.":"Отменить перерождение после подтверждения нельзя.";
         root.add(named("reset-status",developmentMessage.isEmpty()?warning:developmentMessage,.56f,true)).width(1160).height(58).row();
         Table actions=new Table();
-        actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(400).height(92).padRight(30);
+        actions.add(compact("cancel-reset","Отмена",false,this::navigateHome)).width(goalGold>0?260:400).height(92).padRight(20);
+        if(goalGold>0)actions.add(compact("claim-reset-goals","Забрать "+goalGold+" зол.",false,()->perform(
+                ()->profiles.claimReadyGoals(p.revision()),"Золото получено. Можно отменить сброс и потратить его."))).width(350).height(92).padRight(20);
         actions.add(compact("confirm-reset","Переродиться",true,()->perform(()->{
             profiles.rebirth(p.revision());chosenLevel=null;useElixir=null;navigation.back();
-        },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(580).height(92);
+        },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(goalGold>0?480:580).height(92);
         root.add(actions);
     }
     private void turnPage(int delta){
@@ -637,13 +640,14 @@ public final class FoundationScreen extends ScreenAdapter {
         root.add(panel).width(1160).expand().top().row();
         root.add(named("developmentMessage",developmentMessage,.56f,false)).width(1160).height(44).left();
     }
-    private static String duration(Cocoon kind){
-        return kind.minutes<60?kind.minutes+" мин":kind.minutes/60+" ч";
+    private static String duration(Profile p,Cocoon kind){
+        int minutes=DevelopmentRules.cocoonMinutes(p,kind);
+        return minutes<60?minutes+" мин":minutes/60+" ч";
     }
     private void renderShop(Table panel,Profile p){
         Table list=new Table(),details=new Table();
         for(var kind:Cocoon.values()){
-            var button=compact("offer-"+kind.name(),kind.title+"\n"+Oak.cocoon(p,kind)+" золота / "+duration(kind),kind==offer,()->{
+            var button=compact("offer-"+kind.name(),kind.title+"\n"+Oak.cocoon(p,kind)+" золота / "+duration(p,kind),kind==offer,()->{
                 offer=kind;confirmPurchase=false;developmentMessage="";dirty=true;
             });
             button.getLabel().setFontScale(.56f);
@@ -686,9 +690,9 @@ public final class FoundationScreen extends ScreenAdapter {
         for(var kind:Cocoon.values()){
             String title=kind.title+" / "+inventory.count(kind);
             if(slot==null&&inventory.count(kind)>0)
-                stock.add(compact("start-"+kind.name(),title+"   Начать",true,()->perform(
+                stock.add(compact("start-"+kind.name(),title+"   "+duration(p,kind)+" / Старт",true,()->perform(
                         ()->profiles.startCocoon(p.revision(),kind),"Кокон отправлен в инкубатор."))).width(525).height(88).padBottom(8).row();
-            else stock.add(named("stock-"+kind.name(),title+"   "+duration(kind),.62f,true)).width(525).height(88).padBottom(8).row();
+            else stock.add(named("stock-"+kind.name(),title+"   "+duration(p,kind),.62f,true)).width(525).height(88).padBottom(8).row();
         }
         if(slot==null){
             current.add(named("slot","Ячейка свободна",.78f,false)).width(565).row();
@@ -734,7 +738,7 @@ public final class FoundationScreen extends ScreenAdapter {
         }
         var r=selectedRecipe;
         detail.add(named("lab-essence","Эссенция: "+lab.essence(),.68f,true)).width(660).height(46).row();
-        detail.add(named("recipe-title",r.title+"   /   "+r.minutes+" мин",.76f,false)).width(660).height(57).row();
+        detail.add(named("recipe-title",r.title+"   /   "+DevelopmentRules.recipeMinutes(p,r)+" мин",.76f,false)).width(660).height(57).row();
         detail.add(named("recipe-cost","Нужно: "+Oak.price(p,r),.61f,true)).width(660).height(42).row();
         detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
         boolean ready=job!=null&&job.secondsLeft(profiles.now())==0;

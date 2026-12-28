@@ -141,8 +141,9 @@ public class DevelopmentTest {
         s=new ProfileService(new SaveRepository(dir),now::get);assertTrue(s.open(false,false).ready());
     }
     void produce(Recipe recipe){
+        long expected=DevelopmentRules.recipeMinutes(p(),recipe)*60000L;
         s.startRecipe(rev(),recipe);var job=p().laboratory().job();
-        assertEquals(recipe.duration(),job.endsAt()-now.get());now.set(job.endsAt());
+        assertEquals(expected,job.endsAt()-now.get());now.set(job.endsAt());
         s.claimRecipe(rev(),job.id());
     }
     @Test public void compostOfflineAndDoubleClaim()throws Exception{
@@ -150,7 +151,7 @@ public class DevelopmentTest {
         winThrough(3);fund(100,20);timed();
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
         var slot=p().incubator();long before=rev();s.startRecipe(before,Recipe.COMPOST);
-        var job=p().laboratory().job();assertEquals(0,p().wallet().biomass());assertEquals(1200,job.secondsLeft(now.get()));
+        var job=p().laboratory().job();assertEquals(10,p().wallet().biomass());assertEquals(60,job.secondsLeft(now.get()));
         assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(before,Recipe.COMPOST));
         assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.POWER));
         now.set(1);assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()));
@@ -163,7 +164,7 @@ public class DevelopmentTest {
         assertEquals(5,p().laboratory().essence());assertEquals(slot,p().incubator());
     }
     @Test public void lockedAndInsufficientInputsPreserveSave()throws Exception{
-        winThrough(3);fund(0,19);timed();var before=p();
+        winThrough(3);fund(0,9);timed();var before=p();
         for(var r:Recipe.values())assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),r));
         assertEquals(before,p());fund(0,20);produce(Recipe.COMPOST);before=p();
         assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.RESONANCE));assertEquals(before,p());
@@ -206,7 +207,7 @@ public class DevelopmentTest {
         fault.set(SaveRepository.Checkpoint.TEMP_FLUSHED);
         assertThrows(ProfileService.SaveFailure.class,()->s.claimRecipe(rev(),job.id()));assertEquals(job,p().laboratory().job());
         fault.set(SaveRepository.Checkpoint.PRIMARY_REPLACED);s.claimRecipe(rev(),job.id());timed();
-        assertEquals(5,p().laboratory().essence());assertEquals(0,p().wallet().biomass());
+        assertEquals(5,p().laboratory().essence());assertEquals(10,p().wallet().biomass());
     }
     @Test public void migrateV2PreservesManaAndGrowingCocoon()throws Exception{
         winThrough(3);fund(100,20);timed();produce(Recipe.COMPOST);produce(Recipe.ABUNDANCE);
@@ -295,14 +296,15 @@ public class DevelopmentTest {
         timed();assertEquals(old.migrated(),p());assertEquals(CampaignLevel.ANCIENT_GATE,CampaignLevel.next(p().progress().clearedLevelIds()));
         assertEquals(1,p().progress().stars("grove_depths"));
         assertThrows(ProfileService.SaveFailure.class,()->s.beginCampaign("grove_heart"));
-        win(CampaignLevel.ANCIENT_GATE);assertEquals(25,p().wallet().biomass());
+        win(CampaignLevel.ANCIENT_GATE);assertEquals(35,p().wallet().biomass());
         assertEquals(CampaignLevel.GROVE_HEART,CampaignLevel.next(p().progress().clearedLevelIds()));
     }
-    @Test public void seventhFirstClearFundsCompostWithoutHatching(){
-        winThrough(6);assertEquals(15,p().wallet().biomass());
-        win(CampaignLevel.ANCIENT_GATE);assertEquals(20,p().wallet().biomass());
+    @Test public void fifthFirstClearFundsIntroCompostWithoutHatching(){
+        winThrough(4);assertEquals(5,p().wallet().biomass());
+        assertThrows(ProfileService.SaveFailure.class,()->s.startRecipe(rev(),Recipe.COMPOST));
+        win(CampaignLevel.TWILIGHT_GARDEN);assertEquals(10,p().wallet().biomass());
         s.startRecipe(rev(),Recipe.COMPOST);assertEquals(0,p().wallet().biomass());
-        win(CampaignLevel.ANCIENT_GATE);assertEquals(0,p().wallet().biomass());
+        win(CampaignLevel.TWILIGHT_GARDEN);assertEquals(0,p().wallet().biomass());
     }
     @Test public void prismFormationDefendsTheFinalHeartAndKeepsItsRecord()throws Exception{
         winThrough(11);s.claimSpecies(rev(),PRISM);s.upgrade(rev(),PRISM);s.upgrade(rev(),PRISM);
@@ -477,10 +479,35 @@ public class DevelopmentTest {
         assertTrue(s.open(false,false).ready());
         assertThrows(ProfileService.SaveFailure.class,()->s.claimGoal(rev(),goal));
         winThrough(12);s.rebirth(rev());assertTrue(goal.claimed(p()));
-        assertTrue(Garden.Goal.FOREST.ready(p()));assertTrue(Garden.Goal.REBIRTH.ready(p()));
-        assertTrue(Garden.Goal.TEAM.ready(p()));assertFalse(Garden.Goal.HATCH.ready(p()));
+        assertTrue(Garden.Goal.FOREST.claimed(p()));assertTrue(Garden.Goal.REBIRTH.ready(p()));
+        assertTrue(Garden.Goal.TEAM.claimed(p()));assertFalse(Garden.Goal.HATCH.ready(p()));
         s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
         assertTrue(Garden.Goal.HATCH.ready(p()));assertFalse(Garden.Goal.ENDLESS.ready(p()));
+    }
+    @Test public void claimAllBeforeResetIsAtomicAndCannotBeDelayedForProfit(){
+        winThrough(12);long gold=p().wallet().gold();int goals=Garden.readyGold(p());assertTrue(goals>0);
+        var old=p();s.claimReadyGoals(rev());assertEquals(gold+goals,p().wallet().gold());
+        assertThrows(ProfileService.SaveFailure.class,()->s.claimReadyGoals(old.revision()));
+        assertEquals(0,Garden.readyGold(p()));
+        s.rebirth(rev());assertEquals(Oak.initialGold(p()),p().wallet().gold());
+        assertTrue(Garden.Goal.REBIRTH.ready(p()));
+        assertEquals(75,Garden.readyGold(p()));
+    }
+    @Test public void discountedIntroTimersPersistAndNormalOrdersDoNotRepeat()throws Exception{
+        winThrough(5);fund(500,40);timed();
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
+        var slot=p().incubator().slot();assertEquals(180,slot.secondsLeft(now.get()));
+        s.startRecipe(rev(),Recipe.COMPOST);var job=p().laboratory().job();
+        assertEquals(60,job.secondsLeft(now.get()));assertEquals(30,p().wallet().biomass());
+        timed();assertEquals(slot,p().incubator().slot());assertEquals(job,p().laboratory().job());
+        now.set(job.endsAt());s.claimRecipe(rev(),job.id());
+        assertEquals(20,Oak.compost(p()));
+        produce(Recipe.POWER);
+        assertEquals(30,DevelopmentRules.recipeMinutes(p(),Recipe.HEART));
+        now.set(slot.endsAt());s.claimCocoon(rev());
+        s.buyCocoon(rev(),Cocoon.MEADOW);s.startCocoon(rev(),Cocoon.MEADOW);
+        assertEquals(1800,p().incubator().slot().secondsLeft(now.get()));
+        s.startRecipe(rev(),Recipe.COMPOST);assertEquals(1200,p().laboratory().job().secondsLeft(now.get()));
     }
     @Test public void skipAndRestoreTipsBeforeFirstVictory(){
         assertTrue(Garden.teach(p()));s.tips(rev(),false);s.open(false,false);

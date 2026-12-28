@@ -45,7 +45,7 @@ public enum Oak {
     }
     public static int upgrade(Profile p,int rank){return DevelopmentRules.upgradeCost(rank)*(100-MASTERY.value(p,5))/100;}
     public static int cocoon(Profile p,Cocoon kind){return kind.cost*(100-NURSERY.value(p,10))/100;}
-    public static int compost(Profile p){return Recipe.COMPOST.cost-LAB.value(p,5);}
+    public static int compost(Profile p){return DevelopmentRules.introCompost(p)?10:Recipe.COMPOST.cost-LAB.value(p,5);}
     public static String price(Profile p,Recipe r){return r==Recipe.COMPOST?compost(p)+" биомассы":r.price();}
     public static boolean finished(Profile p){return p.progress().clearedLevelIds().contains(CampaignLevel.finale().id);}
     public static int initialGold(Profile p){return 150+ECONOMY.value(p,25);}

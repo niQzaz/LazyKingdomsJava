@@ -162,6 +162,9 @@ public final class PreparationScreen extends ScreenAdapter {
         flowerTab=false;labPage=0;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
         feedback=lab?bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
+        if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&era()==Era.SPRING
+                &&CampaignLevel.byId(level.id()).number()>=4&&!run.consumableUsed())
+            feedback="Часть маны придёт после первых двух волн. Усиливайте сад между волнами.";
         if(fallback)feedback="Резервная карта. "+feedback;
         if(renderer!=null)renderer.clearTransientVisuals();
         cancelGesture();clearFlash();

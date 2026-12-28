@@ -486,7 +486,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 click("play-level");game.render();
                 click("loadout-water_slime");game.render();click("loadout-nature_flower");game.render();
                 click("loadout-dark_flower");game.render();shot("loadout-custom");click("loadout-play");}
-            case 157 -> {mana(280);text("title","Терновый рубеж");shot("v407-field");text("feedback","Эликсир");
+            case 157 -> {mana(140);text("title","Терновый рубеж");shot("v407-field");text("feedback","Эликсир");
                 if(board().unlocked(DefenderType.WATER_SLIME)||board().unlocked(DefenderType.NATURE_FLOWER)||!board().unlocked(DefenderType.DARK_FLOWER))
                     throw new IllegalStateException("Attempt roster differs from selected cards");
                 if(stage().getRoot().findActor("water_slime")!=null||stage().getRoot().findActor("nature_flower")!=null)

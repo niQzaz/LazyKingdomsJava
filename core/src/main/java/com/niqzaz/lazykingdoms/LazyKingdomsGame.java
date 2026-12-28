@@ -88,8 +88,8 @@ public final class LazyKingdomsGame extends Game {
                     }
                     if(!lab&&selectedMode==Profile.Mode.CAMPAIGN){
                         Era era=Era.of(profiles.snapshot().epoch());
-                        level=era.layout(level);
-                        waves=era.waves(level,waves);
+                        var paced=CampaignPacing.prepare(era,level,waves);
+                        level=paced.layout();waves=paced.waves();
                     }
                     Profile.Run run=lab?null:profiles.beginSelected(selectedMode,level.id(),selectedSeed,selectedElixir,selectedLoadout);
                     if(!lab)lastLoadout=selectedLoadout;
