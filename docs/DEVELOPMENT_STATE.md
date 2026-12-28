@@ -167,3 +167,6 @@ V4-10 ACCEPTED по сообщению владельца о работе v19; P
 
 ## V4-10A · 0.20.0-dev
 Отдельная ветка feature/v4-10a-pilot. Три карты только в «Тестах», не CampaignLevel; [результаты](V4_10A_PILOT.md). VERIFIED 295 JVM, FoundationSmoke, ArtSmoke, APK. [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52271267021), [артефакт](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52271267021/artifacts/18041585174), код `d546e1860de79f091ce29f735293ad0561b9cecc`, APK SHA256 `41077d0e7ae9bafb30db297956f4ee2d01304026c7c08d47ba4a25a78eabc0ec`; Android-приёмка открыта. После приёмки — V4-10B.
+
+### V4-10A · ACCEPTED
+Владелец подтвердил работу Lab 0.20.0-dev («Всё работает, переходи к следующему этапу»). V4-10A ACCEPTED, [PR #11](https://github.com/niQzaz/LazyKingdomsJava/pull/11) merged, SHA `f9d2edc171406f19d6033932ddca2c7fc8520aaa`. Отдельная проверка переноса существующего профиля не заявлена. Следующий этап V4-10B.

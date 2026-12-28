@@ -280,3 +280,6 @@ V4-09 принят владельцем на устройстве и влит в
 
 ## 28.12.2026 · V4-10A · 0.20.0-dev
 Три отдельные карты, ранг 1, гарантированная коллекция; 3/3 сравнительных преимущества против чистого огня, 36/36 побед со смешанным и контрольным составом. Огонь + цветок дешевле, ограничение зафиксировано. [Эксперимент и QA](V4_10A_PILOT.md). VERIFIED: код `d546e1860de79f091ce29f735293ad0561b9cecc`, [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52271267021) SUCCESS: 295 JVM, FoundationSmoke, ArtSmoke, APK, apksigner и zipalign. [Архив QA](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52271267021/artifacts/18041585174); SHA256 APK `41077d0e7ae9bafb30db297956f4ee2d01304026c7c08d47ba4a25a78eabc0ec`. Физическая приёмка открыта, не включено в main.
+
+### V4-10A · ACCEPTED
+Владелец подтвердил работу Lab 0.20.0-dev («Всё работает, переходи к следующему этапу»). V4-10A ACCEPTED, [PR #11](https://github.com/niQzaz/LazyKingdomsJava/pull/11) merged, SHA `f9d2edc171406f19d6033932ddca2c7fc8520aaa`. Отдельная проверка переноса существующего профиля не заявлена. Следующий этап V4-10B.
