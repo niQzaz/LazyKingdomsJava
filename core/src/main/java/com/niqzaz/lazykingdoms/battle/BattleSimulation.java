@@ -193,6 +193,24 @@ public final class BattleSimulation {
     public double effectiveDamage(PreparationBoard.Unit unit){
         return damage(unit.type(),unit.battleLevel())*auraDamage(links.get(unit.id()));
     }
+    /** Only resolved links count. A duplicate or rejected flower cannot trigger the bonus. */
+    public static boolean accelerated(int form, Synergies.ActiveAuras active) {
+        return form >= 2 && active != null && active.links().size() >= 2;
+    }
+
+    /** Simulation and preparation UI use the same integer cooldown at 30 Hz. */
+    public static int attackPeriod(DefenderType type, int form, Synergies.ActiveAuras active) {
+        if (type.flower()) return 0;
+        boolean dual = accelerated(form, active);
+        int percent = switch (form) {
+            case 1 -> 100;
+            case 2 -> dual ? 78 : 90;
+            case 3 -> dual ? 53 : 67;
+            default -> throw new IllegalArgumentException("Invalid battle form");
+        };
+        return Math.max(1, (type.periodTicks() * percent + 50) / 100);
+    }
+
     public void step() {
         if(phase()!=Phase.RUNNING) return;
         pulses.replaceAll(p->new Pulse(p.effect,p.col,p.row,p.ticks-1));pulses.removeIf(p->p.ticks<=0);
@@ -233,8 +251,8 @@ public final class BattleSimulation {
                     .min(Comparator.<Enemy>comparingDouble(this::heartPriority).thenComparingLong(e->e.id)).orElse(null);
             if(target==null)continue;
             if(projectiles.size()>=MAX_PROJECTILES)continue; // bounded ordnance: retry on the next tick
-            cooldowns.put(u.id(),u.type().periodTicks());
             var auras=links.get(u.id());
+            cooldowns.put(u.id(),attackPeriod(u.type(),u.battleLevel(),auras));
             var rules=auras==null?List.<Synergies.Rule>of():auras.rules();
             double base=damage(u.type(),u.battleLevel())*auraDamage(auras);
             if(rules.stream().anyMatch(r->r.effect()==Effect.PURE_RESONANCE))

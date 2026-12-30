@@ -344,6 +344,9 @@ public final class PreparationScreen extends ScreenAdapter {
         }
         dirty=true;
     }
+    private String rateText(DefenderType type,int form,Synergies.ActiveAuras active){
+        return formatDamage((double)BattleSimulation.TICKS_PER_SECOND/BattleSimulation.attackPeriod(type,form,active))+"/с";
+    }
     private String effectText(long id) {
         var resolved=auraCache.resolve(board);
         var effects=new java.util.LinkedHashSet<String>();
@@ -358,7 +361,20 @@ public final class PreparationScreen extends ScreenAdapter {
             }
             return "Нет эффекта.";
         }
-        return String.join(" + ",effects)+".";
+        var unit=board.byId(id);
+        String result=String.join(" + ",effects)+".";
+        if(unit!=null&&unit.battleLevel()>1){
+            var active=resolved.get(id);
+            return result+(BattleSimulation.accelerated(unit.battleLevel(),active)
+                ?" Разгон "+rateText(unit.type(),unit.battleLevel(),active)
+                :" Две связи ускорят стрельбу.");
+        }
+        if(unit!=null&&unit.type().flower()){
+            for(var active:resolved.values())for(var link:active.links())
+                if(link.flower().id()==id&&BattleSimulation.accelerated(link.slime().battleLevel(),active))
+                    return result+" Разгон активен.";
+        }
+        return result;
     }
     private static Synergies.Reason rejectionFor(Map<Long,Synergies.ActiveAuras> resolved,DefenderType flower,Cell cell){
         for(var auras:resolved.values())
@@ -392,7 +408,7 @@ public final class PreparationScreen extends ScreenAdapter {
             var to=board.at(cell);
             double damage=battle.damage(to.type(),to.battleLevel()+1)*battle.auraDamage(beforeAuras.get(to.id()));
             return "Слияние: "+to.type().title()+" Ур. "+to.battleLevel()+" > "+(to.battleLevel()+1)
-                    +"  |  Урон: "+formatDamage(damage)+"  |  Без доплаты";
+                    +"  |  Урон: "+formatDamage(damage)+" · "+rateText(to.type(),to.battleLevel()+1,beforeAuras.get(to.id()))+"  |  Без доплаты";
         }
         var type=selection.type();
         var quote=board.quote(type,cell);
@@ -408,20 +424,24 @@ public final class PreparationScreen extends ScreenAdapter {
             var afterAuras=synergies.hypothetical(units,type,cell,-1).get(ghost);
             double afterDmg=battle.damage(type,quote.toLevel())*battle.auraDamage(afterAuras);
             price=type.title()+" Ур. "+quote.fromLevel()+" > "+quote.toLevel()+"  |  "+quote.price()+" маны (остаток "+quote.manaAfter()+")";
-            stats="Урон: "+formatDamage(beforeDmg)+" > "+formatDamage(afterDmg);
+            stats="Урон: "+formatDamage(beforeDmg)+" > "+formatDamage(afterDmg)+" · "+rateText(type,quote.toLevel(),afterAuras);
         }else{
             price=type.title()+" Ур. 1  |  "+quote.price()+" маны (остаток "+quote.manaAfter()+")";
             if(type.flower()){
                 // A flower is a support piece: forecast the damage change of the slimes it affects.
                 afterMap=synergies.hypothetical(units,type,cell,-1);
                 var deltas=new ArrayList<String>();
+                boolean speedsUp=false;
                 for(var c:changes){
                     var sl=c.slime();
+                    if(BattleSimulation.accelerated(sl.battleLevel(),afterMap.get(sl.id()))
+                            &&!BattleSimulation.accelerated(sl.battleLevel(),beforeAuras.get(sl.id())))speedsUp=true;
                     double b=battle.damage(sl.type(),sl.battleLevel())*battle.auraDamage(beforeAuras.get(sl.id()));
                     double a=battle.damage(sl.type(),sl.battleLevel())*battle.auraDamage(afterMap.get(sl.id()));
                     if(Math.abs(a-b)>1e-9)deltas.add(formatDamage(b)+" > "+formatDamage(a));
                 }
                 stats=deltas.isEmpty()?"Цветок":"Урон: "+String.join(", ",deltas);
+                if(speedsUp)stats+=" · Разгон";
             }
             else{
                 afterMap=synergies.hypothetical(units,type,cell,-1);
@@ -785,13 +805,14 @@ public final class PreparationScreen extends ScreenAdapter {
                     var unit=board.byId(selection.unitId());
                     if(unit==null) {cancelSelection();return;}
                     float left=w/2-426;
-                    double inspectMultiplier=battle.auraDamage(auraCache.resolve(board).get(unit.id()));
+                    var currentAuras=auraCache.resolve(board).get(unit.id());
+                    double inspectMultiplier=battle.auraDamage(currentAuras);
                     double inspectDamage=unit.type().flower()?0:battle.damage(unit.type(),unit.battleLevel())*inspectMultiplier;
-                    double inspectRate=unit.type().flower()?0:(double)BattleSimulation.TICKS_PER_SECOND/unit.type().periodTicks();
+                    String inspectRate=unit.type().flower()?"":rateText(unit.type(),unit.battleLevel(),currentAuras);
                     String head=unit.type().title()+" · Ур. "+unit.battleLevel()+(unit.battleLevel()>=DevelopmentRules.MAX_BATTLE_LEVEL?" макс.":"");
                     String insp=unit.type().flower()?unit.type().title():(wide
-                            ?head+"\nУрон: "+formatDamage(inspectDamage)+" · "+formatDamage(inspectRate)+"/с · Радиус: "+formatDamage(battle.effectiveRadius(unit))
-                            :head+"\nУрон: "+formatDamage(inspectDamage)+" · "+formatDamage(inspectRate)+"/с\nРадиус: "+formatDamage(battle.effectiveRadius(unit)));
+                            ?head+"\nУрон: "+formatDamage(inspectDamage)+" · "+inspectRate+" · Радиус: "+formatDamage(battle.effectiveRadius(unit))
+                            :head+"\nУрон: "+formatDamage(inspectDamage)+" · "+inspectRate+"\nРадиус: "+formatDamage(battle.effectiveRadius(unit)));
                     label("inspect",insp,unit.type().flower()?.50f:wide?.46f:.42f,unit.type().flower()||!wide?left:24,8,unit.type().flower()||!wide?214:400,100);
                     String hint=unit.type().flower()?"Цветок":unit.battleLevel()==DevelopmentRules.MAX_BATTLE_LEVEL?"Макс. форма":
                             board.canMerge(unit.id())?"Выбери пару\nтой же формы":"Откроется с\nур. "+DevelopmentRules.rankForForm(unit.battleLevel()+1);

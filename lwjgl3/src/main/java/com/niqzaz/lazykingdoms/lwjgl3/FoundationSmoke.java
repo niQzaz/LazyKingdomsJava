@@ -245,22 +245,22 @@ final class FoundationSmoke extends ApplicationAdapter {
             }
             case 69 -> {mana(355);require("selected");shot("13-max-level-rejected");back();}
             case 70 -> {cell(4,0);require("inspect");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");text("feedback","Поджог");}
-            case 71 -> {require("locked");shot("14-inspect-level3");cell(4,0);}
+            case 71 -> {require("locked");text("inspect","1,50/с");shot("14-inspect-level3");cell(4,0);}
             case 72 -> {dragBefore=board().snapshot();drag(4,0,2,3);}
             case 73 -> {if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Max form moved");}
             case 74 -> {mana(355);click("electric_flower");game.render();holdDown(5,0);}
             case 75 -> {
                 if(!holdElapsed()){step--;return;}
-                text("feedback","дополнено");text("feedback","Поджог + Цепь");text("feedback","остаток 330");mana(355);shot("18-two-links-preview");releasePointer();
+                text("feedback","дополнено");text("feedback","Поджог + Цепь");text("feedback","остаток 330");mana(355);text("feedback","Разгон");shot("18-two-links-preview");releasePointer();
             }
             case 76 -> {
                 mana(330);if(stage().getRoot().findActor("selected")!=null)throw new IllegalStateException("Second flower did not commit");
-                shot("19-two-links-placed");cell(4,0);
+                text("feedback","Разгон активен");shot("19-two-links-placed");cell(4,0);
             }
             case 77 -> {
                 require("inspect");text("feedback","Поджог + Цепь");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");
                 var auras=auraFor(4,0);if(auras.links().size()!=2)throw new IllegalStateException("Expected two active links, got "+auras.links().size());
-                shot("20-two-links-inspect");click("fire_flower");game.render();holdDown(4,1);
+                text("feedback","Разгон");text("inspect","1,88/с");shot("20-two-links-inspect");click("fire_flower");game.render();holdDown(4,1);
             }
             case 78 -> {
                 if(!holdElapsed()){step--;return;}
