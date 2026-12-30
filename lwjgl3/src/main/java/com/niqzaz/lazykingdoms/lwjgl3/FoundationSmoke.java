@@ -245,7 +245,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             }
             case 69 -> {mana(355);require("selected");shot("13-max-level-rejected");back();}
             case 70 -> {cell(4,0);require("inspect");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");text("feedback","Поджог");}
-            case 71 -> {require("locked");text("inspect","1,50/с");shot("14-inspect-level3");cell(4,0);}
+            case 71 -> {require("locked");text("inspect","1,20/с");shot("14-inspect-level3");cell(4,0);}
             case 72 -> {dragBefore=board().snapshot();drag(4,0,2,3);}
             case 73 -> {if(!dragBefore.equals(board().snapshot()))throw new IllegalStateException("Max form moved");}
             case 74 -> {mana(355);click("electric_flower");game.render();holdDown(5,0);}
@@ -260,7 +260,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 77 -> {
                 require("inspect");text("feedback","Поджог + Цепь");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");
                 var auras=auraFor(4,0);if(auras.links().size()!=2)throw new IllegalStateException("Expected two active links, got "+auras.links().size());
-                text("feedback","Разгон");text("inspect","1,88/с");shot("20-two-links-inspect");click("fire_flower");game.render();holdDown(4,1);
+                text("feedback","Разгон");text("inspect","1,36/с");shot("20-two-links-inspect");click("fire_flower");game.render();holdDown(4,1);
             }
             case 78 -> {
                 if(!holdElapsed()){step--;return;}

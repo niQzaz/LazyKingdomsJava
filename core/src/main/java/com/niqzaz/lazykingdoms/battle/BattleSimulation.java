@@ -205,7 +205,7 @@ public final class BattleSimulation {
         int percent = switch (form) {
             case 1 -> 100;
             case 2 -> dual ? 78 : 90;
-            case 3 -> dual ? 53 : 67;
+            case 3 -> dual ? 73 : 82;
             default -> throw new IllegalArgumentException("Invalid battle form");
         };
         return Math.max(1, (type.periodTicks() * percent + 50) / 100);

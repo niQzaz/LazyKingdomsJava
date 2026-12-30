@@ -52,22 +52,22 @@ public class FormTempoTest {
         checkPeriod(battle(setup(1,ELECTRIC_FLOWER)),30);
         checkPeriod(battle(setup(2,null)),27);
         checkPeriod(battle(setup(2,ELECTRIC_FLOWER)),23);
-        checkPeriod(battle(setup(3,null)),20);
-        checkPeriod(battle(setup(3,ELECTRIC_FLOWER)),16);
+        checkPeriod(battle(setup(3,null)),25);
+        checkPeriod(battle(setup(3,ELECTRIC_FLOWER)),22);
     }
 
     @Test public void duplicateAndUnsupportedFlowersCannotAccelerate() throws Exception {
-        checkPeriod(battle(setup(3,NATURE_FLOWER)),20);
+        checkPeriod(battle(setup(3,NATURE_FLOWER)),25);
         checkPeriod(battle(setup(2,DARK_FLOWER)),27);
     }
 
     @Test public void sellingSecondFlowerRemovesBonusBeforeNextWave() throws Exception {
         var board=setup(3,ELECTRIC_FLOWER);
         var sim=battle(board);
-        checkPeriod(sim,16);
+        checkPeriod(sim,22);
         BattleSimulationTest.stepUntil(sim,()->sim.phase()==PreparationBoard.Phase.PREP,1500);
         assertEquals(OK,board.remove(board.at(RIGHT).id()));
-        checkPeriod(sim,20);
+        checkPeriod(sim,25);
     }
 
     @Test public void everySpeciesHasMonotonePeriodsAndUnchangedBase() throws Exception {
