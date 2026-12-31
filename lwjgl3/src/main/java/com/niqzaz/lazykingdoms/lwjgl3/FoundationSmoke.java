@@ -73,7 +73,10 @@ final class FoundationSmoke extends ApplicationAdapter {
     private PreparationBoard board(){return (PreparationBoard)screenField("board");}
 
     @Override public void render(){
-        game.render();
+        // Sampling a short flight must not depend on PNG write latency or runner FPS.
+        if(step==96)game.getScreen().render(0f);
+        else if(step==97)game.getScreen().render(1f/BattleSimulation.TICKS_PER_SECOND);
+        else game.render();
         switch(step++){
             // ---------------------------------------------------------- LK-07 regression (quiet path)
             case 0 -> {text("wallet","Золото: 150");text("progress","Открыто видов: 2");shot("home");
