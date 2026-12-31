@@ -82,6 +82,7 @@ public final class PreparationScreen extends ScreenAdapter {
         return java.util.Arrays.stream(DefenderType.values()).filter(t->!t.flower()&&board.unlocked(t)).toArray(DefenderType[]::new);
     }
     private Label feedbackLabel,effectsLabel;
+    private String lastFitted;
     private int speed=1;
     private Label stats, remaining;
     private final FitViewport ui=new FitViewport(1280,720);
@@ -163,6 +164,7 @@ public final class PreparationScreen extends ScreenAdapter {
         }else formRanks.putAll(profiles.snapshot().progress().slimeLevels());
         var profile=lab?null:profiles.snapshot();
         renderer.season(era().ordinal());
+        renderer.auraStrength(lab?1:Oak.aura(profile));
         board=new PreparationBoard(level.grid(),level.startingMana()+(lab?0:Oak.mana(profile))+(!lab&&run.elixir()==Recipe.ABUNDANCE?DevelopmentRules.ELIXIR_MANA:0),unlocked,formRanks);
         auraCache=new Synergies.RevisionCache(synergies);
         previewKey="";previewCache="";
@@ -322,7 +324,7 @@ public final class PreparationScreen extends ScreenAdapter {
             showFlash(cell,false);
             feedback=message(result);
             if(result==PreparationBoard.Outcome.NOT_ENOUGH_MANA&&previous==PlacementSelection.Mode.SELECTED&&selection.type()!=null)
-                feedback+=" Нужно "+selection.type().cost()+".";
+                feedback=shortfall(selection.type());
         } else if(previous==PlacementSelection.Mode.INSPECT&&board.layoutRevision()!=layoutBefore){
             showFlash(cell,true);
             afterPlacement(cell,true,null);
@@ -362,12 +364,14 @@ public final class PreparationScreen extends ScreenAdapter {
             var unit=board.byId(id);
             if(unit!=null&&unit.type().flower()){
                 var reason=rejectionFor(resolved,unit.type(),unit.cell());
-                if(reason!=null)return "Связь не активна: "+reasonText(reason)+" ("+reason.name()+").";
+                if(reason!=null)return "Связь не активна: "+reasonText(reason)+".";
             }
             return "Нет эффекта.";
         }
         var unit=board.byId(id);
         String result=String.join(" + ",effects)+".";
+        if(unit!=null && !unit.type().flower())
+            result="Связи "+resolved.get(id).links().size()+"/2 · "+result;
         if(unit!=null&&unit.battleLevel()>1){
             var active=resolved.get(id);
             return result+(BattleSimulation.accelerated(unit.battleLevel(),active)
@@ -413,11 +417,11 @@ public final class PreparationScreen extends ScreenAdapter {
             var to=board.at(cell);
             double damage=battle.damage(to.type(),to.battleLevel()+1)*battle.auraDamage(beforeAuras.get(to.id()));
             return "Слияние: "+to.type().title()+" Ур. "+to.battleLevel()+" > "+(to.battleLevel()+1)
-                    +"  |  Урон: "+formatDamage(damage)+" · "+rateText(to.type(),to.battleLevel()+1,beforeAuras.get(to.id()))+"  |  Без доплаты";
+                    +"  |  Урон: "+formatDamage(damage)+" · "+rateText(to.type(),to.battleLevel()+1,beforeAuras.get(to.id()))+"  |  Без доплаты"+(BattleSimulation.accelerated(to.battleLevel()+1,beforeAuras.get(to.id()))?" · Разгон":"");
         }
         var type=selection.type();
         var quote=board.quote(type,cell);
-        if(quote.outcome()==PreparationBoard.Outcome.NOT_ENOUGH_MANA)return message(quote.outcome())+" Нужно "+type.cost()+".";
+        if(quote.outcome()==PreparationBoard.Outcome.NOT_ENOUGH_MANA)return shortfall(type);
         if(quote.outcome()!=PreparationBoard.Outcome.OK)return message(quote.outcome());
         var changes=synergies.changes(units,type,cell,-1);
         Map<Long,Synergies.ActiveAuras> afterMap=null;
@@ -428,7 +432,7 @@ public final class PreparationScreen extends ScreenAdapter {
             double beforeDmg=old==null?0:battle.damage(type,quote.fromLevel())*battle.auraDamage(beforeAuras.get(old.id()));
             var afterAuras=synergies.hypothetical(units,type,cell,-1).get(ghost);
             double afterDmg=battle.damage(type,quote.toLevel())*battle.auraDamage(afterAuras);
-            price=type.title()+" Ур. "+quote.fromLevel()+" > "+quote.toLevel()+"  |  "+quote.price()+" маны (остаток "+quote.manaAfter()+")";
+            price="Покупка: "+type.title()+" Ур. "+quote.fromLevel()+" > "+quote.toLevel()+"  |  "+quote.price()+" маны (остаток "+quote.manaAfter()+")";
             stats="Урон: "+formatDamage(beforeDmg)+" > "+formatDamage(afterDmg)+" · "+rateText(type,quote.toLevel(),afterAuras);
         }else{
             price=type.title()+" Ур. 1  |  "+quote.price()+" маны (остаток "+quote.manaAfter()+")";
@@ -459,7 +463,7 @@ public final class PreparationScreen extends ScreenAdapter {
         String conflict="";
         if(type.flower()&&afterMap!=null){
             var reason=rejectionFor(afterMap,type,cell);
-            if(reason!=null)conflict="  |  Конфликт: "+reasonText(reason)+" ("+reason.name()+")";
+            if(reason!=null)conflict="  |  Конфликт: "+reasonText(reason);
         }
         return price+"  |  "+stats+"  |  "+changesText(changes)+conflict;
     }
@@ -476,6 +480,9 @@ public final class PreparationScreen extends ScreenAdapter {
             parts.add(c.slime().type().title()+" "+(c.slime().cell().col()+1)+","+(c.slime().cell().row()+1)+": "+b+" > "+a+" ("+tag+")");
         }
         return String.join("  |  ",parts);
+    }
+    private String shortfall(DefenderType type){
+        return "Не хватает маны. Цена "+type.cost()+", есть "+board.mana()+". Нужно ещё "+(type.cost()-board.mana())+".";
     }
     private String message(PreparationBoard.Outcome result) {
         return switch(result) {
@@ -501,7 +508,7 @@ public final class PreparationScreen extends ScreenAdapter {
         boolean wasSame=selection.mode()==PlacementSelection.Mode.SELECTED&&selection.type()==type;
         flowerTab=type.flower();selection.select(type);
         if(wasSame){feedback="Выбор отменён.";dirty=true;return;}
-        feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type.flower()?"Выбрано: "+type.title()+". Тапни свободную клетку или удерживай для прогноза.":
+        feedback=board.mana()<type.cost()?shortfall(type):type.flower()?"Выбрано: "+type.title()+". Тапни свободную клетку или удерживай для прогноза.":
                 "Выбрано: "+type.title()+" (Ур. 1), урон "+formatDamage(battle.damage(type,1))+". Тапни клетку или такого же слизня для улучшения.";
         if(teaching && battle.snapshot().wave()==0 && FirstBattle.suggest(board,auraCache.resolve(board)).card()==type)
             feedback="Золотой плюс отмечает подходящую клетку. Можно выбрать другую.";
@@ -651,7 +658,7 @@ public final class PreparationScreen extends ScreenAdapter {
             boolean unlocked=board.unlocked(type);
             boolean selected=selection.mode()==PlacementSelection.Mode.SELECTED&&selection.type()==type;
             boolean affordable=unlocked&&board.mana()>=type.cost();
-            String price=!unlocked?"Закрыт":selected?"Выбрано · "+type.cost():affordable?Integer.toString(type.cost()):"- "+type.cost();
+            String price=!affordable?"Цена "+type.cost():selected?"Выбрано · "+type.cost():Integer.toString(type.cost());
             float cx=x+(i%columns)*(cardW+6),cy=panels?y+(2-i/columns)*(cardH+6):y;
             TextButton card=style.card(title+"\n"+price,selected,affordable,panels?DesignTokens.FONT_CARD_COMPACT:DesignTokens.FONT_CARD);
             if(type.specialist())card.getLabel().setFontScale(Math.min(panels?.35f:.44f,(cardW-10)/(type.title().length()*30f)));
@@ -709,28 +716,34 @@ public final class PreparationScreen extends ScreenAdapter {
             stats.setText(value);
             if(lab)fitHudLabel(stats,.58f);
         }
+        if(stats!=null)stats.setColor(snap.heart()<=5?DesignTokens.CTA:DesignTokens.PARCHMENT);
         if(effectsLabel!=null){value=effectSummary(snap);if(!effectsLabel.getText().toString().equals(value))effectsLabel.setText(value);}
         if(remaining!=null) {
             value="Осталось врагов: "+snap.remaining()+"   Побеждено: "+snap.kills()+(lab?"   Жила: "+snap.pendingGold():"");
+            int danger=battle.threatenedEntry();
+            if(danger>=0)value+="   У сердца"+(level.grid().routeCount()>1?" · вход "+(danger+1):"!");
+            if(battle.waveLeaks()>0)value+="   Прорывы: "+battle.waveLeaks();
+            remaining.setColor(danger>=0?DesignTokens.CTA:DesignTokens.PARCHMENT);
             String boss=bossStatus(snap);
             if(!boss.isEmpty())value=boss+"\n"+value;
             else if(lab)value+="\n"+projectileDiagnostics(snap);
             if(!remaining.getText().toString().equals(value)){
                 remaining.setText(value);
-                if(!boss.isEmpty()||bossTest())fitHudLabel(remaining,.68f);
+                fitHudLabel(remaining,value.contains("\n")?.59f:.68f);
             }
         }
     }
     private String entrySummary(){
         var counts=battle.nextWaveEntryCounts();
         var summary=new StringBuilder("Входы:");
-        for(int i=0;i<counts.size();i++)summary.append("   ").append(i+1).append(" — ").append(counts.get(i));
+        for(int i=0;i<counts.size();i++)summary.append("   ").append(i+1).append(" — ").append(counts.get(i)==0?"тихо":counts.get(i));
         return summary.toString();
     }
     private void rebuild() {
-        stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
+        stage.clear();lastFitted=null;dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
         Phase phase=battle.phase(); var snap=battle.snapshot();
         renderer.suggest(null);
+        renderer.entries(phase==Phase.PREP?battle.nextWaveEntryCounts():List.of());
         if(teaching && !leaveConfirm && phase==Phase.PREP && snap.wave()==0
                 && selection.mode()==PlacementSelection.Mode.SELECTED){
             var hint=FirstBattle.suggest(board,auraCache.resolve(board));
@@ -740,7 +753,7 @@ public final class PreparationScreen extends ScreenAdapter {
                 ||(phase==Phase.PREP&&(selection.mode()==PlacementSelection.Mode.INSPECT||selection.mode()==PlacementSelection.Mode.MOVING
                 ||selection.mode()==PlacementSelection.Mode.DRAGGING||selection.mode()==PlacementSelection.Mode.SELECTED));
         stage.addActor(panel("hud-panel",8,608,w-16,104));
-        if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,156));
+        if(bottomBar)stage.addActor(panel("bottom-panel",8,4,w-16,!wide&&phase==Phase.PREP&&!leaveConfirm?198:156));
         else if(phase==Phase.PREP){
             stage.addActor(panel("feedback-panel",8,4,w-16,wide?156:198));
         }
@@ -855,11 +868,11 @@ public final class PreparationScreen extends ScreenAdapter {
                         caption="Перетаскивание"+(dragUnit!=null?" · "+selection.type().title()+" Ур. "+dragUnit.battleLevel():"")+"  |  Совмести с такой же формой";
                     }else if(moving){
                         var movingUnit=board.byId(selection.unitId());
-                        caption="Пересадка"+(movingUnit!=null?" · "+selection.type().title()+" Ур. "+movingUnit.battleLevel():"")+"  |  Тапни клетку или удерживай";
+                        caption="Слияние"+(movingUnit!=null?" · "+selection.type().title()+" Ур. "+movingUnit.battleLevel():"")+"  |  Выберите такую же форму";
                     }else{
                         caption=selection.type().title()+"  |  "+selection.type().cost()+" маны  |  Тапни клетку или удерживай";
                     }
-                    label("selected",caption,.52f,16,8,w-240,100);
+                    fitHudLabel(label("selected",caption,.52f,16,8,w-240,100),.52f);
                     button("cancel","Отмена",false,w-220,8,204,100,this::cancelSelection);
                 }
                 default -> {
@@ -871,7 +884,8 @@ public final class PreparationScreen extends ScreenAdapter {
                         cards(flowerTab?FLOWERS:slimeCards(),194,8,w-206,false);
                     } else {
                         String names=battle.nextWaveTypes().stream().map(t->switch(t){case ORDINARY->"Обычные";case FAST->"Быстрые";case HEAVY->"Тяжёлые";case SPECIALIST->"Особые";case BOSS->"Босс";case GOLEM->"Голем";case WARDEN->"Страж";case ELITE->"Элита";}).collect(java.util.stream.Collectors.joining(", "));
-                        label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,20,8,w-40,96);
+                        Label next=label("next",level.grid().routeCount()>1?entrySummary()+"  |  "+names:"Следующая волна: "+battle.nextWaveSize()+" врагов  |  "+names,.54f,lab?210:20,8,lab?w-244:w-40,96);
+                        fitHudLabel(next,.54f);
                     }
                 }
             }
@@ -893,6 +907,7 @@ public final class PreparationScreen extends ScreenAdapter {
                         (board.mana()>=DefenderType.FIRE_SLIME.cost()&&board.unlocked(DefenderType.FIRE_SLIME)
                         ?"Добавьте Огневика или сохраните ману.":"Остаток маны перейдёт в следующую волну.");
             }
+            if(battle.phase()==Phase.PREP && battle.waveLeaks()>0)feedback+=" Прорывы: "+battle.waveLeaks()+".";
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
         if(dirty) rebuild();
@@ -910,6 +925,12 @@ public final class PreparationScreen extends ScreenAdapter {
             if(!wide&&level.grid().routeCount()>1&&selection.mode()==PlacementSelection.Mode.IDLE)
                 message=previewCache+"\n"+entrySummary();
             if(!feedbackLabel.getText().toString().equals(message))feedbackLabel.setText(message);
+            if(!message.equals(lastFitted)){
+                lastFitted=message;
+                feedbackLabel.setFontScale(.49f);
+                for(float scale=.47f;scale>.33f && feedbackLabel.getPrefHeight()>feedbackLabel.getHeight()+1;scale-=.02f)
+                    feedbackLabel.setFontScale(scale);
+            }
         }
         // Visual time (idle loops, attack one-shots, 360 ms activation flash) freezes with pause/overlays.
         float visualDelta=!leaveConfirm&&(battle.phase()==Phase.RUNNING||battle.phase()==Phase.PREP)?Math.min(delta,0.1f):0f;
@@ -919,8 +940,8 @@ public final class PreparationScreen extends ScreenAdapter {
             for(var enemy:frame.enemies())if(enemy.boss()!=null)boss=true;
             if(boss&&!bossPresent)style.audio.play(Cue.BOSS);
             bossPresent=boss;
-            for(var hit:frame.hits())if(hit.id()>soundedHit){
-                soundedHit=hit.id();
+            if(battle.hitSequence()>soundedHit){
+                soundedHit=battle.hitSequence();
                 style.audio.play(Cue.HIT);
             }
             if(battle.phase()==Phase.VICTORY)style.audio.play(Cue.WIN);

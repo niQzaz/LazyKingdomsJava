@@ -224,7 +224,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 63 -> {
                 if(!holdElapsed()){step--;return;}
                 text("feedback","Огонь Ур. 1 > 2");text("feedback","Урон: 24,00 > 39,60");text("feedback","40 маны (остаток 435)");mana(475);
-                shot("08-upgrade-hold-preview");releasePointer();
+                text("feedback","Покупка");shot("08-upgrade-hold-preview");releasePointer();
             }
             case 64 -> {
                 mana(435);text("feedback","Улучшено");text("feedback","Ур. 2");text("feedback","39,60");text("feedback","Поджог");
@@ -263,7 +263,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 77 -> {
                 require("inspect");text("feedback","Поджог + Цепь");text("inspect","Огонь · Ур. 3 макс.");text("inspect","54,00");
                 var auras=auraFor(4,0);if(auras.links().size()!=2)throw new IllegalStateException("Expected two active links, got "+auras.links().size());
-                text("feedback","Разгон");text("inspect","1,36/с");shot("20-two-links-inspect");click("fire_flower");game.render();holdDown(4,1);
+                text("feedback","Разгон");text("inspect","1,36/с");text("feedback","Связи 2/2");shot("20-two-links-inspect");click("fire_flower");game.render();holdDown(4,1);
             }
             case 78 -> {
                 if(!holdElapsed()){step--;return;}
@@ -660,7 +660,11 @@ final class FoundationSmoke extends ApplicationAdapter {
                 if(board().at(new Cell(2,0)).battleLevel()!=2)throw new IllegalStateException("Card drag upgrade failed");
             }
             case 221 -> {Motion.setReduced(true);holdDown(2,0);dragPointerTo(4,0);}
-            case 222 -> {text("feedback","Без доплаты");shot("v4-compact-merge");releasePointer();}
+            case 222 -> {text("feedback","Без доплаты");fitsLabel("feedback");
+                Actor panel=require("bottom-panel"), line=require("feedback");
+                if(line.getY()+line.getHeight()>panel.getY()+panel.getHeight())
+                    throw new IllegalStateException("Merge preview outside panel");
+                shot("v4-compact-merge");releasePointer();}
             case 223 -> {
                 mana(355);var result=board().at(new Cell(4,0));
                 if(result.id()!=dragId||result.battleLevel()!=3||result.paidMana()!=160||board().at(new Cell(2,0))!=null)
@@ -687,7 +691,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 text("title","Развилка");mana(360);text("next","Входы:");
                 if(board().grid().routeCount()!=3||!battle().nextWaveEntryCounts().equals(List.of(4,4,0)))
                     throw new IllegalStateException("Junction didn't load the correct entries");
-                routeHudFits();shot("v4c-three-entries-prep");
+                routeHudFits();text("next","3 — тихо");shot("v4c-three-entries-prep");
                 click("fire_slime");game.render();cell(4,5);mana(360);text("feedback","На дороге");
                 cell(7,0);mana(360);text("feedback","На дороге");
                 click("cancel");game.render();
@@ -927,6 +931,9 @@ final class FoundationSmoke extends ApplicationAdapter {
     /** Waits for the weak-defense wave to end and captures the first heart change. */
     private boolean watchA2(){
         var sim=battle();var s=sim.snapshot();
+        if(sim.phase()==PreparationBoard.Phase.RUNNING && sim.threatenedEntry()>=0 && seen.add("danger")){
+            text("remaining","У сердца");shot("v412e-danger");
+        }
         if(s.heart()<prevHeart){
             if(s.leaks()<=prevLeaks)throw new IllegalStateException("Heart dropped without a leak");
             if(!seen.contains("hp")){shot("36-hp-change");seen.add("hp");}

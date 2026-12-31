@@ -175,4 +175,56 @@ public class BattleSimulationTest {
         assertTrue(FirstBattle.loss(r.sim.fatalBreach(),board).contains("Цветы не стреляют"));
         assertNull(run(false).sim.fatalBreach());
     }
+
+    @Test public void actualImpactSurvivesWaveCleanupAtBothSpeeds() throws Exception {
+        for(int speed:new int[]{1,2}){
+            var b=run(true).board;
+            var wave=new WaveCatalog.Wave("one",List.of(new WaveCatalog.Group(EnemyType.ORDINARY,1,0,1)),0);
+            var sim=new BattleSimulation(b,20,List.of(wave),catalog(),77);
+            assertTrue(sim.start());
+            boolean flight=false;
+            for(int frame=0;frame<1000&&sim.phase()==RUNNING;frame++){
+                sim.advance(1.0/60,speed);
+                var snap=sim.snapshot();
+                if(snap.impacts()==0 && !snap.projectiles().isEmpty()){
+                    flight=true;
+                    assertEquals(0,sim.hitSequence());
+                    assertEquals(60,snap.enemies().get(0).hp(),1e-8);
+                }
+                assertEquals((long)snap.impacts(),sim.hitSequence());
+            }
+            assertTrue(flight);
+            assertEquals(VICTORY,sim.phase());
+            assertEquals(3L,sim.hitSequence());
+            assertTrue(sim.snapshot().hits().isEmpty());
+            sim.advance(.2,speed);
+            assertEquals(3L,sim.hitSequence());
+        }
+    }
+
+    @Test public void nearHeartAndLeakCountsFollowCurrentWave() throws Exception {
+        var r=run(false);
+        assertTrue(r.sim.start());
+        assertEquals(-1,r.sim.threatenedEntry());
+        stepUntil(r.sim,()->r.sim.threatenedEntry()==0,600);
+        assertEquals(0,r.sim.waveLeaks());
+        r.sim.pause();r.sim.advance(.25,2);assertEquals(0,r.sim.threatenedEntry());r.sim.resume();
+        stepUntil(r.sim,()->r.sim.phase()==PREP,1200);
+        assertEquals(5,r.sim.waveLeaks());
+        assertEquals(-1,r.sim.threatenedEntry());
+        assertTrue(r.sim.start());
+        assertEquals(0,r.sim.waveLeaks());
+        assertEquals(5,r.sim.snapshot().leaks());
+    }
+
+    @Test public void inspectionTracksResonanceBetweenWaves() throws Exception {
+        var r=run(true);
+        var unit=r.board.at(new Cell(2,0));
+        assertEquals(2.5,r.sim.effectiveRadius(unit),1e-8);
+        finish(r);
+        assertEquals(PreparationBoard.Outcome.OK,r.board.place(FIRE_FLOWER,new Cell(1,0)));
+        assertEquals(2.75,r.sim.effectiveRadius(unit),1e-8);
+        assertTrue(r.sim.start());
+        assertEquals(2.75,r.sim.effectiveRadius(unit),1e-8);
+    }
 }

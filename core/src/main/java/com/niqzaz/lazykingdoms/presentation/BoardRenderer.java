@@ -64,6 +64,10 @@ public final class BoardRenderer implements Disposable {
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final AssetRegistry registry;
     private final StoryAtlas story;
+    private List<Integer> upcoming=List.of();
+    private double auraStrength=1;
+    public void entries(List<Integer> counts){upcoming=List.copyOf(counts);}
+    public void auraStrength(double factor){auraStrength=factor;}
     private Cell suggested;
     public void suggest(Cell cell){suggested=cell;}
     private final BoardArt art;
@@ -567,6 +571,16 @@ public final class BoardRenderer implements Disposable {
             drawLevelPips(x, y, shownLevel, 1f);
         }
         if (ghostVisible && !selection.type().flower()) drawLevelPips(ghostX, ghostY, 1, ghostAlpha);
+        // Static warning for the last two cells, also readable with motion disabled.
+        for(var enemy:battle.enemies()){
+            if(grid.routeLength(enemy.routeIndex())-enemy.distance()<=2){
+                shapes.setColor(INK);shapes.circle(fx+.29f,fy+.26f,.19f,20);
+                shapes.setColor(GOLD);shapes.circle(fx+.29f,fy+.26f,.16f,20);
+                shapes.setColor(INK);shapes.rect(fx+.267f,fy+.25f,.046f,.12f);
+                shapes.circle(fx+.29f,fy+.185f,.028f,10);
+                break;
+            }
+        }
         // HP bars and burning markers for every enemy.
         for (var e : battle.enemies()) {
             Grid.RoutePoint point = grid.positionAt(e.routeIndex(),e.distance());
@@ -613,19 +627,30 @@ public final class BoardRenderer implements Disposable {
         // ------------------------------------------- Placement overlay (range, candidate, flash)
         if (candidate != null && grid.contains(candidate) && selection.mode() != PlacementSelection.Mode.IDLE
                 && selection.type() != null) {
-            beginShapes(ShapeRenderer.ShapeType.Line);
-            shapes.setColor(validPreview || !selecting ? SELECT : INVALID);
-            float x = BoardCoordinates.centerX(candidate), y = BoardCoordinates.centerY(candidate, grid);
-            for (int i = 0; i < 2; i++) shapes.rect(x - .47f + i * .015f, y - .47f + i * .015f, .94f - i * .03f, .94f - i * .03f);
-            if (selection.mode() == PlacementSelection.Mode.SELECTED || selection.movingSelection()) {
-                double radius = selection.type().flower() ? 1.5 : selection.type().radius();
-                if (!selection.type().flower() && validPreview) {
-                    var auras = projected == null ? null : projected.get(ghostId);
-                    radius *= Synergies.radiusMultiplier(auras);
-                }
-                range(x, y, selection.type(), (float) radius);
+            float x=BoardCoordinates.centerX(candidate), y=BoardCoordinates.centerY(candidate,grid);
+            var border=!selecting?GOLD:!validPreview?INVALID:mergePreview?GOLD:SELECT;
+            beginShapes(ShapeRenderer.ShapeType.Filled);
+            // Corners extend beyond the finger and remain visible over pale terrain.
+            for(int i=0;i<4;i++){
+                float sx=i<2?1:-1, sy=i%2==0?1:-1;
+                float px=x+sx*.51f, py=y+sy*.51f;
+                shapes.setColor(INK);
+                shapes.rect(px-sx*.26f,py-sy*.085f,sx*.26f,sy*.085f);
+                shapes.rect(px-sx*.085f,py-sy*.26f,sx*.085f,sy*.26f);
+                shapes.setColor(border);
+                shapes.rect(px-sx*.24f,py-sy*.062f,sx*.22f,sy*.042f);
+                shapes.rect(px-sx*.062f,py-sy*.24f,sx*.042f,sy*.22f);
             }
             endShapes();
+            if(validPreview || !selecting){
+                var target=board.at(candidate);
+                var auras=projected!=null?projected.get(ghostId):target==null?null:resolved.get(target.id());
+                double radius=selection.type().radius()*(1+(Synergies.radiusMultiplier(auras)-1)*auraStrength);
+                beginShapes(ShapeRenderer.ShapeType.Line);
+                shapes.setColor(border);
+                range(x,y,selection.type(),(float)radius);
+                endShapes();
+            }
         }
         if (flashCell != null && grid.contains(flashCell)) {
             beginShapes(ShapeRenderer.ShapeType.Line);
@@ -849,9 +874,9 @@ public final class BoardRenderer implements Disposable {
             for (var h : battle.hits()) {
                 if (h.damage() <= 0.5) continue;
                 String text = Long.toString(Math.round(h.damage())) + (h.crit() ? "!" : "");
-                float alpha = SynergyVisual.damageAlpha(h.ticks());
+                float alpha = Motion.reduced()?1f:SynergyVisual.damageAlpha(h.ticks());
                 float scale = (h.crit() ? 0.32f : 0.25f) / capHeight;
-                float x = (float) h.col() + 0.10f, y = rows - (float) h.row() + 0.39f + SynergyVisual.damageRise(h.ticks());
+                float x = (float) h.col() + 0.10f, y = rows - (float) h.row() + 0.39f + (Motion.reduced()?0f:SynergyVisual.damageRise(h.ticks()));
                 font.getData().setScale(scale);
                 font.setColor(INK.r, INK.g, INK.b, alpha);
                 font.draw(batch, text, x + 0.02f, y - 0.02f);
@@ -1194,7 +1219,8 @@ public final class BoardRenderer implements Disposable {
             var entry=grid.entries().get(i);
             float x=BoardCoordinates.centerX(entry),y=BoardCoordinates.centerY(entry,grid);
             shapes.setColor(INK);shapes.circle(x,y,.30f,24);
-            shapes.setColor(GOLD);shapes.circle(x,y,.25f,24);
+            boolean idle=i<upcoming.size() && upcoming.get(i)==0;
+            shapes.setColor(idle?DesignTokens.MUTED_TEXT:GOLD);shapes.circle(x,y,.25f,24);
             if(batch==null||font==null){
                 shapes.setColor(INK);
                 for(int j=0;j<=i;j++)shapes.circle(x+(j-i*.5f)*.13f,y,.045f,12);

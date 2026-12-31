@@ -130,6 +130,10 @@ public final class BattleSimulation {
     public double damage(DefenderType type,int battleLevel){return strength*DevelopmentRules.damage(type,ranks.getOrDefault(type,1),battleLevel);}
     public record Breach(EnemyType type,int routeIndex,int damage) {}
     private Breach fatalBreach;
+    /** Monotonic even when the last hit ends a wave and temporary sprites are cleared. */
+    public long hitSequence(){return nextHitId-1;}
+    private int leaksBeforeWave;
+    public int waveLeaks(){return leaks-leaksBeforeWave;}
     public Breach fatalBreach(){return fatalBreach;}
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
@@ -139,7 +143,7 @@ public final class BattleSimulation {
         if(!Double.isFinite(scale)||scale<1||scale>8)throw new IllegalArgumentException("Invalid enemy scale");
         if(!board.beginWave())return false;
         schedule=next.schedule();manaReward=next.manaReward();multiplier=scale;
-        wave++;tick=spawnIndex=0;cooldowns.clear();skillCounts.clear();projectiles.clear();pulses.clear();hits.clear();enemies.clear();accumulator=0;
+        leaksBeforeWave=leaks;wave++;tick=spawnIndex=0;cooldowns.clear();skillCounts.clear();projectiles.clear();pulses.clear();hits.clear();enemies.clear();accumulator=0;
         links=synergies.resolve(board.snapshot().units());
         healed=healReadyTick=0;healMeter=0;healInterval=90;healCap=0;
         shotsFired=impacts=lostProjectiles=totalFlightTicks=0;overkill=0;damageDealt=0;damageByType.clear();
@@ -178,6 +182,16 @@ public final class BattleSimulation {
     }
     public int nextWaveSize(){var next=nextWave();return next==null?0:next.groups().stream().mapToInt(WaveCatalog.Group::count).sum();}
     public List<EnemyType> nextWaveTypes(){var next=nextWave();return next==null?List.of():next.groups().stream().map(WaveCatalog.Group::type).distinct().toList();}
+    /** The closest live enemy within two road cells of the heart, on its own route. */
+    public int threatenedEntry(){
+        double nearest=2;
+        int entry=-1;
+        for(var enemy:enemies){
+            double left=board.grid().routeLength(enemy.routeIndex)-enemy.distance;
+            if(left<=nearest){nearest=left;entry=enemy.routeIndex;}
+        }
+        return entry;
+    }
     /** Counts by entry index for the upcoming wave, including inactive entrances. */
     public List<Integer> nextWaveEntryCounts(){
         var counts=new int[board.grid().routeCount()];
@@ -188,7 +202,11 @@ public final class BattleSimulation {
     /** Active aura map captured at wave start; exposed for diagnostics and renderers. */
     public Map<Long,Synergies.ActiveAuras> activeAuras(){return links;}
     public double effectiveRadius(PreparationBoard.Unit unit){
-        return unit.type().radius()*boost(Synergies.radiusMultiplier(links.get(unit.id())));
+        var current=board.phase()==Phase.PREP?synergies.resolve(board.snapshot().units()):links;
+        return unit.type().radius()*radiusFactor(current.get(unit.id()));
+    }
+    public double radiusFactor(Synergies.ActiveAuras active){
+        return boost(Synergies.radiusMultiplier(active));
     }
     // Only the amount above the unbuffed value is an aura contribution.
     private double boost(double multiplier){return aura==1?multiplier:1+(multiplier-1)*aura;}
