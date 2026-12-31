@@ -432,7 +432,17 @@ public final class BoardRenderer implements Disposable {
             float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
             int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
             TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
-            if (region != null) drawGrounded(region, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
+            if (story != null && unit.type() == DefenderType.FIRE_SLIME) {
+                // Anchor the new silhouette at its base during breathing and recoil.
+                int frame = reduced || shownLevel > 1 ? -1 : attackFrameOf(unit.id());
+                float pulse = reduced ? 0f : frame < 0 ? .018f * (float)Math.sin(visualTime * 4f)
+                        : .085f * (float)Math.sin((frame - 2) * Math.PI / 4);
+                float size = .79f + .04f * (shownLevel - 1);
+                float width = size * (1f - pulse);
+                batch.setColor(1f, 1f, 1f, 1f);
+                batch.draw(region, x - width / 2f, y - size / 2f, width, size * (1f + pulse));
+                lastSpriteDraws++;
+            } else if (region != null) drawGrounded(region, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
         }
         if (liftedAny) {
             var liftedUnit = board.byId(movingId);
@@ -637,7 +647,8 @@ public final class BoardRenderer implements Disposable {
 
     private TextureRegion unitRegion(PreparationBoard.Unit unit, int shownLevel, Map<Long, Synergies.ActiveAuras> resolved, boolean reduced) {
         if (unit.type().flower()) {
-            if (unit.type() != DefenderType.NATURE_FLOWER) return story==null?null:story.hero(unit.type());
+            if (story != null) return story.hero(unit.type());
+            if (unit.type() != DefenderType.NATURE_FLOWER) return null;
             boolean combined = false, active = false;
             for (var auras : resolved.values()) {
                 if (auras == null) continue;
@@ -663,12 +674,14 @@ public final class BoardRenderer implements Disposable {
 
     private TextureRegion ghostRegion(DefenderType type, int level, boolean reduced) {
         if (type == null) return null;
-        if (type.flower()) return type == DefenderType.NATURE_FLOWER ? sprite("flower_nature_idle") : story==null?null:story.hero(type);
+        if (story != null) return story.hero(type);
+        if (type.flower()) return type == DefenderType.NATURE_FLOWER ? sprite("flower_nature_idle") : null;
         return slimeRegion(type, -1, level, reduced);
     }
 
     private TextureRegion slimeRegion(DefenderType type, long unitId, int level, boolean reduced) {
-        if (type != DefenderType.FIRE_SLIME) return story==null?null:story.hero(type);
+        if (story != null) return story.hero(type);
+        if (type != DefenderType.FIRE_SLIME) return null;
         if (level <= 1) {
             TextureRegion[] attack = frames("attack_once7");
             Float start = unitId > 0 ? attackStart.get(unitId) : null;
