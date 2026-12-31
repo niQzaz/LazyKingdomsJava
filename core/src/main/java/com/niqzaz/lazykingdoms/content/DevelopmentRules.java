@@ -30,6 +30,11 @@ public final class DevelopmentRules {
     public static int cocoonMinutes(Profile p,Cocoon c){
         return p.epoch()==0&&p.meta().incubatorCounter()==0&&c==Cocoon.MEADOW?3:c.minutes;
     }
+    /** Alternative payment only for the four steps towards form II. */
+    public static int biomassCost(int rank){
+        if(rank<1||rank>=rankForForm(2))throw new IllegalArgumentException("Only early ranks");
+        return 5*(rank+1);
+    }
     public static int upgradeCost(int rank){
         if(rank<1||rank>=MAX_RANK)throw new IllegalArgumentException("Invalid rank");
         // Integer ceil of exactly 60*(5/4)^(rank-1), avoiding floating-point rounding.

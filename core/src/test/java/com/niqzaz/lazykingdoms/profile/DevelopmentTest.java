@@ -13,6 +13,41 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class DevelopmentTest {
+    @Test public void biomassAlternativeIsAtomicAndOnlyBuysEarlyRanks()throws Exception{
+        winThrough(1);fund(0,69);
+        var old=p();
+        s.upgradeWithBiomass(rev(),FIRE_SLIME);
+        assertThrows(ProfileService.SaveFailure.class,()->s.upgradeWithBiomass(old.revision(),FIRE_SLIME));
+        assertEquals(new Wallet(0,59,0),p().wallet());
+        s.upgradeWithBiomass(rev(),FIRE_SLIME);s.upgradeWithBiomass(rev(),FIRE_SLIME);
+        var before=p();assertEquals(24,p().wallet().biomass());
+        assertThrows(ProfileService.SaveFailure.class,()->s.upgradeWithBiomass(rev(),FIRE_SLIME));
+        assertEquals(before,p());fund(0,100);s.upgradeWithBiomass(rev(),FIRE_SLIME);
+        assertTrue(s.open(false,false).ready());assertEquals(75,p().wallet().biomass());
+        assertThrows(ProfileService.SaveFailure.class,()->s.upgradeWithBiomass(rev(),FIRE_SLIME));
+        assertEquals(5,(int)p().progress().slimeLevels().get(FIRE_SLIME));
+    }
+    @Test public void diversityUsesDistinctSpeciesAndResetsExactlyOnce(){
+        winThrough(CampaignLevel.values().length);
+        assertEquals(20,Oak.seeds(p()));
+        for(int i=1;i<5;i++)s.upgradeWithBiomass(rev(),FIRE_SLIME);
+        assertEquals(new Wallet(3270,5,0),p().wallet());
+        int count=1;
+        for(var type:List.of(WATER_SLIME,ELECTRIC_SLIME,NATURE_SLIME,LIGHT_SLIME)){
+            for(int i=1;i<5;i++)s.upgrade(rev(),type);
+            assertEquals(20+Math.min(3,count++),Oak.seeds(p()));
+        }
+        long last=rev();s.rebirth(last);
+        assertTrue(s.open(false,false).ready());
+        assertEquals(new Wallet(150,0,23),p().wallet());assertEquals(0,Oak.diversityBonus(p()));
+        assertThrows(ProfileService.SaveFailure.class,()->s.rebirth(last));
+    }
+    @Test public void seedPreviewRespectsRemainingSpace(){
+        winThrough(CampaignLevel.values().length);
+        for(var type:List.of(FIRE_SLIME,WATER_SLIME,NATURE_SLIME))for(int i=1;i<5;i++)s.upgrade(rev(),type);
+        var capped=p().develop(new Wallet(0,0,999),p().progress(),p().meta());
+        assertEquals(1,Oak.seeds(capped));
+    }
     @Rule public TemporaryFolder folder=new TemporaryFolder();
     Path dir;ProfileService s;
     @Before public void start()throws Exception{dir=folder.newFolder().toPath();s=new ProfileService(new SaveRepository(dir));assertTrue(s.open(false,false).ready());}

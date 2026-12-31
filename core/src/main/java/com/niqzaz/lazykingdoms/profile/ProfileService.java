@@ -208,10 +208,14 @@ public final class ProfileService {
         commit(new Profile(p.profileId(),Math.addExact(revision,1),p.epoch()+1,p.nextRunSeq(),null,
                 p.lastSettlement(),wallet,reset,p.largeText(),p.reducedMotion(),Garden.settleBeforeRebirth(p).reborn(),Incubator.empty()));
     }
-    public void upgrade(long revision,DefenderType type){
+    public void upgrade(long revision,DefenderType type){upgrade(revision,type,false);}
+    public void upgradeWithBiomass(long revision,DefenderType type){upgrade(revision,type,true);}
+    private void upgrade(long revision,DefenderType type,boolean biomass){
         var p=development(revision);Integer rank=p.progress().slimeLevels().get(type);
         if(!DevelopmentRules.upgrades(p)||rank==null||rank>=DevelopmentRules.MAX_RANK)throw new SaveFailure("Улучшение недоступно.");
-        commit(p.develop(debit(p,new Wallet(Oak.upgrade(p,rank),0,0)),p.progress().upgrade(type),p.meta()));
+        if(biomass&&rank>=DevelopmentRules.rankForForm(2))throw new SaveFailure("С ранга 5 нужно золото.");
+        Wallet cost=biomass?new Wallet(0,DevelopmentRules.biomassCost(rank),0):new Wallet(Oak.upgrade(p,rank),0,0);
+        commit(p.develop(debit(p,cost),p.progress().upgrade(type),p.meta()));
     }
     public void claimSpecies(long revision,DefenderType type){
         var p=development(revision);

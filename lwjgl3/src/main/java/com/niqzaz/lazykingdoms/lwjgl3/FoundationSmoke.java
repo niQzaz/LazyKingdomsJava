@@ -444,7 +444,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 click("specials");game.render();text("rarity","Необычная");require("claim");shot("v404-claim");
                 click("type-eclipse");game.render();text("rarity","Легендарная");text("unlockCondition","уровня 6");shot("v404-locked");
                 click("type-ember");game.render();click("claim");game.render();text("developmentMessage","добавлен");shot("v404-owned");
-                click("slimes");game.render();text("damage","24,00");text("upgradePreview","25,92");shot("before-upgrade");click("upgrade");}
+                click("slimes");game.render();text("damage","24,00");text("upgradePreview","25,92");require("bio-locked");shot("before-upgrade");click("upgrade");}
             case 132 -> {text("damage","25,92");text("developmentMessage","Уровень повышен");shot("after-upgrade");click("flowers");}
             case 133 -> {shot("collection-flowers");click("Назад");}
             case 134 -> {text("wallet","Золото: 190");restart();}

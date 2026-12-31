@@ -442,7 +442,7 @@ public final class FoundationScreen extends ScreenAdapter {
         if(Oak.finished(p))detail.add(compact("rebirth","Перерождение  +"+Oak.seeds(p)+" сем.",true,()->{
             developmentMessage="";navigation.rebirth();
         })).width(530).height(94).row();
-        else detail.add(named("oak-goal","Пройдите уровень "+CampaignLevel.finale().number()+", чтобы переродиться и получить семена.",.6f,true)).width(550).height(100).row();
+        else detail.add(named("oak-goal","После карты "+CampaignLevel.finale().number()+" — "+Oak.seeds(p)+" сем. Виды ур. 5+: "+Oak.developedSpecies(p)+". За 2-й, 3-й и 4-й вид по семени.",.6f,true)).width(550).height(100).row();
         body.add(list).top().padRight(44);body.add(detail).top();
         root.add(body).width(1160).top();
     }
@@ -451,8 +451,8 @@ public final class FoundationScreen extends ScreenAdapter {
         navTitle(root,"Перерождение","Семена: "+p.wallet().wisdomSeeds()+" + "+Oak.seeds(p));
         root.add(named("next-era",now.numeral+" · "+now.title+"   /   "+next.numeral+" · "+next.title,.70f,false)).width(1160).height(69).row();
         root.add(named("era-rules",(now==next?"Повтор эпохи. ":"")+next.rules,.62f,true)).width(1160).height(82).row();
-        root.add(named("keep","Останутся все виды, семена, узлы дуба, рекорды испытаний и сада, настройки и доступ к режимам.",.64f,false)).width(1160).height(94).row();
-        root.add(named("reset","Заново с уровня 1, виды ур. 1, без звёзд. Останется "+Oak.initialGold(p)+" золота. Пропадут доход сада, награды заданий, биомасса, эссенция, эликсиры, коконы и таймеры.",.62f,false)).width(1160).height(128).row();
+        root.add(named("keep","Виды ур. 5+: "+Oak.developedSpecies(p)+". Бонус за виды: +"+Oak.diversityBonus(p)+" из 3. Останутся виды, семена, дуб, рекорды, настройки и доступ к режимам.",.52f,false)).width(1160).height(94).row();
+        root.add(named("reset","Карта и виды с ур. 1, звёзды сбросятся. Золото: "+p.wallet().gold()+" > "+Oak.initialGold(p)+". Биомасса: "+p.wallet().biomass()+" > 0. Эссенция: "+p.laboratory().essence()+" > 0. Пропадут доход сада, награды заданий, эликсиры, коконы и таймеры.",.52f,false)).width(1160).height(128).row();
         boolean pending=p.incubator().slot()!=null||p.laboratory().job()!=null||p.meta().pendingIdleGold()>0;
         int goalGold=Garden.readyGold(p);
         String warning=goalGold>0?(pending?"Есть таймеры и задания: ":"Задания: ")+goalGold+" зол. пропадут при сбросе.":pending?"Есть незабранные ресурсы или таймеры.":"Отменить перерождение после подтверждения нельзя.";
@@ -577,7 +577,7 @@ public final class FoundationScreen extends ScreenAdapter {
         dirty=true;
     }
     private void renderCollection(Table root){
-        var p=profiles.snapshot();navTitle(root,"Развитие","Золото: "+p.wallet().gold());developmentTabs(root,false);
+        var p=profiles.snapshot();navTitle(root,"Развитие","Золото: "+p.wallet().gold()+"   Биомасса: "+p.wallet().biomass());developmentTabs(root,false);
         Table panel=new Table(),list=new Table(),details=new Table();list.top();details.top();
         Table category=new Table();
         for(var first:List.of(DefenderType.FIRE_SLIME,DefenderType.EMBER,DefenderType.NATURE_FLOWER)){
@@ -624,12 +624,20 @@ public final class FoundationScreen extends ScreenAdapter {
             details.add(named("rarity",t.element().title()+"   /   "+t.rarity().title,.57f,true)).width(620).height(36).row();
             details.add(named("ability",t.ability(),.51f,false)).width(620).height(58).row();
             details.add(named("damage","Урон: "+damage(Oak.damage(p)*DevelopmentRules.damage(t,rank))+"   Радиус: "+t.radius()+"   Мана: "+t.cost(),.53f,false)).width(620).height(37).row();
-            details.add(named("forms","Формы: "+forms,.52f,true)).width(620).height(37).row();
+            details.add(named("forms","Формы: "+forms+(owned&&rank<5&&Oak.developedSpecies(p)>0&&Oak.diversityBonus(p)<3?" · Ур. 5: +1 семя":"") ,.47f,true)).width(620).height(37).row();
             if(owned&&rank<10&&DevelopmentRules.upgrades(p)){
                 int price=Oak.upgrade(p,rank);
-                details.add(named("upgradePreview","Ур. "+rank+" до "+(rank+1)+"   Урон "+damage(Oak.damage(p)*DevelopmentRules.damage(t,rank+1)),.54f,false)).width(620).height(40).row();
-                if(p.wallet().gold()>=price)details.add(compact("upgrade","Улучшить за "+price+" золота",true,()->perform(()->profiles.upgrade(p.revision(),t),"Уровень повышен."))).width(500).height(80).left().row();
-                else details.add(named("upgradeLocked","Нужно ещё "+(price-p.wallet().gold())+" золота.",.57f,true)).width(620).height(48).row();
+                details.add(named("upgradePreview","Улучшить: ур. "+rank+" до "+(rank+1)+"   Урон "+damage(Oak.damage(p)*DevelopmentRules.damage(t,rank+1)),.54f,false)).width(620).height(40).row();
+                Table pay=new Table();
+                if(p.wallet().gold()>=price)pay.add(compact("upgrade","За "+price+" золота",true,()->perform(()->profiles.upgrade(p.revision(),t),"Уровень повышен."))).size(290,80);
+                else pay.add(named("upgradeLocked","Не хватает "+(price-p.wallet().gold())+" золота",.48f,true)).size(290,80);
+                if(rank<DevelopmentRules.rankForForm(2)){
+                    int bio=DevelopmentRules.biomassCost(rank);
+                    if(p.wallet().biomass()>=bio)pay.add(compact("upgrade-bio","За "+bio+" биомассы",false,
+                        ()->perform(()->profiles.upgradeWithBiomass(p.revision(),t),"Уровень повышен за биомассу."))).size(300,80).padLeft(12);
+                    else pay.add(named("bio-locked","Не хватает "+(bio-p.wallet().biomass())+" биомассы",.48f,true)).size(300,80).padLeft(12);
+                }
+                details.add(pay).height(80).left().row();
             }else if(owned)details.add(named("rank",rank==10?"Максимальный уровень":"Улучшения откроются после уровня 1.",.56f,true)).width(620).height(50).row();
         }else details.add(named("flowerStats","Мана: "+t.cost()+"   Аура: 8 соседних клеток",.6f,false)).width(620).height(54).row();
         if(!owned){

@@ -49,5 +49,12 @@ public enum Oak {
     public static String price(Profile p,Recipe r){return r==Recipe.COMPOST?compost(p)+" биомассы":r.price();}
     public static boolean finished(Profile p){return p.progress().rebirthEarnedAt()!=null;}
     public static int initialGold(Profile p){return 150+ECONOMY.value(p,25);}
-    public static long seeds(Profile p){return Math.min(20,com.niqzaz.lazykingdoms.profile.Wallet.SEEDS_CAP-p.wallet().wisdomSeeds());}
+    public static int developedSpecies(Profile p){
+        return (int)p.progress().slimeLevels().values().stream()
+            .filter(rank->rank>=DevelopmentRules.rankForForm(2)).count();
+    }
+    public static int diversityBonus(Profile p){
+        return Math.min(3,Math.max(0,developedSpecies(p)-1));
+    }
+    public static long seeds(Profile p){return Math.min(20+diversityBonus(p),com.niqzaz.lazykingdoms.profile.Wallet.SEEDS_CAP-p.wallet().wisdomSeeds());}
 }
