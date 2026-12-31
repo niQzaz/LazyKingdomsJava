@@ -6,6 +6,7 @@ import com.niqzaz.lazykingdoms.battle.Synergies;
 import com.niqzaz.lazykingdoms.content.*;
 import com.niqzaz.lazykingdoms.profile.*;
 import com.niqzaz.lazykingdoms.ui.*;
+import com.niqzaz.lazykingdoms.ui.MenuStyle.Emblem;
 import java.util.*;
 import static com.niqzaz.lazykingdoms.content.DefenderType.*;
 
@@ -34,12 +35,18 @@ final class GardenMenu {
         ui.navTitle(root,"Задания","Золото: "+p.wallet().gold());
         for(var q:Garden.Goal.values()){
             Table row=new Table();
-            row.add(ui.named(q.key,q.title,.62f,false)).width(596).padRight(29).left();
+            style.frame(row,true);
+            var icon=style.emblem(switch(q){
+                case FIRST -> Emblem.MAP; case TEAM -> Emblem.CROWN; case HATCH -> Emblem.MEADOW;
+                case FOREST -> Emblem.OAK; case ENDLESS -> Emblem.CHEST; case REBIRTH -> Emblem.SEED;
+            });
+            row.add(icon).size(62).padRight(16);
+            row.add(ui.named(q.key,q.title,.59f,false)).width(533).padRight(20).left();
             row.add(style.label(q.progress(p)+" / "+q.target,.59f,true)).width(130);
             if(q.ready(p))row.add(ui.compact("take-"+q.key,"Забрать +"+q.gold,true,()->
                 claim(()->service.claimGoal(p.revision(),q),"Получено золота: "+q.gold))).size(340,71);
             else row.add(ui.named("state-"+q.key,q.claimed(p)?"Получено":"Награда: "+q.gold+" золота",.58f,true)).size(340,71);
-            root.add(row).width(1160).height(78).row();
+            root.add(row).width(1160).height(74).padBottom(4).row();
         }
         root.add(ui.named("quest-status",message.isEmpty()?"Без срока. Награда за каждую цель выдаётся один раз.":message,.56f,false)).width(1100).height(60);
     }
@@ -53,7 +60,8 @@ final class GardenMenu {
         var p=service.snapshot();
         ui.navTitle(root,"Первые шаги",(lesson+1)+" / "+HELP.length);
         Table row=new Table();
-        row.add(style.defenderIcon(lesson==1?NATURE_FLOWER:FIRE_SLIME)).size(176).padRight(54);
+        row.add(lesson==3?style.emblem(Emblem.CHEST):lesson==2?style.emblem(Emblem.CROWN):
+                style.defenderIcon(lesson==1?NATURE_FLOWER:FIRE_SLIME)).size(203).padRight(52);
         Table text=new Table();
         text.add(ui.named("step-title",HELP[lesson][0],.88f,false)).width(800).height(88).row();
         text.add(ui.named("step-body",HELP[lesson][1],p.largeText()?.78f:.69f,true)).width(800).height(242);
@@ -76,8 +84,8 @@ final class GardenMenu {
             case HEAVY -> "Тяжёлый. Призматик наносит больше урона.";
             case SPECIALIST -> "Специалист. Усильте атаки цветками.";
             case ELITE -> "Элита. Сосредоточьте огонь на общей дороге.";
-            case BOSS -> "Корень-исполин. Щит 4 секунды, затем открыт 4 секунды.";
-            case GOLEM -> "Терновый голем. После 3 секунд щита ускоряется на 3 секунды.";
+            case BOSS -> "Корень-исполин. Щит 4 с, затем открыт 4 с.";
+            case GOLEM -> "Терновый голем. Щит 3 с, затем рывок на 3 с.";
             case WARDEN -> "Хрустальный страж. Щит -65% на 4 с, открыт 4 с.";
         };
     }
@@ -90,8 +98,10 @@ final class GardenMenu {
         if(enemies){
             for(var e:EnemyType.values()){
                 Table line=new Table();
-                line.add(ui.named("enemy-"+e.name(),enemy(e),.55f,false)).width(800);
-                line.add(style.label(e.hp+" HP  /  прорыв "+e.heartDamage,.53f,true)).width(324);
+                if(e.ordinal()%2==0)style.frame(line,true);
+                line.add(new Image(style.story.enemy(e))).size(56).padRight(14);
+                line.add(ui.named("enemy-"+e.name(),enemy(e),.49f,false)).width(766);
+                line.add(style.label(e.hp+" HP  /  прорыв "+e.heartDamage,.49f,true)).width(299);
                 root.add(line).height(62).row();
             }
             return;
@@ -101,7 +111,7 @@ final class GardenMenu {
         for(int i=0;i<ELEMENTS.length;i++){
             int index=i;var t=ELEMENTS[i];
             var choice=ui.compact("guide-"+t.id(),t.title(),i==element,()->{element=index;change();});
-            choice.getLabel().setFontScale(.54f);
+            style.illustrated(choice,style.defenderIcon(t),42,.46f);
             choices.add(choice).size(178,75).padRight(7);
         }
         root.add(choices).padBottom(10).row();

@@ -160,7 +160,7 @@ public final class BoardRenderer implements Disposable {
     public String activationFlashKind(long unitId) { return tracker.flash(unitId).name(); }
     /** Diagnostics: number of units whose activation one-shot is still playing. */
     public int activeActivationFlashes() { return tracker.activeFlashes(); }
-    /** Diagnostics: attack one-shot frame shown for a lv-1 fire slime right now, or -1 when idle. */
+    /** Diagnostics: attack one-shot frame shown for a firing slime right now, or -1 when idle. */
     public int attackFrameOf(long unitId) {
         if (legacy || art == null) return -1;
         Float start = attackStart.get(unitId);
@@ -346,6 +346,17 @@ public final class BoardRenderer implements Disposable {
             road(grid, PATH_EDGE, .82f);
             road(grid, CREAM, .74f);
             road(grid, PATH, .69f);
+            if(story!=null){
+                for(Cell c:grid.roadCells()){
+                    float cx=c.col()+.5f,cy=rows-c.row()-.5f;
+                    float side=(c.col()+c.row())%2==0?1:-1;
+                    shapes.setColor(.57f,.36f,.18f,.34f);
+                    shapes.ellipse(cx-.25f,cy+.18f*side,.10f,.048f,8);
+                    shapes.ellipse(cx+.18f,cy-.21f*side,.064f,.042f,8);
+                    shapes.setColor(1f,.91f,.65f,.7f);
+                    shapes.ellipse(cx-.25f,cy+.18f*side+.016f,.085f,.038f,8);
+                }
+            }
             drawRoadArrows(grid);
             endShapes();
         }
@@ -430,6 +441,10 @@ public final class BoardRenderer implements Disposable {
             }
             int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
             TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
+            if(story!=null){
+                shapes.setColor(DesignTokens.SHADOW);
+                shapes.ellipse(x-.29f,y-.37f,.58f,.135f,20);
+            }
             if (region == null) {
                 shapes.setColor(focused ? SELECT : INK); shapes.circle(x, y, .37f, 30);
                 drawUnitBody(x, y, unit.type(), shownLevel, 1f, 1f);
@@ -452,12 +467,12 @@ public final class BoardRenderer implements Disposable {
             float x = BoardCoordinates.centerX(unit.cell()), y = BoardCoordinates.centerY(unit.cell(), grid);
             int shownLevel = mergePreview && unit.cell().equals(candidate) ? unit.battleLevel() + 1 : unit.battleLevel();
             TextureRegion region = unitRegion(unit, shownLevel, resolved, reduced);
-            if (story != null && unit.type() == DefenderType.FIRE_SLIME) {
+            if (story != null && !unit.type().flower()) {
                 // Anchor the new silhouette at its base during breathing and recoil.
-                int frame = reduced || shownLevel > 1 ? -1 : attackFrameOf(unit.id());
-                float pulse = reduced ? 0f : frame < 0 ? .018f * (float)Math.sin(visualTime * 4f)
+                int frame = reduced ? -1 : attackFrameOf(unit.id());
+                float pulse = reduced ? 0f : frame < 0 ? .018f * (float)Math.sin(visualTime * 4f + unit.id()*1.7f)
                         : .085f * (float)Math.sin((frame - 2) * Math.PI / 4);
-                float size = .79f + .04f * (shownLevel - 1);
+                float size = .75f + .065f * (shownLevel - 1);
                 float width = size * (1f - pulse);
                 batch.setColor(1f, 1f, 1f, 1f);
                 batch.draw(region, x - width / 2f, y - size / 2f, width, size * (1f + pulse));
@@ -506,7 +521,8 @@ public final class BoardRenderer implements Disposable {
                 float x = (float) point.col(), y = rows - (float) point.row();
                 if(story!=null){
                     float size=e.boss()!=null?.91f:e.type()==EnemyType.HEAVY||e.type()==EnemyType.ELITE?.72f:.59f;
-                    float bob=reduced?0f:.032f*(float)Math.sin(visualTime*9+e.distance()*2);
+                    float cadence=e.type()==EnemyType.FAST?15:e.boss()!=null?5:9;
+                    float bob=reduced?0f:(e.boss()!=null?.013f:.032f)*(float)Math.sin(visualTime*cadence+e.id()*2);
                     drawCentered(story.enemy(e.type()),x,y+bob,size,1f);
                 }else if (e.type() == EnemyType.ORDINARY) drawGrounded(enemyArt, x, y - GROUND_OFFSET, SPRITE_SIZE, 1f, 1f);
             }
@@ -579,6 +595,20 @@ public final class BoardRenderer implements Disposable {
                 shapes.setColor(INK);shapes.rect(fx+.267f,fy+.25f,.046f,.12f);
                 shapes.circle(fx+.29f,fy+.185f,.028f,10);
                 break;
+            }
+        }
+        if (!reduced && story!=null){
+            for(var h:battle.hits()){
+                if(h.source()==DefenderType.FIRE_SLIME || h.ticks()<5)continue;
+                float age=(12-h.ticks())/8f;
+                float size=.045f*(1-age);
+                for(int i=0;i<5;i++){
+                    double angle=i*1.256637+h.id();
+                    float x=(float)h.col()+(.14f+.26f*age)*(float)Math.cos(angle);
+                    float y=rows-(float)h.row()+(.14f+.26f*age)*(float)Math.sin(angle);
+                    shapes.setColor(element(h.source()));shapes.circle(x,y,size,6);
+                    shapes.setColor(CREAM);shapes.circle(x,y,size*.55f,5);
+                }
             }
         }
         // HP bars and burning markers for every enemy.
@@ -740,7 +770,7 @@ public final class BoardRenderer implements Disposable {
         return sprite(level == 2 ? "slime_fire_lv02_idle" : "slime_fire_lv03_idle");
     }
 
-    /** Starts the fire-slime attack one-shot exactly once per new projectile fired by that unit. */
+    /** Starts the shooter attack one-shot exactly once per new projectile fired by that unit. */
     private void updateAttacks(PreparationBoard board, BattleSimulation.Snapshot battle, boolean reduced) {
         int wave = battle.wave(), tick = battle.tick();
         boolean reset = wave != lastWave || tick < lastTick;
@@ -753,9 +783,9 @@ public final class BoardRenderer implements Disposable {
         if (!reduced && frames("attack_once7").length > 0) {
             for (var p : battle.projectiles()) {
                 if (!knownProjectiles.add(p.id())) continue;
-                if (p.type() != DefenderType.FIRE_SLIME || p.sourceId() <= 0) continue;
+                if (p.sourceId() <= 0 || (story==null && p.type()!=DefenderType.FIRE_SLIME)) continue;
                 var unit = board.byId(p.sourceId());
-                if (unit != null && unit.type() == DefenderType.FIRE_SLIME && unit.battleLevel() == 1) {
+                if (unit != null && (story!=null || unit.battleLevel()==1)) {
                     attackStart.put(unit.id(), visualTime);
                 }
             }
@@ -974,9 +1004,9 @@ public final class BoardRenderer implements Disposable {
     }
 
     private void drawProceduralProjectile(DefenderType type, float x, float y) {
-        shapes.setColor(element(type)); shapes.circle(x, y, .085f, 16);
-        shapes.setColor(INK); shapes.circle(x, y, .045f, 12);
-        shapes.setColor(element(type)); shapes.circle(x, y, .030f, 10);
+        shapes.setColor(INK);shapes.circle(x,y,.10f,14);
+        shapes.setColor(element(type));shapes.circle(x,y,.082f,14);
+        shapes.setColor(CREAM);shapes.circle(x-.018f,y+.02f,.042f,10);
     }
 
     // =========================================================================================

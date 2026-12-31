@@ -717,7 +717,12 @@ public final class PreparationScreen extends ScreenAdapter {
             if(lab)fitHudLabel(stats,.58f);
         }
         if(stats!=null)stats.setColor(snap.heart()<=5?DesignTokens.CTA:DesignTokens.PARCHMENT);
-        if(effectsLabel!=null){value=effectSummary(snap);if(!effectsLabel.getText().toString().equals(value))effectsLabel.setText(value);}
+        if(effectsLabel!=null){
+            value=effectSummary(snap);
+            if(!effectsLabel.getText().toString().equals(value)){
+                effectsLabel.setText(value);effectsLabel.setWrap(false);fitHudLabel(effectsLabel,.46f);
+            }
+        }
         if(remaining!=null) {
             value="Осталось врагов: "+snap.remaining()+"   Побеждено: "+snap.kills()+(lab?"   Жила: "+snap.pendingGold():"");
             int danger=battle.threatenedEntry();
@@ -808,7 +813,11 @@ public final class PreparationScreen extends ScreenAdapter {
                         result+="   В меню откройте задания (+"+com.niqzaz.lazykingdoms.profile.Garden.Goal.FIRST.gold+" золота)";
                     result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 }
-                Label summary=label("feedback",result,.44f,20,94,w-40,64);
+                boolean victory=phase==Phase.VICTORY;
+                var seal=style.emblem(victory?MenuStyle.Emblem.CROWN:MenuStyle.Emblem.SCROLL);
+                seal.setBounds(19,98,54,54);stage.addActor(seal);
+                Label summary=label("feedback",result,.44f,78,94,w-100,64);
+                summary.setColor(victory?DesignTokens.CTA_EDGE:DesignTokens.PARCHMENT);
                 summary.setWrap(false);
                 fitHudLabel(summary,.44f);
                 if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&phase==Phase.VICTORY){
@@ -830,7 +839,7 @@ public final class PreparationScreen extends ScreenAdapter {
             button("leave","Выйти",false,w/2+6,8,248,100,this::back);
         } else if(phase==Phase.RUNNING) {
             if(selection.mode()==PlacementSelection.Mode.INSPECT){var unit=board.byId(selection.unitId());label("feedback",unit.type().title()+(unit.type().flower()?"":" Ур. "+unit.battleLevel())+"  "+effectText(unit.id()),.50f,20,111,w-40,48);}
-            else if(lab)effectsLabel=label("feedback","",.48f,20,111,w-40,48);
+            else if(lab)effectsLabel=label("feedback","",.46f,24,106,w-48,48);
             else label("feedback",teaching?"Враги у сердца отнимают здоровье. Усилить защиту можно между волнами.":"Во время волны расстановка закрыта",.53f,20,111,w-40,48);
             remaining=label("remaining","",.68f,20,8,w-40,100);
         } else {

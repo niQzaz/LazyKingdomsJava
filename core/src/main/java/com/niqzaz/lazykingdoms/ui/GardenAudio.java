@@ -10,7 +10,7 @@ import java.util.EnumMap;
 /** Device-local mix. Gameplay remains independent of the audio backend. */
 public final class GardenAudio implements Disposable {
     public enum Cue {
-        CLICK(.72f,65), HIT(.33f,110), BOSS(.55f,700), WIN(.50f,700);
+        CLICK(.62f,65), HIT(.33f,110), BOSS(.46f,700), WIN(.48f,700);
         final float gain;
         final long gap;
         Cue(float gain,long ms){this.gain=gain;gap=ms*1000000L;}
@@ -30,7 +30,7 @@ public final class GardenAudio implements Disposable {
         try{
             track=Gdx.audio.newMusic(Gdx.files.internal("story/music.ogg"));
             track.setLooping(true);
-            track.setVolume(.30f);
+            track.setVolume(.235f);
             resume();
         }catch(RuntimeException ex){Gdx.app.error("Audio","Music unavailable",ex);}
     }
@@ -52,6 +52,6 @@ public final class GardenAudio implements Disposable {
     }
     private void silence(){for(Sound s:sounds.values())s.stop();}
     public void pause(){suspended=true;silence();if(track!=null)track.pause();}
-    public void resume(){suspended=false;if(track!=null&&music())track.play();}
+    public void resume(){suspended=false;if(track!=null&&music()&&!track.isPlaying())track.play();}
     @Override public void dispose(){for(Sound s:sounds.values())s.dispose();if(track!=null)track.dispose();}
 }

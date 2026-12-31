@@ -23,6 +23,8 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.niqzaz.lazykingdoms.ui.MenuStyle;
 import com.niqzaz.lazykingdoms.ui.Motion;
+import com.niqzaz.lazykingdoms.ui.MenuStyle.Emblem;
+import com.niqzaz.lazykingdoms.ui.DesignTokens;
 import com.niqzaz.lazykingdoms.ui.Navigation;
 import com.niqzaz.lazykingdoms.ui.SafeBounds;
 
@@ -149,11 +151,12 @@ public final class FoundationScreen extends ScreenAdapter {
         var cleared=p.progress().clearedLevelIds();var next=CampaignLevel.next(cleared);
         boolean started=p.epoch()>0||!cleared.isEmpty();
         // Fixed virtual canvas inside the safe FitViewport. Leave the palace and mascot visible.
-        put(style.title(),32,530,580,176);
+        put(style.title(),30,527,600,183);
         var panel=style.panel();
         panel.getColor().a=.93f;
         put(panel,40,132,564,386);
-        put(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,era.title.length()>12?.44f:.53f,false),70,452,510,50);
+        put(style.emblem(Emblem.GOLD),66,458,42,42);
+        put(named("wallet","Золото: "+p.wallet().gold()+"     "+era.numeral+" · "+era.title,era.title.length()>12?.41f:.51f,false),116,452,472,50);
         var objective=named("objective",CampaignLevel.completed(cleared)?"Кампания пройдена":next.number()+". "+next.title,.76f,false);
         objective.setColor(com.badlogic.gdx.graphics.Color.valueOf("FFCF77"));
         put(objective,70,397,510,54);
@@ -187,8 +190,20 @@ public final class FoundationScreen extends ScreenAdapter {
         float step=1210f/dock.size();
         for(int i=0;i<dock.size();i++){
             var item=dock.get(i);
-            item.getLabel().setFontScale(dock.size()>6?.44f:dock.size()>5?.47f:.57f);
-            put(item,40+i*step,24,step-10,84);
+            Emblem art=switch(item.getName()){
+                case "quests" -> Emblem.SCROLL; case "guide" -> Emblem.BOOK;
+                case "oak" -> Emblem.OAK; case "lesson" -> Emblem.MAP;
+                case "Развитие" -> Emblem.CHEST; case "Испытания" -> Emblem.CROWN;
+                default -> Emblem.GEAR;
+            };
+            var icon=style.emblem(art);
+            var text=item.getLabel();
+            text.setAlignment(Align.center);
+            text.setFontScale(dock.size()>6?.385f:dock.size()>5?.425f:.51f);
+            item.clearChildren();item.pad(4,4,8,4);
+            item.add(icon).size(dock.size()>5?54:62).row();
+            item.add(text).minWidth(0).expandX().fillX();
+            put(item,40+i*step,10,step-10,114);
         }
         var labs=compact("labs","Тесты",false,navigation::tests);
         labs.getLabel().setFontScale(.49f);
@@ -203,6 +218,12 @@ public final class FoundationScreen extends ScreenAdapter {
         actor.setBounds(x,y,w,h);
         stage.addActor(actor);
     }
+    private void sheet(float x,float y,float width,float height,float alpha){
+        var image=style.panel();
+        image.getColor().a=alpha;
+        image.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        put(image,x,y,width,height);
+    }
     private void rebuild() {
         status=null;
         displayed = navigation.destination();
@@ -212,6 +233,18 @@ public final class FoundationScreen extends ScreenAdapter {
         Table root = new Table();
         root.setFillParent(true);
         root.pad(displayed==Navigation.Destination.HOME?12:30);
+        if(loaded.ready()){
+            // Fixed virtual canvas: leave the region visible around high-contrast content.
+            switch(displayed){
+                case WORKSHOP, COLLECTION -> sheet(36,15,1208,476,.92f);
+                case REBIRTH -> sheet(36,124,1208,459,.92f);
+                case JOURNAL,GUIDE -> sheet(36,12,1208,574,.91f);
+                case LESSON -> sheet(60,198,1160,337,.91f);
+                case LOADOUT -> sheet(44,118,1192,470,.90f);
+                case MAP -> sheet(46,45,612,542,.76f);
+                default -> {}
+            }
+        }
         stage.addActor(root);
         if(!loaded.ready()){
             heading(root,resetConfirm?"Создать новый профиль?":"Сохранение недоступно");
@@ -364,7 +397,7 @@ public final class FoundationScreen extends ScreenAdapter {
                 icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
                 if(!owned)icon.setColor(1,1,1,.45f);
                 var caption=card.getLabel();card.clearChildren();card.pad(6);
-                card.add(icon).size(42).padBottom(4).row();card.add(caption).expandX().fillX();
+                card.add(icon).size(65).padBottom(1).row();card.add(caption).expandX().fillX();
                 card.addListener(new ClickListener(){
                     @Override public void clicked(InputEvent event,float x,float y){
                         if(!dirty&&displayed==Navigation.Destination.LOADOUT&&navigation.destination()==displayed)toggleDraft(type);
@@ -396,12 +429,32 @@ public final class FoundationScreen extends ScreenAdapter {
     void navTitle(Table root,String title,String funds){
         Table bar=new Table();
         bar.add(action("Назад",false,this::navigateHome)).width(184).height(88).padRight(20);
-        bar.add(style.label(title,1.02f,false)).expandX().left();
-        bar.add(style.label(funds,.70f,false)).right();
+        Emblem art=switch(displayed){
+            case OAK -> Emblem.OAK; case REBIRTH -> Emblem.SEED;
+            case MAP,MODES -> Emblem.MAP; case COLLECTION,WORKSHOP -> Emblem.CHEST;
+            case LOADOUT,TESTS -> Emblem.CROWN; case SETTINGS -> Emblem.GEAR;
+            case JOURNAL -> Emblem.SCROLL; default -> Emblem.BOOK;
+        };
+        style.frame(bar,false);
+        bar.add(style.emblem(art)).size(70).padRight(14);
+        var heading=style.label(title,.86f,false);
+        heading.setColor(DesignTokens.CTA_EDGE);
+        bar.add(heading).expandX().left();
+        var wallet=style.label(funds,.58f,false);
+        float available=1160-184-20-84-heading.getPrefWidth()-38;
+        if(wallet.getPrefWidth()>available)wallet.setFontScale(.58f*available/wallet.getPrefWidth());
+        bar.add(wallet).right().padRight(22);
         root.add(bar).width(1160).padBottom(14).row();
     }
     Label named(String name,String value,float scale,boolean muted){
-        Label l=style.label(value,scale,muted);l.setName(name);l.setWrap(true);return l;
+        Label l=style.label(value,scale,muted);l.setName(name);l.setWrap(true);
+        switch(name){
+            case "next-era","oak-title","levelReward","step-title","countdown","lab-essence","recipe-title" -> l.setColor(DesignTokens.CTA_EDGE);
+            case "keep","developmentMessage","oak-message","quest-status" -> l.setColor(.69f,.95f,.77f,1);
+            case "reset-status" -> l.setColor(1,.75f,.49f,1);
+            default -> {}
+        }
+        return l;
     }
     TextButton compact(String name,String title,boolean primary,Runnable task){
         var b=action(title,primary,task);b.setName(name);b.getLabel().setFontScale(.65f);b.getLabel().setWrap(true);return b;
@@ -427,8 +480,12 @@ public final class FoundationScreen extends ScreenAdapter {
             })).width(536).height(76).padBottom(7).row();
         }
         Oak node=selectedNode;
-        detail.add(named("oak-title",node.title,.88f,false)).width(550).height(62).row();
-        detail.add(named("oak-effect",node.effect,.66f,false)).width(550).height(92).row();
+        style.frame(detail,false);detail.pad(12,18,12,18);
+        var nodeTitle=new Table();
+        nodeTitle.add(style.emblem(switch(node.ordinal()/5){case 0->Emblem.CROWN;case 1->Emblem.CHEST;default->Emblem.POTION;})).size(64).padRight(10);
+        nodeTitle.add(named("oak-title",node.title,.80f,false)).width(460);
+        detail.add(nodeTitle).height(62).row();
+        detail.add(named("oak-effect",node.effect,.66f,false)).width(550).height(78).row();
         StringJoiner parents=new StringJoiner(", ");
         for(var parent:node.parents)if(!parent.owned(p))parents.add(parent.title);
         String lock=node.owned(p)?"Уже открыто":!node.available(p)?"Сначала откройте: "+parents:
@@ -436,14 +493,15 @@ public final class FoundationScreen extends ScreenAdapter {
         if(lock.isEmpty())detail.add(compact("oak-buy","Открыть за "+node.cost+" сем.",true,()->
                 perform(()->profiles.learn(p.revision(),node),"Узел открыт навсегда."))).width(530).height(88).row();
         else detail.add(named("oak-lock",lock,.62f,true)).width(550).height(88).row();
-        detail.add(named("oak-message",developmentMessage,.56f,true)).width(550).height(68).row();
+        if(!developmentMessage.isEmpty())detail.add(named("oak-message",developmentMessage,.56f,true)).width(550).height(56).row();
+        else detail.add(named("oak-message","",.56f,true)).height(4).row();
         var era=Era.of(p.epoch());
         detail.add(named("oak-era",era.numeral+" · "+era.title,.63f,false)).width(550).height(62).row();
         if(Oak.finished(p))detail.add(compact("rebirth","Перерождение  +"+Oak.seeds(p)+" сем.",true,()->{
             developmentMessage="";navigation.rebirth();
         })).width(530).height(94).row();
         else detail.add(named("oak-goal","После карты "+CampaignLevel.finale().number()+" — "+Oak.seeds(p)+" сем. Виды ур. 5+: "+Oak.developedSpecies(p)+". За 2-й, 3-й и 4-й вид по семени.",.6f,true)).width(550).height(100).row();
-        body.add(list).top().padRight(44);body.add(detail).top();
+        body.add(list).top().padRight(44);body.add(detail).bottom();
         root.add(body).width(1160).top();
     }
     private void renderRebirth(Table root){
@@ -490,11 +548,13 @@ public final class FoundationScreen extends ScreenAdapter {
             var item=compact((open?"level-":"locked-")+level.id,title,chosenLevel==level,()->{
                 chosenLevel=level;useElixir=null;error="";dirty=true;
             });
-            item.getLabel().setFontScale(.59f);
+            if(open)style.illustrated(item,style.emblem(stars>0?Emblem.CROWN:Emblem.MAP),60,.53f);
+            else item.getLabel().setFontScale(.55f);
             list.add(item).width(568).height(90).padBottom(7).row();
         }
         panel.add(list).top().padRight(24);
         Table detail=new Table();detail.top();
+        style.frame(detail,false);detail.pad(15,18,18,18);
         boolean cleared=p.progress().clearedLevelIds().contains(chosenLevel.id);
         detail.add(style.label(chosenLevel.title,.83f,false)).width(520).left().padBottom(10).row();
         detail.add(named("levelReward",(cleared?"Повторная победа: ":"Первая победа: ")+Oak.gold(p,chosenLevel,!cleared)+" золота"+(Oak.biomass(p,chosenLevel,!cleared)>0?" + "+Oak.biomass(p,chosenLevel,true)+" биомассы":""),.68f,false)).width(520).left().padBottom(10).row();
@@ -563,7 +623,7 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void developmentTabs(Table root,boolean workshop){
         Table tabs=new Table();
-        tabs.add(compact("collection-tab","Коллекция",!workshop,()->{developmentMessage="";confirmPurchase=false;navigation.collection();dirty=true;})).width(260).height(78).padRight(12);
+        tabs.add(style.illustrated(compact("collection-tab","Коллекция",!workshop,()->{developmentMessage="";confirmPurchase=false;navigation.collection();dirty=true;}),style.emblem(Emblem.BOOK),46,.54f)).width(260).height(78).padRight(12);
         if(DevelopmentRules.incubator(profiles.snapshot())){
             tabs.add(tab("workshop-tab","Магазин",WorkshopPage.SHOP,workshop)).width(260).height(78).padRight(12);
             tabs.add(tab("incubator-tab","Инкубатор",WorkshopPage.SLOT,workshop)).width(280).height(78).padRight(12);
@@ -601,7 +661,9 @@ public final class FoundationScreen extends ScreenAdapter {
             String state=owned?(flowers?"Открыт":"Ур. "+p.progress().slimeLevels().get(type))
                     :DevelopmentRules.claimable(p,type)?"Получить":"Закрыт";
             var tile=compact("type-"+type.id(),name+"\n"+state,type==chosenType,()->{chosenType=type;developmentMessage="";dirty=true;});
-            tile.getLabel().setFontScale(.51f);
+            var portrait=style.defenderIcon(type);
+            if(!owned && !DevelopmentRules.claimable(p,type))portrait.setColor(.76f,.81f,.86f,.78f);
+            style.illustrated(tile,portrait,68,.44f);
             list.add(tile).width(238).height(94).padRight(8).padBottom(8);
             if(++i%2==0)list.row();
         }
@@ -616,12 +678,14 @@ public final class FoundationScreen extends ScreenAdapter {
         var t=chosenType;boolean owned=p.progress().unlocked().contains(t);
         int rank=p.progress().slimeLevels().getOrDefault(t,1);
         Table head=new Table();
-        head.add(style.defenderIcon(t)).size(60).padRight(14);
+        head.add(style.defenderIcon(t)).size(76).padRight(18);
         head.add(style.label(t.speciesName(),.80f,false)).left();
         details.add(head).height(64).left().row();
         if(!flowers){
             String forms=rank>=10?"I, II, III":rank>=5?"I, II  ·  III с ур. 10":"I  ·  II с ур. 5, III с ур. 10";
-            details.add(named("rarity",t.element().title()+"   /   "+t.rarity().title,.57f,true)).width(620).height(36).row();
+            var rarity=named("rarity",t.element().title()+"   /   "+t.rarity().title,.57f,true);
+            rarity.setColor(MenuStyle.rarity(t.rarity()));
+            details.add(rarity).width(620).height(36).row();
             details.add(named("ability",t.ability(),.51f,false)).width(620).height(58).row();
             details.add(named("damage","Урон: "+damage(Oak.damage(p)*DevelopmentRules.damage(t,rank))+"   Радиус: "+t.radius()+"   Мана: "+t.cost(),.53f,false)).width(620).height(37).row();
             details.add(named("forms","Формы: "+forms+(owned&&rank<5&&Oak.developedSpecies(p)>0&&Oak.diversityBonus(p)<3?" · Ур. 5: +1 семя":"") ,.47f,true)).width(620).height(37).row();
@@ -655,9 +719,12 @@ public final class FoundationScreen extends ScreenAdapter {
     private Label countdown;
     private long lastSecond=-1;
     private TextButton tab(String id,String title,WorkshopPage target,boolean workshop){
-        return compact(id,title,workshop&&page==target,()->{
+        var tab=compact(id,title,workshop&&page==target,()->{
             page=target;confirmPurchase=false;developmentMessage="";navigation.workshop();dirty=true;
         });
+        return style.illustrated(tab,style.emblem(switch(target){
+            case SHOP->Emblem.CHEST;case SLOT->Emblem.MAGIC;case ELIXIR->Emblem.POTION;
+        }),46,.54f);
     }
     private void renderWorkshop(Table root){
         var p=profiles.snapshot();
@@ -680,7 +747,7 @@ public final class FoundationScreen extends ScreenAdapter {
             var button=compact("offer-"+kind.name(),kind.title+"\n"+Oak.cocoon(p,kind)+" золота / "+duration(p,kind),kind==offer,()->{
                 offer=kind;confirmPurchase=false;developmentMessage="";dirty=true;
             });
-            button.getLabel().setFontScale(.56f);
+            style.illustrated(button,style.emblem(Emblem.valueOf(kind.name())),72,.48f);
             list.add(button).width(350).height(94).padBottom(9).row();
         }
         details.add(named("odds","Редкость и шанс   /   за повтор   /   виды",.56f,true)).width(775).padBottom(6).row();
@@ -690,7 +757,8 @@ public final class FoundationScreen extends ScreenAdapter {
             String each=species.size()>1?" (по "+String.format(Locale.ROOT,"%.2f",chance/(double)species.size()).replace(".",",")+"%)":"";
             String names=String.join(", ",species.stream().map(DefenderType::speciesName).toList());
             var line=new Table();
-            line.add(named("tier-"+tier,tier.title+" "+chance+"%",.5f,false)).width(255).left();
+            var tierLabel=named("tier-"+tier,tier.title+" "+chance+"%",.5f,false);
+            tierLabel.setColor(MenuStyle.rarity(tier));line.add(tierLabel).width(255).left();
             line.add(named("duplicate-"+tier,"+"+Cocoon.biomass(tier),.5f,false)).width(90).left();
             line.add(named("pool-"+tier,names+each,.45f,true)).width(430).left();
             details.add(line).height(tier==DefenderType.Rarity.COMMON?94:49).row();
@@ -724,6 +792,7 @@ public final class FoundationScreen extends ScreenAdapter {
                         ()->profiles.startCocoon(p.revision(),kind),"Кокон отправлен в инкубатор."))).width(525).height(88).padBottom(8).row();
             else stock.add(named("stock-"+kind.name(),title+"   "+duration(p,kind),.62f,true)).width(525).height(88).padBottom(8).row();
         }
+        current.add(style.emblem(slot==null?Emblem.SPROUT:Emblem.valueOf(slot.kind().name()))).size(142).padBottom(7).row();
         if(slot==null){
             current.add(named("slot","Ячейка свободна",.78f,false)).width(565).row();
             current.add(named("hint","Купите кокон в магазине и выберите его в запасе. Одновременно растёт один слайм.",.62f,true)).width(565).padTop(18).row();
@@ -767,7 +836,10 @@ public final class FoundationScreen extends ScreenAdapter {
             })).width(422).height(72).padBottom(7).row();
         }
         var r=selectedRecipe;
-        detail.add(named("lab-essence","Эссенция: "+lab.essence(),.68f,true)).width(660).height(46).row();
+        var essence=new Table();
+        essence.add(style.emblem(Emblem.ESSENCE)).size(48).padRight(12);
+        essence.add(named("lab-essence","Эссенция: "+lab.essence(),.68f,true)).width(580);
+        detail.add(essence).height(46).left().row();
         detail.add(named("recipe-title",r.title+"   /   "+DevelopmentRules.recipeMinutes(p,r)+" мин",.76f,false)).width(660).height(57).row();
         detail.add(named("recipe-cost","Нужно: "+Oak.price(p,r),.61f,true)).width(660).height(42).row();
         detail.add(named("recipe-result",r==Recipe.COMPOST?"Выход: 5 эссенции для эликсиров":r.effect+" на один бой",.62f,false)).width(660).height(58).row();
@@ -842,7 +914,8 @@ public final class FoundationScreen extends ScreenAdapter {
         updateTimer();updateStatus();
         ScreenUtils.clear(MenuStyle.BACKGROUND);
         viewport.apply();
-        style.backdrop(stage,loaded.ready()&&displayed==Navigation.Destination.HOME);
+        int region=chosenLevel==null?0:chosenLevel.crystal()?2:chosenLevel.forest()?1:0;
+        style.backdrop(stage,loaded.ready()?displayed:Navigation.Destination.SETTINGS,region,delta);
         stage.act(Math.min(delta, 1f/15f));
         stage.draw();
     }

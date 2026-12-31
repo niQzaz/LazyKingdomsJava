@@ -48,8 +48,85 @@ public final class MenuStyle implements Disposable {
         return texture;
     }
     public Image title(){return new Image(new TextureRegionDrawable(new TextureRegion(title)),com.badlogic.gdx.utils.Scaling.fit);}
-    public void backdrop(com.badlogic.gdx.scenes.scene2d.Stage stage,boolean home){
-        paint(stage,cover,home?1f:.21f);
+    public enum Emblem {
+        SCROLL, BOOK, OAK, GEAR, CHEST, MAP, SPROUT, CROWN,
+        MEADOW, MAGIC, ROYAL, POTION, GOLD, BERRIES, ESSENCE, SEED
+    }
+    private final TextureRegion[][] emblems=TextureRegion.split(illustration("emblems.png"),96,96);
+    private final Texture sanctuary=illustration("sanctuary.jpg");
+    private final TextureRegion grove=new TextureRegion(sanctuary,0,2,1120,556);
+    private final TextureRegion workshop=new TextureRegion(sanctuary,0,562,1120,556);
+    private final NinePatchDrawable page=patch(Color.valueOf("102D36DF"),Color.valueOf("B59458CE"),18,2);
+    private final NinePatchDrawable strip=patch(Color.valueOf("173B43DC"),Color.valueOf("446366B0"),14,1);
+    private final Texture spark=sparkTexture();
+    private float clock;
+    private Texture sparkTexture(){
+        Pixmap pix=new Pixmap(32,32,Pixmap.Format.RGBA8888);
+        try{
+            for(int y=0;y<32;y++)for(int x=0;x<32;x++){
+                float a=Math.abs(x-15.5f)/16,b=Math.abs(y-15.5f)/16;
+                float cross=Math.max(0,1-Math.min(a,b)*12-Math.max(a,b));
+                pix.drawPixel(x,y,Color.rgba8888(1,.86f,.45f,Math.min(1,cross*2+.7f*Math.max(0,1-(float)Math.hypot(a,b)*2))));
+            }
+            Texture t=new Texture(pix);
+            textures.add(t);t.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);return t;
+        }finally{pix.dispose();}
+    }
+    public Image emblem(Emblem e){
+        int n=e.ordinal();
+        Image icon=new Image(emblems[n/4][n%4]);
+        icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        return icon;
+    }
+    public void frame(com.badlogic.gdx.scenes.scene2d.ui.Table table,boolean subtle){
+        table.setBackground(subtle?strip:page);
+        table.pad(0);
+    }
+    /** Keep the button's own label and listener so touch and accessibility still share one target. */
+    public TextButton illustrated(TextButton button,Image icon,float size,float scale){
+        Label label=button.getLabel();
+        label.setFontScale(scale);
+        label.setAlignment(com.badlogic.gdx.utils.Align.center);
+        icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        button.clearChildren();button.pad(5,9,7,9);
+        button.add(icon).size(size).padRight(5);
+        button.add(label).expandX().fillX().minWidth(0);
+        return button;
+    }
+    public static Color rarity(DefenderType.Rarity tier){
+        return Color.valueOf(switch(tier){
+            case COMMON -> "E4EBDA"; case UNCOMMON -> "9FE7A7"; case RARE -> "88D6FF";
+            case EPIC -> "EDB1FF"; case LEGENDARY -> "FFD169";
+        });
+    }
+    public void backdrop(com.badlogic.gdx.scenes.scene2d.Stage stage,Navigation.Destination screen,int region,float delta){
+        if(!Motion.reduced())clock+=Math.min(.06f,delta);
+        var scene=switch(screen){
+            case OAK, REBIRTH -> grove;
+            case COLLECTION, WORKSHOP, GUIDE, LESSON, JOURNAL -> workshop;
+            case MAP,LOADOUT,MODES -> regions[region];
+            default -> cover;
+        };
+        float light=switch(screen){
+            case HOME -> 1f;case MAP,OAK -> .86f;case REBIRTH -> .72f;
+            case WORKSHOP,COLLECTION -> .60f;case LESSON,JOURNAL,GUIDE,LOADOUT -> .47f;
+            default -> .24f;
+        };
+        paint(stage,scene,light);
+        if(screen!=Navigation.Destination.HOME && screen!=Navigation.Destination.REBIRTH && screen!=Navigation.Destination.OAK)return;
+        if(Motion.reduced())return;
+        var batch=stage.getBatch();
+        batch.begin();
+        for(int i=1;i<=27;i++){
+            float phase=i*2.4f+clock*(.7f+(i%5)*.16f);
+            float a=(float)Math.sin(phase);
+            if(a<=0)continue;
+            float size=7+(i%5)*4;
+            float x=(i*179)%1280+7*(float)Math.sin(phase*.6);
+            float y=60+(i*137)%600+12*(float)Math.cos(phase*.8);
+            batch.setColor(1,1,1,.85f*a*a);batch.draw(spark,x,y,size,size);
+        }
+        batch.setColor(Color.WHITE);batch.end();
     }
     public void landscape(com.badlogic.gdx.scenes.scene2d.Stage stage,int region){
         paint(stage,regions[region],.63f);
@@ -257,7 +334,7 @@ public final class MenuStyle implements Disposable {
             pixels.fill();
             fillRoundRect(pixels, 0, 0, size, size, radius, edge);
             fillRoundRect(pixels, border, border, size-2*border,size-2*border,radius-border,fill.cpy().lerp(Color.BLACK,.42f));
-            fillRoundRect(pixels, 3,3,size-6,size-10,radius-3,fill.cpy().lerp(Color.WHITE,.24f));
+            fillRoundRect(pixels, 3,3,size-6,size-10,radius-3,fill.cpy().lerp(Color.WHITE,.19f));
             fillRoundRect(pixels, 4,5,size-8,size-13,radius-4,fill);
             for(int y=6;y<size-9;y++){
                 float amount=(y-6f)/(size-15);
