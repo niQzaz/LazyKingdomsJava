@@ -130,3 +130,4 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 | V4-11B · оформление | 0.23.0-dev, [Storybook](V4_11B_STORYBOOK.md). CI PASS. Проверить на устройстве звук, фон, плавность и читаемость. |
 | V4-12A · тактика | 0.24.0-dev VERIFIED в CI. [Проверки](V4_12A_TACTICS.md). Открыта приёмка на Android. |
 | V4-12B · формы и разгон | 0.24.1-dev. [Локальная проверка](V4_12B_FORMS.md), CI и приёмка Android открыты. |
+| V4-12C · экономика | 0.24.2-dev VERIFIED в CI. [Проверки](V4_12C_ECONOMY.md). Открыта проверка на Android. |

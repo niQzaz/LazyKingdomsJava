@@ -308,3 +308,7 @@ VERIFIED: код `9ef5ccf3d81b21466e798c0767b6182f22d93cba`, [CI 52287534829](ht
 ## V4-12B · Forms 0.24.1-dev · IMPLEMENTED_UNVERIFIED на Android
 
 Ветка feature/v4-12b-forms от 9092e17, игровой код ac82c7e. [Правила и сравнение](V4_12B_FORMS.md), [CI](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52840401226). Локально 312 методов на совместимом запускателе, повторно проверены 840 боёв и 210 волн. Нужны штатный прогон Gradle, графика и физический Android. В локальную ветку LK-POLISH-04B изменения не переносились.
+
+## V4-12C · 0.24.2-dev · VERIFIED в CI
+
+feature/v4-12c-economy, [результаты](V4_12C_ECONOMY.md). 23866aa2, 315/315, обе графические проверки и APK прошли. Проверить на устройстве покупку за биомассу и прогноз перерождения.
