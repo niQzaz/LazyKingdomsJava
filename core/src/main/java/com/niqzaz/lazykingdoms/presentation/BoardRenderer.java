@@ -64,6 +64,8 @@ public final class BoardRenderer implements Disposable {
     private final ShapeRenderer shapes = new ShapeRenderer();
     private final AssetRegistry registry;
     private final StoryAtlas story;
+    private Cell suggested;
+    public void suggest(Cell cell){suggested=cell;}
     private final BoardArt art;
     private final SpriteBatch batch;
     private final BitmapFont font;
@@ -288,6 +290,13 @@ public final class BoardRenderer implements Disposable {
                     shapes.rect(col + 0.04f, y + 0.04f, 0.92f, 0.92f);
                 }
             }
+            if (suggested != null && candidate == null) {
+                float x=suggested.col()+.5f, y=rows-suggested.row()-.5f;
+                shapes.setColor(INK);shapes.circle(x,y,.245f,28);
+                shapes.setColor(GOLD);shapes.circle(x,y,.205f,28);
+                shapes.setColor(INK);shapes.rect(x-.13f,y-.033f,.26f,.066f);
+                shapes.rect(x-.033f,y-.13f,.066f,.26f);
+            }
             if (selecting && candidate != null && grid.contains(candidate)) {
                 float cy = rows - 1 - candidate.row();
                 shapes.setColor(validPreview ? DesignTokens.VALID_TINT : DesignTokens.INVALID_TINT);
@@ -317,6 +326,13 @@ public final class BoardRenderer implements Disposable {
                 batch.setColor(Color.WHITE);
                 batch.end();
                 beginShapes(ShapeRenderer.ShapeType.Filled);
+            }
+            if (suggested != null && candidate == null) {
+                float x=suggested.col()+.5f, y=rows-suggested.row()-.5f;
+                shapes.setColor(INK);shapes.circle(x,y,.245f,28);
+                shapes.setColor(GOLD);shapes.circle(x,y,.205f,28);
+                shapes.setColor(INK);shapes.rect(x-.13f,y-.033f,.26f,.066f);
+                shapes.rect(x-.033f,y-.13f,.066f,.26f);
             }
             if (selecting && candidate != null && grid.contains(candidate)) {
                 float cy = rows - 1 - candidate.row();

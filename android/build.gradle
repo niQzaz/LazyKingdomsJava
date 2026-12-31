@@ -8,8 +8,8 @@ android {
         minSdk 26
         targetSdk 36
         manifestPlaceholders = [gameLabel: '@string/app_name']
-        versionCode 27
-        versionName '0.24.3-dev'
+        versionCode 28
+        versionName '0.24.4-dev'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     // Hosted runners issue ephemeral debug keys. Keep these APKs separate from local saves.
@@ -18,8 +18,8 @@ android {
     buildTypes {
         debug {
             if (System.getenv('GITHUB_ACTIONS') == 'true') {
-                applicationIdSuffix ".lab.art.v${labCode}"
-                manifestPlaceholders = [gameLabel: "LazyKingdoms Story ${labName}".toString()]
+                applicationIdSuffix ".lab.lesson.v${labCode}"
+                manifestPlaceholders = [gameLabel: "LazyKingdoms Lesson ${labName}".toString()]
             }
         }
     }

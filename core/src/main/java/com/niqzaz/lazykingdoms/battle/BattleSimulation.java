@@ -128,6 +128,9 @@ public final class BattleSimulation {
     public double damage(DefenderType type){return damage(type,DevelopmentRules.MIN_BATTLE_LEVEL);}
     /** Primary base damage = profile rank × local battle level; local level never enters profile ranks. */
     public double damage(DefenderType type,int battleLevel){return strength*DevelopmentRules.damage(type,ranks.getOrDefault(type,1),battleLevel);}
+    public record Breach(EnemyType type,int routeIndex,int damage) {}
+    private Breach fatalBreach;
+    public Breach fatalBreach(){return fatalBreach;}
     public Phase phase() {return board.snapshot().phase();}
     public boolean start() {
         if(wave>=waves.count()||phase()!=Phase.PREP)return false;
@@ -225,7 +228,7 @@ public final class BattleSimulation {
             e.distance+=speed*(tick<e.slowUntil?.75:1)/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength(e.routeIndex)) {
                 heart=Math.max(0,heart-e.type.heartDamage-leakBonus);leaks++;it.remove();
-                if(heart==0)break;
+                if(heart==0){fatalBreach=new Breach(e.type,e.routeIndex,e.type.heartDamage+leakBonus);break;}
             }
         }
         if(heart==0){

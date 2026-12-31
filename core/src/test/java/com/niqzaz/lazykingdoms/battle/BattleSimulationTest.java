@@ -127,4 +127,52 @@ public class BattleSimulationTest {
         assertTrue(linked.sim.snapshot().shotsFired()>=2);
         assertTrue(linked.sim.snapshot().effects().getOrDefault(Synergies.Effect.CHAIN,0)>=1);
     }
+
+    @Test public void suggestedOpeningIsLegalAndBurns() throws Exception {
+        var level=LevelLayout.parse(Files.readString(Path.of("../assets/levels/quiet_path.json")));
+        var board=new PreparationBoard(level.grid(),140,Set.of(FIRE_SLIME,NATURE_FLOWER),Map.of());
+        var rules=catalog();
+        for(var card:List.of(FIRE_SLIME,NATURE_FLOWER,FIRE_SLIME)){
+            var before=board.snapshot();
+            var hint=FirstBattle.suggest(board,rules.resolve(before.units()));
+            assertEquals(before,board.snapshot());
+            assertEquals(card,hint.card());
+            assertEquals(PreparationBoard.Outcome.OK,board.place(card,hint.cell()));
+        }
+        var links=rules.resolve(board.snapshot().units());
+        assertTrue(links.values().stream().anyMatch(a->a.has(Synergies.Effect.IGNITE)));
+        assertNull(FirstBattle.suggest(board,links).card());
+        assertEquals(35,board.mana());
+        var waves=WaveCatalog.parse(Files.readString(Path.of("../assets/levels/waves.json")),level.waveIds());
+        var r=new Run(board,new BattleSimulation(board,20,waves,rules,42));
+        finish(r);finish(r);finish(r);
+        assertEquals(VICTORY,r.sim.phase());
+        assertNull(r.sim.fatalBreach());
+    }
+
+    @Test public void adviceUsesActualLoadoutAndBalance() throws Exception {
+        var grid=run(false).board.grid();
+        var low=new PreparationBoard(grid,64,Set.of(FIRE_SLIME,NATURE_FLOWER));
+        low.place(FIRE_SLIME,new Cell(2,0));
+        assertNull(FirstBattle.suggest(low,Map.of()).card());
+        var solo=new PreparationBoard(grid,140,Set.of(FIRE_SLIME));
+        solo.place(FIRE_SLIME,new Cell(2,0));
+        assertEquals(FIRE_SLIME,FirstBattle.suggest(solo,Map.of()).card());
+        var reverse=run(false).board;
+        var next=FirstBattle.suggest(reverse,Map.of());
+        reverse.place(next.card(),next.cell());
+        assertTrue(catalog().resolve(reverse.snapshot().units()).values().stream().anyMatch(a->a.has(Synergies.Effect.IGNITE)));
+    }
+
+    @Test public void fatalBreachIdentifiesTheFinalEnemyOnly() throws Exception {
+        var board=run(false).board;
+        var waves=List.of(new WaveCatalog.Wave("loss",List.of(new WaveCatalog.Group(EnemyType.ORDINARY,1,0,30),
+                new WaveCatalog.Group(EnemyType.HEAVY,1,10,30)),0));
+        var r=new Run(board,new BattleSimulation(board,4,waves,catalog(),42));
+        finish(r);
+        assertEquals(DEFEAT,r.sim.phase());
+        assertEquals(new BattleSimulation.Breach(EnemyType.HEAVY,0,3),r.sim.fatalBreach());
+        assertTrue(FirstBattle.loss(r.sim.fatalBreach(),board).contains("Цветы не стреляют"));
+        assertNull(run(false).sim.fatalBreach());
+    }
 }

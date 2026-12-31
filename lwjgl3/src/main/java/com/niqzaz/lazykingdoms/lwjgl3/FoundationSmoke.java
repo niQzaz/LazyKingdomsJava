@@ -108,12 +108,12 @@ final class FoundationSmoke extends ApplicationAdapter {
                 back();game.render();require("Начать");sameProfile(before);
                 enterDefault("Начать");}
             case 1 -> {mana(140);text("feedback","поворота");shot("board-empty");click("fire");}
-            case 2 -> {shot("card-selected");text("selected","Огонь");text("selected","40 маны");cell(0,1);}
+            case 2 -> {text("feedback","Золотой плюс");shot("card-selected");text("selected","Огонь");text("selected","40 маны");cell(0,1);}
             case 3 -> {mana(140);text("feedback","На дороге");cell(2,0);}
             case 4 -> {mana(100);text("feedback","Защитник размещён");text("feedback","цветок природы");click("flower");}
             case 5 -> {text("selected","Цветок природы");cell(2,0);}
             case 6 -> {mana(100);text("feedback","занята");cell(1,0);}
-            case 7 -> {mana(75);text("feedback","Поджог");shot("placed");cell(2,0);}
+            case 7 -> {mana(75);text("feedback","Поджог");text("feedback","второго");shot("placed");cell(2,0);}
             case 8 -> {require("locked");require("remove");text("inspect","Огонь");text("feedback","Поджог");shot("inspect-wide");cell(2,0);}
             case 9 -> {if(stage().getRoot().findActor("inspect")!=null)throw new IllegalStateException("Second tap did not clear selection");click("fire");}
             case 10 -> {cell(2,0);mana(75);text("feedback","Улучши вид");click("cancel");}
@@ -147,7 +147,7 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 38 -> {if(!awaitActor("start"))step--;else {mana(90);click("fire");}}
             case 39 -> cell(5,3);
             case 40 -> click("start");
-            case 41 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +80");text("feedback","Всего: 230");shot("result");click("retry");}}
+            case 41 -> {if(!awaitActor("retry"))step--;else {text("feedback","Победа");text("feedback","Золото: +80");text("feedback","Всего: 230");text("feedback","задания");shot("result");click("retry");}}
             case 42 -> {mana(140);require("fire_slime");shot("retry");click("back");}
             case 43 -> {text("wallet","Золото: 230");text("progress","Открыто видов: 4");shot("home-unlocked");require("Продолжить");click("Настройки");}
             case 44 -> {shot("settings-resized");click(toggleName());}
@@ -1092,7 +1092,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                     for(int frame=0;frame<1200&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++)game.getScreen().render(.25f);
                 }
                 if(battle().phase()!=PreparationBoard.Phase.DEFEAT)throw new IllegalStateException("Pilot loss did not occur");
-                sameProfile(before);shot("v410a-defeat");tapThrough("retry");mana(160);
+                sameProfile(before);text("feedback","Последний прорыв");shot("v410a-defeat");tapThrough("retry");mana(160);
             }
             tapThrough("back");require(pilot.title);sameProfile(before);
         }

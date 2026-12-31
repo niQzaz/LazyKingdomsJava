@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import com.niqzaz.lazykingdoms.battle.PreparationBoard;
+import com.niqzaz.lazykingdoms.battle.FirstBattle;
 import com.niqzaz.lazykingdoms.content.DefenderType;
 import com.niqzaz.lazykingdoms.content.LevelLayout;
 import com.niqzaz.lazykingdoms.content.CampaignLevel;
@@ -143,6 +144,7 @@ public final class PreparationScreen extends ScreenAdapter {
             }
         },stage,new BoardInput());
     }
+    private boolean teaching;
     private boolean firstLesson(){
         return !lab&&run.mode()==Profile.Mode.CAMPAIGN&&com.niqzaz.lazykingdoms.profile.Garden.teach(profiles.snapshot());
     }
@@ -170,9 +172,10 @@ public final class PreparationScreen extends ScreenAdapter {
         battle=new BattleSimulation(board,level.heartHP()+(lab?0:Oak.heart(profile)),waves,synergies,lab?PilotMap.SEED:run.seed(),lab?java.util.Map.of():profiles.snapshot().progress().slimeLevels(),false,lab?null:run.elixir(),
                 lab?1:Oak.damage(profile),lab?1:Oak.aura(profile),era());
         receipt=null;saveError="";
+        teaching=firstLesson();
         flowerTab=false;labPage=0;
         speed=1;slow=false;leaveConfirm=false;dirty=true;
-        feedback=lab?pilot()!=null?pilot().hint:bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:firstLesson()?"Выберите Огонь и поставьте Огневика на траву у поворота.":"Выбери защитника, затем свободную клетку.";
+        feedback=lab?pilot()!=null?pilot().hint:bossTest()?"Щит 4 с, открыт 4 с. Прорыв: -8 HP. Наград нет.":level.grid().routeCount()>1?"Развилка. Защити общее сердце. Наград нет.":"Тестовый сад. Все пары доступны, наград нет.":run.consumableUsed()?"Эликсир "+run.elixir().title+" / "+run.elixir().effect:teaching?FirstBattle.suggest(board,auraCache.resolve(board)).text():"Выбери защитника, затем свободную клетку.";
         if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&era()==Era.SPRING
                 &&CampaignLevel.byId(level.id()).number()>=4&&!run.consumableUsed())
             feedback=switch(CampaignLevel.byId(level.id())){
@@ -338,9 +341,11 @@ public final class PreparationScreen extends ScreenAdapter {
         else if(quote!=null&&quote.merge())feedback="Улучшено: "+quote.type().title()+" до Ур. "+quote.toLevel()+", урон "+formatDamage(battle.damage(quote.type(),quote.toLevel()))+".";
         else feedback="Защитник размещён.";
         if(placed!=null)feedback+=" "+effectText(placed.id());
-        if(firstLesson()&&placed!=null&&battle.snapshot().wave()==0){
-            boolean linked=auraCache.resolve(board).values().stream().anyMatch(a->!a.links().isEmpty());
-            feedback+=linked?" Начните волну.":placed.type().flower()?" Рядом нужен Огневик.":" Рядом нужен цветок природы.";
+        if(teaching && placed!=null && battle.snapshot().wave()==0){
+            var hint=FirstBattle.suggest(board,auraCache.resolve(board));
+            feedback=(auraCache.resolve(board).values().stream().anyMatch(a->a.has(Synergies.Effect.IGNITE))?"Поджог активен. ":"Защитник размещён. ")+hint.text();
+            if(!wide && hint.card()!=null && hint.card().flower()!=flowerTab)
+                feedback+=" Вкладка «"+(hint.card().flower()?"Цветы":"Слаймы")+"».";
         }
         dirty=true;
     }
@@ -498,6 +503,8 @@ public final class PreparationScreen extends ScreenAdapter {
         if(wasSame){feedback="Выбор отменён.";dirty=true;return;}
         feedback=board.mana()<type.cost()?"Не хватает маны. Нужно "+type.cost()+".":type.flower()?"Выбрано: "+type.title()+". Тапни свободную клетку или удерживай для прогноза.":
                 "Выбрано: "+type.title()+" (Ур. 1), урон "+formatDamage(battle.damage(type,1))+". Тапни клетку или такого же слизня для улучшения.";
+        if(teaching && battle.snapshot().wave()==0 && FirstBattle.suggest(board,auraCache.resolve(board)).card()==type)
+            feedback="Золотой плюс отмечает подходящую клетку. Можно выбрать другую.";
         dirty=true;
     }
     private void cancelSelection() {
@@ -723,6 +730,12 @@ public final class PreparationScreen extends ScreenAdapter {
     private void rebuild() {
         stage.clear();dirty=false;stats=null;remaining=null;feedbackLabel=null;effectsLabel=null;
         Phase phase=battle.phase(); var snap=battle.snapshot();
+        renderer.suggest(null);
+        if(teaching && !leaveConfirm && phase==Phase.PREP && snap.wave()==0
+                && selection.mode()==PlacementSelection.Mode.SELECTED){
+            var hint=FirstBattle.suggest(board,auraCache.resolve(board));
+            if(hint.card()==selection.type())renderer.suggest(hint.cell());
+        }
         boolean bottomBar=leaveConfirm||phase==Phase.VICTORY||phase==Phase.DEFEAT||phase==Phase.PAUSED||phase==Phase.RUNNING
                 ||(phase==Phase.PREP&&(selection.mode()==PlacementSelection.Mode.INSPECT||selection.mode()==PlacementSelection.Mode.MOVING
                 ||selection.mode()==PlacementSelection.Mode.DRAGGING||selection.mode()==PlacementSelection.Mode.SELECTED));
@@ -774,7 +787,13 @@ public final class PreparationScreen extends ScreenAdapter {
                     result+="   Звёзды: "+CampaignLevel.stars(snap.leaks())+"/3";
                 if(lab)result+="   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap);
                 else result+="\n"+(saveError.isEmpty()?rewardText():saveError);
-                label("feedback",result,.46f,20,111,w-40,48);
+                if(phase==Phase.DEFEAT && battle.fatalBreach()!=null && saveError.isEmpty()){
+                    String loss=FirstBattle.loss(battle.fatalBreach(),board);
+                    result=result.split("\n",2)[0]+"   "+loss+(endless()?"   "+rewardText():"");
+                }else if(teaching && phase==Phase.VICTORY && saveError.isEmpty()){
+                    result+="   В меню откройте задания. Награда +"+com.niqzaz.lazykingdoms.profile.Garden.Goal.FIRST.gold+" золота.";
+                }
+                label("feedback",result,phase==Phase.DEFEAT||teaching?.42f:.46f,20,111,w-40,48);
                 if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&phase==Phase.VICTORY){
                     boolean complete=CampaignLevel.completed(profiles.snapshot().progress().clearedLevelIds());
                     button("exit","В меню",false,w/2-440,8,228,100,this::exit);
@@ -795,7 +814,7 @@ public final class PreparationScreen extends ScreenAdapter {
         } else if(phase==Phase.RUNNING) {
             if(selection.mode()==PlacementSelection.Mode.INSPECT){var unit=board.byId(selection.unitId());label("feedback",unit.type().title()+(unit.type().flower()?"":" Ур. "+unit.battleLevel())+"  "+effectText(unit.id()),.50f,20,111,w-40,48);}
             else if(lab)effectsLabel=label("feedback","",.48f,20,111,w-40,48);
-            else label("feedback","Во время волны расстановка закрыта",.53f,20,111,w-40,48);
+            else label("feedback",teaching?"Враги у сердца отнимают здоровье. Усилить защиту можно между волнами.":"Во время волны расстановка закрыта",.53f,20,111,w-40,48);
             remaining=label("remaining","",.68f,20,8,w-40,100);
         } else {
             feedbackLabel=label("feedback",feedback,.49f,20,wide?110:144,w-40,wide?48:56);
@@ -866,6 +885,9 @@ public final class PreparationScreen extends ScreenAdapter {
             if(battle.phase()==Phase.PREP){
                 int reward=waves.wave(battle.clearedWaves()-1).manaReward();
                 feedback="Волна пройдена. +"+reward+" маны. "+(battle.canFinishEndless()?"Финиш или следующая волна.":"Усильте оборону.");
+                if(teaching)feedback="Волна пройдена. +"+reward+" маны. "+
+                        (board.mana()>=DefenderType.FIRE_SLIME.cost()&&board.unlocked(DefenderType.FIRE_SLIME)
+                        ?"Поставьте Огневика ближе к сердцу или сохраните ману.":"Остаток маны перейдёт в следующую волну.");
             }
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
