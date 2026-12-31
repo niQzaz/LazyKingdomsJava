@@ -323,6 +323,10 @@ final class FoundationSmoke extends ApplicationAdapter {
             case 95 -> {
                 mana(269);if(stage().getRoot().findActor("move")!=null||board().at(new Cell(7,0))!=null||board().at(new Cell(7,1))!=null)
                     throw new IllegalStateException("Weak-defense garden sell failed");
+                // Form III now clears this wave. Isolate the leak check from the preceding sell checks.
+                click("reset");game.render();
+                placeNow("fire_slime",1,0);placeNow("fire_slime",1,0);
+                placeNow("nature_flower",0,0);placeNow("electric_flower",2,0);mana(410);
                 shot("27-weak-defense-ready");click("start");
             }
             case 96 -> {require("remaining");beginWatch();shot("28-wave-active");}
@@ -336,7 +340,7 @@ final class FoundationSmoke extends ApplicationAdapter {
                 if(s.heart()!=17||s.leaks()!=1||s.kills()!=13)throw new IllegalStateException("Unexpected weak wave result heart="+s.heart()+" leaks="+s.leaks()+" kills="+s.kills());
                 if(!s.projectiles().isEmpty())throw new IllegalStateException("Hung projectiles after wave end: "+s.projectiles().size());
                 if(s.shotsFired()!=s.impacts()||s.lostProjectiles()!=0)throw new IllegalStateException("Unexpected projectile accounting shots="+s.shotsFired()+" impacts="+s.impacts()+" lost="+s.lostProjectiles());
-                text("mana","Мана: 304   Сердце: 17");text("feedback","Волна пройдена");
+                text("mana","Мана: 445   Сердце: 17");text("feedback","Волна пройдена");
                 if(fx(s,Synergies.Effect.IGNITE)==0||fx(s,Synergies.Effect.CHAIN)==0||fx(s,Synergies.Effect.EXPLOSION)!=0)
                     throw new IllegalStateException("Unexpected effects for the two-link fire slime: "+s.effects());
                 shot("29-wave-cleared-leaked-heart");click("reset");
