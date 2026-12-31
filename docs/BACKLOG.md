@@ -131,3 +131,4 @@ LK-02 accepted by owner; LK-03 implementation in progress, pending CI and device
 | V4-12A · тактика | 0.24.0-dev VERIFIED в CI. [Проверки](V4_12A_TACTICS.md). Открыта приёмка на Android. |
 | V4-12B · формы и разгон | 0.24.1-dev. [Локальная проверка](V4_12B_FORMS.md), CI и приёмка Android открыты. |
 | V4-12C · экономика | 0.24.2-dev VERIFIED в CI. [Проверки](V4_12C_ECONOMY.md). Открыта проверка на Android. |
+| V4-12C-Art · стартовая пара | 0.24.3-dev. Огневик и цветок природы в Story. На Android проверить касание, перенос, две связи, формы I–III, атаку и уменьшение движения. |

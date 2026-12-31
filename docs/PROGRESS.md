@@ -312,3 +312,9 @@ VERIFIED: код `9ef5ccf3d81b21466e798c0767b6182f22d93cba`, [CI 52287534829](ht
 ## V4-12C · 0.24.2-dev · VERIFIED в CI
 
 feature/v4-12c-economy, [результаты](V4_12C_ECONOMY.md). 23866aa2, 315/315, обе графические проверки и APK прошли. Проверить на устройстве покупку за биомассу и прогноз перерождения.
+
+## V4-12C-Art · 0.24.3-dev · VERIFIED в CI
+
+[Код f7deb95](https://github.com/niQzaz/LazyKingdomsJava/commit/f7deb9540059cc781a273f13d95d79097c989d38) от 9eb8381 в feature/v4-12c-art. Два новых изображения созданы с помощью ImageGen по образцу assets/story/heroes.png и упакованы в starters.png (2 × 160). StoryAtlas выдаёт одну пару для меню и поля. BoardRenderer сохраняет старую графику при отсутствии Story, в основном режиме использует общий силуэт Огневика, масштаб по форме, дыхание и импульс атаки вместо смены старых кадров. Искрик, модель и профиль без изменений.
+
+[CI 52901695700](https://github.com/niQzaz/LazyKingdomsJava/actions/runs/52901695700) SUCCESS. 315/315 JVM, FoundationSmoke до осени, ArtSmoke, проверка подписи v2 и выравнивания APK. Просмотрены кадры 05, 11, 19, 30, 40 и коллекция цветов. Ресурс в APK совпал побайтно. SHA-256 APK 6f7f85551c2c86882b8a032175602ed3eab642a98165b7005c472d6b3c2e9657. Тестовый пакет com.niqzaz.lazykingdoms.lab.art.v27 запускается отдельно. Приёмка на Android и сверка с локальной Lab 27 остаются открыты. V4-12D не начат.
