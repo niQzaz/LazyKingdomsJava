@@ -81,6 +81,12 @@ public final class BoardRenderer implements Disposable {
     private PreparationBoard trackedBoard;
     private int lastWave = -1, lastTick = -1;
     private float visualTime;
+    private float mergeStart;
+    private Cell mergeCell;
+    public void merged(Cell cell){
+        mergeCell=Motion.reduced()?null:cell;
+        mergeStart=visualTime;
+    }
     // ---- Per-frame diagnostics (read by the desktop art smoke, never by game rules) ----
     private int lastSpriteDraws, lastBatchPasses, lastShapePasses, lastArtTextures;
     private long lastRenderMicros, maxRenderMicros, totalRenderNanos, renderedFrames;
@@ -587,6 +593,22 @@ public final class BoardRenderer implements Disposable {
             drawLevelPips(x, y, shownLevel, 1f);
         }
         if (ghostVisible && !selection.type().flower()) drawLevelPips(ghostX, ghostY, 1, ghostAlpha);
+        // Only a committed merge plays this flourish. Forecast and failed drops stay quiet.
+        if(mergeCell!=null){
+            float t=(visualTime-mergeStart)/.36f;
+            if(reduced||t>=1||!grid.contains(mergeCell))mergeCell=null;
+            else{
+                float cx=BoardCoordinates.centerX(mergeCell),cy=BoardCoordinates.centerY(mergeCell,grid);
+                float radius=.28f+.31f*t, size=.091f*(1-t*t);
+                shapes.setColor(1,.91f,.52f,1-t*t);
+                for(int i=0;i<8;i++){
+                    double a=i*Math.PI/4+.4*t;
+                    float x=cx+radius*(float)Math.cos(a),y=cy+radius*(float)Math.sin(a)+.11f*t;
+                    shapes.triangle(x-size*.46f,y,x+size*.46f,y,x,y+size);
+                    shapes.triangle(x-size*.46f,y,x+size*.46f,y,x,y-size);
+                }
+            }
+        }
         // Static warning for the last two cells, also readable with motion disabled.
         for(var enemy:battle.enemies()){
             if(grid.routeLength(enemy.routeIndex())-enemy.distance()<=2){

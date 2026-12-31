@@ -339,6 +339,7 @@ public final class PreparationScreen extends ScreenAdapter {
     }
     private void afterPlacement(Cell cell,boolean moving,PreparationBoard.Quote quote){
         var placed=board.at(cell);
+        if(placed!=null&&(moving||quote!=null&&quote.merge()))renderer.merged(cell);
         if(moving)feedback="Слияние выполнено."+(placed!=null?" Ур. "+placed.battleLevel()+".":"");
         else if(quote!=null&&quote.merge())feedback="Улучшено: "+quote.type().title()+" до Ур. "+quote.toLevel()+", урон "+formatDamage(battle.damage(quote.type(),quote.toLevel()))+".";
         else feedback="Защитник размещён.";

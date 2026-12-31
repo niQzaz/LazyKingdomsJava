@@ -201,7 +201,7 @@ public final class FoundationScreen extends ScreenAdapter {
             text.setAlignment(Align.center);
             text.setFontScale(dock.size()>6?.385f:dock.size()>5?.425f:.51f);
             item.clearChildren();item.pad(4,4,8,4);
-            item.add(icon).size(dock.size()>5?54:62).row();
+            item.add(icon).size(art==Emblem.CHEST&&gifts>0?40:dock.size()>5?54:62).row();
             item.add(text).minWidth(0).expandX().fillX();
             put(item,40+i*step,10,step-10,114);
         }
@@ -236,11 +236,12 @@ public final class FoundationScreen extends ScreenAdapter {
         if(loaded.ready()){
             // Fixed virtual canvas: leave the region visible around high-contrast content.
             switch(displayed){
-                case WORKSHOP, COLLECTION -> sheet(36,15,1208,476,.92f);
+                case WORKSHOP, COLLECTION -> sheet(36,15,1208,494,.92f);
                 case REBIRTH -> sheet(36,124,1208,459,.92f);
                 case JOURNAL,GUIDE -> sheet(36,12,1208,574,.91f);
                 case LESSON -> sheet(60,198,1160,337,.91f);
                 case LOADOUT -> sheet(44,118,1192,470,.90f);
+                case MODES -> sheet(48,130,1184,454,.86f);
                 case MAP -> sheet(46,45,612,542,.76f);
                 default -> {}
             }
@@ -397,7 +398,7 @@ public final class FoundationScreen extends ScreenAdapter {
                 icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
                 if(!owned)icon.setColor(1,1,1,.45f);
                 var caption=card.getLabel();card.clearChildren();card.pad(6);
-                card.add(icon).size(65).padBottom(1).row();card.add(caption).expandX().fillX();
+                card.add(icon).size(54).padBottom(1).row();card.add(caption).expandX().fillX();
                 card.addListener(new ClickListener(){
                     @Override public void clicked(InputEvent event,float x,float y){
                         if(!dirty&&displayed==Navigation.Destination.LOADOUT&&navigation.destination()==displayed)toggleDraft(type);
@@ -484,19 +485,19 @@ public final class FoundationScreen extends ScreenAdapter {
         var nodeTitle=new Table();
         nodeTitle.add(style.emblem(switch(node.ordinal()/5){case 0->Emblem.CROWN;case 1->Emblem.CHEST;default->Emblem.POTION;})).size(64).padRight(10);
         nodeTitle.add(named("oak-title",node.title,.80f,false)).width(460);
-        detail.add(nodeTitle).height(62).row();
-        detail.add(named("oak-effect",node.effect,.66f,false)).width(550).height(78).row();
+        detail.add(nodeTitle).height(64).row();
+        detail.add(named("oak-effect",node.effect,.66f,false)).width(550).height(54).row();
         StringJoiner parents=new StringJoiner(", ");
         for(var parent:node.parents)if(!parent.owned(p))parents.add(parent.title);
         String lock=node.owned(p)?"Уже открыто":!node.available(p)?"Сначала откройте: "+parents:
                 p.wallet().wisdomSeeds()<node.cost?"Не хватает семян: "+(node.cost-p.wallet().wisdomSeeds()):"";
         if(lock.isEmpty())detail.add(compact("oak-buy","Открыть за "+node.cost+" сем.",true,()->
                 perform(()->profiles.learn(p.revision(),node),"Узел открыт навсегда."))).width(530).height(88).row();
-        else detail.add(named("oak-lock",lock,.62f,true)).width(550).height(88).row();
+        else detail.add(named("oak-lock",lock,.62f,true)).width(550).height(60).row();
         if(!developmentMessage.isEmpty())detail.add(named("oak-message",developmentMessage,.56f,true)).width(550).height(56).row();
         else detail.add(named("oak-message","",.56f,true)).height(4).row();
         var era=Era.of(p.epoch());
-        detail.add(named("oak-era",era.numeral+" · "+era.title,.63f,false)).width(550).height(62).row();
+        detail.add(named("oak-era",era.numeral+" · "+era.title,.63f,false)).width(550).height(46).row();
         if(Oak.finished(p))detail.add(compact("rebirth","Перерождение  +"+Oak.seeds(p)+" сем.",true,()->{
             developmentMessage="";navigation.rebirth();
         })).width(530).height(94).row();
@@ -520,7 +521,7 @@ public final class FoundationScreen extends ScreenAdapter {
         if(goalGold>0)actions.add(compact("claim-reset-goals","Забрать "+goalGold+" зол.",false,()->perform(
                 ()->profiles.claimReadyGoals(p.revision()),"Золото получено. Отмените сброс, чтобы потратить его."))).width(350).height(92).padRight(20);
         actions.add(compact("confirm-reset","Переродиться",true,()->perform(()->{
-            profiles.rebirth(p.revision());chosenLevel=null;useElixir=null;navigation.back();
+            profiles.rebirth(p.revision());style.celebrateEpoch();chosenLevel=null;useElixir=null;navigation.back();
         },"Эпоха "+next.numeral+". Получено семян: "+Oak.seeds(p)))).width(goalGold>0?480:580).height(92);
         root.add(actions);
     }
@@ -831,9 +832,16 @@ public final class FoundationScreen extends ScreenAdapter {
         Table recipes=new Table(),detail=new Table();
         for(var r:Recipe.values()){
             String count=r==Recipe.COMPOST?"":("   "+lab.count(r)+" / 3");
-            recipes.add(compact("recipe-"+r.name(),r.title+count,selectedRecipe==r,()->{
+            var icon=style.emblem(switch(r){
+                case COMPOST -> Emblem.BERRIES;
+                case POWER -> Emblem.POTION;
+                case HEART -> Emblem.SPROUT;
+                case ABUNDANCE -> Emblem.GOLD;
+                case RESONANCE -> Emblem.ESSENCE;
+            });
+            recipes.add(style.illustrated(compact("recipe-"+r.name(),r.title+count,selectedRecipe==r,()->{
                 selectedRecipe=r;developmentMessage="";dirty=true;
-            })).width(422).height(72).padBottom(7).row();
+            }),icon,50,.58f)).width(422).height(72).padBottom(7).row();
         }
         var r=selectedRecipe;
         var essence=new Table();

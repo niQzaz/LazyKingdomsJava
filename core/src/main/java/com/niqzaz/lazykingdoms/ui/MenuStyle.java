@@ -60,6 +60,8 @@ public final class MenuStyle implements Disposable {
     private final NinePatchDrawable strip=patch(Color.valueOf("173B43DC"),Color.valueOf("446366B0"),14,1);
     private final Texture spark=sparkTexture();
     private float clock;
+    private float epochAge=2f;
+    public void celebrateEpoch(){if(!Motion.reduced())epochAge=0;}
     private Texture sparkTexture(){
         Pixmap pix=new Pixmap(32,32,Pixmap.Format.RGBA8888);
         try{
@@ -101,6 +103,8 @@ public final class MenuStyle implements Disposable {
     }
     public void backdrop(com.badlogic.gdx.scenes.scene2d.Stage stage,Navigation.Destination screen,int region,float delta){
         if(!Motion.reduced())clock+=Math.min(.06f,delta);
+        if(screen!=Navigation.Destination.OAK||Motion.reduced())epochAge=2;
+        else if(epochAge<1.4f)epochAge+=Math.min(.06f,delta);
         var scene=switch(screen){
             case OAK, REBIRTH -> grove;
             case COLLECTION, WORKSHOP, GUIDE, LESSON, JOURNAL -> workshop;
@@ -108,7 +112,7 @@ public final class MenuStyle implements Disposable {
             default -> cover;
         };
         float light=switch(screen){
-            case HOME -> 1f;case MAP,OAK -> .86f;case REBIRTH -> .72f;
+            case HOME -> 1f;case MAP -> .86f;case OAK -> .97f;case MODES -> .68f;case REBIRTH -> .72f;
             case WORKSHOP,COLLECTION -> .60f;case LESSON,JOURNAL,GUIDE,LOADOUT -> .47f;
             default -> .24f;
         };
@@ -125,6 +129,18 @@ public final class MenuStyle implements Disposable {
             float x=(i*179)%1280+7*(float)Math.sin(phase*.6);
             float y=60+(i*137)%600+12*(float)Math.cos(phase*.8);
             batch.setColor(1,1,1,.85f*a*a);batch.draw(spark,x,y,size,size);
+        }
+        if(epochAge<1.4f){
+            float t=epochAge/1.4f;
+            for(int i=0;i<32;i++){
+                double angle=i*2.4+t*.38;
+                float radius=(55+(i%6)*29)*(1-(1-t)*(1-t));
+                float size=(18+i%4*7)*(1-t*t);
+                float x=865+radius*(float)Math.cos(angle)-size*.5f;
+                float y=448+radius*.64f*(float)Math.sin(angle)+54*t-size*.5f;
+                batch.setColor(1,1,1,1-t*t);
+                batch.draw(spark,x,y,size,size);
+            }
         }
         batch.setColor(Color.WHITE);batch.end();
     }
