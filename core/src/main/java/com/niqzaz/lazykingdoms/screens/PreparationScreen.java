@@ -785,24 +785,28 @@ public final class PreparationScreen extends ScreenAdapter {
                 else if(challenge())result=(phase==Phase.VICTORY?"Победа!":"Поражение")+"   Код: "+run.seed()+"   Рекорд: "+profiles.snapshot().meta().challengeBest().getOrDefault(ChallengeGenerator.key(run.seed()),0)+" HP";
                 if(!lab&&!endless()&&!challenge()&&phase==Phase.VICTORY)
                     result+="   Звёзды: "+CampaignLevel.stars(snap.leaks())+"/3";
-                if(lab)result+="   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap);
-                else result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 if(phase==Phase.DEFEAT && battle.fatalBreach()!=null && saveError.isEmpty()){
-                    String loss=FirstBattle.loss(battle.fatalBreach(),board);
-                    result=result.split("\n",2)[0]+"   "+loss+(endless()?"   "+rewardText():"");
-                }else if(teaching && phase==Phase.VICTORY && saveError.isEmpty()){
-                    result+="   В меню откройте задания. Награда +"+com.niqzaz.lazykingdoms.profile.Garden.Goal.FIRST.gold+" золота.";
+                    result+="   "+FirstBattle.loss(battle.fatalBreach(),board);
+                    if(endless())result+="   "+rewardText();
+                }else if(lab){
+                    result+="   Бонус: "+snap.rewardGold()+" (тест)\n"+effectSummary(snap);
+                }else{
+                    if(teaching && phase==Phase.VICTORY && saveError.isEmpty())
+                        result+="   В меню откройте задания (+"+com.niqzaz.lazykingdoms.profile.Garden.Goal.FIRST.gold+" золота)";
+                    result+="\n"+(saveError.isEmpty()?rewardText():saveError);
                 }
-                label("feedback",result,phase==Phase.DEFEAT||teaching?.42f:.46f,20,111,w-40,48);
+                Label summary=label("feedback",result,.44f,20,94,w-40,64);
+                summary.setWrap(false);
+                fitHudLabel(summary,.44f);
                 if(!lab&&run.mode()==Profile.Mode.CAMPAIGN&&phase==Phase.VICTORY){
                     boolean complete=CampaignLevel.completed(profiles.snapshot().progress().clearedLevelIds());
-                    button("exit","В меню",false,w/2-440,8,228,100,this::exit);
-                    button("retry","Повторить",false,w/2-200,8,272,100,this::retryBattle);
+                    button("exit","В меню",false,w/2-440,8,228,86,this::exit);
+                    button("retry","Повторить",false,w/2-200,8,272,86,this::retryBattle);
                     String goal=complete?"К дубу":"К уровню "+CampaignLevel.next(profiles.snapshot().progress().clearedLevelIds()).number();
-                    button("next-map",goal,true,w/2+86,8,354,100,()->{leaving=true;nextMap.run();});
+                    button("next-map",goal,true,w/2+86,8,354,86,()->{leaving=true;nextMap.run();});
                 }else{
-                    button("retry",challenge()?"Тот же код":"Повторить",true,w/2-254,8,248,100,this::retryBattle);
-                    button("exit","В меню",false,w/2+6,8,248,100,this::exit);
+                    button("retry",challenge()?"Тот же код":"Повторить",true,w/2-254,8,248,86,this::retryBattle);
+                    button("exit","В меню",false,w/2+6,8,248,86,this::exit);
                 }
             }
         } else if(phase==Phase.PAUSED) {
@@ -887,7 +891,7 @@ public final class PreparationScreen extends ScreenAdapter {
                 feedback="Волна пройдена. +"+reward+" маны. "+(battle.canFinishEndless()?"Финиш или следующая волна.":"Усильте оборону.");
                 if(teaching)feedback="Волна пройдена. +"+reward+" маны. "+
                         (board.mana()>=DefenderType.FIRE_SLIME.cost()&&board.unlocked(DefenderType.FIRE_SLIME)
-                        ?"Поставьте Огневика ближе к сердцу или сохраните ману.":"Остаток маны перейдёт в следующую волну.");
+                        ?"Добавьте Огневика или сохраните ману.":"Остаток маны перейдёт в следующую волну.");
             }
             if(battle.phase()==Phase.VICTORY||battle.phase()==Phase.DEFEAT)settleResult();
         }
