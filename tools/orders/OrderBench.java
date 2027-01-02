@@ -30,8 +30,12 @@ public class OrderBench extends ReplayBench {
         }
         int score(Cell c,DefenderType type){
             int n=0;
+            double radius=type.radius();
+            if(flower!=null&&Synergies.adjacent(c,flower))
+                for(var rule:links.rules())if(rule.slime()==type.element()&&rule.flower()==plan.flower)
+                    radius*=1+rule.params().radiusBonus();
             for(var path:grid.routes())for(var r:path)
-                if(Math.hypot(r.col()-c.col(),r.row()-c.row())<=type.radius())n++;
+                if(Math.hypot(r.col()-c.col(),r.row()-c.row())<=radius)n++;
             return n+(flower!=null&&Synergies.adjacent(c,flower)?6:0);
         }
         @Override Cell slot(PreparationBoard board,DefenderType type){
@@ -47,7 +51,7 @@ public class OrderBench extends ReplayBench {
         };
         var setup=new CampaignPacing.Setup(new LevelLayout(job.id(),ChallengeGenerator.generate(seed).grid(),165,20,
                 job.layout().waveIds()),ordinary?source:job);
-        var ranks=ranks(switch(profile){case "reset","solo"->1;case "max"->10;default->5;});
+        var ranks=ranks(switch(profile){case "reset","solo"->1;case "max"->10;case "six"->6;case "seven"->7;case "eight"->8;case "nine"->9;default->5;});
         if(profile.equals("solo"))ranks.put(FIRE_SLIME,10);
         var power=RoyalOrder.power(ranks);
         for(var plan:Plan.values()){
@@ -69,8 +73,9 @@ public class OrderBench extends ReplayBench {
                     if(job.ward()!=WaveSource.Ward.NORMAL)run(out,profile,job,road.seed,true,0);
                 }
                 if(args.length>1)continue;
+                for(var profile:List.of("six","seven","eight","nine"))run(out,profile,job,road.seed,false,0);
                 run(out,"equal",job,road.seed,false,-5);
-                for(long code=241000;code<241012;code++)run(out,"equal",job,code,false,0);
+                for(long code=242000;code<242012;code++)run(out,"equal",job,code,false,0);
             }
         }
     }

@@ -566,7 +566,7 @@ public final class PreparationScreen extends ScreenAdapter {
                 case ASH -> "Защита от огня";
                 case SMALL -> "Предел ранга";
             };
-            score+="  ·  "+cause+" снизил"+(job.ward()==WaveSource.Ward.ASH?"а":"")+" урон на "+Math.round(battle.blockedDamage());
+            score+="  ·  "+cause+"  ·  Заблокировано "+Math.round(battle.blockedDamage());
         }
         if(!won)return score+"\n"+job.hint();
         String payout=receipt.credited().gold()+receipt.overflow().gold()>0?rewardText():

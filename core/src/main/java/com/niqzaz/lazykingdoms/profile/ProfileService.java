@@ -57,7 +57,10 @@ public final class ProfileService {
                 var p=snapshot();
                 if(p.epoch()<1||elixir!=null||seed!=job.road().seed)
                     throw new SaveFailure("Заказы доступны после перерождения, без эликсиров.");
-                if(job.second()&&!job.road().first().won(p.meta().tutorialFlags()))
+                var flags=p.meta().tutorialFlags();
+                int needed=(job.won(flags)?0:1)+(job.clean(flags)?0:1);
+                if(flags.size()+needed>128)throw new SaveFailure("Нет места для отметки заказа.");
+                if(job.second()&&!job.road().first().won(flags))
                     throw new SaveFailure("Сначала защити дорогу в первом бою.");
                 yield begin(mode,map,seed,null);
             }

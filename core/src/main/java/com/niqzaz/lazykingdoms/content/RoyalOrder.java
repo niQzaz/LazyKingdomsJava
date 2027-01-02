@@ -52,7 +52,7 @@ public enum RoyalOrder {
         }
         public String rule(){
             return switch(ward()){
-                case ASH -> "После стаи выходит босс. Огонь наносит ему 40% урона 4 с, затем 100% на 4 с. Цикл повторяется.";
+                case ASH -> "Стая, босс и ещё 8 бегунов. Огонь наносит боссу 40% урона 4 с, затем 100% на 4 с. По кругу.";
                 case SMALL -> "Под щитом босс учитывает ранг до 3. Формы и связи остаются. В открытой фазе урон полный.";
                 case NORMAL -> !swarm()?"Один босс в каждой волне. Щит снижает весь урон. Цепи некуда перескочить.":
                     road==PASS?"До 26 бегунов идут вплотную. Взрыв достанет сразу нескольких.":
@@ -80,7 +80,8 @@ public enum RoyalOrder {
             var boss=new Group(i==0?BOSS:i==1?GOLEM:WARDEN,1,0,1);
             List<Group> groups;
             if(ward()==Ward.ASH)
-                groups=List.of(new Group(FAST,24+2*i,0,9),new Group(i<2?BOSS:WARDEN,1,220+18*i,1));
+                groups=List.of(new Group(FAST,24+2*i,0,9),new Group(i<2?BOSS:WARDEN,1,220+18*i,1),
+                        new Group(FAST,8,356+18*i,7));
             else if(!swarm())groups=List.of(boss);
             else if(road==PASS)groups=List.of(new Group(FAST,20+i*3,0,5));
             else groups=List.of(new Group(FAST,14+4*i+(int)(road.seed%3),0,10),new Group(ORDINARY,3+i,200+i*50,18));
