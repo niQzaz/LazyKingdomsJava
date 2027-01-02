@@ -14,7 +14,16 @@ public class ReplayBench {
         FIRE(null,FIRE_SLIME), BURN(NATURE_FLOWER,FIRE_SLIME), CHAIN(ELECTRIC_FLOWER,FIRE_SLIME),
         CONTROL(ELECTRIC_FLOWER,BUBBLE,FIRE_SLIME), MIX(ELECTRIC_FLOWER,FIRE_SLIME,WATER_SLIME,ELECTRIC_SLIME),
         MERGE(ELECTRIC_FLOWER,FIRE_SLIME), SAVE(ELECTRIC_FLOWER,FIRE_SLIME),
-        DUAL(ELECTRIC_FLOWER,FIRE_SLIME), PRISM_ONLY(null,PRISM);
+        DUAL(ELECTRIC_FLOWER,FIRE_SLIME), PRISM_ONLY(null,PRISM),
+        WATER_CHAIN(ELECTRIC_FLOWER,WATER_SLIME), SPARKS(FIRE_FLOWER,ELECTRIC_SLIME),
+        LIGHT_CRIT(WATER_FLOWER,LIGHT_SLIME), RAIN(ELECTRIC_FLOWER,WATER_SLIME,NATURE_SLIME,ELECTRIC_SLIME),
+        FIRE_CRIT(LIGHT_FLOWER,FIRE_SLIME), WATER_CRIT(NATURE_FLOWER,WATER_SLIME),
+        SPARK_CRIT(LIGHT_FLOWER,ELECTRIC_SLIME), LEAVES(ELECTRIC_FLOWER,NATURE_SLIME),
+        WATER(null,WATER_SLIME), SPARK(null,ELECTRIC_SLIME), DARK(null,DARK_SLIME), LIGHT(null,LIGHT_SLIME),
+        FIRE_RESONANCE(FIRE_FLOWER,FIRE_SLIME), WATER_RESONANCE(WATER_FLOWER,WATER_SLIME),
+        LIGHT_RESONANCE(LIGHT_FLOWER,LIGHT_SLIME), SPARK_RESONANCE(ELECTRIC_FLOWER,ELECTRIC_SLIME),
+        WATER_BURN(FIRE_FLOWER,WATER_SLIME), SHADOW(FIRE_FLOWER,DARK_SLIME), EMBERS(null,EMBER),
+        LANTERNS(WATER_FLOWER,LIGHT_SLIME,WATER_SLIME), THORN_CHAIN(ELECTRIC_FLOWER,THORN);
         final DefenderType flower;
         final DefenderType[] order;
         final BattleLoadout roster;
@@ -26,7 +35,7 @@ public class ReplayBench {
         }
     }
     static List<Plan> plans(){
-        return Arrays.stream(Plan.values()).filter(p->switch(System.getProperty("subset","all")){
+        return Arrays.stream(Plan.values()).takeWhile(p->p.ordinal()<=Plan.PRISM_ONLY.ordinal()).filter(p->switch(System.getProperty("subset","all")){
             case "extra" -> p==Plan.DUAL||p==Plan.PRISM_ONLY;
             case "base" -> p!=Plan.DUAL&&p!=Plan.PRISM_ONLY;
             default -> true;
@@ -53,6 +62,9 @@ public class ReplayBench {
         final List<Cell> cells=new ArrayList<>();
         final Plan plan;
         int next,merges;
+        Cell slot(PreparationBoard board,DefenderType type){
+            return cells.stream().filter(c->board.at(c)==null).findFirst().orElse(null);
+        }
         Placement(Grid g,Plan plan,long seed){
             this.plan=plan;
             Map<Cell,Integer> score=new HashMap<>();
@@ -94,7 +106,7 @@ public class ReplayBench {
                     var target=cells.stream().filter(c->board.at(c)!=null&&board.quote(type,c).merge()).findFirst();
                     if(target.isPresent()){put(board,type,target.get());merges++;continue;}
                 }
-                Cell slot=cells.stream().filter(c->board.at(c)==null).findFirst().orElse(null);
+                Cell slot=slot(board,type);
                 if(slot==null)return;
                 put(board,type,slot);next++;
             }
@@ -113,11 +125,15 @@ public class ReplayBench {
     }
     static Result play(CampaignPacing.Setup setup,Era era,Plan plan,long seed,Map<DefenderType,Integer> ranks,
                        Profile p,int extra,int limit,PrintWriter log){
+        return play(setup,era,plan,seed,ranks,p,extra,limit,log,new Placement(setup.layout().grid(),plan,seed),ranks);
+    }
+    static Result play(CampaignPacing.Setup setup,Era era,Plan plan,long seed,Map<DefenderType,Integer> ranks,
+                       Profile p,int extra,int limit,PrintWriter log,Placement placement,Map<DefenderType,Integer> power){
         var m=setup.layout();
         var board=new PreparationBoard(m.grid(),m.startingMana()+extra+(p==null?0:Oak.mana(p)),plan.roster.types(),ranks);
-        var battle=new BattleSimulation(board,m.heartHP()+(p==null?0:Oak.heart(p)),setup.waves(),links,seed,ranks,
+        var battle=new BattleSimulation(board,m.heartHP()+(p==null?0:Oak.heart(p)),setup.waves(),links,seed,power,
                 false,null,p==null?1:Oak.damage(p),p==null?1:Oak.aura(p),era);
-        var placement=new Placement(m.grid(),plan,seed);
+
         int ticks=0,changes=0,spent=0,firstLeaks=0;
         String first="";
         StringBuilder trace=new StringBuilder();

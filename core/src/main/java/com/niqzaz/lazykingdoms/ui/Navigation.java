@@ -2,7 +2,7 @@ package com.niqzaz.lazykingdoms.ui;
 
 /** Pure Java routes. No platform input, rendering, or persistence. */
 public final class Navigation {
-    public enum Destination { HOME, JOURNAL, GUIDE, LESSON, TESTS, OAK, REBIRTH, LEVEL_PREVIEW, LOADOUT, MAP, COLLECTION, WORKSHOP, MODES, SETTINGS, EXIT_CONFIRM }
+    public enum Destination { HOME, JOURNAL, GUIDE, LESSON, TESTS, OAK, REBIRTH, LEVEL_PREVIEW, LOADOUT, MAP, COLLECTION, WORKSHOP, MODES, ORDERS, SETTINGS, EXIT_CONFIRM }
     private Destination destination = Destination.HOME;
     private Destination loadoutOrigin = Destination.HOME;
     public Destination destination() { return destination; }
@@ -10,7 +10,7 @@ public final class Navigation {
         if (destination == Destination.HOME) destination = Destination.LEVEL_PREVIEW;
     }
     public void loadout(){
-        if(destination==Destination.HOME||destination==Destination.MAP||destination==Destination.MODES){
+        if(destination==Destination.HOME||destination==Destination.MAP||destination==Destination.MODES||destination==Destination.ORDERS){
             loadoutOrigin=destination;destination=Destination.LOADOUT;
         }
     }
@@ -23,12 +23,13 @@ public final class Navigation {
     public void map(){destination=Destination.MAP;}
     public void collection(){destination=Destination.COLLECTION;}
     public void workshop(){destination=Destination.WORKSHOP;}
+    public void orders(){destination=Destination.ORDERS;}
     public void modes(){destination=Destination.MODES;}
     public void settings() {
         if (destination == Destination.HOME) destination = Destination.SETTINGS;
     }
     public void back() {
-        destination = destination == Destination.REBIRTH ? Destination.OAK : destination == Destination.LOADOUT ? loadoutOrigin : destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
+        destination = destination == Destination.ORDERS ? Destination.MODES : destination == Destination.REBIRTH ? Destination.OAK : destination == Destination.LOADOUT ? loadoutOrigin : destination == Destination.HOME ? Destination.EXIT_CONFIRM : Destination.HOME;
     }
     public boolean canExit() { return destination == Destination.EXIT_CONFIRM; }
 }

@@ -37,7 +37,7 @@ public record Profile(String profileId,long revision,long epoch,long nextRunSeq,
         this(profileId,revision,epoch,nextRunSeq,activeRun,lastSettlement,wallet,progress,largeText,false,meta);
     }
     public static final int SCHEMA_VERSION=5;
-    public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE }
+    public enum Mode { CAMPAIGN, ENDLESS, CHALLENGE, ORDER }
     public enum Status { VICTORY, DEFEAT, ABANDONED }
     public record Run(long runSeq,Mode mode,String levelId,long seed,long epoch,Recipe elixir) {
         public Run(long runSeq,Mode mode,String levelId,long seed,long epoch,boolean used){

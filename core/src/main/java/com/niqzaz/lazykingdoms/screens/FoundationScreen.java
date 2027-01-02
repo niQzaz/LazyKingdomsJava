@@ -50,6 +50,7 @@ public final class FoundationScreen extends ScreenAdapter {
     private final Runnable openSynergyTest,openRouteTest,openBossTest;
     private final java.util.function.Consumer<PilotMap> openPilot;
     private CampaignLevel endlessMap=CampaignLevel.QUIET_PATH;
+    private RoyalOrder selectedRoad=RoyalOrder.DEW;
     private long challengeSeed=new Random().nextInt((int)ChallengeGenerator.MAX_SEED+1);
     private Recipe modeElixir;
     private CampaignLevel chosenLevel;
@@ -121,9 +122,16 @@ public final class FoundationScreen extends ScreenAdapter {
         else{chosenLevel=CampaignLevel.next(p.progress().clearedLevelIds());useElixir=null;navigation.map();}
         dirty=true;
     }
+    private Runnable switchProfile;
+    private boolean orderLab;
+    public void enableOrderLab(boolean active,Runnable toggle){orderLab=active;switchProfile=toggle;}
+    public void openOrders(){navigation.orders();dirty=true;}
     public void openTests(){navigation.tests();dirty=true;}
     public void openModes(){navigation.modes();dirty=true;}
     public void restoreModes(Profile.Mode mode,String map,long seed){
+        if(mode==Profile.Mode.ORDER){
+            selectedRoad=RoyalOrder.find(map).road();navigation.orders();dirty=true;return;
+        }
         if(mode==Profile.Mode.ENDLESS)endlessMap=CampaignLevel.byId(map);
         if(mode==Profile.Mode.CHALLENGE)challengeSeed=seed;
         openModes();
@@ -205,7 +213,7 @@ public final class FoundationScreen extends ScreenAdapter {
             item.add(text).minWidth(0).expandX().fillX();
             put(item,40+i*step,10,step-10,114);
         }
-        var labs=compact("labs","Тесты",false,navigation::tests);
+        var labs=compact("labs",orderLab?"Lab · Тесты":"Тесты",false,navigation::tests);
         labs.getLabel().setFontScale(.49f);
         put(labs,1092,636,148,64);
         String note=error.isEmpty()?profiles.notice():error;
@@ -285,7 +293,8 @@ public final class FoundationScreen extends ScreenAdapter {
                 groups.add(tests).top().padRight(32);groups.add(pilots).top();
                 root.add(groups).width(1160).row();
                 root.add(named("pilot-note","Пилоты: мана 160 + 40 + 40. Сюжетные виды, без бонусов дуба.",.60f,true))
-                        .width(1100).height(76);
+                        .width(1100).height(76).row();
+                if(switchProfile!=null)root.add(compact("lab-orders",orderLab?"Вернуть основной профиль":"Заказы · отдельный профиль",true,switchProfile)).size(760,84);
             }
             case OAK -> renderOak(root);
             case REBIRTH -> renderRebirth(root);
@@ -293,6 +302,7 @@ public final class FoundationScreen extends ScreenAdapter {
             case COLLECTION -> renderCollection(root);
             case WORKSHOP -> renderWorkshop(root);
             case MODES -> renderModes(root);
+            case ORDERS -> renderOrders(root);
             case LOADOUT -> renderLoadout(root);
             case LEVEL_PREVIEW -> throw new IllegalStateException("Preparation uses its own screen");
             case SETTINGS -> {
@@ -353,10 +363,12 @@ public final class FoundationScreen extends ScreenAdapter {
     }
     private void renderLoadout(Table root){
         var p=profiles.snapshot();
+        var job=draftMode==Profile.Mode.ORDER?RoyalOrder.find(draftMap):null;
         String mission=switch(draftMode){
             case CAMPAIGN->CampaignLevel.byId(draftMap).title;
             case ENDLESS->"Endless · "+CampaignLevel.byId(draftMap).title;
             case CHALLENGE->"Код "+draftSeed;
+            case ORDER->job.threat()+" · "+job.road().title;
         };
         navTitle(root,"Отряд",mission);
         Table columns=new Table();
@@ -392,8 +404,17 @@ public final class FoundationScreen extends ScreenAdapter {
                     if(owned)name+=" "+(rank>=10?"III":rank>=5?"II":"I");
                 }
                 String stats=owned?type.cost()+" маны"+(type.flower()?"":", ур. "+p.progress().slimeLevels().get(type)):"";
+                if(job!=null&&owned&&!type.flower()){
+                    int rank=p.progress().slimeLevels().get(type);
+                    stats=type.cost()+" маны · сила "+Math.max(5,rank);
+                    if(job.marked(type))state=(job.ward()==WaveSource.Ward.ASH?"Огонь 40%":"Ранг до 3")+(chosen?" / взят":" / взять");
+                }
                 var card=style.card(name+"\n"+state+(owned?"\n"+stats:""),chosen,owned,.40f);
                 card.setName("loadout-"+type.id());
+                if(job!=null&&owned&&job.marked(type)){
+                    card.getLabel().setColor(DesignTokens.CTA_EDGE);
+                    card.getLabel().setFontScale(.37f);
+                }
                 var icon=style.defenderIcon(type);
                 icon.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
                 if(!owned)icon.setColor(1,1,1,.45f);
@@ -413,10 +434,15 @@ public final class FoundationScreen extends ScreenAdapter {
         String message=!error.isEmpty()?error:selectedCount(false)==0?"Выберите хотя бы одного слайма."
                 :draftElixir!=null?"Эликсир "+draftElixir.title+" / "+draftElixir.effect:selectedCount(true)==0?"В отряде нет цветов. Без них не сработают синергии.":
                 "Коснитесь карточки, чтобы добавить или убрать вид.";
-        root.add(named("loadout-feedback",message,.64f,false)).width(1160).height(55).row();
+        if(job!=null&&error.isEmpty()&&selectedCount(false)>0)message=job.hint();
+        root.add(named("loadout-feedback",message,job==null?.64f:.50f,false)).width(1160).height(55).row();
         Table actions=new Table();
         actions.add(compact("loadout-auto","Автовыбор",false,()->{
             draftPage=0;draft.clear();draft.addAll(BattleLoadout.defaults(profiles.snapshot().progress().unlocked()).types());error="";dirty=true;
+        })).width(290).height(90).padRight(18);
+        if(job!=null)actions.add(compact("scout-squad","По разведке",false,()->{
+            draftPage=0;draft.clear();draft.addAll(job.suggested());draft.retainAll(p.progress().unlocked());
+            error="";dirty=true;
         })).width(290).height(90).padRight(18);
         actions.add(compact("loadout-play","В бой",selectedCount(false)>0,()->{
             if(selectedCount(false)==0){error="Выберите хотя бы одного слайма.";dirty=true;return;}
@@ -432,7 +458,7 @@ public final class FoundationScreen extends ScreenAdapter {
         bar.add(action("Назад",false,this::navigateHome)).width(184).height(88).padRight(20);
         Emblem art=switch(displayed){
             case OAK -> Emblem.OAK; case REBIRTH -> Emblem.SEED;
-            case MAP,MODES -> Emblem.MAP; case COLLECTION,WORKSHOP -> Emblem.CHEST;
+            case ORDERS -> Emblem.ROYAL; case MAP,MODES -> Emblem.MAP; case COLLECTION,WORKSHOP -> Emblem.CHEST;
             case LOADOUT,TESTS -> Emblem.CROWN; case SETTINGS -> Emblem.GEAR;
             case JOURNAL -> Emblem.SCROLL; default -> Emblem.BOOK;
         };
@@ -576,6 +602,44 @@ public final class FoundationScreen extends ScreenAdapter {
         detail.add(compact("play-level","Выбрать отряд",true,()->begin(chosenLevel,useElixir))).width(360).height(102).left().row();
         panel.add(detail).expand().top().left();root.add(panel).width(1160).expand().top();
     }
+    private void renderOrders(Table root){
+        var flags=profiles.snapshot().meta().tutorialFlags();
+        boolean won=selectedRoad.second().won(flags);
+        boolean clean=selectedRoad.first().clean(flags)&&selectedRoad.second().clean(flags);
+        navTitle(root,orderLab?"Заказы · Lab":"Королевские заказы",clean?"Обе защиты чистые":won?"Награда получена":"За два боя  +"+RoyalOrder.REWARD+" золота");
+        Table tabs=new Table();
+        for(var road:RoyalOrder.values()){
+            String mark=road.second().won(flags)?"  2/2":road.first().won(flags)?"  1/2":"";
+            var tab=compact(road.key,road.title+mark,road==selectedRoad,()->{selectedRoad=road;dirty=true;});
+            tab.getLabel().setFontScale(.50f);
+            tabs.add(tab).size(380,78).pad(4);
+        }
+        root.add(tabs).row();
+        Table pair=new Table();
+        for(var job:List.of(selectedRoad.first(),selectedRoad.second())){
+            boolean ready=!job.second()||selectedRoad.first().won(flags);
+            Table card=new Table();style.frame(card,false);card.pad(14);
+            var icon=style.emblem(job.clean(flags)?Emblem.CROWN:job.swarm()?Emblem.MEADOW:Emblem.MAGIC);
+            Table top=new Table();
+            top.add(icon).size(68).padRight(10);
+            top.add(style.label((job.second()?"2. ":"1. ")+job.threat(),.72f,false));
+            card.add(top).height(76).row();
+            var rule=named(job.id()+"-rule",job.rule(),largeText?.54f:.50f,false);
+            card.add(rule).size(514,112).row();
+            String mark=job.clean(flags)?"Без прорывов":job.won(flags)?"Победа · улучши защиту":"";
+            var record=style.label(mark,.50f,false);record.setColor(DesignTokens.CTA_EDGE);
+            card.add(record).height(40).row();
+            if(ready){
+                String title=job.won(flags)?"Повторить бой":job.second()?"Сменить отряд":"Выбрать отряд";
+                card.add(compact(job.id(),title,!job.won(flags),()->chooseLoadout(Profile.Mode.ORDER,job.id(),job.road().seed,null))).size(492,82);
+            }else card.add(named("order-lock","После победы в первом бою",.54f,true)).size(492,82);
+            pair.add(card).size(566,352).pad(9);
+        }
+        root.add(pair).row();
+        Table terms=new Table();style.frame(terms,true);
+        terms.add(named("orders-terms","Одна дорога · 165 маны · +35 за волну · без Дуба и эликсиров\nСила от ранга 5. Формы свои. Защити оба раза без прорывов ради короны.",.47f,false)).size(1130,82);
+        root.add(terms);
+    }
     private void renderModes(Table root){
         var p=profiles.snapshot();navTitle(root,"Испытания","Золото: "+p.wallet().gold());
         var maps=Arrays.stream(CampaignLevel.values()).filter(l->ProfileService.endlessMap(p,l)).toList();
@@ -606,9 +670,14 @@ public final class FoundationScreen extends ScreenAdapter {
             challenge.add(compact("play-challenge","Отряд для испытания",true,()->chooseLoadout(Profile.Mode.CHALLENGE,ChallengeGenerator.LEVEL_ID,challengeSeed,modeElixir))).width(520).height(96).left().row();
         }
         panel.add(endless).top().padRight(25);panel.add(challenge).top();root.add(panel).width(1160).expandY().top().row();
-        if(!p.laboratory().stock().isEmpty()&&DevelopmentRules.elixir(p)){
-            root.add(elixirButton(p,true)).width(850).height(78).padTop(6).row();
+        Table actions=new Table();
+        if(p.epoch()>0){
+            var orders=compact("orders","Королевские заказы",true,navigation::orders);
+            actions.add(style.illustrated(orders,style.emblem(Emblem.ROYAL),55,.55f)).size(490,82).padRight(12);
         }
+        if(!p.laboratory().stock().isEmpty()&&DevelopmentRules.elixir(p))
+            actions.add(elixirButton(p,true)).width(p.epoch()>0?625:850).height(78);
+        root.add(actions).padTop(6).row();
         if(!error.isEmpty())root.add(named("modes-error",error,.60f,true)).width(1160).padTop(6);
     }
     private void enterSeed(){

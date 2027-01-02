@@ -22,8 +22,9 @@ public final class LazyKingdomsGame extends Game {
     private ProfileService profiles;
     private SaveRepository.Loaded loaded;
     private final Path testDirectory;
-    private boolean legacyLargeText;
-    private enum Target { HOME, MODES_HOME, TESTS_HOME, NEXT_MAP, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, PILOT_TEST, RELOAD, RESET_CORRUPT }
+    private boolean legacyLargeText,orderLab;
+    private Path profileRoot;
+    private enum Target { SWITCH_PROFILE, HOME, MODES_HOME, TESTS_HOME, NEXT_MAP, PREPARATION, SYNERGY_TEST, ROUTE_TEST, BOSS_TEST, PILOT_TEST, RELOAD, RESET_CORRUPT }
     private Target pending;
     private Profile.Mode selectedMode=Profile.Mode.CAMPAIGN;
     private String selectedMap;
@@ -44,15 +45,18 @@ public final class LazyKingdomsGame extends Game {
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear);
         menuStyle=new MenuStyle(font);
         legacyLargeText=Gdx.app.getPreferences("lazykingdoms-ui").getBoolean("largeText",false);
-        Path path=testDirectory==null?Gdx.files.local("lazykingdoms-profile").file().toPath():testDirectory;
-        profiles=new ProfileService(new SaveRepository(path),clock);loaded=profiles.open(legacyLargeText,false);
+        profileRoot=testDirectory==null?Gdx.files.local("lazykingdoms-profile").file().toPath():testDirectory;
+        profiles=new ProfileService(new SaveRepository(profileRoot),clock);loaded=profiles.open(legacyLargeText,false);
         Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
         setScreen(homeScreen());
     }
     private FoundationScreen homeScreen(){
-        return new FoundationScreen(menuStyle,profiles,loaded,lastLoadout,
+        var menu=new FoundationScreen(menuStyle,profiles,loaded,lastLoadout,
                 (mode,map,seed,elixir,loadout)->{selectedMode=mode;selectedMap=map;selectedSeed=seed;selectedElixir=elixir;selectedLoadout=loadout;pending=Target.PREPARATION;},()->pending=Target.SYNERGY_TEST,()->pending=Target.ROUTE_TEST,()->pending=Target.BOSS_TEST,
                 pilot->{selectedPilot=pilot;pending=Target.PILOT_TEST;},()->pending=Target.RELOAD,()->pending=Target.RESET_CORRUPT);
+        if(testDirectory!=null||Gdx.files.internal("orders-lab.txt").exists())
+            menu.enableOrderLab(orderLab,()->pending=Target.SWITCH_PROFILE);
+        return menu;
     }
     private void accrue(boolean leaving){
         try{profiles.background(leaving);}
@@ -67,7 +71,17 @@ public final class LazyKingdomsGame extends Game {
         if(pending!=null){
             Target target=pending;pending=null;Screen old=getScreen();Screen next=null;
             try{
-                if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
+                if(target==Target.SWITCH_PROFILE){
+                    var store=orderLab?new SaveRepository(profileRoot):OrderLab.repository(profileRoot);
+                    var service=new ProfileService(store,clock);
+                    var state=service.open(!orderLab?false:legacyLargeText,false);
+                    if(!state.ready())throw new ProfileService.SaveFailure("Не удалось открыть профиль.");
+                    profiles=service;loaded=state;orderLab=!orderLab;lastLoadout=null;
+                    Motion.setReduced(state.profile().reducedMotion());
+                    var menu=homeScreen();
+                    if(orderLab)menu.openOrders();
+                    next=menu;
+                }else if(target==Target.RELOAD||target==Target.RESET_CORRUPT){
                     loaded=profiles.open(legacyLargeText,target==Target.RESET_CORRUPT);lastLoadout=null;next=homeScreen();
                     Motion.setReduced(loaded.ready()&&loaded.profile().reducedMotion());
                 }else if(target==Target.HOME||target==Target.MODES_HOME||target==Target.TESTS_HOME||target==Target.NEXT_MAP){
@@ -85,6 +99,9 @@ public final class LazyKingdomsGame extends Game {
                     if(pilotTest){
                         var setup=selectedPilot.load(path->Gdx.files.internal(path).readString("UTF-8"));
                         level=setup.layout();waves=setup.waves();
+                    }else if(!lab&&selectedMode==Profile.Mode.ORDER){
+                        var job=RoyalOrder.find(selectedMap);
+                        level=job.layout();waves=job;
                     }else if(!lab&&selectedMode==Profile.Mode.CHALLENGE){
                         var plan=ChallengeGenerator.generate(selectedSeed);level=plan.layout();waves=WaveSource.fixed(plan.waves());fallback=plan.fallback();
                     }else{

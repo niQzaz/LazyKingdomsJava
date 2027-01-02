@@ -7,6 +7,8 @@ public interface WaveSource {
     int count();
     WaveCatalog.Wave wave(int index); // zero-based
     default double hpMultiplier(int index){return 1;}
+    enum Ward { NORMAL, ASH, SMALL }
+    default Ward ward(){return Ward.NORMAL;}
     default boolean endless(){return false;}
     static WaveSource fixed(List<WaveCatalog.Wave> waves){
         var copy=List.copyOf(waves);

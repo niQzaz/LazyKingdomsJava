@@ -43,11 +43,19 @@ public class LoadoutEntryTest {
         unlock(6);
         var chosen=new BattleLoadout(Set.of(FIRE_SLIME,DARK_FLOWER));
         for(var mode:Profile.Mode.values()){
-            var run=service.beginSelected(mode,"quiet_path",42,false,chosen);
+            boolean order=mode==Profile.Mode.ORDER;
+            var mission=RoyalOrder.DEW.first();
+            if(order){
+                unlock(CampaignLevel.values().length);
+                service.rebirth(service.snapshot().revision());
+            }
+            String map=order?mission.id():"quiet_path";
+            long seed=order?mission.road().seed:42;
+            var run=service.beginSelected(mode,map,seed,false,chosen);
             assertEquals(mode,run.mode());
             if(mode==Profile.Mode.CHALLENGE)assertEquals(42,run.seed());
             var old=service.snapshot();
-            assertThrows(ProfileService.SaveFailure.class,()->service.beginSelected(mode,"quiet_path",42,false,chosen));
+            assertThrows(ProfileService.SaveFailure.class,()->service.beginSelected(mode,map,seed,false,chosen));
             assertEquals(old,service.snapshot());service.abandon(run);
         }
     }

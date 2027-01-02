@@ -52,6 +52,15 @@ public final class ProfileService {
             case CAMPAIGN -> beginCampaign(map,elixir);
             case ENDLESS -> beginEndless(map,elixir);
             case CHALLENGE -> beginChallenge(seed,elixir);
+            case ORDER -> {
+                var job=RoyalOrder.find(map);
+                var p=snapshot();
+                if(p.epoch()<1||elixir!=null||seed!=job.road().seed)
+                    throw new SaveFailure("Заказы доступны после перерождения, без эликсиров.");
+                if(job.second()&&!job.road().first().won(p.meta().tutorialFlags()))
+                    throw new SaveFailure("Сначала защити дорогу в первом бою.");
+                yield begin(mode,map,seed,null);
+            }
         };
     }
     public Profile.Run beginCampaign(String levelId){return beginCampaign(levelId,false);}
@@ -91,8 +100,29 @@ public final class ProfileService {
         if(run.mode()==Profile.Mode.CAMPAIGN)return finishCampaign(run,battle);
         if(battle.phase()!=Phase.VICTORY&&battle.phase()!=Phase.DEFEAT)throw new IllegalArgumentException("Battle not terminal");
         if(battle.endless()!=(run.mode()==Profile.Mode.ENDLESS))throw new IllegalArgumentException("Mode mismatch");
+        if(run.mode()==Profile.Mode.ORDER){
+            var job=RoyalOrder.find(run.levelId());
+            if(!job.equals(battle.order()))throw new IllegalArgumentException("Order mismatch");
+            return settleOrder(run,job,battle.phase()==Phase.VICTORY,battle.snapshot().leaks()==0);
+        }
         return settleSpecial(run,battle.phase()==Phase.VICTORY?Profile.Status.VICTORY:Profile.Status.DEFEAT,
                 battle.clearedWaves(),battle.snapshot().heart(),battle.rewardGold());
+    }
+    // One atomic revision records best marks, the unique payout and the attempt receipt.
+    private Profile.Receipt settleOrder(Profile.Run run,RoyalOrder.Mission job,boolean won,boolean clean){
+        var p=snapshot();
+        if(p.lastSettlement()!=null&&p.lastSettlement().run().equals(run))return p.lastSettlement();
+        if(!run.equals(p.activeRun()))throw new SaveFailure("Этот заказ уже закрыт.");
+        var meta=p.meta();
+        boolean pay=won&&job.second()&&!job.won(meta.tutorialFlags());
+        if(won){
+            if(!job.won(meta.tutorialFlags()))meta=Garden.flag(meta,job.id(),true);
+            if(clean&&!job.clean(meta.tutorialFlags()))meta=Garden.flag(meta,job.id()+"_clean",true);
+        }
+        var grant=p.wallet().grant(new Wallet(pay?RoyalOrder.REWARD:0,0,0));
+        var receipt=new Profile.Receipt(run,won?Profile.Status.VICTORY:Profile.Status.DEFEAT,
+                grant.credited(),grant.overflow(),false,Set.of(),0);
+        commit(p.settle(receipt,grant.balance(),p.progress(),meta));return receipt;
     }
     public Profile.Receipt abandon(Profile.Run run){
         return run.mode()==Profile.Mode.CAMPAIGN?settle(run,Profile.Status.ABANDONED,0):settleSpecial(run,Profile.Status.ABANDONED,0,0,0);
@@ -102,6 +132,7 @@ public final class ProfileService {
         if(p.lastSettlement()!=null&&p.lastSettlement().run().equals(run))return p.lastSettlement();
         if(!run.equals(p.activeRun())||run.epoch()!=p.epoch()||run.mode()==Profile.Mode.CAMPAIGN)
             throw new SaveFailure("Устаревший или неизвестный бой.");
+        if(run.mode()==Profile.Mode.ORDER&&status!=Profile.Status.ABANDONED)throw new IllegalArgumentException("Order requires a battle");
         if(cleared<0||cleared>EndlessWaves.MAX_WAVES||heart<0||heart>20+Oak.heart(p)+Recipe.heartBonus(run.elixir())||bonus<0||bonus>50||
                 status!=Profile.Status.VICTORY&&bonus!=0||status==Profile.Status.ABANDONED&&(cleared!=0||heart!=0))
             throw new IllegalArgumentException("Invalid result");

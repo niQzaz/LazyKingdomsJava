@@ -38,14 +38,14 @@ public final class BattleSimulation {
                            Map<Effect,Integer> effects,int pendingGold,int rewardGold,int healedThisWave,
                            int shotsFired,int impacts,int lostProjectiles,int totalFlightTicks,double overkill,
                            double damageDealt,Map<DefenderType,Double> damageByDefender) {}
-    private static final class Enemy {
+    private final class Enemy {
         final long id; final EnemyType type; final double maxHp; final int routeIndex,spawnTick;
         double distance,hp,burnDamage;int burnTicks,slowUntil,exposedUntil;DefenderType burnSource;
         Enemy(long id,WaveCatalog.Spawn spawn,double multiplier,int spawnTick) {
             this.id=id;type=spawn.type();routeIndex=spawn.routeIndex();hp=maxHp=type.hp*multiplier;this.spawnTick=spawnTick;
         }
         // Use the actual spawn tick (not the scheduled tick if the active-enemy cap delayed spawn).
-        int phaseTicks(){return bossPhaseTicks(type);}
+        int phaseTicks(){return waves.ward()==WaveSource.Ward.ASH?BOSS_PHASE_TICKS:bossPhaseTicks(type);}
         boolean shielded(int tick){return type.boss()&&((tick-spawnTick)/phaseTicks())%2==0;}
         BossState bossState(int tick){return type.boss()?new BossState(shielded(tick),phaseTicks()-(tick-spawnTick)%phaseTicks()):null;}
     }
@@ -85,7 +85,8 @@ public final class BattleSimulation {
     private Map<Long,Synergies.ActiveAuras> links=Map.of();
     private int heart,wave,tick,spawnIndex,kills,leaks,pendingGold,healed,healReadyTick,healInterval,healCap;
     private int shotsFired,impacts,lostProjectiles,totalFlightTicks;
-    private double overkill,damageDealt;
+    private double overkill,damageDealt,blocked;
+    public double blockedDamage(){return blocked;}
     private long nextId=1,nextProjectileId=1,nextHitId=1;
     private double accumulator,healMeter;
     public BattleSimulation(PreparationBoard board,int heart,List<WaveCatalog.Wave> waves,Synergies synergies,long seed) {
@@ -158,6 +159,7 @@ public final class BattleSimulation {
     }
     /** Only a successful terminal run may offer a settlement bonus to the future wallet. */
     public int rewardGold(){return phase()==Phase.VICTORY?pendingGold:0;}
+    public RoyalOrder.Mission order(){return waves instanceof RoyalOrder.Mission m?m:null;}
     public boolean endless(){return waves.endless();}
     public int clearedWaves(){return clearedWaves;}
     public boolean canFinishEndless(){return endless()&&phase()==Phase.PREP&&clearedWaves>=EndlessWaves.MIN_FINISH;}
@@ -242,7 +244,7 @@ public final class BattleSimulation {
         // 2. Movement and escapes. A heart arrival in this tick precedes projectile impacts.
         for(var it=enemies.iterator();it.hasNext();) {
             var e=it.next();
-            double speed=e.type==EnemyType.GOLEM&&!e.shielded(tick)?2*e.type.speed:e.type.speed;
+            double speed=e.type==EnemyType.GOLEM&&((tick-e.spawnTick)/bossPhaseTicks(e.type))%2==1?2*e.type.speed:e.type.speed;
             e.distance+=speed*(tick<e.slowUntil?.75:1)/TICKS_PER_SECOND;
             if(e.distance>=board.grid().routeLength(e.routeIndex)) {
                 heart=Math.max(0,heart-e.type.heartDamage-leakBonus);leaks++;it.remove();
@@ -358,8 +360,11 @@ public final class BattleSimulation {
                     if(target.hp>0){
                         double strength=base*rule.params().ratio()*aura/TICKS_PER_SECOND;
                         int duration=target.type==EnemyType.SPECIALIST?Math.max(1,rule.params().durationTicks()/2):rule.params().durationTicks();
-                        target.burnDamage=target.burnTicks>0?Math.max(strength,target.burnDamage):strength;
-                        target.burnTicks=duration;target.burnSource=p.type;pulse(Effect.IGNITE,pos.col(),pos.row());
+                        // Refreshing a stronger burn must not change its element or rank.
+                        if(target.burnTicks==0||strength>=target.burnDamage){
+                            target.burnDamage=strength;target.burnSource=p.type;
+                        }
+                        target.burnTicks=duration;pulse(Effect.IGNITE,pos.col(),pos.row());
                     }
                 }
                 case CHAIN,EXPLOSION -> {
@@ -409,11 +414,23 @@ public final class BattleSimulation {
         if(pulses.size()>=MAX_PULSES)pulses.remove(0);
         pulses.add(new Pulse(effect,col,row,12));
     }
+    /** The projectile already includes rank, form, skills and auras. Only replace the rank factor. */
+    static double shieldFactor(WaveSource.Ward ward,EnemyType boss,DefenderType source,int rank){
+        return switch(ward){
+            case NORMAL -> (100-boss.shieldReductionPercent())/100.0;
+            case ASH -> source.element()==DefenderType.FIRE_SLIME?.4:1;
+            case SMALL -> rank<=3?1:DevelopmentRules.damage(source,3)/DevelopmentRules.damage(source,rank);
+        };
+    }
     private double hit(Enemy e,double damage,DefenderType source){
         // Resolve defence at damage application, not at launch. This covers direct, critical,
         // ignite, chain and explosion uniformly; metrics/overkill/healing use mitigated damage.
         if(tick<e.exposedUntil)damage*=1.15;
-        if(e.shielded(tick))damage*=(100-e.type.shieldReductionPercent())/100.0;
+        if(e.shielded(tick)){
+            double raw=damage;
+            damage*=shieldFactor(waves.ward(),e.type,source,ranks.getOrDefault(source,1));
+            blocked+=raw-damage;
+        }
         double actual=Math.min(e.hp,damage);
         if(damage>e.hp)overkill+=damage-e.hp;
         e.hp-=actual;

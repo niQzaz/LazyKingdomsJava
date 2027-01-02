@@ -108,11 +108,11 @@ public final class MenuStyle implements Disposable {
         var scene=switch(screen){
             case OAK, REBIRTH -> grove;
             case COLLECTION, WORKSHOP, GUIDE, LESSON, JOURNAL -> workshop;
-            case MAP,LOADOUT,MODES -> regions[region];
+            case MAP,LOADOUT,MODES,ORDERS -> regions[region];
             default -> cover;
         };
         float light=switch(screen){
-            case HOME -> 1f;case MAP -> .86f;case OAK -> .97f;case MODES -> .68f;case REBIRTH -> .72f;
+            case HOME -> 1f;case MAP -> .86f;case OAK -> .97f;case MODES,ORDERS -> .68f;case REBIRTH -> .72f;
             case WORKSHOP,COLLECTION -> .60f;case LESSON,JOURNAL,GUIDE,LOADOUT -> .47f;
             default -> .24f;
         };

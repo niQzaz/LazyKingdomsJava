@@ -1186,9 +1186,84 @@ final class FoundationSmoke extends ApplicationAdapter {
             tapThrough("Карта","play-level","loadout-play");mana(145);
             if(board().grid().routeCount()!=2)throw new IllegalStateException("Missing autumn road after journey");
             shot("v410-autumn");Gdx.app.log("ALPHA","Smoke PASS: one fresh profile, tutorial, purchase, incubation, reload, upgrade, squad, campaign, oak, autumn");
+            ordersJourney();
             Gdx.app.exit();return;
         }
         journeyLevel++;
+    }
+    /** Exercise real actors on a reborn save, then switch to an independent debug save. */
+    private void ordersJourney(){
+        tapThrough("back","Испытания");shot("h-modes");
+        tapThrough("orders");shot("h-dew-scout");
+        require("order-lock");
+        byte[] before=profileBytes();
+        tapThrough("royal_v1_dew_a","Назад");sameProfile(before);
+        tapThrough("royal_v1_dew_a","scout-squad");
+        click("loadout-play");click("loadout-play");game.render();
+        mana(165);
+        defendOrder(true,4,0,5,1,4,1,3,1,3,0,5,0);
+        text("feedback","Первый бой сохранён");
+        bootJourney();tapThrough("Испытания","orders","royal_v1_dew_b","scout-squad","loadout-play");
+        defendOrder(false,5,1,4,1,3,1,2,1,2,3);
+        text("feedback","+90");shot("h-dew-result");
+        tapThrough("retry");defendOrder(false,5,1,4,1,3,1,2,1,2,3);
+        text("feedback","уже получена");shot("h-replay");
+        tapThrough("exit","Назад","Назад","Настройки");
+        if(toggleName().endsWith("выкл."))tapThrough(toggleName());
+        if(!Motion.reduced())tapThrough("Меньше анимаций: выкл.");
+        back();game.render();
+        tapThrough("Испытания","orders","royal_v1_ash");shot("h-ash-scout");
+        fitsLabel("royal_v1_ash_b-rule");
+        tapThrough("royal_v1_ash_a","scout-squad","loadout-play");
+        defendOrder(false,3,0,4,2,4,0,2,0,1,2);
+        tapThrough("exit","royal_v1_ash_b","loadout-auto");shot("h-ash-squad");
+        tapThrough("scout-squad","loadout-play");
+        defendOrder(true,5,3,4,2,5,2,4,3,6,2,3,0);
+        text("feedback","+90");shot("h-ash-result");
+        tapThrough("exit","royal_v1_pass");shot("h-pass-scout");
+        fitsLabel("royal_v1_pass_b-rule");
+        tapThrough("royal_v1_pass_a","scout-squad","loadout-play");
+        defendOrder(true,3,0,3,1,2,0,4,0,5,2,1,2);
+        tapThrough("exit","royal_v1_pass_b","scout-squad","loadout-play");
+        defendOrder(false,3,0,3,1,2,0,5,2,4,0);
+        text("feedback","+90");shot("h-pass-result");
+        tapThrough("exit","Назад","Назад");
+        byte[] primary=profileBytes();
+        tapThrough("labs","lab-orders");require("order-lock");shot("h-debug");
+        tapThrough("Назад","Назад","labs","lab-orders");
+        sameProfile(primary);
+        Gdx.app.log("ORDERS","PASS: 6 wins, cancel, double tap, pause/resume, reload, repeat, Lab isolation");
+    }
+    private void defendOrder(boolean chain,int... xy){
+        var job=battle().order();
+        String type=job.ward()==WaveSource.Ward.ASH?"water_slime":"fire";
+        int pos=0;
+        if(chain){placeNow("electric_flower",xy[0],xy[1]);pos=2;}
+        boolean closed=false,open=false;
+        for(int wave=0;wave<3;wave++){
+            while(pos<xy.length&&board().mana()>=40){
+                placeNow(type,xy[pos],xy[pos+1]);pos+=2;
+            }
+            if(wave==0)shot("h-"+job.id()+"-prep");
+            tapThrough("start");
+            if(wave==1)tapThrough("speed");
+            for(int frame=0;frame<1500&&battle().phase()==PreparationBoard.Phase.RUNNING;frame++){
+                game.getScreen().render(.25f);
+                var boss=liveBoss();
+                if(boss==null||job.ward()==WaveSource.Ward.NORMAL)continue;
+                if(!closed&&boss.boss().shielded()&&boss.hp()<boss.maxHp()){
+                    closed=true;shot("h-"+job.id()+"-closed");
+                    game.pause();game.resume();game.getScreen().render(0);
+                    var paused=battle().snapshot();game.getScreen().render(.25f);
+                    if(!paused.equals(battle().snapshot()))throw new IllegalStateException("Clock moved on pause");
+                    shot("h-"+job.id()+"-paused");tapThrough("resume");
+                }
+                if(!open&&!boss.boss().shielded()){open=true;shot("h-"+job.id()+"-open");}
+            }
+        }
+        if(job.ward()!=WaveSource.Ward.NORMAL&&(!open||!closed))throw new IllegalStateException("Missing phase "+job);
+        if(battle().phase()!=PreparationBoard.Phase.VICTORY||battle().snapshot().leaks()!=0)
+            throw new IllegalStateException("Order failed "+job+" "+battle().snapshot());
     }
     private void placeNow(String card,int col,int row){click(card);game.render();cell(col,row);game.render();}
 
