@@ -1,0 +1,1930 @@
+{
+  "plans": [
+    "FIRE",
+    "BURN",
+    "CHAIN",
+    "CONTROL",
+    "MIX",
+    "MERGE",
+    "SAVE",
+    "DUAL",
+    "PRISM_ONLY",
+    "WATER_CHAIN",
+    "SPARKS",
+    "LIGHT_CRIT",
+    "RAIN",
+    "FIRE_CRIT",
+    "WATER_CRIT",
+    "SPARK_CRIT",
+    "LEAVES",
+    "WATER",
+    "SPARK",
+    "DARK",
+    "LIGHT",
+    "FIRE_RESONANCE",
+    "WATER_RESONANCE",
+    "LIGHT_RESONANCE",
+    "SPARK_RESONANCE",
+    "WATER_BURN",
+    "SHADOW",
+    "EMBERS",
+    "LANTERNS",
+    "THORN_CHAIN",
+    "STEAM",
+    "FLOOD",
+    "TWILIGHT",
+    "GROVE",
+    "FOUR_SEASONS",
+    "SPARK_BURN"
+  ],
+  "original": [
+    "FIRE",
+    "BURN",
+    "CHAIN",
+    "CONTROL",
+    "MIX",
+    "MERGE",
+    "SAVE",
+    "DUAL",
+    "PRISM_ONLY"
+  ],
+  "common": [
+    "BURN",
+    "CHAIN",
+    "DARK",
+    "DUAL",
+    "FIRE",
+    "FIRE_CRIT",
+    "FIRE_RESONANCE",
+    "FLOOD",
+    "FOUR_SEASONS",
+    "GROVE",
+    "LANTERNS",
+    "LEAVES",
+    "LIGHT",
+    "LIGHT_CRIT",
+    "LIGHT_RESONANCE",
+    "MERGE",
+    "MIX",
+    "RAIN",
+    "SAVE",
+    "SHADOW",
+    "SPARK",
+    "SPARKS",
+    "SPARK_BURN",
+    "SPARK_CRIT",
+    "SPARK_RESONANCE",
+    "STEAM",
+    "TWILIGHT",
+    "WATER",
+    "WATER_BURN",
+    "WATER_CHAIN",
+    "WATER_CRIT",
+    "WATER_RESONANCE"
+  ],
+  "seeds": {
+    "DEW": "240602",
+    "ASH": "240604",
+    "PASS": "240629"
+  },
+  "runs": 4824,
+  "series": {
+    "equal_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 12,
+          "ASH:240604:A": 9,
+          "ASH:240604:B": 8,
+          "PASS:240629:A": 13,
+          "PASS:240629:B": 3
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 15,
+          "DEW:240602:B": 7,
+          "ASH:240604:A": 5,
+          "ASH:240604:B": 3,
+          "PASS:240629:A": 3,
+          "PASS:240629:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "MERGE",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      }
+    },
+    "equal_ordinary": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 12,
+          "ASH:240604:A": 9,
+          "ASH:240604:B": 3,
+          "PASS:240629:A": 13,
+          "PASS:240629:B": 0
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 15,
+          "DEW:240602:B": 7,
+          "ASH:240604:A": 5,
+          "ASH:240604:B": 0,
+          "PASS:240629:A": 3,
+          "PASS:240629:B": 0
+        },
+        "original": {
+          "n": 81,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "BURN",
+              "FIRE"
+            ],
+            [
+              "BURN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "BURN",
+              "FIRE"
+            ],
+            [
+              "BURN",
+              "PRISM_ONLY"
+            ],
+            [
+              "BURN",
+              "FIRE_CRIT"
+            ]
+          ]
+        }
+      }
+    },
+    "equal_minus5": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 12,
+          "ASH:240604:A": 9,
+          "ASH:240604:B": 8,
+          "PASS:240629:A": 13,
+          "PASS:240629:B": 3
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 15,
+          "DEW:240602:B": 4,
+          "ASH:240604:A": 2,
+          "ASH:240604:B": 3,
+          "PASS:240629:A": 3,
+          "PASS:240629:B": 1
+        },
+        "original": {
+          "n": 81,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "BURN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "MIX",
+              "PRISM_ONLY"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE_RESONANCE"
+            ],
+            [
+              "MERGE",
+              "FIRE_RESONANCE"
+            ],
+            [
+              "SPARKS",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      }
+    },
+    "equal_holdout": {
+      "win": {
+        "roads": 36,
+        "commonCounts": {
+          "DEW:242000:A": 27,
+          "DEW:242001:A": 25,
+          "DEW:242002:A": 29,
+          "DEW:242003:A": 30,
+          "DEW:242004:A": 26,
+          "DEW:242005:A": 25,
+          "DEW:242006:A": 27,
+          "DEW:242007:A": 25,
+          "DEW:242008:A": 29,
+          "DEW:242009:A": 29,
+          "DEW:242010:A": 26,
+          "DEW:242011:A": 29,
+          "DEW:242000:B": 2,
+          "DEW:242001:B": 6,
+          "DEW:242002:B": 4,
+          "DEW:242003:B": 13,
+          "DEW:242004:B": 8,
+          "DEW:242005:B": 2,
+          "DEW:242006:B": 2,
+          "DEW:242007:B": 4,
+          "DEW:242008:B": 0,
+          "DEW:242009:B": 5,
+          "DEW:242010:B": 7,
+          "DEW:242011:B": 10,
+          "ASH:242000:A": 2,
+          "ASH:242001:A": 6,
+          "ASH:242002:A": 4,
+          "ASH:242003:A": 13,
+          "ASH:242004:A": 8,
+          "ASH:242005:A": 2,
+          "ASH:242006:A": 2,
+          "ASH:242007:A": 4,
+          "ASH:242008:A": 0,
+          "ASH:242009:A": 5,
+          "ASH:242010:A": 7,
+          "ASH:242011:A": 10,
+          "ASH:242000:B": 2,
+          "ASH:242001:B": 4,
+          "ASH:242002:B": 8,
+          "ASH:242003:B": 11,
+          "ASH:242004:B": 5,
+          "ASH:242005:B": 4,
+          "ASH:242006:B": 1,
+          "ASH:242007:B": 0,
+          "ASH:242008:B": 1,
+          "ASH:242009:B": 7,
+          "ASH:242010:B": 10,
+          "ASH:242011:B": 12,
+          "PASS:242000:A": 14,
+          "PASS:242001:A": 10,
+          "PASS:242002:A": 10,
+          "PASS:242003:A": 13,
+          "PASS:242004:A": 9,
+          "PASS:242005:A": 5,
+          "PASS:242006:A": 12,
+          "PASS:242007:A": 5,
+          "PASS:242008:A": 11,
+          "PASS:242009:A": 13,
+          "PASS:242010:A": 10,
+          "PASS:242011:A": 15,
+          "PASS:242000:B": 0,
+          "PASS:242001:B": 0,
+          "PASS:242002:B": 0,
+          "PASS:242003:B": 5,
+          "PASS:242004:B": 0,
+          "PASS:242005:B": 0,
+          "PASS:242006:B": 0,
+          "PASS:242007:B": 0,
+          "PASS:242008:B": 0,
+          "PASS:242009:B": 0,
+          "PASS:242010:B": 2,
+          "PASS:242011:B": 7
+        },
+        "original": {
+          "n": 81,
+          "best": 20,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "MIX",
+              "PRISM_ONLY"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 20,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "MIX",
+              "PRISM_ONLY"
+            ],
+            [
+              "DUAL",
+              "FIRE_RESONANCE"
+            ],
+            [
+              "FIRE_RESONANCE",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 36,
+        "commonCounts": {
+          "DEW:242000:A": 13,
+          "DEW:242001:A": 9,
+          "DEW:242002:A": 13,
+          "DEW:242003:A": 15,
+          "DEW:242004:A": 12,
+          "DEW:242005:A": 6,
+          "DEW:242006:A": 11,
+          "DEW:242007:A": 5,
+          "DEW:242008:A": 10,
+          "DEW:242009:A": 14,
+          "DEW:242010:A": 9,
+          "DEW:242011:A": 16,
+          "DEW:242000:B": 0,
+          "DEW:242001:B": 2,
+          "DEW:242002:B": 1,
+          "DEW:242003:B": 7,
+          "DEW:242004:B": 3,
+          "DEW:242005:B": 0,
+          "DEW:242006:B": 0,
+          "DEW:242007:B": 1,
+          "DEW:242008:B": 0,
+          "DEW:242009:B": 1,
+          "DEW:242010:B": 2,
+          "DEW:242011:B": 8,
+          "ASH:242000:A": 0,
+          "ASH:242001:A": 2,
+          "ASH:242002:A": 1,
+          "ASH:242003:A": 7,
+          "ASH:242004:A": 3,
+          "ASH:242005:A": 0,
+          "ASH:242006:A": 0,
+          "ASH:242007:A": 1,
+          "ASH:242008:A": 0,
+          "ASH:242009:A": 1,
+          "ASH:242010:A": 2,
+          "ASH:242011:A": 8,
+          "ASH:242000:B": 1,
+          "ASH:242001:B": 0,
+          "ASH:242002:B": 2,
+          "ASH:242003:B": 8,
+          "ASH:242004:B": 1,
+          "ASH:242005:B": 0,
+          "ASH:242006:B": 0,
+          "ASH:242007:B": 0,
+          "ASH:242008:B": 0,
+          "ASH:242009:B": 1,
+          "ASH:242010:B": 1,
+          "ASH:242011:B": 5,
+          "PASS:242000:A": 0,
+          "PASS:242001:A": 0,
+          "PASS:242002:A": 0,
+          "PASS:242003:A": 4,
+          "PASS:242004:A": 0,
+          "PASS:242005:A": 1,
+          "PASS:242006:A": 0,
+          "PASS:242007:A": 0,
+          "PASS:242008:A": 1,
+          "PASS:242009:A": 1,
+          "PASS:242010:A": 1,
+          "PASS:242011:A": 6,
+          "PASS:242000:B": 0,
+          "PASS:242001:B": 0,
+          "PASS:242002:B": 0,
+          "PASS:242003:B": 2,
+          "PASS:242004:B": 0,
+          "PASS:242005:B": 0,
+          "PASS:242006:B": 0,
+          "PASS:242007:B": 0,
+          "PASS:242008:B": 0,
+          "PASS:242009:B": 0,
+          "PASS:242010:B": 0,
+          "PASS:242011:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 7,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "MERGE",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 7,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "MERGE",
+              "FIRE"
+            ],
+            [
+              "THORN_CHAIN",
+              "FIRE"
+            ]
+          ]
+        }
+      }
+    },
+    "reset_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 10,
+          "ASH:240604:A": 8,
+          "ASH:240604:B": 8,
+          "PASS:240629:A": 13,
+          "PASS:240629:B": 3
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CONTROL",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "FIRE_CRIT"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 15,
+          "DEW:240602:B": 7,
+          "ASH:240604:A": 5,
+          "ASH:240604:B": 3,
+          "PASS:240629:A": 3,
+          "PASS:240629:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "MERGE",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      }
+    },
+    "reset_ordinary": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 10,
+          "ASH:240604:A": 8,
+          "ASH:240604:B": 3,
+          "PASS:240629:A": 13,
+          "PASS:240629:B": 0
+        },
+        "original": {
+          "n": 81,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "CHAIN"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "CHAIN"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 15,
+          "DEW:240602:B": 7,
+          "ASH:240604:A": 5,
+          "ASH:240604:B": 0,
+          "PASS:240629:A": 3,
+          "PASS:240629:B": 0
+        },
+        "original": {
+          "n": 81,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "BURN",
+              "FIRE"
+            ],
+            [
+              "BURN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 1,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "BURN",
+              "FIRE"
+            ],
+            [
+              "BURN",
+              "PRISM_ONLY"
+            ],
+            [
+              "BURN",
+              "FIRE_CRIT"
+            ]
+          ]
+        }
+      }
+    },
+    "solo_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 14,
+          "ASH:240604:A": 11,
+          "ASH:240604:B": 14,
+          "PASS:240629:A": 17,
+          "PASS:240629:B": 7
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 21,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 60,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE",
+            "STEAM"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 18,
+          "DEW:240602:B": 11,
+          "ASH:240604:A": 9,
+          "ASH:240604:B": 5,
+          "PASS:240629:A": 5,
+          "PASS:240629:B": 5
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      }
+    },
+    "solo_ordinary": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 29,
+          "DEW:240602:B": 14,
+          "ASH:240604:A": 11,
+          "ASH:240604:B": 11,
+          "PASS:240629:A": 17,
+          "PASS:240629:B": 3
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 7,
+          "same": [
+            "FIRE"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "BURN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 30,
+          "same": [
+            "FIRE",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "FIRE_CRIT"
+            ],
+            [
+              "FIRE",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 18,
+          "DEW:240602:B": 11,
+          "ASH:240604:A": 9,
+          "ASH:240604:B": 3,
+          "PASS:240629:A": 5,
+          "PASS:240629:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      }
+    },
+    "max_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 31,
+          "DEW:240602:B": 23,
+          "ASH:240604:A": 25,
+          "ASH:240604:B": 23,
+          "PASS:240629:A": 19,
+          "PASS:240629:B": 9
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 21,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 126,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE",
+            "STEAM"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 21,
+          "DEW:240602:B": 17,
+          "ASH:240604:A": 14,
+          "ASH:240604:B": 8,
+          "PASS:240629:A": 8,
+          "PASS:240629:B": 6
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "FIRE",
+              "LIGHT_RESONANCE"
+            ]
+          ]
+        }
+      }
+    },
+    "max_ordinary": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 31,
+          "DEW:240602:B": 23,
+          "ASH:240604:A": 25,
+          "ASH:240604:B": 15,
+          "PASS:240629:A": 19,
+          "PASS:240629:B": 5
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 7,
+          "same": [
+            "FIRE"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "BURN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 56,
+          "same": [
+            "FIRE",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE",
+            "STEAM"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "FIRE_CRIT"
+            ],
+            [
+              "FIRE",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 21,
+          "DEW:240602:B": 17,
+          "ASH:240604:A": 14,
+          "ASH:240604:B": 5,
+          "PASS:240629:A": 8,
+          "PASS:240629:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      }
+    },
+    "six_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 30,
+          "DEW:240602:B": 13,
+          "ASH:240604:A": 12,
+          "ASH:240604:B": 11,
+          "PASS:240629:A": 14,
+          "PASS:240629:B": 5
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 6,
+          "same": [
+            "FIRE_RESONANCE"
+          ],
+          "examples": [
+            [
+              "BURN",
+              "FIRE_RESONANCE"
+            ],
+            [
+              "CHAIN",
+              "FIRE_RESONANCE"
+            ],
+            [
+              "MIX",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 16,
+          "DEW:240602:B": 10,
+          "ASH:240604:A": 6,
+          "ASH:240604:B": 4,
+          "PASS:240629:A": 4,
+          "PASS:240629:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "MERGE",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "CHAIN",
+              "FIRE"
+            ],
+            [
+              "CHAIN",
+              "PRISM_ONLY"
+            ],
+            [
+              "CHAIN",
+              "FIRE_RESONANCE"
+            ]
+          ]
+        }
+      }
+    },
+    "seven_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 30,
+          "DEW:240602:B": 14,
+          "ASH:240604:A": 16,
+          "ASH:240604:B": 18,
+          "PASS:240629:A": 19,
+          "PASS:240629:B": 7
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 18,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 54,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE",
+            "STEAM"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 21,
+          "DEW:240602:B": 11,
+          "ASH:240604:A": 8,
+          "ASH:240604:B": 6,
+          "PASS:240629:A": 6,
+          "PASS:240629:B": 2
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "DUAL"
+            ],
+            [
+              "CHAIN",
+              "FIRE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "DUAL"
+            ],
+            [
+              "CHAIN",
+              "FIRE"
+            ]
+          ]
+        }
+      }
+    },
+    "eight_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 31,
+          "DEW:240602:B": 19,
+          "ASH:240604:A": 18,
+          "ASH:240604:B": 20,
+          "PASS:240629:A": 19,
+          "PASS:240629:B": 7
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 18,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 77,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE",
+            "STEAM"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 21,
+          "DEW:240602:B": 13,
+          "ASH:240604:A": 9,
+          "ASH:240604:B": 7,
+          "PASS:240629:A": 7,
+          "PASS:240629:B": 4
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      }
+    },
+    "nine_client": {
+      "win": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 31,
+          "DEW:240602:B": 20,
+          "ASH:240604:A": 21,
+          "ASH:240604:B": 21,
+          "PASS:240629:A": 19,
+          "PASS:240629:B": 8
+        },
+        "original": {
+          "n": 81,
+          "best": 3,
+          "full": 21,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 3,
+          "full": 104,
+          "same": [
+            "FIRE",
+            "BURN",
+            "DUAL",
+            "FIRE_CRIT",
+            "FIRE_RESONANCE",
+            "STEAM"
+          ],
+          "examples": [
+            [
+              "FIRE",
+              "FIRE"
+            ],
+            [
+              "FIRE",
+              "BURN"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ]
+          ]
+        }
+      },
+      "clean": {
+        "roads": 3,
+        "commonCounts": {
+          "DEW:240602:A": 21,
+          "DEW:240602:B": 14,
+          "ASH:240604:A": 11,
+          "ASH:240604:B": 8,
+          "PASS:240629:A": 8,
+          "PASS:240629:B": 4
+        },
+        "original": {
+          "n": 81,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        },
+        "expanded": {
+          "n": 1296,
+          "best": 2,
+          "full": 0,
+          "same": [],
+          "examples": [
+            [
+              "FIRE",
+              "MERGE"
+            ],
+            [
+              "FIRE",
+              "DUAL"
+            ],
+            [
+              "BURN",
+              "MERGE"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "sides": [
+    {
+      "series": "equal_client",
+      "road": "DEW",
+      "side": "A",
+      "n": 36,
+      "wins": 32,
+      "clean": 17,
+      "basicClean": 15,
+      "secondsWin": [
+        36.47,
+        41.42,
+        50.07
+      ],
+      "spent": [
+        190.0,
+        222.5,
+        230.0
+      ],
+      "leaks": [
+        0.0,
+        1.5,
+        20.0
+      ],
+      "solutions": [
+        "BURN",
+        "CHAIN",
+        "MIX",
+        "MERGE",
+        "DUAL",
+        "WATER_CHAIN",
+        "SPARKS",
+        "RAIN",
+        "LEAVES",
+        "FIRE_RESONANCE",
+        "SPARK_RESONANCE",
+        "SHADOW",
+        "EMBERS",
+        "THORN_CHAIN",
+        "STEAM",
+        "FOUR_SEASONS",
+        "SPARK_BURN"
+      ]
+    },
+    {
+      "series": "equal_client",
+      "road": "DEW",
+      "side": "B",
+      "n": 36,
+      "wins": 13,
+      "clean": 8,
+      "basicClean": 7,
+      "secondsWin": [
+        34.57,
+        47.4,
+        51.53
+      ],
+      "spent": [
+        160.0,
+        205.0,
+        230.0
+      ],
+      "leaks": [
+        0.0,
+        2.0,
+        2.0
+      ],
+      "solutions": [
+        "FIRE",
+        "PRISM_ONLY",
+        "FIRE_CRIT",
+        "WATER_CRIT",
+        "FIRE_RESONANCE",
+        "WATER_RESONANCE",
+        "STEAM",
+        "FLOOD"
+      ]
+    },
+    {
+      "series": "equal_client",
+      "road": "ASH",
+      "side": "A",
+      "n": 36,
+      "wins": 10,
+      "clean": 6,
+      "basicClean": 5,
+      "secondsWin": [
+        30.97,
+        39.32,
+        42.77
+      ],
+      "spent": [
+        160.0,
+        205.0,
+        230.0
+      ],
+      "leaks": [
+        0.0,
+        2.0,
+        2.0
+      ],
+      "solutions": [
+        "FIRE",
+        "PRISM_ONLY",
+        "FIRE_CRIT",
+        "FIRE_RESONANCE",
+        "STEAM",
+        "FLOOD"
+      ]
+    },
+    {
+      "series": "equal_client",
+      "road": "ASH",
+      "side": "B",
+      "n": 36,
+      "wins": 9,
+      "clean": 3,
+      "basicClean": 3,
+      "secondsWin": [
+        61.13,
+        63.63,
+        77.37
+      ],
+      "spent": [
+        65.0,
+        197.5,
+        230.0
+      ],
+      "leaks": [
+        0.0,
+        12.5,
+        20.0
+      ],
+      "solutions": [
+        "MIX",
+        "WATER_CHAIN",
+        "FOUR_SEASONS"
+      ]
+    },
+    {
+      "series": "equal_client",
+      "road": "PASS",
+      "side": "A",
+      "n": 36,
+      "wins": 16,
+      "clean": 4,
+      "basicClean": 3,
+      "secondsWin": [
+        16.9,
+        27.53,
+        28.93
+      ],
+      "spent": [
+        160.0,
+        200.0,
+        230.0
+      ],
+      "leaks": [
+        0.0,
+        20.0,
+        20.0
+      ],
+      "solutions": [
+        "CHAIN",
+        "MERGE",
+        "SPARKS",
+        "THORN_CHAIN"
+      ]
+    },
+    {
+      "series": "equal_client",
+      "road": "PASS",
+      "side": "B",
+      "n": 36,
+      "wins": 4,
+      "clean": 3,
+      "basicClean": 2,
+      "secondsWin": [
+        34.63,
+        41.47,
+        43.5
+      ],
+      "spent": [
+        160.0,
+        185.0,
+        225.0
+      ],
+      "leaks": [
+        0.0,
+        2.0,
+        2.0
+      ],
+      "solutions": [
+        "FIRE",
+        "PRISM_ONLY",
+        "FIRE_RESONANCE"
+      ]
+    }
+  ]
+}

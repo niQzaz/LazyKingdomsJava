@@ -1,0 +1,328 @@
+{
+  "equal": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 36,
+      "freely": 36,
+      "examples": [
+        [
+          "FIRE",
+          "CHAIN"
+        ],
+        [
+          "FIRE",
+          "MIX"
+        ],
+        [
+          "FIRE",
+          "MERGE"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 0,
+      "freely": 0,
+      "examples": []
+    }
+  },
+  "reset": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 36,
+      "freely": 36,
+      "examples": [
+        [
+          "FIRE",
+          "CHAIN"
+        ],
+        [
+          "FIRE",
+          "MIX"
+        ],
+        [
+          "FIRE",
+          "MERGE"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 0,
+      "freely": 0,
+      "examples": []
+    }
+  },
+  "solo": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 60,
+      "unorderedOf": 666,
+      "swap": 113,
+      "freely": 221,
+      "examples": [
+        [
+          "FIRE",
+          "FIRE"
+        ],
+        [
+          "FIRE",
+          "BURN"
+        ],
+        [
+          "FIRE",
+          "CHAIN"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 18,
+      "freely": 18,
+      "examples": [
+        [
+          "FIRE",
+          "MERGE"
+        ],
+        [
+          "FIRE",
+          "DUAL"
+        ],
+        [
+          "FIRE",
+          "FOUR_SEASONS"
+        ]
+      ]
+    }
+  },
+  "max": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 126,
+      "unorderedOf": 666,
+      "swap": 195,
+      "freely": 264,
+      "examples": [
+        [
+          "FIRE",
+          "FIRE"
+        ],
+        [
+          "FIRE",
+          "BURN"
+        ],
+        [
+          "FIRE",
+          "CHAIN"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 42,
+      "freely": 42,
+      "examples": [
+        [
+          "FIRE",
+          "MERGE"
+        ],
+        [
+          "FIRE",
+          "DUAL"
+        ],
+        [
+          "FIRE",
+          "WATER_CHAIN"
+        ]
+      ]
+    }
+  },
+  "six": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 6,
+      "unorderedOf": 666,
+      "swap": 73,
+      "freely": 91,
+      "examples": [
+        [
+          "FIRE",
+          "CHAIN"
+        ],
+        [
+          "FIRE",
+          "CONTROL"
+        ],
+        [
+          "FIRE",
+          "MIX"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 3,
+      "freely": 3,
+      "examples": [
+        [
+          "FIRE",
+          "MERGE"
+        ],
+        [
+          "MERGE",
+          "PRISM_ONLY"
+        ],
+        [
+          "MERGE",
+          "FIRE_RESONANCE"
+        ]
+      ]
+    }
+  },
+  "seven": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 54,
+      "unorderedOf": 666,
+      "swap": 137,
+      "freely": 227,
+      "examples": [
+        [
+          "FIRE",
+          "FIRE"
+        ],
+        [
+          "FIRE",
+          "BURN"
+        ],
+        [
+          "FIRE",
+          "CHAIN"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 12,
+      "freely": 12,
+      "examples": [
+        [
+          "FIRE",
+          "MERGE"
+        ],
+        [
+          "FIRE",
+          "DUAL"
+        ],
+        [
+          "FIRE",
+          "THORN_CHAIN"
+        ]
+      ]
+    }
+  },
+  "eight": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 77,
+      "unorderedOf": 666,
+      "swap": 137,
+      "freely": 230,
+      "examples": [
+        [
+          "FIRE",
+          "FIRE"
+        ],
+        [
+          "FIRE",
+          "BURN"
+        ],
+        [
+          "FIRE",
+          "CHAIN"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 25,
+      "freely": 25,
+      "examples": [
+        [
+          "FIRE",
+          "MERGE"
+        ],
+        [
+          "FIRE",
+          "DUAL"
+        ],
+        [
+          "FIRE",
+          "WATER_CHAIN"
+        ]
+      ]
+    }
+  },
+  "nine": {
+    "win": {
+      "fixedOf": 1296,
+      "fixed": 104,
+      "unorderedOf": 666,
+      "swap": 165,
+      "freely": 247,
+      "examples": [
+        [
+          "FIRE",
+          "FIRE"
+        ],
+        [
+          "FIRE",
+          "BURN"
+        ],
+        [
+          "FIRE",
+          "CHAIN"
+        ]
+      ]
+    },
+    "clean": {
+      "fixedOf": 1296,
+      "fixed": 0,
+      "unorderedOf": 666,
+      "swap": 30,
+      "freely": 30,
+      "examples": [
+        [
+          "FIRE",
+          "MERGE"
+        ],
+        [
+          "FIRE",
+          "DUAL"
+        ],
+        [
+          "FIRE",
+          "WATER_CHAIN"
+        ]
+      ]
+    }
+  }
+}
